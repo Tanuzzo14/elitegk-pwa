@@ -35,7 +35,7 @@ Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, 
 - **Lead e sondaggio**: risposte della landing /pro, grafici, stati della pipeline e note.
 - **Interviste**: tracce per PT e nutrizionisti, modalità dal vivo con salvataggio automatico, etichette ed evidenze sulle ipotesi; sintesi con Empathy Map e insight (4R).
 - **Ipotesi**: Lean Startup, con evidenze raccolte dalle interviste.
-- **Mercato**: dossier desk in `lib/hq/market.js`; ogni numero ha fonte, data e affidabilità (A, B, C).
+- **Mercato**: report visivo in otto capitoli (sintesi, domanda, professionisti, concorrenti, dimensione, regole, conclusioni, fonti) con indice laterale, grafici animati e stampa in PDF. Dati in `lib/hq/market.js`: ogni numero ha fonte, data e affidabilità (A, B, C).
 - **Numeri**: trial e take rate, CLTV, CAC e payback con le formule del corso. Calcola solo con i dati inseriti.
 - **Ripasso master**: i concetti del Polimi GSOM usati nella pagina.
 

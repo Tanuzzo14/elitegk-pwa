@@ -29,7 +29,8 @@ La password admin non e' nel repo: per cambiarla modifica il secret e rifai il d
 
 Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, `js/hq.js`, `js/hq-data.js`, `css/hq.css`; API in `lib/api/hq.js`).
 
-- **Plancia**: indicatori, prossime azioni calcolate dai dati (ognuna con il perché e il concetto del master), promemoria e diario delle decisioni.
+- **Plancia**: il prossimo passo della roadmap in evidenza, indicatori, avvisi calcolati dai dati (ognuno con il perché e il concetto del master), promemoria e diario delle decisioni.
+- **Prossimi step**: roadmap in sei fasi (prodotto, ricerca desk, interviste, validazione, pilota, lancio). Alcuni step si aggiornano da soli con i dati; si possono aggiungere step propri.
 - **Professionisti**: crea account con password provvisoria (mostrata una sola volta), ruoli, nuova password, disattivazione (i collegamenti con i clienti vanno in pausa, i dati restano).
 - **Lead e sondaggio**: risposte della landing /pro, grafici, stati della pipeline e note.
 - **Interviste**: tracce per PT e nutrizionisti, modalità dal vivo con salvataggio automatico, etichette ed evidenze sulle ipotesi; sintesi con Empathy Map e insight (4R).
@@ -39,3 +40,7 @@ Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, 
 - **Ripasso master**: i concetti del Polimi GSOM usati nella pagina.
 
 Tutti gli endpoint `hq/*` rispondono 404 a chi non è amministratore.
+
+## Motion
+
+Token comuni (`--e-in`, `--e-std`, `--d-s`, `--d-m`, `--d-l`) in `css/app.css` e `css/hq.css`, ispirati a Material Design 3; durate tra 150 e 450 ms. Le animazioni di ingresso partono solo quando si apre una vista, non nei ridisegni, e si spengono con `prefers-reduced-motion`.

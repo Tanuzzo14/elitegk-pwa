@@ -545,3 +545,30 @@ main>:nth-child(2){animation-delay:.03s}main>:nth-child(3){animation-delay:.06s}
 .dkrd small{color:var(--mu);font-size:12px}
 @media (max-width:1000px){.cxg2,.cxg3{grid-template-columns:1fr}.cxmd{position:static}}
 @media (max-width:700px){.cxh{padding:12px 12px 6px;gap:10px}.cxt{padding:0 6px}.cxt button{padding:10px 10px 11px;font-size:13.5px}.cxb{padding:14px 12px 40px}.cxnm{font-size:17px}.cxwg{grid-template-columns:1fr}.cxrd{min-width:0}.cxwks{grid-template-columns:repeat(4,minmax(0,1fr))}.cxms{grid-template-columns:1fr 1fr}.cxml{grid-template-columns:1fr}.cxbal{grid-template-columns:1fr 1fr}.cxk b{font-size:20px}.cxkp{grid-template-columns:1fr 1fr}.cxemp{flex-direction:column;text-align:center}.tpg{grid-template-columns:1fr}}
+
+/* ---------- motion: un solo linguaggio per tutta l'app ----------
+   Curve e durate ispirate ai token di Material Design 3 (emphasized decelerate per ciò che entra,
+   standard per ciò che cambia), durate tra 150 e 450 ms come suggerito da Nielsen Norman Group.
+   Le animazioni partono solo quando si apre una vista (#v.vin, .cxin), non a ogni aggiornamento. */
+:root{--e-in:cubic-bezier(.05,.7,.1,1);--e-std:cubic-bezier(.2,0,0,1);--d-s:150ms;--d-m:260ms;--d-l:420ms}
+@keyframes mIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#v.vin{animation:mFade var(--d-m) var(--e-std)}
+#v.vin>.card{animation:mIn var(--d-l) var(--e-in) both}
+#v.vin>.card:nth-of-type(2){animation-delay:40ms}#v.vin>.card:nth-of-type(3){animation-delay:80ms}#v.vin>.card:nth-of-type(4){animation-delay:120ms}#v.vin>.card:nth-of-type(5){animation-delay:160ms}#v.vin>.card:nth-of-type(n+6){animation-delay:200ms}
+#v.vin .bar i{transform-origin:left center;animation:mGrowX 600ms var(--e-in) both;animation-delay:120ms}
+.cxin>*{animation:mIn var(--d-l) var(--e-in) both}
+.cxin>*:nth-child(2){animation-delay:50ms}.cxin>*:nth-child(3){animation-delay:100ms}.cxin>*:nth-child(4){animation-delay:150ms}.cxin>*:nth-child(n+5){animation-delay:200ms}
+.cxin .cxwd i{transform-origin:bottom center;animation:mGrowY 520ms var(--e-in) both;animation-delay:calc(160ms + var(--k,0) * 25ms)}
+.cxin .cxwd div:nth-child(2) i{--k:1}.cxin .cxwd div:nth-child(3) i{--k:2}.cxin .cxwd div:nth-child(4) i{--k:3}.cxin .cxwd div:nth-child(5) i{--k:4}.cxin .cxwd div:nth-child(6) i{--k:5}.cxin .cxwd div:nth-child(7) i{--k:6}.cxin .cxwd div:nth-child(n+8) i{--k:7}
+.cxin .cxcal i{animation:mFade var(--d-l) var(--e-std) both;animation-delay:200ms}
+.cxin svg.cxsp{animation:mReveal 700ms var(--e-in) both;animation-delay:180ms}
+.cxin .bar i{transform-origin:left center;animation:mGrowX 600ms var(--e-in) both;animation-delay:150ms}
+.cxlgd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px!important}
+.cxlgd i{width:12px;height:12px;border-radius:4px;background:var(--ok);display:inline-block}
+.al,.hb,.chip,.lk{transition:transform var(--d-s) var(--e-std),background var(--d-m) var(--e-std),border-color var(--d-m) var(--e-std)}
+.al:active,.chip:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#v.vin,#v.vin>.card,#v.vin .bar i,.cxin>*,.cxin .cxwd i,.cxin .cxcal i,.cxin svg.cxsp,.cxin .bar i{animation:none!important}}

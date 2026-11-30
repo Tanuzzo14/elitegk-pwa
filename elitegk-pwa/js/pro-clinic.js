@@ -40,7 +40,7 @@ function clStats(){const C=clOf(),lb=C.bia[C.bia.length-1],fb=C.bia[0],F=CX.D&&C
 // può scrivere? accordo accettato e consenso del cliente valido
 const dpaDone=()=>!!(PD&&PD.pro&&PD.pro.dpa&&PD.pro.dpa==PD.pro.dver);
 const csOf=(c,k)=>((c&&c.cs)||{})[k]||{};
-const clCan=()=>dpaDone()&&csOf(CX.c,"clin").st=="ok";
+const clCan=(k)=>dpaDone()&&csOf(CX.c,k||(CX.tab=="at"?"ath":"clin")).st=="ok";
 function clGate(kind){const c=CX.c,st=csOf(c,kind).st,at=csOf(c,kind).at,nm=esc((c.info&&c.info.name)||c.username),K=kind=="clin"?"cartella nutrizionale":"scheda atletica";
  if(!dpaDone())return`<section class="card clgate"><h3>${ik("clip",18)} Prima di registrare dati sanitari</h3><p class="sm">La ${K} contiene dati sulla salute. Per usarla accetti una volta l’accordo sul trattamento dei dati: tu sei titolare dei dati dei tuoi clienti, Zeno Fit li conserva per tuo conto.</p><button class="btn" onclick="clDpa()">Leggi e accetta l’accordo</button></section>`;
  if(st=="ok")return"";
@@ -108,7 +108,7 @@ function clTimeline(C){const E=[...C.vis.map(v=>({d:v.d,i:"cal",t:(VIST.find(t=>
  return E.length?`<section class="card"><div class="ch"><h3>Diario del percorso</h3><span>${E.length} eventi</span></div><div class="cltl">${E.map(e=>`<div><span class="clti">${ik(e.i,15)}</span><span class="f1"><b>${esc(e.t)}</b><small>${clDt(e.d)}</small>${e.s?`<em>${esc(e.s)}</em>`:""}</span></div>`).join("")}</div></section>`:""}
 
 /* ---------- editor ---------- */
-function clBox(title,body,save){if(!clCan()&&!clBox.free){toast(!dpaDone()?"Prima accetta l’accordo sul trattamento dei dati":"Serve il consenso del cliente");return}document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";
+function clBox(title,body,save){if(!clCan()){toast(!dpaDone()?"Prima accetta l’accordo sul trattamento dei dati":"Serve il consenso del cliente");return}document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";
  box.innerHTML=`<div class="card"><h3 style="margin:0 0 10px">${title}</h3>${body}<p class="sm" id="cler" style="color:#D64545;min-height:16px;margin:6px 0 0"></p><div class="two"><button class="btn" id="clok">Salva</button><button class="btn g" onclick="this.closest('.cxed').remove()">Annulla</button></div></div>`;
  document.querySelector(".cxb").prepend(box);$("shc").scrollTop=0;box.querySelector("#clok").onclick=async()=>{const e=await save(box);if(typeof e=="string"){box.querySelector("#cler").textContent=e;return}};const f=box.querySelector("input,textarea,select");f&&f.focus()}
 const clFl=(id,l,v,a="")=>`<label class="fl"><span>${l}</span><input id="${id}" value="${esc(v??"")}" ${a}></label>`;
@@ -158,3 +158,55 @@ ${C.vis.length?`<h2>Visite</h2><table><tr><th>Data</th><th>Tipo</th><th>Note</th
 function clPulse(C){const L=C.filter(c=>c.status=="on"&&c.scope!="w"&&c.info&&c.info.clin).map(c=>{const k=c.info.clin,nx=k.next?clTo(k.next):null,LL=labLast(k.labs||[]).filter(x=>x.out=="high"||x.out=="low");return{c,nx,out:LL.length,open:(k.ref||[]).filter(r=>r.st!="f").length}}).filter(o=>(o.nx!=null&&o.nx<=7)||o.out||o.open);
  if(!L.length)return"";L.sort((a,b)=>(a.nx??99)-(b.nx??99));
  return `<section class="card dkc"><div class="ch"><h3>${ik("steth",18)} Cartelle da guardare</h3><span>controlli entro 7 giorni, esami fuori range, consulti aperti</span></div>${L.map(o=>`<button class="clpl" onclick="pcS(${o.c.id},'cl')"><b>${esc((o.c.info&&o.c.info.name)||o.c.username)}</b><span>${o.nx!=null&&o.nx<=7?`<i class="${o.nx<0?"r":""}">${o.nx<0?"controllo scaduto":o.nx==0?"controllo oggi":"controllo tra "+o.nx+" g"}</i>`:""}${o.out?`<i class="r">${o.out} esam${o.out==1?"e":"i"} fuori range</i>`:""}${o.open?`<i>${o.open} consult${o.open==1?"o":"i"} apert${o.open==1?"o":"i"}</i>`:""}</span></button>`).join("")}</section>`}
+
+
+/* ---------- scheda atletica (solo per chi segue l'allenamento) ----------
+   Test datati, infortuni strutturati e carico settimanale = fatica (1-10) × minuti, dichiarati dal cliente a fine seduta.
+   Nessuna previsione di infortunio: il rapporto carico acuto/cronico (ACWR) non è un predittore affidabile
+   (Impellizzeri et al., Sports Medicine 2021). Mostriamo solo la variazione, da interpretare. */
+const ATT=[["cmj","Salto con contromovimento (CMJ)","cm",1],["sj","Squat jump","cm",1],["sp10","Sprint 10 m","s",0],["sp30","Sprint 30 m","s",0],["yoyo","Yo-Yo IR1","m",1],["cod","Cambio di direzione (505)","s",0],["sq1","Squat 1RM stimato","kg",1],["bp1","Panca 1RM stimato","kg",1],["dl1","Stacco 1RM stimato","kg",1],["sar","Sit and reach","cm",1],["plk","Plank","s",1],["hrr","FC a riposo","bpm",0]];
+const ATZ=[["caviglia","Caviglia"],["piede","Piede"],["polp","Polpaccio / Achille"],["ginocchio","Ginocchio"],["coscia_ant","Coscia anteriore"],["coscia_post","Coscia posteriore (femorali)"],["adduttori","Adduttori / inguine"],["anca","Anca"],["schiena","Schiena"],["spalla","Spalla"],["gomito","Gomito"],["polso","Polso / mano"],["testa","Testa"],["altro","Altro"]];
+const ATP=[["muscolare","Muscolare"],["tendinea","Tendinea"],["legamentosa","Legamentosa / distorsione"],["contusione","Contusione"],["frattura","Frattura"],["sovraccarico","Sovraccarico"],["altro","Altro"]];
+const ATS={att:["In corso","#D64545"],rit:["Rientro graduale","#E3A008"],ok:["Risolto","#1F9D55"]};
+const atOf=()=>{const a=(CX.c.info&&CX.c.info.ath)||{};return{tests:a.tests||[],ct:a.ct||[],inj:(a.inj||[]).slice().sort((x,y)=>x.d<y.d?1:-1),note:a.note||""}};
+const atDefs=A=>[...ATT.map(([k,n,u,hi])=>({k,n,u,hi:!!hi})),...A.ct];
+async function atSave(patch){const cur=(CX.c.info&&CX.c.info.ath)||{};await cxSaveInfo({ath:{...cur,...patch}})}
+// carico per settimana (lunedì-domenica) dagli ultimi 70 giorni del diario del cliente
+function atLoad(){const lg=(CX.c.state&&CX.c.state.log)||{},W={},mon=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+ for(let i=0;i<70;i++){const d=addD(today(),-i),g=lg[iso(d)];if(!g||!g.rp)continue;const k=mon(d),o=W[k]||(W[k]={w:k,l:0,n:0,r:0});o.l+=g.rp*(g.mn||60);o.n++;o.r+=g.rp}
+ const out=[];for(let i=9;i>=0;i--){const k=mon(addD(today(),-7*i));out.push(W[k]||{w:k,l:0,n:0,r:0})}
+ // finestre mobili: ultimi 7 giorni contro la media settimanale dei 28 giorni prima
+ const sum=(a,b)=>{let l=0,n=0,r=0;for(let i=a;i<b;i++){const g=lg[iso(addD(today(),-i))];if(g&&g.rp){l+=g.rp*(g.mn||60);n++;r+=g.rp}}return{l,n,r}};
+ out.r7=sum(0,7);out.p28=sum(7,35);return out}
+function cxAt(){const{c}=CX,gate=clGate("ath"),ro=!clCan("ath"),has=!!(c.info&&c.info.ath);
+ if(!has&&ro)return gate+`<section class="card"><h3>Cosa contiene la scheda atletica</h3><p class="sm">Test fisici con data e andamento (salto, sprint, forza, mobilità e test tuoi), storico degli infortuni con zona, tipo, giorni di stop e rientro, e il carico settimanale calcolato dalla fatica che il cliente segna a fine seduta.</p></section>`+atLoadCard();
+ const A=atOf(),D=atDefs(A),open=A.inj.filter(x=>x.st!="ok");
+ return gate+`<div class="${ro?"clro":""}"><div class="clbar"><div><b>${ik("bolt",18)} Scheda atletica di ${esc((c.info&&c.info.name)||c.username)}</b><small>Dati sanitari (infortuni): li vedi solo tu. Il nutrizionista e il cliente non li vedono.</small></div></div>
+${open.length?`<div class="clal w">${ik("alert",18)}<span><b>Infortuni aperti:</b> ${open.map(x=>`${esc((ATZ.find(z=>z[0]==x.z)||[0,x.z])[1])}${x.side!="-"?" "+({sx:"sinistra",dx:"destra",bil:"bilaterale"}[x.side]):""} · ${ATS[x.st][0].toLowerCase()}`).join(" · ")}</span></div>`:""}
+${atLoadCard()}
+<div class="cxg2">${atTests(A,D)}${atInj(A)}</div>
+<section class="card"><div class="ch"><h3>Note del preparatore</h3><button class="lk" onclick="atEdNote()">Modifica</button></div><p class="sm" style="white-space:pre-wrap;margin:0">${A.note?esc(A.note):'<span class="mu">Obiettivi atletici, limitazioni, indicazioni per le prossime settimane.</span>'}</p></section>
+<p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('ath')">Elimina la scheda atletica</button></p></div>`}
+function atLoadCard(){const W=atLoad(),cur=W.r7,pm=W.p28.n>=4?W.p28.l/4:0,ch=pm?Math.round(100*(cur.l-pm)/pm):null,mx=Math.max(1,...W.map(w=>w.l)),any=W.some(w=>w.n);
+ return`<section class="card"><div class="ch"><h3>${ik("trend",18)} Carico settimanale</h3><span>fatica × minuti, dichiarati dal cliente</span></div>
+${any?`<div class="atbars">${W.map(w=>`<div title="${w.n} sedute"><i style="height:${Math.round(100*w.l/mx)}%"></i><b>${w.l?Math.round(w.l):""}</b><small>${clDt(w.w).replace(/ \d{4}$/,"")}</small></div>`).join("")}</div>
+<p class="sm" style="margin:10px 0 0">Ultimi 7 giorni: <b>${Math.round(cur.l)}</b> (${cur.n} sedute${cur.n?", fatica media "+n1(cur.r/cur.n):""})${ch!=null?` · <b style="color:${ch>=30?"#C2410C":"inherit"}">${ch>0?"+":""}${ch}%</b> rispetto alla media settimanale dei 28 giorni prima`:" · servono almeno 4 sedute nei 28 giorni prima per il confronto"}.</p>
+${ch!=null&&ch>=30?`<p class="xs" style="margin:4px 0 0;color:#C2410C">Aumento marcato rispetto alle settimane precedenti: valuta tu se è voluto. Il dato è informativo, non una previsione di infortunio.</p>`:`<p class="xs mu" style="margin:4px 0 0">Il dato è informativo: nessun indice predice gli infortuni da solo.</p>`}`
+:`<p class="sm mu">Il cliente segna a fine seduta quanto è stata dura (da 1 a 10) e quanti minuti è durata: qui compare il carico di ogni settimana. Non ci sono ancora sedute segnate.</p>`}</section>`}
+const n2=v=>(Math.round(v*100)/100).toString().replace(".",",");
+function atTests(A,D){const by={};A.tests.forEach(x=>(by[x.k]=by[x.k]||[]).push(x));Object.values(by).forEach(a=>a.sort((x,y)=>x.d<y.d?-1:1));
+ const rows=D.filter(t=>by[t.k]).map(t=>{const a=by[t.k],l=a[a.length-1],f=a[0],dv=a.length>1?l.v-f.v:null,good=dv==null?null:(t.hi?dv>0:dv<0);
+  return`<div class="cllb ${good==null?"nr":good?"ok":"high"}" style="${good===false?"":""}"><span class="f1"><b>${esc(t.n)}</b><small>${clDt(l.d)}${a.length>1?" · prima "+n2(f.v)+" "+esc(t.u)+" il "+clDt(f.d):""}</small></span>${a.length>1?cxSpark(a.map(x=>x.v),64,24,good?"#1F9D55":"#E8590C"):""}<span class="cllv"><b>${n2(l.v)}</b><small>${esc(t.u)}${dv!=null?" · "+(dv>0?"+":"")+n2(dv):""}</small></span></div>`}).join("");
+ return`<section class="card"><div class="ch"><h3>${ik("dumb",18)} Test fisici</h3><span><button class="lk" onclick="atEdCt()">Test personalizzato</button> · <button class="lk" onclick="atEdTest()">+ Risultati</button></span></div>${rows||`<p class="sm mu">Segna i test con la data: salto, sprint, Yo-Yo, forza, mobilità, o un test tuo. Con due misure vedi l’andamento.</p>`}<p class="xs mu" style="margin:6px 0 0">Verde: migliorato. Arancio: peggiorato rispetto al primo test.</p></section>`}
+function atInj(A){return`<section class="card"><div class="ch"><h3>${ik("alert",18)} Infortuni</h3><button class="lk" onclick="atEdInj()">+ Infortunio</button></div>
+${A.inj.length?A.inj.map(x=>{const i=((CX.c.info.ath||{}).inj||[]).indexOf(((CX.c.info.ath||{}).inj||[]).find(y=>y.d==x.d&&y.z==x.z&&y.tp==x.tp));return`<div class="atin"><span class="atst" style="background:${ATS[x.st][1]}"></span><span class="f1"><b>${esc((ATZ.find(z=>z[0]==x.z)||[0,x.z])[1])}${x.side!="-"?" · "+({sx:"sinistra",dx:"destra",bil:"bilaterale"}[x.side]):""}</b><small>${esc((ATP.find(z=>z[0]==x.tp)||[0,x.tp])[1])} · dal ${clDt(x.d)}${x.stop!=null?" · "+x.stop+" giorni di stop":""}${x.ret?" · rientro "+clDt(x.ret):""} · ${ATS[x.st][0]}</small>${x.note?`<em>${esc(x.note)}</em>`:""}</span><button class="lk mu" onclick="atEdInj(${i})">Modifica</button></div>`}).join(""):`<p class="sm mu">Zona, lato, tipo, giorni di stop e rientro: lo storico ti aiuta a dosare i carichi.</p>`}</section>`}
+function atEdTest(){const A=atOf(),D=atDefs(A);clBox("Risultati dei test",clFl("atd","Data",iso(today()),'type="date"')+`<p class="xs mu" style="margin:0 0 8px">Compila solo i test che hai fatto.</p><div class="cllf atf">${D.map(t=>`<div><span>${esc(t.n)} <small>${esc(t.u)}</small></span><input id="at_${t.k}" inputmode="decimal" placeholder="valore"></div>`).join("")}</div>`,
+ async b=>{const d=clGv(b,"atd");if(!clOkD(d))return"Data non valida";const N=[];for(const t of D){const v=clNum(clGv(b,"at_"+t.k));if(v!=null)N.push({d,k:t.k,v})}if(!N.length)return"Inserisci almeno un valore";
+  await atSave({tests:[...A.tests.filter(x=>!(x.d==d&&N.some(y=>y.k==x.k))),...N]})})}
+function atEdCt(){const A=atOf();clBox("Nuovo test personalizzato",clFl("atcn","Nome del test",'','maxlength="40" placeholder="es. Tuffo laterale a 2 m"')+clFl("atcu","Unità",'','maxlength="10" placeholder="es. s, cm, ripetizioni"')+clSel("atch","Il risultato è migliore se",[["1","è più alto"],["0","è più basso"]],"1"),
+ async b=>{const n=clGv(b,"atcn");if(!n)return"Scrivi il nome";const k="c"+Date.now().toString(36).slice(-6);await atSave({ct:[...A.ct,{k,n,u:clGv(b,"atcu"),hi:clGv(b,"atch")=="1"}]})})}
+function atEdInj(i){const A=(CX.c.info&&CX.c.info.ath)||{},L=(A.inj||[]).slice(),x=i!=null?L[i]:{z:"coscia_post",side:"-",tp:"muscolare",st:"att",d:iso(today())};
+ clBox(i!=null?"Modifica infortunio":"Nuovo infortunio",clSel("atz","Zona",ATZ,x.z)+clSel("ats","Lato",[["-","Non applicabile"],["sx","Sinistra"],["dx","Destra"],["bil","Bilaterale"]],x.side)+clSel("att","Tipo",ATP,x.tp)+clFl("atdd","Data",x.d,'type="date"')+clFl("atsp","Giorni di stop",x.stop??"",'inputmode="numeric"')+clSel("atst","Stato",Object.entries(ATS).map(([k,v])=>[k,v[0]]),x.st)+clFl("atrt","Rientro in squadra o all’allenamento pieno",x.ret||"",'type="date"')+clTa("atno","Note",x.note,"es. lesione di primo grado, ecografia del 12/10, progressione in 3 settimane")+(i!=null?`<button class="lk" style="color:#D64545;margin-top:6px" onclick="atInjDel(${i})">Togli</button>`:""),
+ async b=>{const d=clGv(b,"atdd");if(!clOkD(d))return"Data non valida";const sp=clNum(clGv(b,"atsp")),rt=clGv(b,"atrt");const o={z:clGv(b,"atz"),side:clGv(b,"ats"),tp:clGv(b,"att"),d,stop:sp,st:clGv(b,"atst"),ret:clOkD(rt)?rt:null,note:clGv(b,"atno")};if(i!=null)L[i]=o;else L.push(o);await atSave({inj:L})})}
+async function atInjDel(i){if(!confirm("Togliere questo infortunio?"))return;const L=(((CX.c.info&&CX.c.info.ath)||{}).inj||[]).slice();L.splice(i,1);await atSave({inj:L})}
+function atEdNote(){const A=atOf();clBox("Note del preparatore",clTa("atnt","Note",A.note,""),async b=>{await atSave({note:clGv(b,"atnt")})})}

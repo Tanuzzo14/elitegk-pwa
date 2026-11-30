@@ -61,7 +61,7 @@ function vWork(){const p=PL(),d=selDate(),ds=iso(d),S=ses(d,ds),ex=exOf(d,ds),g=
  const B=S.baseS;if(B&&B.alts)h+=`<div class="alt">`+[S.base,...B.alts].map(id=>{const x=id==S.base?B:p.sessions[id];return `<button class="chip ${S.id==id?"on":""}" onclick="setAlt('${ds}','${id==S.base?"":id}')">${esc(x.n)}</button>`}).join("")+`</div>`;
  if(((p.sessions&&p.sessions.match)||pfN(prof).sport)&&ds>=iso(today())){const xm=st.evx&&st.evx[ds],G2=spOf(pfN(prof).sp).t=="s"?"partita":"gara";h+=xm?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',0)">✕ Togli la ${G2} extra di ${GN[d.getDay()].toLowerCase()}</button>`:DAY[d.getDay()]!="match"?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',1)">🏆 ${GN[d.getDay()]} ho una ${G2} in più</button>`:""}
  h+=(ds==iso(today())?semBox(ds):"");
- h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+`</section>`;
+ h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+rpeBox(ds,g,S,dn,ex)+`</section>`;
  const CB=condBlocks(d,ds);if(CB.length)h+=CB.map(x=>{const on=g.bc&&g.bc[x.bk];return `<div class="cbk ${on?"on":""}"><span class="f1"><b>${esc(x.b.h||"Blocco extra")}</b><small>${esc(x.b.c)}</small></span><button class="chip ${on?"on":""}" onclick="bcT('${ds}','${x.bk}')">${on?"✓ Oggi sì":"Oggi serve?"}</button></div>`}).join("");
  if(!ex.length)return h+`<div class="empty zint">${zeno("sleepy",120)}<div>${esc(S.s||"Giorno di recupero.")}</div></div>`+infoBox();
  let lastH="";
@@ -198,3 +198,10 @@ function spReset(){st.sp[spKey()]={i:{},d:0};sv();rd()}
 function xDel(ds,i){const g=L(ds);g.x.splice(i,1);sv();rd()}
 function go(t){if(t=="x"){PD=null;proLoad().then(()=>{if(tab=="x")draw(1)})}tab=t;if(t=="w"||t=="m")sel=new Date().getDay();nav();draw()}
 function jump(id){const e=$(id);e&&e.scrollIntoView({behavior:"smooth",block:"center"})}
+
+/* ---------- fatica della seduta: alimenta il carico settimanale che vede il PT ---------- */
+function rpeMin(ds,g,S){if(g.mn)return g.mn;const m=/(\d{2,3})\s*[’'′]/.exec((S.n||"")+" "+(S.s||""));if(m)return+m[1];if(g.ws&&ds==iso(today()))return Math.max(10,Math.min(180,Math.round((Date.now()-g.ws)/6e4)));return 60}
+function rpeBox(ds,g,S,dn,ex){if(ds>iso(today())||!S||!S.k||S.k=="rest")return"";if(!(dn>0||!ex.length||g.rp))return"";
+ if(g.rp&&!rpeBox.ed)return`<div class="rpe on"><span>💪 Fatica <b>${g.rp}/10</b> · ${g.mn||"—"} min</span><button class="lk" onclick="rpeBox.ed=1;rd()">modifica</button></div>`;
+ return`<div class="rpe"><div class="sm b">Quanto è stata dura? <span class="mu" style="font-weight:500">1 = facilissima, 10 = massimo sforzo</span></div><div class="rpg">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip ${g.rp==v?"on":""}" onclick="rpeSet('${ds}',${v})">${v}</button>`).join("")}</div><label class="rpm">Durata <input id="rpm_${ds}" inputmode="numeric" maxlength="3" value="${rpeMin(ds,g,S)}"> min</label></div>`}
+function rpeSet(ds,v){const g=L(ds),m=parseInt(($("rpm_"+ds)||{}).value,10);g.rp=v;g.mn=m>0&&m<=600?m:60;rpeBox.ed=0;sv();rd();toast("Registrato ✓")}

@@ -53,7 +53,7 @@ function clInline(h){document.querySelectorAll(".cxed").forEach(e=>e.remove());c
 function clPreview(kind){const nm=(PD&&PD.pro&&PD.pro.name)||"Il tuo professionista";clInline(`<p class="xs mu" style="margin:0 0 6px">Anteprima: è quello che legge il cliente</p><h2 style="margin-top:0">Consenso per la ${KNM[kind]}</h2>${infoTxt(kind,nm)}<button class="btn g" onclick="this.closest('.cxed').remove()">Chiudi l’anteprima</button>`)}
 async function clWipe(kind){const K=kind=="clin"?"la cartella nutrizionale e i suoi allegati":"la scheda atletica";if(!confirm("Eliminare "+K+" di questo cliente? Non si può annullare."))return;
  const r=await api("pro/health/del","POST",{client:CX.c.id,kind});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.c.info=r.d.info;toast("Eliminata");cxDraw(1)}
-function cxCl(){const{c}=CX,S=clStats(),C=S.C,glp=C.meds.some(m=>GLP.test(m.n||"")),refOpen=C.ref.filter(r=>r.st!="f");
+function cxCl(){setTimeout(clFilesLoad,0);const{c}=CX,S=clStats(),C=S.C,glp=C.meds.some(m=>GLP.test(m.n||"")),refOpen=C.ref.filter(r=>r.st!="f");
  const k=[cxK("BMI",S.bmi?n1(S.bmi):"—",C.h?`altezza ${C.h} cm${S.wl?" · "+n1(S.wl)+" kg":""}`:`<button class="lk" onclick="clEdAn()">inserisci l’altezza</button>`,"body","linear-gradient(135deg,#0B1F3A,#17406D)"),
   cxK("MASSA GRASSA",S.lb&&S.lb.fm!=null?n1(S.lb.fm)+"<small>%</small>":"—",S.fb&&S.lb&&S.fb!==S.lb&&S.fb.fm!=null&&S.lb.fm!=null?`${S.lb.fm-S.fb.fm>0?"+":""}${n1(S.lb.fm-S.fb.fm)} punti dal ${clDt(S.fb.d)}`:"dall’ultima BIA","spark","linear-gradient(135deg,#1F9D55,#0E9F8E)"),
   cxK("ESAMI FUORI RANGE",S.LL.length?String(S.out.length):"—",S.LL.length?`su ${S.LL.length} con l’ultimo valore`:"nessun esame inserito","flask",S.out.length?"linear-gradient(135deg,#D64545,#E8590C)":"linear-gradient(135deg,#2F6FDB,#6C63D9)"),
@@ -65,13 +65,14 @@ function cxCl(){const{c}=CX,S=clStats(),C=S.C,glp=C.meds.some(m=>GLP.test(m.n||"
 ${glp?`<div class="clal">${ik("pill",18)}<span><b>Terapia farmacologica per il peso in corso.</b> Coordina il piano alimentare con il medico che l’ha prescritta.</span></div>`:""}
 ${S.out.length?`<div class="clal w">${ik("alert",18)}<span><b>Fuori dall’intervallo del referto:</b> ${S.out.map(x=>`${esc(LABm[x.k]?LABm[x.k][1]:x.k)} ${n1(x.l.v)} ${esc(LABm[x.k]?LABm[x.k][2]:"")} (${x.out=="high"?"alto":"basso"})`).join(" · ")}</span></div>`:""}
 <div class="cxg2">${clTeam(C,refOpen)}${clNext(C,refOpen)}</div>
+${clFilesBox()}
 ${clBia(C,S)}
 ${clLabs(C,S)}
 <div class="cxg2">${clAnam(C)}${clMeds(C)}</div>
 ${clTimeline(C)}<p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('clin')">Elimina la cartella</button></p></div>`}
 
 function clTeam(C,R){return `<section class="card"><div class="ch"><h3>${ik("users",18)} Équipe di cura</h3><button class="lk" onclick="clEdTeam()">+ Aggiungi</button></div>
-${C.team.length?`<div class="clteam">${C.team.map((t,i)=>`<div class="cltm"><span class="clav">${esc((t.n||CLRn(t.r)).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</span><span class="f1"><b>${esc(t.n||"—")}</b><small>${esc(CLRn(t.r))}${t.c?" · "+esc(t.c):""}</small>${t.note?`<em>${esc(t.note)}</em>`:""}</span><span class="clta"><button class="lk" onclick="clEdRef(${i})">Consulto</button><button class="lk mu" onclick="clEdTeam(${i})">Modifica</button></span></div>`).join("")}</div>`:`<p class="sm mu">Aggiungi le figure che seguono questo paziente con te: medico dietologo, endocrinologo, psicologo, medico di base, personal trainer. Ognuna con il suo contatto.</p>`}
+${C.team.length?`<div class="clteam">${C.team.map((t,i)=>`<div class="cltm"><span class="clav">${esc((t.n||CLRn(t.r)).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</span><span class="f1"><b>${esc(t.n||"—")}</b><small>${esc(CLRn(t.r))}${t.c?" · "+esc(t.c):""}</small>${t.note?`<em>${esc(t.note)}</em>`:""}</span><span class="clta"><button class="lk" onclick="clEdShare(${i})">Accesso</button><button class="lk" onclick="clEdRef(${i})">Consulto</button><button class="lk mu" onclick="clEdTeam(${i})">Modifica</button></span></div>`).join("")}</div>`:`<p class="sm mu">Aggiungi le figure che seguono questo paziente con te: medico dietologo, endocrinologo, psicologo, medico di base, personal trainer. Ognuna con il suo contatto.</p>`}
 ${R.length?`<p class="sm b" style="margin:12px 0 6px">Consulti aperti</p>${R.map(r=>{const i=C.ref.indexOf(r);return`<div class="clref"><span class="f1"><b>${esc(CLRn(r.to))}</b> · ${esc(r.why)}<small>${clDt(r.d)} · ${r.st=="a"?"in attesa di risposta":"da inviare"}</small></span><button class="lk" onclick="clRefSt(${i},'${r.st=="a"?"f":"a"}')">${r.st=="a"?"Chiudi":"Inviato"}</button></div>`}).join("")}`:""}</section>`}
 
 function clNext(C,R){const up=C.vis.filter(v=>v.d>=iso(today())),last=C.vis.filter(v=>v.d<iso(today())).slice(-1)[0];
@@ -210,3 +211,40 @@ function atEdInj(i){const A=(CX.c.info&&CX.c.info.ath)||{},L=(A.inj||[]).slice()
  async b=>{const d=clGv(b,"atdd");if(!clOkD(d))return"Data non valida";const sp=clNum(clGv(b,"atsp")),rt=clGv(b,"atrt");const o={z:clGv(b,"atz"),side:clGv(b,"ats"),tp:clGv(b,"att"),d,stop:sp,st:clGv(b,"atst"),ret:clOkD(rt)?rt:null,note:clGv(b,"atno")};if(i!=null)L[i]=o;else L.push(o);await atSave({inj:L})})}
 async function atInjDel(i){if(!confirm("Togliere questo infortunio?"))return;const L=(((CX.c.info&&CX.c.info.ath)||{}).inj||[]).slice();L.splice(i,1);await atSave({inj:L})}
 function atEdNote(){const A=atOf();clBox("Note del preparatore",clTa("atnt","Note",A.note,""),async b=>{await atSave({note:clGv(b,"atnt")})})}
+
+
+/* ---------- referti allegati e accesso in sola lettura per l'équipe ---------- */
+const SHSEC=[["an","Anamnesi e condizioni"],["meds","Farmaci e integratori"],["bia","Misure corporee"],["labs","Esami"],["vis","Visite e prossimo controllo"],["goal","Obiettivi"],["files","Referti allegati"]];
+const MED=["dietologo","endocrinologo","diabetologo","mmg","cardiologo","gastro","chirurgo","biologo","dietista"];
+const shDef=r=>MED.includes(r)?SHSEC.map(x=>x[0]):r=="psicologo"?["an","vis","goal"]:["goal"];
+const fSize=n=>n>1048576?n1(n/1048576)+" MB":Math.max(1,Math.round(n/1024))+" kB";
+async function clFilesLoad(){if(!CX||CX.tab!="cl"||!$("clfiles"))return;const id=CX.c.id;const r=await api("pro/files?c="+id);if(!CX||CX.c.id!=id)return;CX.fl=r.ok?r.d:{on:false,files:[],shares:[]};const b=$("clfiles");if(b)b.outerHTML=clFilesBox()}
+function clFilesBox(){const F=CX.fl;if(!F)return`<section class="card" id="clfiles"><div class="ch"><h3>${ik("clip",18)} Referti e accessi</h3></div><p class="sm mu">Carico…</p></section>`;
+ const now=Date.now(),stS=s=>s.revoked?["revocato","mu"]:s.exp<now?["scaduto","mu"]:s.st=="ok"?["attivo","ok"]:s.st=="no"?["rifiutato dal cliente","r"]:["in attesa del cliente","w"],act=F.shares.filter(s=>!s.revoked&&s.exp>now&&s.st!="no");
+ return`<section class="card" id="clfiles"><div class="ch"><h3>${ik("clip",18)} Referti allegati</h3>${F.on?`<label class="lk" style="cursor:pointer">+ Carica referto<input type="file" accept="application/pdf,image/jpeg,image/png" style="display:none" onchange="clUp(this)"></label>`:""}</div>
+${!F.on?`<p class="sm mu">Gli allegati non sono ancora attivi su questo server.</p>`:F.files.length?F.files.map(f=>`<div class="cxrw"><span class="f1"><button class="lk" style="font-size:13.5px" onclick="clOpen('${esc(f.id)}')">${f.mime=="application/pdf"?"📄":"🖼️"} ${esc(f.name)}</button><small class="xs mu" style="display:block">${clDt(f.d)} · ${fSize(f.size)}</small></span><button class="lk mu" onclick="clFDel('${esc(f.id)}')">Togli</button></div>`).join(""):`<p class="sm mu">PDF o foto dei referti (massimo 10 MB). Dalle foto togliamo i dati nascosti, come la posizione GPS.</p>`}
+<p class="sm b" style="margin:14px 0 6px">Accessi in sola lettura per l’équipe</p>
+${F.shares.length?F.shares.slice(0,10).map(s=>{const[t,c]=stS(s);return`<div class="clref"><span class="f1"><b>${esc(s.name)}</b> · ${esc(CLRn(s.role))}<small>${s.secs.map(k=>(SHSEC.find(x=>x[0]==k)||[0,k])[1]).join(", ")} · fino al ${clDt(iso(new Date(s.exp)))} · <span class="shs ${c}">${t}</span>${s.views?" · aperto "+s.views+(s.views==1?" volta":" volte"):""}</small></span>${!s.revoked&&s.exp>now&&s.st!="no"?`<button class="lk" style="color:#D64545" onclick="clShDel('${esc(s.id)}')">Chiudi</button>`:""}</div>`}).join(""):`<p class="sm mu">Dal pulsante “Accesso” accanto a ogni figura dell’équipe crei un link in sola lettura, solo per le sezioni che scegli e con una scadenza. Il link funziona dopo che il cliente lo approva.</p>`}
+${act.length?`<p class="xs mu" style="margin:6px 0 0">${act.length} access${act.length==1?"o aperto":"i aperti"} o in attesa. Ogni apertura viene registrata.</p>`:""}</section>`}
+// le foto passano da un canvas: si riducono e perdono i metadati prima di partire
+async function clImg(file){try{const bm=await createImageBitmap(file),k=Math.min(1,2200/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.86))}catch(e){return file}}
+async function clUp(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!clCan("clin")){toast("Serve il consenso del cliente");return}
+ if(!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)){toast("Si possono caricare solo PDF, JPG o PNG");return}
+ let blob=f.type.startsWith("image/")?await clImg(f):f;if(blob.size>10*1048576){toast("File troppo grande: massimo 10 MB");return}
+ const d=prompt("Data del referto (AAAA-MM-GG)",iso(today()));if(d===null)return;const nm=(f.name||"referto").replace(/\.[a-z0-9]+$/i,"");
+ if(DEMO){CX.fl.files.unshift({id:"dm"+Date.now(),name:nm,mime:blob.type,size:blob.size,d:clOkD(d)?d:iso(today())});const c=dmInit().clients.find(x=>x.id==CX.c.id);if(c)c.files=CX.fl.files;$("clfiles").outerHTML=clFilesBox();toast("Demo: file aggiunto (non viene salvato)");return}
+ toast("Carico…");const r=await fetch(`/api/pro/file/up?c=${CX.c.id}&n=${encodeURIComponent(nm)}&d=${encodeURIComponent(clOkD(d)?d:"")}`,{method:"PUT",credentials:"same-origin",headers:{"content-type":blob.type||"application/octet-stream"},body:blob});
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok){toast(j.e||"Caricamento non riuscito");return}toast("Referto caricato ✓");CX.fl=null;clFilesLoad()}
+function clOpen(id){if(DEMO){toast("Nella demo i file non si aprono");return}window.open(`/api/pro/file?c=${CX.c.id}&f=${encodeURIComponent(id)}`,"_blank","noopener")}
+async function clFDel(id){if(!confirm("Togliere questo referto? Non si può annullare."))return;const r=await api("pro/file/del","POST",{client:CX.c.id,f:id});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.fl.files=CX.fl.files.filter(f=>f.id!=id);$("clfiles").outerHTML=clFilesBox()}
+async function clShDel(id){if(!confirm("Chiudere questo accesso? Il link smette subito di funzionare."))return;const r=await api("pro/share/del","POST",{client:CX.c.id,id});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.fl=null;clFilesLoad()}
+function clEdShare(i){const t=clOf().team[i]||{},def=shDef(t.r);
+ clBox("Accesso in sola lettura per "+esc(t.n||CLRn(t.r)),`<p class="sm" style="margin:0 0 8px">${esc(t.n||"")} · ${esc(CLRn(t.r))}. Vedrà solo le sezioni scelte, senza poter modificare nulla. Il cliente riceve una richiesta e il link funziona solo dopo la sua approvazione.</p>
+<p class="sm b" style="margin:8px 0 6px">Cosa può vedere</p><div class="chips" id="shs">${SHSEC.map(([k,n])=>`<button class="chip ${def.includes(k)?"on":""}" data-k="${k}" onclick="this.classList.toggle('on')">${n}</button>`).join("")}</div>
+<p class="xs mu" style="margin:6px 0 0">Di partenza: tutto per i medici e i colleghi della nutrizione, anamnesi, visite e obiettivi per lo psicologo, solo gli obiettivi per personal trainer e fisioterapista.</p>
+${clSel("shd","Per quanto tempo",[["7","7 giorni"],["30","30 giorni"],["90","90 giorni"]],"30")}`,
+ async b=>{const secs=[...b.querySelectorAll("#shs .chip.on")].map(x=>x.dataset.k);if(!secs.length)return"Scegli almeno una sezione";
+  const r=await api("pro/share","POST",{client:CX.c.id,role:t.r,name:t.n||CLRn(t.r),secs,days:+clGv(b,"shd")});if(!r.ok)return r.d.e||"Non riuscito";
+  const url=location.origin+"/share.html#t="+r.d.token;CX.fl=null;
+  clInline(`<h2 style="margin-top:0">Link creato per ${esc(t.n||CLRn(t.r))}</h2><p class="sm">Copialo adesso: per sicurezza non lo mostriamo più. Funziona quando il cliente approva; puoi chiuderlo in ogni momento.</p><div class="shl"><input id="shu" readonly value="${esc(url)}"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('shu').value).then(()=>toast('Link copiato ✓'))">Copia</button></div><p class="xs mu">Mandalo solo alla persona indicata, meglio per email o messaggio diretto.</p><button class="btn g" onclick="this.closest('.cxed').remove();clFilesLoad()">Fatto</button>`)})}

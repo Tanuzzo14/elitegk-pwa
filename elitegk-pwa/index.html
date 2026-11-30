@@ -399,6 +399,156 @@ main>:nth-child(2){animation-delay:.03s}main>:nth-child(3){animation-delay:.06s}
 .fot{font:800 46px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .alt{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 .welcome{text-align:center;padding:28px 18px}.welcome b{display:block;font-size:44px}
+/* ---- Pannello Pro: dashboard cliente ---- */
+#shc.cx{padding:0!important;background:var(--bg)}
+.cxw{min-height:100%;display:flex;flex-direction:column}
+.cxtop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);box-shadow:0 6px 20px rgba(14,27,44,.04)}
+.cxh{display:flex;align-items:center;gap:12px;padding:14px 24px 8px;max-width:1400px;margin:0 auto;width:100%;box-sizing:border-box}
+.cxnm{font-weight:800;font-size:21px;letter-spacing:-.01em;line-height:1.15}
+.cxsb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cxha{display:flex;gap:8px;flex:none}
+.cxha .btn{width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;min-height:42px}
+.cxt{display:flex;gap:2px;padding:0 20px;overflow-x:auto;max-width:1400px;margin:0 auto;width:100%;box-sizing:border-box;scrollbar-width:none}
+.cxt::-webkit-scrollbar{display:none}
+.cxt button{display:flex;align-items:center;gap:7px;padding:11px 14px 12px;border:0;background:none;color:var(--mu);font:inherit;font-weight:800;font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer;transition:color .15s,border-color .15s}
+.cxt button:hover{color:var(--tx)}
+.cxt button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.cxdot{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
+.cxb{padding:20px 24px 48px;max-width:1400px;width:100%;margin:0 auto;box-sizing:border-box;animation:dkin .35s both}
+.cxb .card{margin:0 0 14px}
+.cxb .card .ch h3{display:flex;align-items:center;gap:7px}
+.cxkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.cxk{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px 16px;box-shadow:var(--sh);min-width:0}
+.cxki{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+.cxk small{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--mu);font-weight:800}
+.cxk b{display:block;font-size:23px;font-weight:800;line-height:1.2}
+.cxk b small{display:inline;font-size:13px;letter-spacing:0;font-weight:700}
+.cxk em{display:block;font-style:normal;font-size:12px;color:var(--mu)}
+.cxg2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.cxg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cxal{display:grid;gap:8px;margin-bottom:14px}
+.cxali{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 14px 11px 18px;position:relative;overflow:hidden;font-size:14px;font-weight:600}
+.cxali>i{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sv)}
+.cxwg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.cxrd{display:flex;gap:14px;align-items:center;min-width:250px}
+.cxwl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cxwc{display:flex;flex-direction:column;gap:1px;background:var(--c2);border-radius:14px;padding:11px 12px;min-width:0}.cxwh{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.cxwi{width:26px;height:26px;border-radius:8px;background:var(--card);display:grid;place-items:center;color:var(--ac);flex:none;border:1px solid var(--bd)}
+.cxwc small{display:block;font-size:10.5px;color:var(--mu);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.cxwc b{display:block;font-size:20px;line-height:1.2;white-space:nowrap}
+.cxwc em{display:block;font-style:normal;font-size:11.5px;color:var(--mu)}
+.cxwc .cxsp{width:100%;height:30px;margin-top:6px}.cxwt .cxsp{height:120px}
+.cxwd{display:flex;gap:5px;align-items:flex-end;height:70px;margin-top:16px}
+.cxwd div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.cxwd i{width:100%;max-width:28px;border-radius:6px 6px 3px 3px;display:block;transition:height .4s}
+.cxwd small{font-size:10px;color:var(--mu);font-weight:700}
+.cxcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cxcal i{height:34px;border-radius:9px;position:relative;display:block}
+.cxcal small{position:absolute;right:6px;bottom:4px;font-size:10px;font-weight:800;color:var(--tx);opacity:.55}
+.cxwks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cxwk{background:var(--c2);border-radius:12px;padding:8px;min-height:92px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cxwk.t{outline:2px solid var(--ac);outline-offset:-2px}
+.cxwk small{font-size:11px;color:var(--mu);font-weight:800}
+.cxwk b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.cxwk span{font-size:11px;margin-top:auto;font-weight:700}
+.cxbw{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:460px;margin:0 auto}
+.cxbd{width:100%;height:auto;display:block;overflow:visible}
+.cxsil{fill:var(--c2);stroke:var(--bd);stroke-width:1.2}
+.cxmu{stroke:var(--card);stroke-width:1.4;cursor:pointer;transition:fill .3s,stroke .15s,filter .2s}
+.cxmu:hover{stroke:var(--tx);stroke-width:1.8;filter:drop-shadow(0 2px 6px rgba(232,89,12,.35))}
+.cxmu.on{stroke:var(--tx);stroke-width:2.4}
+.cxmu.cxlow{stroke:var(--ac);stroke-dasharray:3 2.5}
+.cxabl path{stroke:var(--card);stroke-width:1.3;fill:none;pointer-events:none}
+.cxbl{font-size:9px;letter-spacing:.24em;fill:var(--mu);font-weight:800}
+.cxlg{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;font-size:12px;color:var(--mu);margin:6px 0 12px}
+.cxlg span{display:flex;align-items:center;gap:6px}
+.cxlg i{width:24px;height:10px;border-radius:4px;display:inline-block}
+.cxml{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;border-top:1px solid var(--bd);padding-top:10px}
+.cxml button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 8px;border-radius:10px;text-align:left;font:inherit;font-size:13px;font-weight:600;color:var(--tx);cursor:pointer}
+.cxml button.on,.cxml button:hover{background:var(--c2)}
+.cxml button.on{box-shadow:inset 3px 0 0 var(--ac)}
+.cxml i{width:56px;height:6px;background:var(--trk);border-radius:4px;overflow:hidden;flex:none}
+.cxml i b{display:block;height:100%;background:var(--ac);border-radius:4px}
+.cxml em{font-style:normal;font-size:11px;color:var(--mu);width:56px;text-align:right;flex:none}
+.cxmd{position:sticky;top:120px;min-height:300px}
+.cxmh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cxmh h3{margin:2px 0 0;font-size:23px;letter-spacing:-.01em}
+.cxms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.cxms div{background:var(--c2);border-radius:12px;padding:9px 10px}
+.cxms small{display:block;font-size:11px;color:var(--mu);font-weight:700}
+.cxms b{font-size:19px}
+.cxel{display:grid;gap:8px}
+.cxe{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card)}
+.cxeb{display:flex;align-items:center;gap:10px;margin-top:6px}
+.cxeb span{flex:0 0 90px;height:6px;background:var(--trk);border-radius:4px;overflow:hidden}
+.cxeb span i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.cxeb small{font-size:12px;color:var(--mu)}
+.cxld{display:flex;align-items:center;gap:12px;margin-top:8px}
+.cxld small{display:block;font-size:11px;color:var(--mu)}
+.cxld b{font-size:15px}
+.cxld em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--mu)}
+.cxbal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cxbal div{background:var(--c2);border-radius:12px;padding:10px}
+.cxbal small{display:block;font-size:11px;color:var(--mu);font-weight:700}
+.cxbal b{display:block;font-size:20px}
+.cxbal em{display:block;font-style:normal;font-size:11.5px;color:var(--mu)}
+.cxse{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
+.cxse:first-of-type{border-top:0}
+.cxse b{font-size:14px}
+.cxse small{display:block;font-size:12px;color:var(--mu)}
+.cxsb2{flex:0 0 84px;height:7px;background:var(--trk);border-radius:4px;overflow:hidden}
+.cxsb2 i{display:block;height:100%;border-radius:4px}
+.cxse em{font-style:normal;width:38px;text-align:right;font-weight:700}
+.cxts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cxts>div{background:var(--c2);border-radius:12px;padding:10px 12px}
+.cxts small{display:block;font-size:11px;color:var(--mu);font-weight:700}
+.cxts b{display:block;font-size:19px}
+.cxts em{display:block;font-style:normal;font-size:11.5px;font-weight:700}
+.cxkb{display:flex;gap:6px;height:170px;align-items:stretch}
+.cxkb>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cxkb span{flex:1;width:100%;max-width:32px;position:relative;background:var(--c2);border-radius:8px;overflow:visible}
+.cxkb i.k{position:absolute;left:0;right:0;bottom:0;border-radius:8px 8px 4px 4px;opacity:.85;transition:height .4s}
+.cxkb i.t{position:absolute;left:-3px;right:-3px;height:2px;background:var(--tx);opacity:.6;border-radius:2px}
+.cxkb small{font-size:10px;color:var(--mu);font-weight:700}
+.cxwt svg{width:100%;height:120px}
+.cxrw{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px}
+.cxchs{display:flex;flex-wrap:wrap;gap:6px}
+.cxch{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--c2);border:1px solid var(--bd);color:var(--tx)}
+.cxch.all{background:rgba(214,69,69,.12);color:#B83232;border-color:rgba(214,69,69,.32)}
+.cxch.int{background:rgba(227,160,8,.15);color:#8A6000;border-color:rgba(227,160,8,.38)}
+.cxch.pat{background:rgba(47,111,219,.12);color:#2552A8;border-color:rgba(47,111,219,.3)}
+.cxch.pref{background:rgba(31,157,85,.12);color:#16774A;border-color:rgba(31,157,85,.3)}
+[data-theme="dark"] .cxch.all{color:#FF9B9B}[data-theme="dark"] .cxch.int{color:#F5C84C}[data-theme="dark"] .cxch.pat{color:#8DB4FF}[data-theme="dark"] .cxch.pref{color:#6FDCA0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cxch.all{color:#FF9B9B}:root:not([data-theme="light"]) .cxch.int{color:#F5C84C}:root:not([data-theme="light"]) .cxch.pat{color:#8DB4FF}:root:not([data-theme="light"]) .cxch.pref{color:#6FDCA0}}
+.cxfp{border-left:4px solid var(--ac)}
+.cxrq{display:flex;gap:8px;align-items:baseline;background:var(--c2);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:13.5px}
+.cxrq small{color:var(--mu);font-size:11px;flex:none}
+.cxsc{border:1px solid var(--bd);border-radius:14px;padding:9px 12px;margin-top:8px;background:var(--card)}
+.cxsc summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13.5px}
+.cxsc summary::-webkit-details-marker{display:none}
+.cxsc summary::after{content:"›";color:var(--mu);font-weight:800;transition:transform .2s}
+.cxsc[open] summary::after{transform:rotate(90deg)}
+.cxsc.w{border-color:rgba(227,160,8,.55);background:rgba(227,160,8,.05)}
+.cxsc ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.cxhl{display:grid;gap:4px;margin-top:8px;font-size:13px;max-height:220px;overflow:auto}
+.cxhl em{font-style:normal;color:var(--ac);margin-left:6px;font-weight:800}
+.cxq{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--c2);color:var(--tx);font:inherit;font-size:15px}
+.cxed{animation:dkin .3s both}.cxed .card{border:2px solid var(--ac)}.cxed .two{gap:10px}
+.cxemp{display:flex;gap:18px;align-items:center}
+.cxth{max-height:440px;overflow:auto;padding-right:4px}
+.tpl .ch span{font-size:12.5px}
+.tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.tpc{display:flex;align-items:center;gap:12px;background:var(--c2);border:1px solid var(--bd);border-radius:16px;padding:10px 12px;text-align:left;font:inherit;color:var(--tx);cursor:pointer;transition:transform .15s,box-shadow .15s;min-width:0}
+.tpc:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.tpc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpc small{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--mu)}
+.tpc em{display:block;font-style:normal;font-size:12px;font-weight:800}
+.tpc .f1{min-width:0}
+.dkrd{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dkrd i{width:10px;height:10px;border-radius:50%;flex:none}
+.dkrd small{color:var(--mu);font-size:12px}
+@media (max-width:1000px){.cxg2,.cxg3{grid-template-columns:1fr}.cxmd{position:static}}
+@media (max-width:700px){.cxh{padding:12px 12px 6px;gap:10px}.cxt{padding:0 6px}.cxt button{padding:10px 10px 11px;font-size:13.5px}.cxb{padding:14px 12px 40px}.cxnm{font-size:17px}.cxwg{grid-template-columns:1fr}.cxrd{min-width:0}.cxwks{grid-template-columns:repeat(4,minmax(0,1fr))}.cxms{grid-template-columns:1fr 1fr}.cxml{grid-template-columns:1fr}.cxbal{grid-template-columns:1fr 1fr}.cxk b{font-size:20px}.cxkp{grid-template-columns:1fr 1fr}.cxemp{flex-direction:column;text-align:center}.tpg{grid-template-columns:1fr}}
 </style></head><body>
 <main id="v"></main>
 <nav id="nav" aria-label="Sezioni"></nav>
@@ -566,7 +716,9 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
   // giorni di sport: quelli impostati dalla persona (se pratica uno sport), altrimenti quelli del piano
   const TD=pr0.sport?T:M1.filter(d=>isT(base[d])),MD=pr0.sport?MS:M1.filter(d=>isM(base[d])),EV=new Set([...TD,...MD]),pre=d=>MD.includes((d+1)%7);
   const firstOf=f=>M1.map(d=>base[d]).find(f),teamFor=d=>isT(base[d])?base[d]:firstOf(isT)||"team",matchFor=d=>isM(base[d])?base[d]:firstOf(isM)||"match";
-  const ind=M1.filter(d=>base[d]!="rest"&&!isEv(base[d])).map(d=>({d,id:base[d]}));
+  // sedute legate alla partita (md: -1 = giorno prima, 1 = giorno dopo): seguono la partita, non il giorno fisso
+  const isRel=id=>!!(S[id]&&[-1,1].includes(+S[id].md)),REL=[...new Set(M1.map(d=>base[d]).filter(isRel))];
+  const ind=M1.filter(d=>base[d]!="rest"&&!isEv(base[d])&&!isRel(base[d])).map(d=>({d,id:base[d]}));
   const fits=ind.every(x=>!EV.has(x.d)&&AV.includes(x.d)&&!(isGym(x.id)&&pre(x.d)));
   for(let d=0;d<7;d++)DAY[d]="rest";
   if(fits)ind.forEach(x=>DAY[x.d]=x.id);
@@ -579,8 +731,11 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
    const ri=li.findIndex(id=>kd(id)=="reset"),rd=MD.map(m=>(m+1)%7).find(d=>left.includes(d));if(ri>=0&&rd!=null){DAY[rd]=li[ri];left=left.filter(d=>d!=rd);li.splice(ri,1)}
    const rest=[...li,...gx],ld=spread(Math.min(rest.length,left.length),left,[...EV,...gd],()=>false).sort((x,y)=>wk(x)-wk(y));ld.forEach((d,i)=>DAY[d]=rest[i]);
    DAY._skip=rest.length-ld.length}
-  TD.forEach(d=>DAY[d]=teamFor(d));MD.forEach(d=>DAY[d]=matchFor(d))}
- const OV=(prof&&prof.ov)||{};for(const d in OV){const v=OV[d];if(v&&(v=="rest"||(p.sessions&&p.sessions[v])))DAY[+d]=v}}
+  TD.forEach(d=>DAY[d]=teamFor(d));MD.forEach(d=>DAY[d]=matchFor(d));
+  if(REL.length)REL.forEach(id=>{const off=+S[id].md,days=MD.length?MD.map(m=>(m+off+7)%7):M1.filter(d=>base[d]==id);days.forEach(d=>{if(!EV.has(d)&&DAY[d]=="rest")DAY[d]=id})})}
+ // le correzioni a mano non sostituiscono mai partite e allenamenti di squadra
+ const evk=id=>{const x=(p.sessions&&p.sessions[id])||VIRT[id];return!!(x&&(x.k=="team"||x.k=="match"))};
+ const OV=(prof&&prof.ov)||{};for(const d in OV){const v=OV[d];if(evk(DAY[+d]))continue;if(v&&(v=="rest"||(p.sessions&&p.sessions[v])))DAY[+d]=v}}
 function ses(d,ds){const p=PL(),x1=st.evx&&st.evx[ds||iso(d)],sid=x1&&((p.sessions&&p.sessions[x1])||VIRT[x1])?x1:DAY[d.getDay()],base=(p.sessions&&p.sessions[sid])||VIRT[sid]||REST,g=G(ds||iso(d));
  if(base.alts&&g.alt&&p.sessions[g.alt])return{...p.sessions[g.alt],id:g.alt,base:sid,baseS:base};
  const o={...base,id:sid,base:sid,baseS:base};if(sid=="team"||sid=="match"){const SP=spOf(pfN(prof).sp);if(sid=="team"&&(!base.n||base.n=="Squadra"))o.n=SP.e+" "+SP.n;if(sid=="match"&&(!base.n||base.n=="Partita"))o.n=SP.t=="s"?"Partita":"Gara"}return o}
@@ -1148,10 +1303,12 @@ function sleepS(){const ds=iso(today()),g=G(ds),p=PL(),last=Object.keys(st.log).
  sq=s.q||0;sdm=g.dm||0;
  sheet(`<h2>${p.sem?"🚦 Check-in del mattino":"😴 Com’è andato il sonno?"}</h2><p class="sm mu">La notte appena passata${p.sem?" e come ti senti: decide il semaforo dell’allenamento di oggi":""}.</p><div class="two"><label class="fl"><span>A letto alle</span><input type="time" id="sb" value="${s.b}" oninput="slp()"></label><label class="fl"><span>Sveglia alle</span><input type="time" id="sw" value="${s.w}" oninput="slp()"></label></div><div class="sm b" id="sh2" style="margin:-2px 0 10px"></div><span class="sm mu b">Qualità del sonno</span><div class="chips" style="margin-top:6px">${["😫","😕","😐","🙂","😄"].map((x,i)=>`<button class="chip ${s.q==i+1?"on":""}" style="font-size:22px;flex:1" onclick="sq=${i+1};[...this.parentNode.children].forEach((b,k)=>b.classList.toggle('on',k==${i}))" aria-label="Qualità ${i+1}">${x}</button>`).join("")}</div>`+
  (p.sem?`<p class="sm mu b" style="margin:16px 0 6px">Indolenzimento muscolare (DOMS) da 0 a 10</p><div class="chips">${Array.from({length:11},(_,i)=>`<button class="chip ${sdm==i?"on":""}" style="min-width:40px;flex:1" onclick="sdm=${i};[...this.parentNode.children].forEach((b,k)=>b.classList.toggle('on',k==${i}))">${i}</button>`).join("")}</div><label class="row sm" style="margin:14px 0 4px"><input type="checkbox" id="sbad" ${g.bad?"checked":""} style="width:22px;height:22px"> Mi sento male o ho un dolore articolare (→ rosso)</label>`:"")+
- `<button class="btn" onclick="slSave()">Salva</button>${g.sl?`<button class="btn g" onclick="const g=L('${ds}');delete g.sl;delete g.dm;delete g.bad;sv();closeS();rd()">Elimina</button>`:""}`);slp()}
+ `<details class="ped" style="margin-top:14px" ${g.hr||g.bo||g.rr?"open":""}><summary>Misure del mattino (facoltative)</summary><p class="xs mu" style="margin:4px 0 8px">Appena sveglio, ancora sdraiato. Le vede il tuo professionista per capire quanto sei recuperato.</p><div class="tmg"><label><span>Battiti a riposo (bpm)</span><input id="shr" inputmode="numeric" maxlength="3" value="${g.hr||""}" placeholder="es. 58"></label><label><span>Respiri al minuto</span><input id="srr" inputmode="numeric" maxlength="2" value="${g.rr||""}" placeholder="es. 12"></label><label><span>BOLT (secondi)</span><input id="sbo" inputmode="numeric" maxlength="3" value="${g.bo||""}" placeholder="es. 25"></label></div><p class="xs mu" style="margin:8px 0 0">BOLT: dopo un’espirazione normale chiudi il naso con le dita e conta i secondi fino al primo, leggero bisogno di respirare. Non trattenere oltre.</p></details>`+
+ `<button class="btn" onclick="slSave()">Salva</button>${g.sl?`<button class="btn g" onclick="const g=L('${ds}');delete g.sl;delete g.dm;delete g.bad;delete g.hr;delete g.rr;delete g.bo;sv();closeS();rd()">Elimina</button>`:""}`);slp()}
 const slH=()=>{const[a,b]=$("sb").value.split(":").map(Number),[c,d]=$("sw").value.split(":").map(Number);let m=(c*60+d)-(a*60+b);if(m<=0)m+=1440;return Math.round(m/6)/10};
 function slp(){try{const h=slH();$("sh2").textContent=`= ${n1(h)} ore di sonno ${h>=7.5?"· ottimo":h>=6.5?"· quasi":"· sotto l’obiettivo"}`}catch(e){}}
-function slSave(){const ds=iso(today()),g=L(ds);g.sl={b:$("sb").value,w:$("sw").value,h:slH(),q:sq};if(PL().sem){g.dm=sdm;if($("sbad").checked)g.bad=1;else delete g.bad}sv();closeS();const s=semOf(ds);toast(s?`Semaforo ${SEM[s][1].toLowerCase()} ${SEM[s][0]}`:"Sonno registrato ✓");rd()}
+function slSave(){const ds=iso(today()),g=L(ds);g.sl={b:$("sb").value,w:$("sw").value,h:slH(),q:sq};if(PL().sem){g.dm=sdm;if($("sbad").checked)g.bad=1;else delete g.bad}
+ [["shr","hr",30,130],["srr","rr",4,40],["sbo","bo",1,120]].forEach(([el,k,a,b])=>{const x=$(el),v=x?parseInt(x.value,10):NaN;if(v>=a&&v<=b)g[k]=v;else delete g[k]});sv();closeS();const s=semOf(ds);toast(s?`Semaforo ${SEM[s][1].toLowerCase()} ${SEM[s][0]}`:"Sonno registrato ✓");rd()}
 function jourS(){const ds=iso(today()),g=G(ds),j=g.j||["","",""],li=Math.max(0,dd(pd(st.start),today()))%LS.length;
  sheet(`<h2>🏛️ Esame serale</h2><p class="sm mu">«Ogni sera esamino tutta la mia giornata.» Seneca. Rispondi con onestà e gentilezza, anche con una parola.</p><div class="pr" style="margin:10px 0"><b>Pratica di oggi · ${LS[li].t}</b>${LS[li].p}</div>`+["Cosa ho fatto bene oggi?","Dove ho sbagliato?","Cosa farò meglio domani?"].map((l,i)=>`<label class="fl"><span>${l}</span><textarea id="j${i}" maxlength="160" rows="2">${esc(j[i]||"")}</textarea></label>`).join("")+`<button class="btn" onclick="jSave()">Chiudi la giornata</button>`)}
 function jSave(){const g=L(iso(today()));g.j=[0,1,2].map(i=>$("j"+i).value.trim().slice(0,160));if(!g.j.some(Boolean))delete g.j;g.jd=1;sv();closeS();toast("Giornata chiusa da stoico 🏛️");rd()}
@@ -1284,7 +1441,7 @@ ${e.ld?`<div class="ld" style="margin:18px 0 0"><input type="number" inputmode="
 let PROS=[],PUSH=false,PD=null,pmode=null;
 const SCN={w:"Allenamento",m:"Alimentazione",wm:"Allenamento e alimentazione"};
 const SCS={w:"allenamenti, abitudini, sonno e peso",m:"pasti, calorie, abitudini, sonno e peso",wm:"allenamenti, pasti, abitudini, sonno e peso"};
-const KN={dolore:["🔴","Dolore"],difficolta:["🟠","Difficoltà"],domanda:["💬","Domanda"],msg:["💬","Messaggio"]};
+const KN={dolore:["🔴","Dolore"],difficolta:["🟠","Difficoltà"],domanda:["💬","Domanda"],cibo:["🍽️","Alimentazione"],msg:["💬","Messaggio"]};
 const ago=t=>{if(!t)return"mai";const m=Math.round((Date.now()-t)/60000);return m<60?(m<2?"adesso":m+" min fa"):m<1440?Math.round(m/60)+" h fa":Math.round(m/1440)+" g fa"};
 const qp=k=>new URLSearchParams(location.search).get(k);
 function clrQ(){try{history.replaceState(null,"",location.pathname)}catch(e){}}
@@ -1294,12 +1451,14 @@ function withSt(s,pr,fn){const S0=st,P0=prof;try{st=mig(clone(s||{}),null);prof=
 function cStats(c){return withSt(c.state,c.profile,()=>{if(!hasPlan())return{np:1};const t=today(),w7=[...Array(7)].map((_,i)=>iso(addD(t,-6+i))),a=agr(w7),S=streaks(),days=w7.map(d=>({d,sc:inR(d)?dstat(d).sc:null})),d14=[...Array(14)].map((_,i)=>{const d=iso(addD(t,-13+i));return{d,sc:inR(d)?dstat(d).sc:null}});
  const act=Object.keys(st.log||{}).filter(d=>{const g=st.log[d];return g&&Object.keys(g).some(k=>k!="z")}).sort().pop()||null;
  const wt=Object.keys(st.wt||{}).sort(),w1=wt.length?st.wt[wt[wt.length-1]]:null,w0=wt.length>1?st.wt[wt.find(d=>d>=iso(addD(t,-28)))||wt[0]]:null;
- return{a,S,days,d14,act,w1,w0,plan:PL().name}})}
+ let wb={};try{const W=cxWell(3),l=W.last;if(l)wb={rd:l.rd,h:l.h,dm:l.dm,hr:l.hr,old:l.d==iso(t)?"":dd(pd(l.d),t)==1?"ieri":dd(pd(l.d),t)+" g fa"}}catch(e){}
+ return{a,S,days,d14,act,w1,w0,wb,plan:PL().name}})}
 function needs(c,x){const r=[];if(c.status=="off")return r;
- if(c.un)r.push({p:c.uk=="dolore"?0:c.uk=="difficolta"?1:2,t:(KN[c.uk]||KN.domanda)[0]+" "+(c.uk=="dolore"?"Ha segnalato un dolore":c.uk=="difficolta"?"Ha segnalato una difficoltà":"Ti ha scritto"),b:"Rispondi"});
+ if(c.un)r.push({p:c.uk=="dolore"?0:c.uk=="difficolta"?1:2,t:(KN[c.uk]||KN.domanda)[0]+" "+(c.uk=="dolore"?"Ha segnalato un dolore":c.uk=="difficolta"?"Ha segnalato una difficoltà":c.uk=="cibo"?"Richiesta sull’alimentazione":"Ti ha scritto"),b:"Rispondi"});
  if(x&&!x.np){const ia=x.act?dd(pd(x.act),today()):99;if(ia>=3)r.push({p:3,t:ia>=99?"Nessuna attività dal collegamento":"Nessuna attività da "+ia+" giorni",b:"Scrivi"});
   else if(x.a&&x.a.sc!=null&&x.a.sc<45)r.push({p:4,t:"Aderenza bassa: media "+Math.round(x.a.sc)+" punti negli ultimi giorni",b:"Apri"})}
  if(x&&x.np)r.push({p:3,t:"Non ha ancora un piano attivo",b:"Apri"});
+ if(x&&!x.np&&x.wb&&x.wb.rd!=null&&x.wb.rd<50&&!x.wb.old)r.push({p:2,t:"Recupero basso stamattina: prontezza "+x.wb.rd+(x.wb.h!=null?" · sonno "+n1(x.wb.h)+" h":""),b:"Apri"});
  {const x=subSt(c.sub);if(x&&x.exp)r.push({p:2,t:"Abbonamento scaduto il "+dIT(c.sub.end),b:"Rinnova"});else if(x&&x.soon)r.push({p:3,t:"Abbonamento in scadenza: "+(x.l==0?"oggi":x.l==1?"domani":"tra "+x.l+" giorni"),b:"Rinnova"})}
  if(Date.now()-c.since<3*864e5&&!c.un)r.push({p:5,t:"Nuovo cliente: dagli il benvenuto",b:"Scrivi"});
  return r.sort((a,b)=>a.p-b.p)}
@@ -1312,7 +1471,7 @@ function vPro(){if(!PD)return `<header class="hd"><div><div class="ey">Pannello 
  let h=`<header class="hd"><div><div class="ey">Pannello Pro · ${esc(PD.pro.roles.split(",").map(r=>r=="pt"?"Personal trainer":"Nutrizionista").join(" e "))}</div><h1>${sal}, ${esc(PD.pro.name.split(" ")[0])}</h1></div></header>${zCoach(nd,C)}
 <div class="stats" style="grid-template-columns:1fr 1fr 1fr"><div class="st"><small>CLIENTI ATTIVI</small><b>${on.length}</b></div><div class="st"><small>DA SEGUIRE OGGI</small><b style="color:${nd.length?"var(--ac)":"inherit"}">${nd.length}</b></div><div class="st"><small>MESSAGGI</small><b>${un}</b></div></div>
 <section class="card"><div class="ch"><h3>Chi ha bisogno di te oggi</h3><span>per urgenza</span></div>`+(nd.length?nd.map(c=>`<button class="pc" onclick="pcS(${c.id})">${avt(c.username)}<span class="f1"><b>${esc(c.username)}</b><small>${esc(c.nd[0].t)}${c.nd.length>1?" · +"+(c.nd.length-1):""}</small></span><span class="go">${c.nd[0].b} ›</span></button>`).join(""):`<div class="sm mu" style="padding:6px 0">Nessuno: i tuoi clienti procedono da soli. ${on.length?"":"Invita il primo cliente qui sotto."}</div>`)+`</section>
-<section class="card"><div class="ch"><h3>I tuoi clienti</h3><span>${C.length}</span></div>`+(C.length?C.map(c=>{const x=c.x||{},sc=x.a&&x.a.sc!=null?Math.round(x.a.sc):null;return `<button class="pc ${c.status=="off"?"off":""}" onclick="pcS(${c.id})">${avt(c.username)}<span class="f1"><b>${esc(c.username)}${c.username==me.username?" (tu)":""}${c.un?` <span class="bdg">${c.un}</span>`:""}</b><small>${esc(SCN[c.scope])}${(()=>{const q=subSt(c.sub);return q?(q.exp?" · scaduto":q.soon?" · scade tra "+q.l+" g":""):""})()}${c.status=="off"?" · in pausa":x.np?" · senza piano":" · attività "+(x.act?(x.act==iso(today())?"oggi":dd(pd(x.act),today())+" g fa"):"—")}</small>${sc!=null&&c.status=="on"?`<span class="ad"><i style="width:${sc}%;background:${scC(sc)}"></i></span>`:""}</span><span class="scn">${sc!=null&&c.status=="on"?sc:""}</span></button>`}).join(""):`<div class="sm mu" style="padding:6px 0">Ancora nessun cliente.</div>`)+`<div class="xs mu" style="margin-top:8px">Il numero a destra è la media dei punti degli ultimi giorni (0-100).</div></section>
+${teamPulse(C)}<section class="card"><div class="ch"><h3>I tuoi clienti</h3><span>${C.length}</span></div>`+(C.length?C.map(c=>{const x=c.x||{},sc=x.a&&x.a.sc!=null?Math.round(x.a.sc):null;return `<button class="pc ${c.status=="off"?"off":""}" onclick="pcS(${c.id})">${avt(c.username)}<span class="f1"><b>${esc(c.username)}${c.username==me.username?" (tu)":""}${c.un?` <span class="bdg">${c.un}</span>`:""}</b><small>${esc(SCN[c.scope])}${(()=>{const q=subSt(c.sub);return q?(q.exp?" · scaduto":q.soon?" · scade tra "+q.l+" g":""):""})()}${c.status=="off"?" · in pausa":x.np?" · senza piano":" · attività "+(x.act?(x.act==iso(today())?"oggi":dd(pd(x.act),today())+" g fa"):"—")}</small>${sc!=null&&c.status=="on"?`<span class="ad"><i style="width:${sc}%;background:${scC(sc)}"></i></span>`:""}</span><span class="scn">${sc!=null&&c.status=="on"?sc:""}</span></button>`}).join(""):`<div class="sm mu" style="padding:6px 0">Ancora nessun cliente.</div>`)+`<div class="xs mu" style="margin-top:8px">Il numero a destra è la media dei punti degli ultimi giorni (0-100).</div></section>
 <button class="btn" onclick="nwOpen()">${ik("plus",18)} Nuovo cliente</button><button class="btn g" onclick="invS()">${ik("link",18)} Invito rapido (senza piano)</button>${DEMO||C.some(c=>c.username==me.username)?"":`<button class="btn g" onclick="proSelf()">${ik("user",18)} Segui anche te stesso</button>`}${me.admin?`<button class="btn g" onclick="proAddS()">${ik("uplus",18)} Collega un utente già registrato</button><button class="btn g" onclick="proGrS()">${ik("badge",18)} Abilita un professionista</button>`:""}`;
  if(PD.invites.length)h+=`<section class="card"><div class="ch"><h3>Inviti in attesa</h3><span>${PD.invites.length}</span></div>`+PD.invites.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span class="f1"><b>${esc(i.label||"Senza nome")}</b>${i.data&&i.data.plan?` <span class="dkst ok">piano pronto</span>`:""}<br><small class="mu">${esc(SCN[i.scope])}${i.data&&i.data.sub&&i.data.sub.price?" · "+eur(i.data.sub.price)+(i.data.sub.per=="m"?"/mese":""):""} · creato ${ago(i.created)}</small></span>${i.data&&i.data.plan?`<button class="lk" style="margin-right:12px" onclick="peOpenInv('${i.code}')">Piano</button>`:""}<button class="lk" onclick="invShow('${i.code}')">Link</button><button class="lk" style="margin-left:12px;color:var(--mu)" onclick="invDel('${i.code}')">Elimina</button></div>`).join("")+`</section>`;
  h+=`<p class="xs mu" style="text-align:center;margin:18px 0 0">Vedi solo l’ambito che il cliente ha accettato, mai il suo diario personale.</p>`;
@@ -1337,7 +1496,7 @@ function invShow(c,note){const u=invUrl(c),i=(PD&&PD.invites.find(x=>x.code==c))
 <a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Invia su WhatsApp</a><button class="btn g" onclick="cp('${u}')">Copia il link</button><button class="btn g" onclick="closeS()">Fatto</button>`)}
 async function cp(t){try{await navigator.clipboard.writeText(t);toast("Copiato ✓")}catch(e){prompt("Copia:",t)}}
 async function invDel(c){await api("pro/invite/del","POST",{code:c});await proLoad();draw(1)}
-async function pcS(id){const c=PD.clients.find(x=>x.id==id);if(!c)return;const x=c.x||{},r=await api("pro/notes?c="+id),N=r.ok?r.d.notes:[];c.un=0;c.nd=needs(c,x);
+async function pcSClassic(id){const c=PD.clients.find(x=>x.id==id);if(!c)return;const x=c.x||{},r=await api("pro/notes?c="+id),N=r.ok?r.d.notes:[];c.un=0;c.nd=needs(c,x);
  const a=x.a||{},w=c.scope!="m",m=c.scope!="w";
  const met=[];if(!x.np){met.push(["SERIE","🔥 "+(x.S?x.S.cur:0)]);if(w)met.push(["ALLENAMENTI",a.woP?a.woD+"/"+a.woP:"—"]);if(m)met.push(["KCAL MEDIE",a.kc?fmtK(a.kc):"—"]);met.push(["SONNO",a.sl?n1(a.sl)+" h":"—"]);met.push(["ABITUDINI",a.hb!=null?Math.round(a.hb)+"%":"—"]);if(x.w1)met.push(["PESO",n1(x.w1)+" kg"+(x.w0&&x.w0!=x.w1?` <small>(${x.w1-x.w0>0?"+":""}${n1(x.w1-x.w0)})</small>`:"")])}
  sheet(`<div class="row" style="gap:12px">${avt(c.username)}<div class="f1"><h2 style="margin:0">${esc(c.username)}</h2><div class="sm mu">${esc(SCN[c.scope])} · collegato da ${ago(c.since)}${x.plan?" · "+esc(x.plan):""}</div></div></div>
@@ -1361,8 +1520,8 @@ async function msgS(){const r=await api("notes"),N=r.ok?r.d.notes:[];PROS.forEac
  sheet(`<h2>Messaggi</h2><div class="th">${N.length?N.slice().reverse().map(n=>`<div class="ms ${n.dir=="c2p"?"me":""}">${n.dir=="p2c"?`<b>${esc(n.name)}</b> `:`<b>${(KN[n.kind]||KN.domanda)[0]} a ${esc(n.name)}</b> `}${esc(n.text)}<small>${ago(n.created)}</small></div>`).join(""):`<div class="sm mu">Ancora nessun messaggio.</div>`}</div><button class="btn" onclick="noteS()">Scrivi</button><button class="btn g" onclick="closeS()">Chiudi</button>`);rd()}
 function noteS(){const act=PROS.filter(p=>p.status=="on");if(!act.length)return;
  sheet(`<h2>Segnala o chiedi</h2>${act.length>1?`<p class="sm b" style="margin:6px 0">A chi</p><div class="chips" id="npr">${act.map((p,i)=>`<button class="chip ${i==0?"on":""}" data-p="${p.pro}" onclick="[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x==this))">${esc(p.name)}</button>`).join("")}</div>`:`<input type="hidden" id="np1" value="${act[0].pro}">`}
-<p class="sm b" style="margin:14px 0 6px">Di cosa si tratta</p><div class="chips" id="nk">${["dolore","difficolta","domanda"].map((k,i)=>`<button class="chip ${i==2?"on":""}" data-k="${k}" onclick="[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x==this))">${KN[k][0]} ${KN[k][1]}</button>`).join("")}</div>
-<label class="fl"><span>Messaggio</span><textarea id="ntx" rows="4" maxlength="500" placeholder="es. Fastidio al ginocchio sinistro sullo squat bulgaro"></textarea></label>
+<p class="sm b" style="margin:14px 0 6px">Di cosa si tratta</p><div class="chips" id="nk">${["dolore","difficolta","domanda","cibo"].map((k,i)=>`<button class="chip ${i==2?"on":""}" data-k="${k}" onclick="[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x==this))">${KN[k][0]} ${KN[k][1]}</button>`).join("")}</div>
+<label class="fl"><span>Messaggio</span><textarea id="ntx" rows="4" maxlength="500" placeholder="es. Fastidio al ginocchio sinistro sullo squat bulgaro · oppure: il lattosio mi gonfia, posso sostituire lo yogurt?"></textarea></label>
 <button class="btn" onclick="noteSend()">Invia</button><button class="btn g" onclick="closeS()">Annulla</button>`)}
 async function noteSend(){const t=$("ntx").value.trim();if(!t){toast("Scrivi un messaggio");return}const pro=$("npr")?$("npr").querySelector(".on").dataset.p:$("np1").value,k=$("nk").querySelector(".on").dataset.k;
  const r=await api("note","POST",{pro:+pro,kind:k,text:t});if(r.ok){closeS();toast("Inviato al tuo professionista ✓")}else toast(r.d.e||"Errore")}
@@ -1442,6 +1601,7 @@ function peS(sid){const s=PE.plan.sessions[sid],E=PE.plan.ex,b0=`sessions.${sid}
  let h=`<div class="two"><label class="fl"><span>Nome</span>${pin(b0+".n",s.n,"es. Palestra A")}</label><label class="fl"><span>Tipo</span><select onchange="peSet('${b0}.k',this.value)">${KOPT.map(([k,l])=>`<option value="${k}" ${s.k==k?"selected":""}>${l}</option>`).join("")}</select></label></div>
 <label class="fl"><span>Descrizione breve</span>${pin(b0+".s",s.s,"es. Forza parte bassa, 60’")}</label>
 <div class="two"><label class="fl"><span>Orario (vuoto = quello del giorno)</span><input type="time" value="${esc(s.at||"")}" onchange="peSet('${b0}.at',this.value)"></label><label class="fl"><span>Durata (minuti)</span>${pin(b0+".dur",s.dur||"","60","",1)}</label></div>
+<label class="fl"><span>Giorno rispetto alla partita</span><select onchange="peSet('${b0}.md',this.value?+this.value:0)"><option value="" ${!+s.md?"selected":""}>Giorno fisso della settimana</option><option value="-1" ${+s.md==-1?"selected":""}>Il giorno prima della partita (MD-1)</option><option value="1" ${+s.md==1?"selected":""}>Il giorno dopo la partita (MD+1)</option></select></label>
 ${PE.plan.meals?`<div class="chips" style="margin-bottom:6px"><label class="chip"><input type="checkbox" ${s.pre?"checked":""} onchange="peSet('${b0}.pre',this.checked?1:0)"> Pasto pre</label><label class="chip"><input type="checkbox" ${s.post?"checked":""} onchange="peSet('${b0}.post',this.checked?1:0)"> Pasto post</label></div>`:""}`;
  (s.blocks=s.blocks||[]);if(!s.blocks.length)s.blocks.push({h:"",it:[]});
  h+=s.blocks.map((b,bi)=>`<div class="peb ${b.c?"cond":""}"><label class="fl"><span>Blocco ${bi+1}</span>${pin(`${b0}.blocks.${bi}.h`,b.h,"es. Riscaldamento, Forza, Core")}</label><label class="fl"><span>Solo in certi casi? (vuoto = sempre)</span>${pin(`${b0}.blocks.${bi}.c`,b.c||"","es. Solo se rientri in auto da Leonforte")}</label>`+(b.it||[]).map((it,ii)=>{const e=E[it.e]||(E[it.e]={n:"",d:"",no:"",yt:"",ld:0,rec:""});return `<div class="pex"><div class="pexh"><b>${ii+1}</b><span class="f1"></span><button onclick="peMv('${sid}',${bi},${ii},-1)" aria-label="Su">↑</button><button onclick="peMv('${sid}',${bi},${ii},1)" aria-label="Giù">↓</button><button onclick="peDel('${sid}',${bi},${ii})" aria-label="Elimina">✕</button></div>
@@ -1716,8 +1876,8 @@ function dmMeals(p,kc){p.meals={fix:{c:["Yogurt greco 170 g, fiocchi d’avena 4
  p.shop={fix:[["Yogurt greco",170,LT,"g"],["Fiocchi d’avena",40,P,"g"],["Frutti rossi",80,V,"g"],["Mandorle",20,P,"g"],["Latte parzialmente scremato",200,LT,"ml"]],day:{1:[["Riso",80,P,"g"],["Petto di pollo",150,C,"g"],["Zucchine",200,V,"g"],["Merluzzo",200,C,"g"]],3:[["Farro",70,P,"g"],["Ceci",120,P,"g"]],5:[["Salmone",130,C,"g"],["Spinaci",150,V,"g"]]}};return p}
 function dmLog(q,nu){const t=today();st.start=iso(addD(t,-40));st.wt={};let w=nu?84.5:76.2;
  for(let i=40;i>=0;i--){const ds=iso(addD(t,-i)),g=L(ds),r=()=>Math.random();if(i%7==0){w-=nu?.35+r()*.2:r()*.2-.05;st.wt[ds]=Math.round(w*10)/10}
-  if(r()>q*1.05||(i==0&&r()<.3))continue;g.h={};(st.hb||[]).forEach(h=>{if(r()<q+.1)g.h[h.id]=1});if(r()<q)g.jd=1;g.sl=6+Math.round(r()*2);
-  g.e={};exOf(pd(ds),ds).forEach(e=>{if(r()<q+.15)g.e[e.id]=1});g.m={};slots(pd(ds),ds).forEach(s=>{if(r()<q+.15)g.m[s.id]=1});if(PL().focus)g.fo=Math.round(q*PL().focus.goal*(.6+r()*.6))}}
+  if(r()>q*1.05||(i==0&&r()<.3))continue;g.h={};(st.hb||[]).forEach(h=>{if(r()<q+.1)g.h[h.id]=1});if(r()<q)g.jd=1;{const h=Math.round((5.5+r()*2.5+q)*2)/2;g.sl={b:"23:30",w:"07:30",h:Math.min(9.5,h),q:Math.max(1,Math.min(5,Math.round(1+q*3+r()*1.5)))};if(r()<.8)g.dm=Math.round(r()*6*(1.2-q));if(r()<.75)g.hr=Math.round(53+r()*6+(1-q)*8);if(r()<.6){g.bo=Math.round(14+q*16+r()*6);g.rr=Math.round(11+r()*4)}}
+  g.e={};g.s={};st.lg=st.lg||{};exOf(pd(ds),ds).forEach(e=>{const ns=nSets(e.d||"");if(r()<q+.15)g.e[e.id]=1;else if(ns>1&&r()<.5)g.s[e.id]=(1<<Math.max(1,Math.floor(r()*ns)))-1;if(e.ld&&(g.e[e.id]||g.s[e.id])){const h0=[...e.id].reduce((a,ch)=>a+ch.charCodeAt(0),0),b=20+h0%60;(st.lg[e.id]=st.lg[e.id]||{})[ds]=Math.round((b*(1+(40-i)*.004)+r()*2)*2)/2}});if(nu&&r()<.12)g.x=[[r()<.5?"Gelato":"Aperitivo con amici",r()<.5?220:380]];g.m={};slots(pd(ds),ds).forEach(s=>{if(r()<q+.15)g.m[s.id]=1});if(PL().focus)g.fo=Math.round(q*PL().focus.goal*(.6+r()*.6))}}
 function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.includes("nu"),both=pt&&nu,now=Date.now(),t=today(),dIso=n=>iso(addD(t,n));
  const C=[["luca.ferri","Luca Ferri",.92,"gk",both?"wm":pt?"w":"m",{price:90,per:"m",n:3,u:"m",start:dIso(-50)},"Tornare titolare entro marzo","Pubalgia l’anno scorso"],
   ["giulia.marino","Giulia Marino",.78,"pt",both?"wm":pt?"w":"m",{price:240,per:"p",n:12,u:"w",start:dIso(-80)},"Perdere 6 kg mantenendo la forza",""],
@@ -1728,6 +1888,7 @@ function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.incl
   const pr=tp=="gk"?{sport:true,sp:"futsal",nt:2,team:[2,4],mt:[6]}:{sport:false};const s=withSt({v:3,plan},pr,()=>{dmLog(q,sc!="w");return clone(st)})||{v:3,plan};
   sub.end=subEnd(sub.start,sub.n,sub.u);return{id:101+i,username:u,scope:sc,status:"on",pb:null,sub,info:{name:nm,goal,lim},team:!both&&i<3?[{name:pt?"Nutrizionista Marta Re":"Coach Davide Sala",scope:pt?"m":"w"}]:[],since:now-864e5*(30+i*9),updated:now-36e5*(i*5+1),un:0,uk:null,profile:pr,state:s}});
  const notes={101:[{dir:"p2c",kind:null,text:"Ottima settimana, sabato tieni il primer leggero.",created:now-864e5*2,seen:1}],102:[{dir:"c2p",kind:"domanda",text:"Posso spostare Forza B a giovedì questa settimana?",created:now-36e5*3,seen:0}],103:[],104:[{dir:"c2p",kind:"difficolta",text:"Settimana di esami, faccio fatica con gli orari.",created:now-36e5*20,seen:0}],105:[{dir:"c2p",kind:"dolore",text:"Fastidio al tendine dopo la corsa di ieri, 4/10.",created:now-36e5*5,seen:0}]};
+ const EXI={101:{inj:"Pubalgia l’anno scorso: progressione lenta sugli adduttori, niente cambi di direzione massimali a freddo."},102:{fp:{t:["lattosio","reflusso"],req:"Non ama il pesce · vorrebbe un dolce la domenica",cl:"Gonfiore dopo latte e yogurt; cena spesso dopo le 21:30 per lavoro"}},104:{fp:{t:["celiachia"],req:"Mangia in mensa universitaria a pranzo",cl:"Celiachia diagnosticata nel 2021"}},105:{inj:"Fastidio al tendine d’Achille: niente salti ad alto impatto finché non passa."}};clients.forEach(c=>Object.assign(c.info,EXI[c.id]||{}));notes[102].push({dir:"c2p",kind:"cibo",text:"Lo yogurt a colazione mi gonfia: posso sostituirlo?",created:now-36e5*26,seen:1});
  clients.forEach(c=>{const N=notes[c.id]||[];c.un=N.filter(n=>n.dir=="c2p"&&!n.seen).length;c.uk=(N.find(n=>n.dir=="c2p"&&!n.seen)||{}).kind||null});
  const mine=fresh("base");
  DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
@@ -1741,6 +1902,7 @@ async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>(
   case "pro/plan":if(!c)return ko("?");{const x=subSt(c.sub);if(x&&x.exp)return ko("Abbonamento scaduto: rinnovalo per modificare il piano",403)}c.state.plan=b.plan;c.state.planRev=(c.state.planRev||0)+1;if(b.habits)c.state.hb=b.habits;return ok({ok:1,planRev:c.state.planRev});
   case "pro/sub":if(!c)return ko("?");c.sub=b.sub?{...b.sub,end:b.sub.end||subEnd(b.sub.start,b.sub.n,b.sub.u)}:null;return ok({ok:1});
   case "pro/profile":if(!c)return ko("?");c.profile=pfN(b);return ok({ok:1});
+  case "pro/info":if(!c)return ko("?");c.info={...(c.info||{}),...(b.info||{})};return ok({ok:1,info:c.info});
   case "pro/link":if(!c)return ko("?");c.status=b.status=="off"?"off":"on";return ok({ok:1});
   case "pro/invite":{const code="DEMO"+Math.random().toString(36).slice(2,8).toUpperCase();D.invites.unshift({code,scope:b.scope,label:b.label||"",created:Date.now(),data:b.data||null});return ok({ok:1,code,user:b.data&&b.data.user})}
   case "pro/invite/data":{const i=D.invites.find(x=>x.code==b.code);if(!i)return ko("Invito non trovato",404);i.data=b.data;return ok({ok:1})}
@@ -1780,6 +1942,7 @@ function vProDesk(){if(!PD)return `<div class="dk"><div class="dkm"><h1>Caricame
   return `<tr class="dkr ${c.status=="off"?"off":""}" data-f="${st}" data-q="${esc(c.username.toLowerCase())}" onclick="pcS(${c.id})"><td><div class="row" style="gap:10px">${avt(c.username)}<div><b>${esc(c.username)}${self?" <span class='dkt'>tu</span>":""}${c.un?` <span class="bdg">${c.un}</span>`:""}</b><small>${esc(SCN[c.scope])}${x.plan?" · "+esc(x.plan):""}</small></div></div></td>
 <td>${x.np?`<span class="mu">—</span>`:`<div class="dkhs">${(x.d14||[]).map(d=>`<i style="background:${d.sc==null?"var(--trk)":scC(d.sc)};opacity:${d.sc==null?1:.35+.65*Math.min(1,d.sc/100)}" title="${GD[pd(d.d).getDay()]} ${pd(d.d).getDate()}: ${d.sc==null?"nessun dato":d.sc+" punti"}"></i>`).join("")}</div>`}</td>
 <td>${sc!=null?`<div class="dkad"><span><i style="width:${sc}%;background:${scC(sc)}"></i></span><b>${sc}</b></div>`:`<span class="mu">—</span>`}</td>
+<td>${x.wb&&x.wb.rd!=null?`<div class="dkrd" title="${esc(rdL(x.wb.rd))}${x.wb.old?" · "+x.wb.old:""}"><i style="background:${rdC(x.wb.rd)}"></i><b>${x.wb.rd}</b><small>${n1(x.wb.h)} h${x.wb.old?" · "+x.wb.old:""}</small></div>`:`<span class="mu">—</span>`}</td>
 <td><b class="dkfl2">${ik("flame",15)} ${x.S?x.S.cur:0}</b><small>${ia==null?"mai attivo":ia==0?"attivo oggi":ia==1?"attivo ieri":"attivo "+ia+" g fa"}</small></td><td>${subBadge(c.sub)}${c.sub&&c.sub.price?`<small>${eur(c.sub.price)}${c.sub.per=="m"?"/mese":" pacchetto"}</small>`:""}</td>
 <td>${st=="segui"?`<span class="dkst hot">${(c.nd[0].b=="Rinnova"?c.nd[0].t.split(":")[0].replace(/ il .*/,""):["Dolore","Difficoltà","Ti ha scritto","Inattivo","Aderenza bassa"][c.nd[0].p]||"Da seguire")||"Da seguire"}</span>`:st=="pausa"?`<span class="dkst">In pausa</span>`:`<span class="dkst ok">In linea</span>`}</td></tr>`};
  const sev=p=>p==0?"#D64545":p==1?"#E3A008":p==2?"#2F6FDB":"#8A96A8";
@@ -1794,8 +1957,8 @@ function vProDesk(){if(!PD)return `<div class="dk"><div class="dkm"><h1>Caricame
 <div class="dkkp">${kpi("CLIENTI ATTIVI",on.length,"",`${C.length-on.length} in pausa`,"users","linear-gradient(135deg,#2F6FDB,#6C63D9)")}${kpi("ADERENZA 7 GIORNI",a7!=null?Math.round(a7):0,"%",tr==null?"media del team":`<span style="color:${tr>=0?"var(--ok)":"var(--ac)"}">${tr>=0?"▲":"▼"} ${Math.abs(tr)}</span> vs settimana prima`,"trend","linear-gradient(135deg,#E8590C,#E3A008)")}${kpi("OBIETTIVO OGGI",hit,"/"+wp.length,"clienti già a "+GOAL+" punti","target","linear-gradient(135deg,#1F9D55,#0E9F8E)")}${kpi("RICAVI AL MESE",Math.round(on.reduce((a,c)=>a+(subSt(c.sub)&&!subSt(c.sub).exp?mrr(c.sub):0),0))," €","stimati dagli abbonamenti attivi"+(on.filter(c=>{const q=subSt(c.sub);return q&&(q.soon||q.exp)}).length?` · <span style="color:var(--ac)">${on.filter(c=>{const q=subSt(c.sub);return q&&(q.soon||q.exp)}).length} da rinnovare</span>`:""),"euro","linear-gradient(135deg,#D64545,#E8590C)")}</div>
 <div class="dkg2"><div class="card dkc"><div class="ch"><h3>Aderenza del team · 14 giorni</h3><span>media dei punti giornalieri</span></div>${wp.length?dkChart(days,team):`<div class="empty">Il grafico si accende appena i clienti iniziano.</div>`}</div>
 <div class="card dkc" id="dk-pr"><div class="ch"><h3>Priorità di oggi</h3><span>${nd.length}</span></div>${nd.length?nd.slice(0,7).map(c=>`<button class="dkp" onclick="pcS(${c.id})" style="--sv:${sev(c.nd[0].p)}"><i></i>${avt(c.username)}<span class="f1"><b>${esc(c.username)}</b><small>${esc(c.nd[0].t)}</small></span><span class="go">${c.nd[0].b} ›</span></button>`).join(""):`<div class="dkzen">${zeno("proud",70)}<p>Nessuna urgenza.<br><span class="mu">I tuoi clienti procedono da soli.</span></p></div>`}</div></div>
-<div class="card dkc" id="dk-cl"><div class="ch"><h3>Il tuo roster</h3><div class="dkfl">${[["all","Tutti"],["segui","Da seguire"],["ok","In linea"],["pausa","In pausa"]].map(([k,l])=>`<button class="${DKF==k?"on":""}" onclick="DKF='${k}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b==this));dkFil()">${l}</button>`).join("")}</div></div>
-${C.length?`<table class="dkt2"><thead><tr><th>Cliente</th><th>Ultimi 14 giorni</th><th>Aderenza 7 g</th><th>Serie</th><th>Abbonamento</th><th>Stato</th></tr></thead><tbody>${C.map(row).join("")}</tbody></table>`:`<div class="empty">Ancora nessun cliente. Invita il primo dal menu a sinistra.</div>`}</div>
+${teamPulse(C)}<div class="card dkc" id="dk-cl"><div class="ch"><h3>Il tuo roster</h3><div class="dkfl">${[["all","Tutti"],["segui","Da seguire"],["ok","In linea"],["pausa","In pausa"]].map(([k,l])=>`<button class="${DKF==k?"on":""}" onclick="DKF='${k}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b==this));dkFil()">${l}</button>`).join("")}</div></div>
+${C.length?`<table class="dkt2"><thead><tr><th>Cliente</th><th>Ultimi 14 giorni</th><th>Aderenza 7 g</th><th>Recupero</th><th>Serie</th><th>Abbonamento</th><th>Stato</th></tr></thead><tbody>${C.map(row).join("")}</tbody></table>`:`<div class="empty">Ancora nessun cliente. Invita il primo dal menu a sinistra.</div>`}</div>
 <div class="dkg2"><div class="card dkc" id="dk-ms"><div class="ch"><h3>Messaggi</h3><span>${un} da leggere</span></div>${C.filter(c=>c.un).map(c=>`<button class="dkp" onclick="pcS(${c.id})" style="--sv:${sev(c.uk=="dolore"?0:c.uk=="difficolta"?1:2)}"><i></i>${avt(c.username)}<span class="f1"><b>${esc(c.username)}</b><small>${(KN[c.uk]||KN.domanda)[0]} ${c.un} ${c.un==1?"messaggio nuovo":"messaggi nuovi"}</small></span><span class="go">Apri ›</span></button>`).join("")||`<div class="sm mu">Nessun messaggio da leggere.</div>`}</div>
 <div class="card dkc" id="dk-in"><div class="ch"><h3>Inviti in attesa</h3><span>${PD.invites.length}</span></div>${PD.invites.map(i=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span class="f1"><b>${esc(i.label||"Senza nome")}</b>${i.data&&i.data.plan?` <span class="dkst ok">piano pronto</span>`:""}<br><small class="mu">${esc(SCN[i.scope])}${i.data&&i.data.sub&&i.data.sub.price?" · "+eur(i.data.sub.price)+(i.data.sub.per=="m"?"/mese":""):""} · creato ${ago(i.created)}</small></span>${i.data&&i.data.plan?`<button class="lk" style="margin-right:12px" onclick="peOpenInv('${i.code}')">Piano</button>`:""}<button class="lk" onclick="invShow('${i.code}')">Link</button><button class="lk" style="margin-left:12px;color:var(--mu)" onclick="invDel('${i.code}')">Elimina</button></div>`).join("")||`<div class="sm mu">Nessun invito in attesa.</div>`}</div></div>
 <p class="xs mu" style="text-align:center;margin:18px 0 30px">Vedi solo l’ambito che il cliente ha accettato, mai il suo diario personale.</p></section></div>`}
@@ -1804,6 +1967,251 @@ function dkGo(id){const e=$(id);if(e)e.scrollIntoView({behavior:"smooth",block:"
 function dkAnim(){document.querySelectorAll(".cu").forEach(el=>{const v=+el.dataset.v,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=Math.round(v*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});dkFil()}
 setInterval(()=>{const c=$("dkclk");if(c)c.textContent=new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},20000);
 let dkW=null;addEventListener("resize",()=>{const w=DESK();if(dkW!==null&&w!==dkW&&tab=="x")draw(1);dkW=w});
+/* ---------- Pannello Pro: dashboard del singolo cliente (allenamento, recupero, alimentazione) ---------- */
+Object.assign(IK,{heart:'<path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/>',moon:'<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',lungs:'<path d="M12 3.5v8M12 11.5c-1.5 0-2.5-1-2.5-2.5M12 11.5c1.5 0 2.5-1 2.5-2.5"/><path d="M8.6 7.2C6 7.6 3.5 11 3.5 15.6c0 2.6 1 4.4 3 4.4 2.5 0 3.5-2.2 3.5-5.5V8.8"/><path d="M15.4 7.2c2.6.4 5.1 3.8 5.1 8.4 0 2.6-1 4.4-3 4.4-2.5 0-3.5-2.2-3.5-5.5V8.8"/>',scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 9.5a5 5 0 0 1 8 0l-2.6 2.2a1.8 1.8 0 0 0-2.8 0z"/>',body:'<circle cx="12" cy="4.6" r="2.1"/><path d="M5 8.5h14M12 8.5v6.5M12 15l-3 6M12 15l3 6M7.5 8.5 6 13.5M16.5 8.5l1.5 5"/>',shield:'<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.4-7.5 9.6-4.3-1.2-7.5-5-7.5-9.6V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>'});
+
+/* gruppi muscolari: [nome, lato (f davanti, b dietro, fb entrambi)] */
+const MUS={pett:["Pettorali","f"],delt:["Deltoidi","fb"],bic:["Bicipiti","f"],avb:["Avambracci","fb"],add:["Addominali","f"],obl:["Obliqui e core laterale","f"],quad:["Quadricipiti","f"],addu:["Adduttori","f"],trap:["Trapezio","b"],cuff:["Cuffia dei rotatori e scapole","b"],dors:["Dorsali","b"],tric:["Tricipiti","b"],lomb:["Lombari","b"],glut:["Glutei","b"],femo:["Femorali","b"],polp:["Polpacci","fb"]};
+/* riconoscimento degli esercizi dal nome: [regola, muscoli con peso, categoria, schema di movimento] — l'ordine conta */
+const MR=[
+ [/mobilit|stretch|foam roll|open book|cat.?camel|couch|decompress|90\/90|wall slide|riscaldamento|^attivazione$|scarico/,{},"mob"],
+ [/mckenzie|estensioni lombari|estensione lombare|prone press/,{lomb:1},"",""],
+ [/camminat|corsa|bike|cyclette|cardio|liss|uscita con la squadra|interval|reattivita|^partita|pre.?gara/,{},"car"],
+ [/copenhagen|addutt|adduction|adductor/,{addu:1,obl:.3},"",""],
+ [/curl.?up|mcgill curl/,{add:1},"","core"],
+ [/side plank|plank laterale|pallof|anti.?rot/,{obl:1,add:.5},"","core"],
+ [/bird.?dog/,{lomb:.7,add:.5,glut:.3},"","core"],
+ [/dead ?bug|plank|crunch|hollow|addom|^core/,{add:1,obl:.5},"","core"],
+ [/face ?pull|pull.?apart|y.?t.?w|extrarot|rotazion\w* estern|external rot|cuffia|^postura/,{cuff:1,trap:.6,delt:.4},"","pull"],
+ [/push.?up plus|piegament|push.?up/,{pett:1,tric:.5,delt:.4},"","push"],
+ [/panca|bench|chest press|croci|dips?\b|pettoral/,{pett:1,tric:.5,delt:.4},"","push"],
+ [/landmine|military|shoulder press|overhead|lento|spinta sopra/,{delt:1,tric:.5,trap:.3},"","push"],
+ [/alzate laterali|lateral raise|alzate/,{delt:1},"","push"],
+ [/trazion|pull.?up|chin.?up|lat machine|pulldown|lat pull/,{dors:1,bic:.5,trap:.3},"","pull"],
+ [/rematore|pulley|\brow\b|rowing/,{dors:1,trap:.6,bic:.4,delt:.3},"","pull"],
+ [/hammer/,{bic:.8,avb:.8},"","pull"],
+ [/curl/,{bic:1,avb:.4},"","pull"],
+ [/pushdown|tricip|french press|estensioni.*tricip|skull/,{tric:1},"","push"],
+ [/nordic|leg curl|femoral|hamstring/,{femo:1,polp:.2},"","hip"],
+ [/rumeno|\brdl\b|romanian|good morning/,{femo:1,glut:.7,lomb:.5},"","hip"],
+ [/trap ?bar|stacco|deadlift/,{glut:1,femo:.7,quad:.6,lomb:.5},"","hip"],
+ [/glute bridge|hip thrust|ponte glute|elevazione anca|donkey|slanci in quadrupedia|clamshell|abduz|gluteo/,{glut:1,femo:.3},"","hip"],
+ [/bulgar|split squat|affond|lunge|step.?up/,{quad:1,glut:.7,addu:.3},"","knee"],
+ [/squat|pressa|leg press|leg extension|goblet/,{quad:1,glut:.6,addu:.3},"","knee"],
+ [/drop jump|box jump|jump|salt|balz|cmj|skater|plio|skipping/,{quad:.7,glut:.5,polp:.6},"","knee"],
+ [/polpacc|calf|tibial/,{polp:1},"",""],
+ [/equilibrio|monopodalic|balance/,{polp:.5,glut:.4,quad:.3},"",""]];
+const cxN=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’`]/g,"'");
+function musOf(name){const n=cxN(name);for(const[r,m,c,pt]of MR)if(r.test(n))return{m,c:c||"",pt:pt||""};return{m:{},c:"alt",pt:""}}
+const bitc=n=>{let c=0;n=+n||0;while(n){c+=n&1;n>>>=1}return c};
+const slH0=g=>g&&g.sl?(typeof g.sl=="object"?+g.sl.h||0:+g.sl||0):null,slQ0=g=>g&&g.sl&&typeof g.sl=="object"?+g.sl.q||0:0;
+const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+/* prontezza del giorno (0-100) da sonno, qualità, indolenzimento, battiti a riposo rispetto alla sua media e BOLT */
+function rdOf(ds,hrBase){const g=G(ds),h=slH0(g);if(h==null)return null;let W=0,S=0;const ad=(w,v)=>{W+=w;S+=w*Math.max(0,Math.min(1,v))};
+ ad(35,h/8);const q=slQ0(g);if(q)ad(15,(q-1)/4);if(g.dm!=null)ad(20,1-(+g.dm||0)/10);if(g.hr&&hrBase)ad(20,g.hr<=hrBase?1:1-(g.hr-hrBase)/10);if(g.bo)ad(10,g.bo/30);
+ let r=Math.round(100*S/W);if(g.bad)r=Math.min(r,40);return r}
+const rdC=r=>r==null?"var(--trk)":r>=75?"var(--ok)":r>=55?"var(--am)":"#D64545",rdL=r=>r==null?"Nessun check-in":r>=75?"Pronto":r>=55?"Moderato":"Da recuperare";
+/* benessere degli ultimi N giorni sullo stato corrente (st) */
+function cxWell(n=14){const t=today(),days=[...Array(n)].map((_,i)=>iso(addD(t,-n+1+i))),all=Object.keys(st.log||{}).sort();
+ const hrBase=d=>med(all.filter(k=>k<d&&k>=iso(addD(pd(d),-28))).map(k=>st.log[k].hr||null));
+ const rows=days.map(d=>{const g=G(d);return{d,h:slH0(g),q:slQ0(g),dm:g.dm!=null?+g.dm:null,hr:g.hr||null,rr:g.rr||null,bo:g.bo||null,bad:!!g.bad,rd:rdOf(d,hrBase(d)),sem:typeof semOf=="function"?semOf(d):null}});
+ const last=[...rows].reverse().find(r=>r.h!=null)||null;return{rows,last,hb:hrBase(iso(addD(t,1))),h7:avg(rows.slice(-7).map(r=>r.h)),q7:avg(rows.slice(-7).map(r=>r.q||null)),rd7:avg(rows.slice(-7).map(r=>r.rd))}}
+/* volume per gruppo muscolare: serie previste e fatte, esercizi, carichi */
+function cxVol(days){const M={},EX={},SE={},cats={mob:0,car:0,alt:0},PT={push:[0,0],pull:[0,0],knee:[0,0],hip:[0,0],core:[0,0]};
+ days.forEach(ds=>{if(!inR(ds)||ds>iso(today()))return;const d=pd(ds),g=G(ds),ex=exOf(d,ds);if(!ex.length)return;const S=ses(d,ds),sk=S.n||"Seduta",so=SE[sk]||(SE[sk]={n:sk,k:S.k,pl:0,dn:0,part:0});so.pl++;let dnE=0;
+  ex.forEach(e=>{const ns=nSets(e.d||""),bm=(g.s&&g.s[e.id])||0,dn=g.e&&g.e[e.id]?ns:Math.min(ns,bitc(bm));if(dn)dnE++;const mo=musOf(e.n);
+   const x=EX[e.id]||(EX[e.id]={id:e.id,n:e.n,pl:0,dn:0,ses:0,sesD:0,last:null,ld:e.ld,mo});x.pl+=ns;x.dn+=dn;x.ses++;if(dn){x.sesD++;if(!x.last||ds>x.last)x.last=ds}
+   if(mo.c)cats[mo.c]+=dn;if(mo.pt){PT[mo.pt][0]+=ns;PT[mo.pt][1]+=dn}});
+  if(dnE==ex.length)so.dn++;else if(dnE)so.part++});
+ for(const id in EX){const x=EX[id];for(const k in x.mo.m){const w=x.mo.m[k],a=M[k]||(M[k]={pl:0,dn:0,ex:[]});a.pl+=x.pl*w;a.dn+=x.dn*w;a.ex.push({id,w})}}
+ return{M,EX,SE:Object.values(SE),cats,PT}}
+function cxLoads(id,n=56){const o=(st.lg&&st.lg[id])||{},from=iso(addD(today(),-n));const pts=Object.keys(o).filter(d=>d>=from&&+o[d]>0).sort().map(d=>[d,+o[d]]);return pts}
+/* alimentazione: calorie, pasti, varianti, extra e peso */
+function cxFood(n=14){const t=today(),days=[...Array(n)].map((_,i)=>iso(addD(t,-n+1+i))),per={},vr={},xs={};
+ const rows=days.map(ds=>{if(!inR(ds))return{d:ds,kc:null,kt:null,mp:null};const s=dstat(ds),g=G(ds),d=pd(ds);
+  if(ds<iso(t))slots(d,ds).forEach(x=>{const o=per[x.n]||(per[x.n]={n:x.n,ic:x.ic,pl:0,dn:0});o.pl++;if(g.m&&g.m[x.id])o.dn++;if(x.vn){const k=x.n+" · "+x.vn;vr[k]=(vr[k]||0)+1}});
+  (g.x||[]).forEach(x=>{const k=String(x[0]||"").trim();if(k){const o=xs[k]||(xs[k]={n:k,c:0,k:0});o.c++;o.k+=+x[1]||0}});
+  return{d:ds,kc:s.kc,kt:s.kt,mp:s.mp}});
+ const W=Object.keys(st.wt||{}).sort(),wp=W.filter(d=>d>=iso(addD(t,-90))).map(d=>[d,+st.wt[d]]);
+ let slope=null;{const q=wp.filter(p=>p[0]>=iso(addD(t,-28)));if(q.length>=3){const x0=pd(q[0][0]),X=q.map(p=>dd(x0,pd(p[0]))),Y=q.map(p=>p[1]),mx=avg(X),my=avg(Y);let a=0,b=0;X.forEach((x,i)=>{a+=(x-mx)*(Y[i]-my);b+=(x-mx)*(x-mx)});if(b)slope=a/b*7}}
+ return{rows,per:Object.values(per).sort((a,b)=>a.dn/a.pl-b.dn/b.pl),vr:Object.entries(vr).sort((a,b)=>b[1]-a[1]),xs:Object.values(xs).sort((a,b)=>b.c-a.c),wp,slope,w7:W.length?wAvg(W[W.length-1]):null}}
+function cxData(c){return withSt(c.state,c.profile,()=>{if(!hasPlan())return{np:1};const t=today(),N=28,win=[...Array(N)].map((_,i)=>iso(addD(t,-N+1+i))),prv=[...Array(N)].map((_,i)=>iso(addD(t,-2*N+1+i)));
+ const p=PL(),d28=[...Array(28)].map((_,i)=>{const d=iso(addD(t,-27+i));return{d,sc:inR(d)?dstat(d).sc:null}});
+ const V=cxVol(win),V0=cxVol(prv);for(const id in V.EX)V.EX[id].lp=cxLoads(id);
+ const wk=[...Array(7)].map((_,i)=>{const d=addD(t,i-((t.getDay()+6)%7));return{d:iso(d),s:ses(d,iso(d))}});
+ return{plan:p.name,w:cxWell(14),V,V0,d28,wk,f:c.scope!="w"?cxFood(14):null,mac:!!p.mac,tests:p.tests||null,ts:st.ts||{},ms:st.ms||{},goals:p.goals||[],S:streaks()}})}
+
+/* ---------- profilo alimentare: intolleranze, allergie, condizioni e preferenze ---------- */
+const FPG=[["int","Intolleranze e sensibilità"],["all","Allergie"],["pat","Condizioni da gestire con l’alimentazione"],["pref","Scelte e preferenze"]];
+const FPT=[
+ {id:"lattosio",g:"int",n:"Lattosio",kw:["latte","yogurt","skyr","ricotta","mozzarella","fiocchi di latte","formaggi","spalmabile","cappuccino","burro","panna","primo sale","stracchino","gelato","sottiletta","formaggino"],t:["La tolleranza è individuale: spesso piccole quantità ai pasti sono ben tollerate.","Sostituisci con prodotti delattosati (latte, yogurt, mozzarella) o bevande vegetali arricchite in calcio.","Parmigiano e grana molto stagionati sono naturalmente quasi privi di lattosio.","Yogurt e skyr hanno meno lattosio del latte: valuta la risposta della persona."]},
+ {id:"glutine",g:"int",n:"Sensibilità al glutine (non celiaca)",kw:["pasta","pane","farro","orzo","segale","avena","biscott","fette biscottate","piadina","cracker","cornetto","pizza","couscous","farina","muesli","cereali","tramezzino","panino","seitan","kamut","bulgur","pancake"],t:["Prima di togliere il glutine serve aver escluso la celiachia con il medico (i test vanno fatti mentre lo si mangia ancora).","Alternative: riso, mais, patate, quinoa, grano saraceno, miglio, legumi.","Il livello di restrizione si decide in base ai sintomi, non serve la stessa rigidità della celiachia."]},
+ {id:"fruttosio",g:"int",n:"Fruttosio e sorbitolo",kw:["miele","mela","pera","mango","anguria","succo","marmellata","fichi","cachi","uva","sorbitolo","agave","spremuta"],t:["Limita miele, succhi, mele, pere, mango, anguria e i dolcificanti polioli (sorbitolo, xilitolo).","Meglio tollerati: agrumi, banana non troppo matura, frutti di bosco, kiwi, ananas.","Distribuisci la frutta in porzioni piccole durante la giornata, abbinata al pasto."]},
+ {id:"nichel",g:"int",n:"Allergia sistemica al nichel",kw:["pomodor","legumi","ceci","lenticchie","fagioli","piselli","soia","cacao","cioccolat","noci","mandorle","nocciole","arachidi","avena","integrale","crostacei","tonno","in scatola","scatolett","kiwi","spinaci","farro","lupini"],t:["Dieta a basso contenuto di nichel solo su indicazione dell’allergologo, di solito per un periodo limitato.","Più ricchi di nichel: pomodoro, legumi, cacao, frutta secca, cereali integrali e avena, soia, crostacei, cibi in scatola.","Evita pentole in acciaio non idoneo per cotture lunghe di cibi acidi."]},
+ {id:"istamina",g:"int",n:"Intolleranza all’istamina",kw:["parmigiano","grana","stagionat","salame","prosciutto crudo","bresaola","tonno","sgombro","alici","pomodor","spinaci","melanzan","fragol","cioccolat","cacao","vino","birra","crauti","fermentat"],t:["Più che il singolo cibo conta la freschezza: pesce e carne freschissimi, avanzi poco conservati.","Riduci formaggi e salumi stagionati, pesce in scatola o conservato, fermentati, alcol.","Pomodoro, spinaci, fragole e cacao possono dare sintomi in alcune persone."]},
+ {id:"fgus",g:"all",n:"Frutta a guscio",kw:["noci","mandorle","nocciole","pistacchi","anacardi","frutta secca","burro di mandorle","muesli","barretta","pesto"],t:["Esclusione completa, anche delle tracce se indicato dall’allergologo: leggi sempre le etichette.","Attenzione a barrette, muesli, dolci, pesto e oli spremuti.","Concorda con il medico un piano d’azione in caso di reazione."]},
+ {id:"arachidi",g:"all",n:"Arachidi",kw:["arachidi","burro d'arachidi","burro di arachidi"],t:["Esclusione completa: occhio a barrette, snack, cucina asiatica e oli non raffinati.","Sostituisci il burro d’arachidi con semi (se tollerati) o con un’altra fonte di grassi."]},
+ {id:"uova",g:"all",n:"Uova",kw:["uova","uovo","albume","omelette","frittata","pancake","maionese"],t:["Esclusione di uova e derivati (albume, maionese, pasta all’uovo, molti prodotti da forno).","Fonti proteiche alternative: carne, pesce, legumi, latticini."]},
+ {id:"plv",g:"all",n:"Proteine del latte",kw:["latte","yogurt","skyr","ricotta","mozzarella","fiocchi di latte","formaggi","parmigiano","grana","spalmabile","cappuccino","burro","panna","whey","siero","sottiletta","formaggino"],t:["È diversa dall’intolleranza al lattosio: anche i prodotti delattosati vanno esclusi.","Esclusi anche whey/proteine del siero. Calcio da bevande vegetali arricchite, acqua calcica, verdure."]},
+ {id:"pesce",g:"all",n:"Pesce",kw:["pesce","merluzzo","orata","spigola","salmone","tonno","sgombro","platessa","sogliola","alici","sardine","sushi","poke","spada"],t:["Esclusione completa; attenzione a salse, brodi e preparazioni miste.","Omega-3: valuta con il medico le alternative (es. integratori di origine algale)."]},
+ {id:"crost",g:"all",n:"Crostacei e molluschi",kw:["gamberi","crostacei","cozze","vongole","calamari","polpo","sushi","poke","frutti di mare"],t:["Esclusione completa, attenzione alla contaminazione in ristoranti di pesce e sushi."]},
+ {id:"soia",g:"all",n:"Soia",kw:["soia","tofu","edamame","tempeh","barretta","bevanda vegetale"],t:["Esclusione di soia e derivati; controlla barrette proteiche e prodotti vegetali."]},
+ {id:"sesamo",g:"all",n:"Sesamo",kw:["sesamo","tahin","hummus","cracker","grissini"],t:["Esclusione completa; attenzione a pane, crackers, hummus e cucina mediorientale."]},
+ {id:"celiachia",g:"pat",n:"Celiachia",kw:["pasta","pane","farro","orzo","segale","avena","biscott","fette biscottate","piadina","cracker","cornetto","pizza","couscous","farina","muesli","cereali","tramezzino","panino","seitan","kamut","bulgur","pancake"],t:["Esclusione totale e permanente del glutine: frumento, orzo, segale, farro, kamut; avena solo se certificata.","Usa prodotti con la dicitura «senza glutine» e attenzione alla contaminazione (taglieri, tostapane, fritture).","Cereali naturalmente senza glutine: riso, mais, quinoa, grano saraceno, miglio."]},
+ {id:"diabete",g:"pat",n:"Diabete tipo 2 o insulino-resistenza",kw:["miele","marmellata","succo","zucchero","biscott","cornetto","corn flakes","latte al cioccolato","isotonica","fette biscottate","gelato","bevanda zuccherata","dolce","banana matura"],t:["Carboidrati distribuiti nei pasti, preferibilmente integrali, sempre abbinati a proteine, fibre e grassi buoni.","Limita zuccheri semplici, succhi, miele, dolci e bevande zuccherate.","Con farmaci ipoglicemizzanti l’allenamento può abbassare molto la glicemia: concordare con il medico spuntini e controlli."]},
+ {id:"iperten",g:"pat",n:"Ipertensione",kw:["sale","sali","elettroliti","sodio","bresaola","prosciutto","salame","parmigiano","grana","olive","salamoia","lupini","tonno","affettat","cracker","pizza","dado","sottiletta","formaggino"],t:["Obiettivo indicativo: meno di 5 g di sale al giorno, tutto compreso.","Limita salumi, formaggi stagionati, cibi in scatola o in salamoia, dadi e snack salati.","Frutta, verdura e legumi aiutano (salvo problemi renali). Gli integratori di sali vanno rivisti con il medico."]},
+ {id:"dislip",g:"pat",n:"Colesterolo o trigliceridi alti",kw:["salame","prosciutto","burro","panna","formaggi","mozzarella","parmigiano","carne rossa","macinato","hamburger","cornetto","biscott","succo","miele","dolce"],t:["Riduci grassi saturi: salumi, burro, formaggi grassi, carni rosse grasse, prodotti da forno industriali.","Più fibre solubili (avena, legumi, orzo), pesce azzurro, olio extravergine, frutta secca.","Con trigliceridi alti limita anche zuccheri semplici e alcol."]},
+ {id:"reflusso",g:"pat",n:"Reflusso gastroesofageo",kw:["caffe","cacao","cioccolat","pomodor","arancia","spremuta","succo","menta","fritt","pizza","alcol","birra","vino","bevanda gassata","cola"],t:["Pasti più piccoli e frequenti; cena almeno 2–3 ore prima di coricarsi.","Limita caffè, cioccolato, menta, agrumi, pomodoro, fritti e cibi molto grassi, alcol e bevande gassate.","Dormire con la testata del letto leggermente rialzata può aiutare."],late:1},
+ {id:"ibs",g:"pat",n:"Colon irritabile (IBS)",kw:["ceci","lenticchie","fagioli","legumi","piselli","cipolla","aglio","mela","pera","latte","yogurt","ricotta","miele","orzo","segale","sorbitolo","anguria","lupini"],t:["Approccio a basso contenuto di FODMAP solo per un periodo limitato e con un professionista, poi reintroduzione graduale.","Legumi meglio decorticati o in piccole porzioni; attenzione a cipolla, aglio, mele, pere, latte e dolcificanti polioli.","Regolarità dei pasti, idratazione e gestione dello stress contano quanto il menu."]},
+ {id:"gotta",g:"pat",n:"Acido urico alto o gotta",kw:["carne rossa","frattaglie","fegato","alici","sardine","sgombro","gamberi","crostacei","cozze","birra","succo","miele","bevanda zuccherata"],t:["Limita frattaglie, carni rosse, alcuni pesci (alici, sardine, sgombro), crostacei e birra.","Riduci fruttosio aggiunto: bevande zuccherate e succhi.","Bevi molto; latticini magri, verdure e cereali sono indicati."]},
+ {id:"steatosi",g:"pat",n:"Fegato grasso (steatosi)",kw:["succo","miele","marmellata","zucchero","bevanda zuccherata","biscott","cornetto","alcol","birra","vino","dolce","gelato"],t:["Un calo di peso graduale del 7–10% è il trattamento più efficace.","Limita zuccheri semplici, fruttosio aggiunto, bevande zuccherate e alcol.","Modello mediterraneo e attività fisica regolare."]},
+ {id:"anemia",g:"pat",n:"Anemia da carenza di ferro",kw:["caffe","cappuccino"],t:["Fonti di ferro: carne, pesce, legumi, uova; il ferro vegetale si assorbe meglio con vitamina C nello stesso pasto (agrumi, kiwi, peperoni).","Tè e caffè lontano dai pasti principali; latticini non insieme alla fonte di ferro più importante.","Integrazione solo su indicazione medica."]},
+ {id:"tiroide",g:"pat",n:"Ipotiroidismo in terapia",kw:["caffe","cappuccino","soia"],t:["Levotiroxina a digiuno, di solito 30–60 minuti prima della colazione: caffè, latte, soia, calcio e ferro possono ridurne l’assorbimento.","Usa sale iodato (con moderazione). Gli orari si concordano con l’endocrinologo."]},
+ {id:"favismo",g:"pat",n:"Favismo (deficit di G6PD)",kw:["fave"],t:["Escludere fave e prodotti che le contengono.","Alcuni farmaci e sostanze vanno evitati: riferirsi all’elenco fornito dal medico."]},
+ {id:"renale",g:"pat",n:"Malattia renale",kw:["whey","proteine","sale","sali","elettroliti","potassio","banana","legumi"],t:["Proteine, sodio, potassio e fosforo vanno impostati solo con il nefrologo.","Non usare integratori proteici o di sali senza indicazione medica."]},
+ {id:"veget",g:"pref",n:"Vegetariano",kw:["pollo","tacchino","carne","manzo","vitello","maiale","bresaola","prosciutto","fesa","salame","cotto","crudo","hamburger","macinato","pesce","tonno","salmone","merluzzo","orata","spigola","sgombro","alici","sushi","gamberi","platessa","sogliola","spada"],t:["Proteine da legumi, uova, latticini, soia; combina cereali e legumi nella giornata.","Ferro con vitamina C; tieni d’occhio B12 e omega-3."]},
+ {id:"vegano",g:"pref",n:"Vegano",kw:["pollo","tacchino","carne","manzo","vitello","maiale","bresaola","prosciutto","fesa","salame","cotto","crudo","hamburger","macinato","pesce","tonno","salmone","merluzzo","orata","spigola","sgombro","alici","sushi","gamberi","platessa","sogliola","spada","latte","yogurt","skyr","ricotta","mozzarella","formaggi","parmigiano","grana","uova","uovo","albume","miele","whey","burro"],t:["Integrazione di vitamina B12 indispensabile.","Proteine da legumi, soia, tofu, tempeh, seitan; calcio da bevande vegetali arricchite.","Valuta omega-3 di origine algale, iodio, vitamina D e ferro."]},
+ {id:"nomaiale",g:"pref",n:"Niente carne di maiale",kw:["prosciutto","salame","cotto","crudo","pancetta","speck","mortadella","salsiccia","maiale","lardo","guanciale","porchetta"],t:["Sostituisci gli affettati di maiale con bresaola, fesa di tacchino o pollo."]}];
+const FPI=Object.fromEntries(FPT.map(x=>[x.id,x]));
+const kwRe=kw=>new RegExp("(^|[^a-z])("+kw.map(k=>cxN(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")");
+/* controlla il piano alimentare del cliente contro il suo profilo */
+function cxScan(plan,tags){const out=[];if(!plan||!tags||!tags.length)return out;const src=[];
+ (plan.ml||[]).forEach(m=>{const nm=m.n||"Pasto";if(m.txt)src.push([nm,m.altn||"base",m.txt,m]);Object.entries(m.dv||{}).forEach(([d,v])=>v&&v.txt&&src.push([nm,GN[+d],v.txt,m]));(m.alt||[]).forEach(a=>a&&a.txt&&src.push([nm,a.n||"variante",a.txt,m]))});
+ (plan.sw||[]).forEach(w=>src.push(["Swap",w.n,w.txt||w.n]));
+ if(!(plan.ml||[]).length&&plan.meals){const F=plan.meals.fix||{};Object.entries(F).forEach(([k,v])=>v&&v[0]&&src.push([k,"fisso",v[0]]));Object.entries(plan.meals.day||{}).forEach(([d,D])=>(D||[]).forEach((x,i)=>x&&x[0]&&src.push([i?"Cena":"Pranzo",GN[+d],x[0]])))}
+ tags.forEach(id=>{const T=FPI[id];if(!T)return;const re=kwRe(T.kw),hits=[];src.forEach(([m,w,tx,ml])=>{const n=cxN(tx),f=[];let r;const g=new RegExp(re.source,"g");while((r=g.exec(n)))f.push(r[2]);if(f.length)hits.push({m,w,f:[...new Set(f)]})});
+  if(T.late)(plan.ml||[]).forEach(m=>{const tt=m.at&&m.at.t;if(tt&&tH(tt)>=21.5)hits.push({m:m.n,w:"orario "+tt,f:["cena tardiva"]});Object.entries(m.dv||{}).forEach(([d,v])=>{if(v&&v.t&&tH(v.t)>=21.5)hits.push({m:m.n,w:GN[+d]+" "+v.t,f:["cena tardiva"]})})});
+  out.push({T,hits})});return out}
+
+/* ---------- disegno del corpo ---------- */
+const BODY_SIL="M100 54L92 54C92 60 90 63 84 65C74 67 62 68 56 74C48 80 46 92 46 104C44 118 42 132 42 142C40 158 38 172 37 188C36 196 35 204 37 210C39 218 44 218 46 212C47 204 48 196 49 188C52 170 55 156 57 142C59 128 60 116 62 106C64 118 66 132 68 150C70 164 70 178 68 192C66 210 66 230 68 252C70 276 72 296 72 310C70 330 70 352 74 376C76 392 76 404 74 414C72 422 76 428 86 428C92 428 94 424 92 414C92 400 92 388 94 376C96 352 96 330 95 312C96 290 98 268 99 250L100 248Z";
+const BODY_M={f:{delt:"M56 74C50 79 47 88 47 99C52 98 58 94 62 88C64 82 62 76 58 72Z",pett:"M98 72C90 70 78 70 66 76C62 84 63 94 68 100C78 106 90 106 98 102Z",bic:"M48 103C46 112 45 124 46 134C50 137 55 136 58 132C60 122 61 112 60 105C56 101 51 101 48 103Z",avb:"M45 142C42 156 40 172 39 186C42 189 46 189 48 187C51 172 54 158 56 144C52 140 48 140 45 142Z",obl:"M84 108C76 110 70 116 68 126C68 142 70 156 74 168C78 174 82 176 86 176C85 156 84 130 84 108Z",add:"M98 108L88 108C87 130 87 154 88 178C91 182 95 184 98 184Z",quad:"M70 200C67 222 67 248 70 276C74 292 82 298 90 296C95 280 96 252 95 226C94 212 92 204 88 198C82 194 75 195 70 200Z",addu:"M93 204C96 222 98 240 97 258C98 258 99 257 100 256L100 206C98 204 95 203 93 204Z",polp:"M74 318C71 336 71 356 75 376C79 382 85 382 88 376C91 356 92 336 90 318C85 312 78 312 74 318Z"},
+ b:{trap:"M100 50L92 56C88 62 80 66 68 70C76 76 86 86 94 100C96 108 98 116 100 120Z",delt:"M56 74C50 79 47 88 47 99C52 98 58 94 62 88C64 82 62 76 58 72Z",cuff:"M91 84C84 81 75 83 71 90C73 98 81 103 90 103C92 96 93 89 91 84Z",dors:"M92 106C82 106 72 108 68 118C70 136 76 152 86 164L98 168L98 124Z",tric:"M48 103C46 112 45 124 46 134C50 137 55 136 58 132C60 122 61 112 60 105C56 101 51 101 48 103Z",avb:"M45 142C42 156 40 172 39 186C42 189 46 189 48 187C51 172 54 158 56 144C52 140 48 140 45 142Z",lomb:"M98 170L88 168C86 178 86 188 88 196L98 198Z",glut:"M98 200C86 198 72 202 69 216C70 232 82 240 98 236Z",femo:"M70 244C68 262 70 282 74 298C80 304 88 304 93 298C96 280 97 262 96 244C88 238 78 238 70 244Z",polp:"M73 316C68 330 69 348 74 362C79 370 86 370 90 362C93 346 93 330 90 316C85 310 78 310 73 316Z"}};
+function cxHeat(a){if(!a||(!a.pl&&!a.dn))return{f:"var(--trk)",s:""};const wk=a.dn/4,r=a.pl?a.dn/a.pl:1;if(a.pl&&r<.3)return{f:"rgba(232,89,12,.12)",s:"cxlow"};const al=.22+.78*Math.min(1,wk/12);return{f:`rgba(232,89,12,${al.toFixed(2)})`,s:""}}
+function cxBody(side,M,sel){const P=BODY_M[side],mir='transform="translate(200 0) scale(-1 1)"',sh=k=>{const h=cxHeat(M[k]);return `<path d="${P[k]}" fill="${h.f}" class="cxmu ${h.s} ${sel==k?"on":""}" data-m="${k}" onmouseenter="cxMH('${k}')" onmouseleave="cxMH()" onclick="cxMS('${k}')"><title>${MUS[k][0]}</title></path>`};
+ const parts=Object.keys(P).map(sh).join("");
+ const abs=side=="f"?`<g class="cxabl"><path d="M92 126H100M91 146H100M90 164H100"/></g>`:"";
+ return `<svg viewBox="20 0 160 440" class="cxbd" role="img" aria-label="Corpo ${side=="f"?"davanti":"dietro"}"><ellipse cx="100" cy="32" rx="19" ry="23" class="cxsil"/><path d="${BODY_SIL}" class="cxsil"/><path d="${BODY_SIL}" class="cxsil" ${mir}/><g>${parts}</g><g ${mir}>${parts}</g>${abs}<g ${mir}>${abs}</g><text x="100" y="438" text-anchor="middle" class="cxbl">${side=="f"?"DAVANTI":"DIETRO"}</text></svg>`}
+
+/* ---------- stato della dashboard ---------- */
+let CX=null;
+async function pcS(id,tab){const c=PD.clients.find(x=>x.id==id);if(!c)return;const r=await api("pro/notes?c="+id),N=r.ok?r.d.notes:[];c.un=0;c.nd=needs(c,c.x||{});
+ const same=CX&&CX.id==id&&$("sh").classList.contains("on");let D=null;try{D=cxData(c)}catch(e){console.error(e)}
+ CX={id,c,N,D,tab:tab||(same?CX.tab:"ov"),mus:same?CX.mus:null,fq:same?CX.fq:""};cxDraw(same);draw(1)}
+function cxTabs(c){const w=c.scope!="m",m=c.scope!="w",T=[["ov","Panoramica","grid"]];if(w)T.push(["tr","Allenamento","dumb"]);if(m)T.push(["nu","Alimentazione","leaf"]);T.push(["mg","Messaggi e gestione","msg"]);return T}
+function cxDraw(keep){const{c,D}=CX,x=c.x||{},T=cxTabs(c);if(!T.some(t=>t[0]==CX.tab))CX.tab="ov";
+ const y=keep&&$("shc")?$("shc").scrollTop:0;
+ const head=`<div class="cxtop"><header class="cxh"><button class="pebk" onclick="closeS()" aria-label="Chiudi">${ik("back",20)}</button>${avt(c.username)}<div class="f1" style="min-width:0"><div class="cxnm">${esc((c.info&&c.info.name)||c.username)}${c.username==me.username?` <span class="dkt">tu</span>`:""}</div><div class="xs mu cxsb">@${esc(c.username)} · ${esc(SCN[c.scope])}${D&&D.plan?" · "+esc(D.plan):""} · collegato da ${ago(c.since)}</div></div><div class="cxha">${c.status=="on"?`<button class="btn g sm" onclick="peOpen(${c.id})">${ik("pen",17)} <span class="hide-s">${x.np?"Crea il piano":"Modifica il piano"}</span></button>`:""}<button class="btn sm" onclick="cxTab('mg');setTimeout(()=>{const t=$('pmt');t&&t.focus()},60)">${ik("send",17)} <span class="hide-s">Scrivi</span></button></div></header>
+<div class="cxt" role="tablist">${T.map(([k,l,i])=>`<button role="tab" aria-selected="${CX.tab==k}" class="${CX.tab==k?"on":""}" onclick="cxTab('${k}')">${ik(i,18)} ${l}${k=="mg"&&CX.N.some(n=>n.dir=="c2p"&&!n.seen)?` <i class="cxdot"></i>`:""}</button>`).join("")}</div></div>`;
+ let b="";try{b=!D||D.np?(CX.tab=="mg"?cxMg():`<div class="card cxemp">${zeno("think",90)}<div><b>Non ha ancora un piano attivo.</b><p class="sm mu">Crea il piano: la dashboard si accende appena inizia a segnare allenamenti, pasti e check-in.</p><button class="btn" onclick="peOpen(${c.id})">${ik("pen",17)} Crea il piano</button></div></div>`+cxMg()):CX.tab=="tr"?cxTr():CX.tab=="nu"?cxNu():CX.tab=="mg"?cxMg():cxOv()}catch(e){console.error(e);b=`<div class="card">Qualcosa non torna con i dati di questo cliente.</div>`+cxMg()}
+ sheet(`<div class="cxw">${head}<div class="cxb">${b}</div></div>`);$("sh").classList.add("pefull");$("shc").classList.add("cx");try{document.activeElement&&document.activeElement.blur()}catch(e){}$("shc").scrollTop=y;
+ if(CX.tab=="tr")cxMS(CX.mus||cxTop(),1)}
+function cxTab(t){if(!CX)return;CX.tab=t;cxDraw();const s=$("shc");if(s)s.scrollTop=0}
+const cxK=(l,v,sub,ic,col)=>`<div class="cxk"><span class="cxki" style="background:${col}">${ik(ic,20)}</span><div class="f1"><small>${l}</small><b>${v}</b>${sub?`<em>${sub}</em>`:""}</div></div>`;
+function cxSpark(vals,w=120,h=36,col="var(--ac)",mn,mx){const v=vals.map(x=>x==null?null:+x),nn=v.filter(x=>x!=null);if(nn.length<2)return `<svg width="${w}" height="${h}"></svg>`;const lo=mn??Math.min(...nn),hi=mx??Math.max(...nn),rg=hi-lo||1;
+ const pts=v.map((y,i)=>y==null?null:[i*(w/(v.length-1)),h-4-((y-lo)/rg)*(h-8)]).filter(Boolean),d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L");
+ return `<svg class="cxsp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L${pts[pts.length-1][0]} ${h} L${pts[0][0]} ${h}Z" fill="${col}" opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
+/* striscia del benessere: la vedono sia il PT sia il nutrizionista */
+function cxWellBox(){const W=CX.D.w,l=W.last,r=l?l.rd:null,isT=l&&l.d==iso(today()),cell=(ic,lab,val,sub,sp)=>`<div class="cxwc"><div class="cxwh"><span class="cxwi">${ik(ic,15)}</span><small>${lab}</small></div><b>${val}</b><em>${sub||""}</em>${sp||""}</div>`;
+ const hr=W.rows.map(x=>x.hr),bo=W.rows.map(x=>x.bo),rr=W.rows.map(x=>x.rr),hs=W.rows.map(x=>x.h);
+ return `<section class="card cxwell"><div class="ch"><h3>Come sta ${l?isT?"oggi":"(ultimo check-in "+(dd(pd(l.d),today())==1?"ieri":GN[pd(l.d).getDay()].toLowerCase())+")":""}</h3><span>${l&&l.sem?SEM[l.sem][0]+" semaforo "+SEM[l.sem][1].toLowerCase():"check-in del mattino"}</span></div>
+<div class="cxwg"><div class="cxrd">${ring((r||0)/100,108,10,rdC(r),`<b style="font-size:28px">${r??"—"}</b><small style="display:block;font-size:11px;color:var(--mu)">prontezza</small>`)}<div><b style="color:${rdC(r)}">${rdL(r)}</b><p class="xs mu" style="margin:4px 0 0">${l?`Media 7 giorni: ${W.rd7!=null?Math.round(W.rd7):"—"}`:"Nessun check-in negli ultimi 14 giorni: chiedigli di farlo ogni mattina."}</p>${l&&l.bad?`<p class="xs" style="color:#D64545;margin:4px 0 0">${ik("alert",14)} Ha segnalato malessere o dolore</p>`:""}</div></div>
+<div class="cxwl">${cell("moon","Sonno",l&&l.h!=null?n1(l.h)+" h":"—",W.h7!=null?"media 7 g "+n1(W.h7)+" h":"",cxSpark(hs,90,30,"#6C63D9",4,10))}
+${cell("spark","Qualità",l&&l.q?["😫","😕","😐","🙂","😄"][l.q-1]+" "+l.q+"/5":"—",W.q7!=null?"media "+n1(W.q7)+"/5":"")}
+${cell("bolt","Indolenzimento",l&&l.dm!=null?l.dm+"/10":"—",l&&l.dm!=null?(l.dm>=6?"alto":l.dm>=4?"moderato":"basso"):"DOMS")}
+${cell("heart","Battiti a riposo",l&&l.hr?l.hr+" bpm":"—",W.hb?"sua media "+W.hb+" bpm"+(l&&l.hr?` · <b style="color:${l.hr-W.hb>=5?"#D64545":l.hr-W.hb>=3?"var(--am)":"var(--ok)"}">${l.hr-W.hb>0?"+":""}${l.hr-W.hb}</b>`:""):"facoltativo",cxSpark(hr,90,30,"#D64545"))}
+${cell("lungs","Respiro",l&&l.bo?"BOLT "+l.bo+" s":l&&l.rr?l.rr+" atti/min":"—",l&&l.bo?(l.bo>=40?"ottimo":l.bo>=25?"buono":l.bo>=15?"migliorabile":"basso")+(l.rr?" · "+l.rr+" atti/min":""):"BOLT e respiri/min",cxSpark(bo.some(v=>v)?bo:rr,90,30,"#0E9F8E"))}</div></div>
+<div class="cxwd">${W.rows.map(x=>`<div title="${GN[pd(x.d).getDay()]} ${pd(x.d).getDate()}: ${x.rd==null?"nessun check-in":"prontezza "+x.rd+" · sonno "+n1(x.h)+" h"}"><i style="height:${x.rd==null?6:Math.max(8,x.rd)}%;background:${rdC(x.rd)}"></i><small>${GD[pd(x.d).getDay()][0]}</small></div>`).join("")}</div>
+<p class="xs mu" style="margin:8px 0 0">Prontezza: sonno, qualità, indolenzimento e, se li inserisce, battiti a riposo rispetto alla sua media e BOLT. È un indicatore di supporto, non una valutazione medica.</p></section>`}
+function cxOv(){const{c,D}=CX,x=c.x||{},a=x.a||{},w=c.scope!="m",m=c.scope!="w",V=D.V,tot=Object.values(V.EX).reduce((s,e)=>[s[0]+e.pl,s[1]+e.dn],[0,0]);
+ const K=[cxK("ADERENZA 7 G",a.sc!=null?Math.round(a.sc)+"<small>/100</small>":"—",`<span style="color:${a.sc>=GOAL?"var(--ok)":"var(--mu)"}">obiettivo ${GOAL}</span>`,"trend","linear-gradient(135deg,#E8590C,#E3A008)"),cxK("SERIE",(D.S?D.S.cur:0)+" g","record "+(D.S?D.S.best:0)+" g","flame","linear-gradient(135deg,#D64545,#E8590C)")];
+ if(w)K.push(cxK("SERIE FATTE · 28 G",Math.round(tot[1])+"<small>/"+Math.round(tot[0])+"</small>",tot[0]?Math.round(100*tot[1]/tot[0])+"% del previsto":"","dumb","linear-gradient(135deg,#2F6FDB,#6C63D9)"));
+ if(m&&D.f){const kk=D.f.rows.filter(r=>r.kc!=null&&r.d<iso(today())),ka=avg(kk.map(r=>r.kc)),kt=avg(kk.map(r=>r.kt));K.push(cxK("KCAL MEDIE",ka?fmtK(ka):"—",kt?"previste "+fmtK(kt):"","leaf","linear-gradient(135deg,#1F9D55,#0E9F8E)"))}
+ if(x.w1)K.push(cxK("PESO",n1(x.w1)+" kg",x.w0&&x.w0!=x.w1?`${x.w1-x.w0>0?"+":""}${n1(x.w1-x.w0)} kg in 4 settimane`:"","scale","linear-gradient(135deg,#0B1F3A,#17406D)"));
+ const wk=D.wk.map(o=>{const ds=o.d,isT=ds==iso(today()),sc=inR(ds)&&ds<=iso(today())?dstat(ds).sc:null;return `<div class="cxwk ${isT?"t":""}"><small>${GD[pd(ds).getDay()]} ${pd(ds).getDate()}</small><b>${esc(o.s&&o.s.n||"Riposo")}</b>${sc!=null?`<span style="color:${scC(sc)}">${sc} punti</span>`:`<span class="mu">${ds>iso(today())?"in programma":"—"}</span>`}</div>`}).join("");
+ const nd=c.nd||[],info=c.info||{};
+ return `${nd.length?`<div class="cxal">${nd.map(n=>`<div class="cxali" style="--sv:${n.p==0?"#D64545":n.p==1?"#E3A008":n.p==2?"#2F6FDB":"#8A96A8"}"><i></i><span class="f1">${esc(n.t)}</span><button class="lk" onclick="cxTab('${n.b=="Rinnova"?"mg":n.b=="Apri"&&w?"tr":"mg"}')">${esc(n.b)} ›</button></div>`).join("")}</div>`:""}
+<div class="cxkp">${K.join("")}</div>${cxWellBox()}
+<div class="cxg2"><section class="card"><div class="ch"><h3>Ultimi 28 giorni</h3><span>punti al giorno</span></div><div class="cxcal">${D.d28.map(d=>`<i title="${GN[pd(d.d).getDay()]} ${pd(d.d).getDate()} ${MN[pd(d.d).getMonth()]}: ${d.sc==null?"nessun dato":d.sc+" punti"}" style="background:${d.sc==null?"var(--trk)":scC(d.sc)};opacity:${d.sc==null?1:.3+.7*Math.min(1,d.sc/100)}"><small>${pd(d.d).getDate()}</small></i>`).join("")}</div></section>
+<section class="card"><div class="ch"><h3>Questa settimana</h3><span>calendario</span></div><div class="cxwks">${wk}</div></section></div>
+${info.goal||info.lim||info.inj?`<section class="card"><div class="ch"><h3>Obiettivo e note</h3></div>${info.goal?`<p class="sm" style="margin:4px 0"><b>Obiettivo:</b> ${esc(info.goal)}</p>`:""}${info.lim?`<p class="sm" style="margin:4px 0"><b>Note:</b> ${esc(info.lim)}</p>`:""}${info.inj?`<p class="sm" style="margin:4px 0"><b>Infortuni e limitazioni:</b> ${esc(info.inj)}</p>`:""}</section>`:""}`}
+
+/* ---------- allenamento: mappa muscolare ---------- */
+function cxTop(){const M=CX.D.V.M;let b=null,v=-1;for(const k in M)if(M[k].dn>v){v=M[k].dn;b=k}return b||"quad"}
+function cxMH(k){if(!CX||CX.tab!="tr")return;cxMP(k||CX.mus)}
+function cxMS(k,quiet){if(!CX)return;CX.mus=k;document.querySelectorAll(".cxmu").forEach(p=>p.classList.toggle("on",p.dataset.m==k));document.querySelectorAll(".cxml button").forEach(b=>b.classList.toggle("on",b.dataset.m==k));cxMP(k)}
+function cxMP(k){const el=$("cxmd");if(!el||!k)return;const V=CX.D.V,V0=CX.D.V0,a=V.M[k]||{pl:0,dn:0,ex:[]},a0=V0.M[k]||{dn:0},pct=a.pl?Math.round(100*a.dn/a.pl):null,tr=a0.dn?Math.round(100*(a.dn-a0.dn)/a0.dn):null;
+ const ex=a.ex.map(o=>({...V.EX[o.id],w:o.w})).sort((x,y)=>y.w-x.w||y.dn-x.dn);
+ el.innerHTML=`<div class="cxmh"><div><small class="ey">${MUS[k][1]=="f"?"Parte anteriore":MUS[k][1]=="b"?"Parte posteriore":"Anteriore e posteriore"}</small><h3>${MUS[k][0]}</h3></div>${pct!=null?ring(pct/100,64,7,pct>=80?"var(--ok)":pct>=50?"var(--am)":"var(--ac)",`<b style="font-size:15px">${pct}%</b>`):""}</div>
+<div class="cxms"><div><small>Serie fatte · 28 g</small><b>${n1(a.dn)}</b></div><div><small>Previste</small><b>${n1(a.pl)}</b></div><div><small>Media a settimana</small><b>${n1(a.dn/4)}</b></div><div><small>vs 28 g prima</small><b style="color:${tr==null?"inherit":tr>=0?"var(--ok)":"var(--ac)"}">${tr==null?"—":(tr>0?"+":"")+tr+"%"}</b></div></div>
+${ex.length?`<div class="cxel">${ex.map(e=>{const lp=e.lp||[],l0=lp.length?lp[0][1]:null,l1=lp.length?lp[lp.length-1][1]:null,best=lp.length?Math.max(...lp.map(p=>p[1])):null,dl=l0&&l1&&lp.length>1?Math.round(100*(l1-l0)/l0):null;
+  return `<div class="cxe"><div class="row" style="gap:8px"><b class="f1">${esc(e.n)}</b><span class="tg">${e.w>=1?"principale":"secondario"}</span></div><div class="cxeb"><span><i style="width:${e.pl?Math.min(100,100*e.dn/e.pl):0}%"></i></span><small>${e.dn}/${e.pl} serie · ${e.sesD}/${e.ses} sedute${e.last?" · ultima "+(e.last==iso(today())?"oggi":dd(pd(e.last),today())+" g fa"):""}</small></div>${lp.length?`<div class="cxld">${cxSpark(lp.map(p=>p[1]),110,30,"var(--ac)")}<div><small>carico</small><b>${n1(l1)} kg</b>${dl!=null?`<em style="color:${dl>=0?"var(--ok)":"var(--ac)"}">${dl>0?"+":""}${dl}% in 8 sett.</em>`:""}${best&&best!=l1?`<em>record ${n1(best)} kg</em>`:""}</div></div>`:e.ld?`<div class="xs mu" style="margin-top:4px">Nessun carico registrato.</div>`:""}</div>`}).join("")}</div>`:`<div class="sm mu" style="margin-top:10px">Nessun esercizio del piano lavora su questo gruppo nelle ultime 4 settimane.</div>`}`}
+function cxTr(){const{c,D}=CX,V=D.V,M=V.M,info=c.info||{},sel=CX.mus||cxTop();
+ const ord=Object.keys(MUS).map(k=>[k,M[k]||{pl:0,dn:0}]).sort((a,b)=>b[1].dn-a[1].dn);
+ const pr=(a,b)=>a&&b?n1(a/b):"—",PT=V.PT,pl=PT.pull[1],pu=PT.push[1],plP=PT.pull[0],puP=PT.push[0];
+ const unk=Object.values(V.EX).filter(e=>e.mo.c=="alt");
+ return `<div class="cxg2 cxtr"><section class="card cxmap"><div class="ch"><h3>Mappa muscolare</h3><span>serie fatte nelle ultime 4 settimane</span></div>
+<div class="cxbw">${cxBody("f",M,sel)}${cxBody("b",M,sel)}</div>
+<div class="cxlg"><span><i style="background:var(--trk)"></i>non nel piano</span><span><i style="background:rgba(232,89,12,.12);outline:1.5px dashed var(--ac)"></i>poco allenato (&lt;30%)</span><span><i style="background:linear-gradient(90deg,rgba(232,89,12,.3),#E8590C)"></i>serie a settimana · 1 → 12+</span></div>
+<div class="cxml">${ord.map(([k,a])=>`<button data-m="${k}" class="${k==sel?"on":""}" onmouseenter="cxMH('${k}')" onmouseleave="cxMH()" onclick="cxMS('${k}')"><span class="f1">${MUS[k][0]}</span><i><b style="width:${Math.min(100,100*(a.dn/4)/12)}%"></b></i><em>${n1(a.dn/4)}/sett</em></button>`).join("")}</div></section>
+<section class="card cxmd" id="cxmd"></section></div>
+<div class="cxg3"><section class="card"><div class="ch"><h3>Equilibrio</h3><span>serie fatte · 28 g</span></div>
+<div class="cxbal"><div><small>Tirata : Spinta</small><b>${pr(pl,pu)} : 1</b><em>previsto ${pr(plP,puP)} : 1</em></div><div><small>Anca : Ginocchio</small><b>${pr(PT.hip[1],PT.knee[1])} : 1</b><em>previsto ${pr(PT.hip[0],PT.knee[0])} : 1</em></div><div><small>Core</small><b>${n1(PT.core[1]/4)}</b><em>serie a settimana</em></div></div>
+<p class="xs mu" style="margin:10px 0 0">Tirata = rematori, trazioni, face pull · Spinta = panca, spinte sopra la testa, piegamenti · Anca = stacchi, ponti, femorali · Ginocchio = squat, affondi, salti.</p></section>
+<section class="card"><div class="ch"><h3>Sedute</h3><span>28 giorni</span></div>${V.SE.length?V.SE.map(s=>`<div class="cxse"><span class="f1"><b>${esc(s.n)}</b><small>${s.dn} complete${s.part?" · "+s.part+" a metà":""} su ${s.pl}</small></span><span class="cxsb2"><i style="width:${s.pl?100*s.dn/s.pl:0}%;background:${scC(s.pl?100*s.dn/s.pl:0)}"></i></span></div>`).join(""):`<div class="sm mu">Nessuna seduta prevista nelle ultime 4 settimane.</div>`}
+<div class="xs mu" style="margin-top:8px">Mobilità e attivazione: ${V.cats.mob} serie · Cardio e campo: ${V.cats.car}</div></section>
+<section class="card"><div class="ch"><h3>Infortuni e limitazioni</h3><button class="lk" onclick="cxInj()">Modifica</button></div>${info.inj?`<p class="sm" style="margin:4px 0;white-space:pre-wrap">${esc(info.inj)}</p>`:`<p class="sm mu">Nessuna nota. Aggiungi infortuni, ernie, dolori ricorrenti o esercizi da evitare: le vedi sempre qui.</p>`}${info.lim?`<p class="xs mu" style="margin:8px 0 0"><b>Note dal profilo:</b> ${esc(info.lim)}</p>`:""}</section></div>
+${cxTests()}${unk.length?`<p class="xs mu" style="margin:4px 2px 18px">Non associati a un gruppo muscolare: ${unk.map(e=>esc(e.n)).join(", ")}.</p>`:""}`}
+function cxTests(){const D=CX.D,T=D.tests;if(!T||!T.list||!T.list.length)return"";const ks=Object.keys(D.ts).sort();if(!ks.length)return `<section class="card"><div class="ch"><h3>Test fisici</h3><span>ogni ${T.every||28} giorni</span></div><div class="sm mu">Ancora nessun test registrato.</div></section>`;
+ return `<section class="card"><div class="ch"><h3>Test fisici</h3><span>ogni ${T.every||28} giorni</span></div><div class="cxts">${T.list.map(t=>{const v=ks.filter(k=>D.ts[k][t.id]!=null).map(k=>[k,+D.ts[k][t.id]]);const l=v.length?v[v.length-1]:null,f=v.length>1?v[0]:null;return `<div><small>${esc(t.n)}</small><b>${l?n1(l[1])+" "+esc(t.u||""):"—"}</b>${f?`<em style="color:${(l[1]-f[1])*(t.id=="occ"?-1:1)>=0?"var(--ok)":"var(--ac)"}">${l[1]-f[1]>0?"+":""}${n1(l[1]-f[1])} dal ${pd(f[0]).getDate()} ${MN[pd(f[0]).getMonth()].slice(0,3)}</em>`:""}${v.length>1?cxSpark(v.map(p=>p[1]),100,26,"#2F6FDB"):""}</div>`}).join("")}</div></section>`}
+function cxInj(){const c=CX.c,i=c.info||{};const el=$("cxmd")||$("shc");const box=document.createElement("div");box.className="cxed";box.innerHTML=`<div class="card"><h3 style="margin:0 0 8px">Infortuni e limitazioni</h3><textarea id="cxinj" rows="4" maxlength="400" placeholder="es. Ernia L4-L5: niente carichi assiali pesanti né flessione lombare sotto carico">${esc(i.inj||"")}</textarea><div class="two" style="margin-top:8px"><button class="btn" onclick="cxSaveInfo({inj:$('cxinj').value.trim()})">Salva</button><button class="btn g" onclick="this.closest('.cxed').remove()">Annulla</button></div></div>`;
+ document.querySelector(".cxb").prepend(box);$("shc").scrollTop=0;$("cxinj").focus()}
+async function cxSaveInfo(patch){const c=CX.c,info={...(c.info||{}),...patch};const r=await api("pro/info","POST",{client:c.id,info});if(!r.ok){toast(r.d.e||"Errore");return}c.info=r.d.info||info;toast("Salvato ✓");cxDraw(1)}
+
+/* ---------- alimentazione ---------- */
+function cxNu(){const{c,D}=CX,F=D.f,fp=(c.info&&c.info.fp)||{t:[],req:"",cl:""},tags=fp.t||[];if(!F)return"";
+ const rows=F.rows,past=rows.filter(r=>r.d<iso(today())&&r.kc!=null),mx=Math.max(1,...rows.map(r=>Math.max(r.kc||0,r.kt||0)));
+ const ka=avg(past.map(r=>r.kc)),kt=avg(past.map(r=>r.kt)),mp=avg(past.map(r=>r.mp>=0?r.mp:null));
+ const bars=rows.map(r=>`<div title="${GN[pd(r.d).getDay()]} ${pd(r.d).getDate()}: ${r.kc==null?"nessun dato":fmtK(r.kc)+" / "+fmtK(r.kt)+" kcal"}"><span><i class="k" style="height:${r.kc?100*r.kc/mx:0}%;background:${r.kt&&r.kc>r.kt*1.1?"var(--am)":"var(--ok)"}"></i><i class="t" style="bottom:${r.kt?100*r.kt/mx:0}%"></i></span><small>${GD[pd(r.d).getDay()][0]}</small></div>`).join("");
+ const wp=F.wp,wv=wp.map(p=>p[1]),wl=wp.length?wp[wp.length-1]:null;
+ const scan=cxScan(c.state&&c.state.plan,tags),req=CX.N.filter(n=>n.dir=="c2p"&&n.kind=="cibo");
+ const chips=tags.length?tags.map(t=>FPI[t]?`<span class="cxch ${FPI[t].g}">${esc(FPI[t].n)}</span>`:"").join(""):`<span class="sm mu">Nessuna intolleranza, allergia o condizione registrata.</span>`;
+ const warnN=scan.reduce((a,s)=>a+s.hits.length,0);
+ return `<div class="cxkp">${cxK("KCAL MEDIE · 14 G",ka?fmtK(ka):"—",kt?`previste ${fmtK(kt)} · ${ka&&kt?(ka-kt>0?"+":"")+fmtK(ka-kt):""}`:"","leaf","linear-gradient(135deg,#1F9D55,#0E9F8E)")}${cxK("PASTI SEGNATI",mp!=null?Math.round(mp)+"%":"—","dei pasti del piano","check","linear-gradient(135deg,#2F6FDB,#6C63D9)")}${cxK("PESO",wl?n1(wl[1])+" kg":"—",F.w7?"media 7 g "+n1(F.w7)+" kg":"","scale","linear-gradient(135deg,#0B1F3A,#17406D)")}${cxK("ANDAMENTO",F.slope!=null?(F.slope>0?"+":"")+n1(F.slope)+" kg":"—","a settimana (ultime 4)","trend","linear-gradient(135deg,#E8590C,#E3A008)")}</div>
+${cxWellBox()}
+<div class="cxg2"><section class="card"><div class="ch"><h3>Calorie · 14 giorni</h3><span>barra = segnate · linea = previste</span></div><div class="cxkb">${bars}</div></section>
+<section class="card"><div class="ch"><h3>Peso</h3><span>ultimi 90 giorni</span></div>${wv.length>1?`<div class="cxwt">${cxSpark(wv,520,120,"#17406D")}</div><div class="xs mu">${n1(wv[0])} kg → ${n1(wv[wv.length-1])} kg · ${wp.length} pesate</div>`:`<div class="sm mu">Servono almeno due pesate.</div>`}</section></div>
+<div class="cxg2"><section class="card"><div class="ch"><h3>Pasti</h3><span>quanto li segna · 14 g</span></div>${F.per.length?F.per.map(o=>{const p=Math.round(100*o.dn/o.pl);return `<div class="cxse"><span class="f1"><b>${esc(o.ic||"")} ${esc(o.n)}</b><small>${o.dn} su ${o.pl}</small></span><span class="cxsb2"><i style="width:${p}%;background:${scC(p)}"></i></span><em class="xs">${p}%</em></div>`}).join(""):`<div class="sm mu">Nessun pasto nel periodo.</div>`}</section>
+<section class="card"><div class="ch"><h3>Scelte e fuori piano</h3><span>14 g</span></div>${F.vr.length?`<p class="sm b" style="margin:2px 0 6px">Varianti e swap più usati</p>${F.vr.slice(0,6).map(([k,n])=>`<div class="cxrw"><span class="f1">${esc(k)}</span><b>${n}×</b></div>`).join("")}`:`<p class="sm mu">Segue sempre la versione base dei pasti.</p>`}${F.xs.length?`<p class="sm b" style="margin:12px 0 6px">Cibi extra</p>${F.xs.slice(0,6).map(o=>`<div class="cxrw"><span class="f1">${esc(o.n)}</span><b>${o.c}× · ${fmtK(o.k)} kcal</b></div>`).join("")}`:`<p class="sm mu" style="margin-top:8px">Nessun cibo extra segnato.</p>`}</section></div>
+<section class="card cxfp"><div class="ch"><h3>${ik("shield",18)} Profilo alimentare</h3><button class="lk" onclick="cxFpEd()">Modifica</button></div><div class="cxchs">${chips}</div>
+${fp.req?`<p class="sm" style="margin:10px 0 0;white-space:pre-wrap"><b>Richieste del cliente:</b> ${esc(fp.req)}</p>`:""}${fp.cl?`<p class="sm" style="margin:6px 0 0;white-space:pre-wrap"><b>Note cliniche:</b> ${esc(fp.cl)}</p>`:""}
+${req.length?`<p class="sm b" style="margin:14px 0 6px">${KN.cibo[0]} Richieste dall’app</p>${req.slice(0,4).map(n=>`<div class="cxrq"><span class="f1">${esc(n.text)}</span><small>${ago(n.created)}</small></div>`).join("")}`:""}</section>
+${tags.length?`<section class="card"><div class="ch"><h3>Controllo del piano</h3><span>${warnN?warnN+" punti da verificare":"nessun conflitto trovato"}</span></div>${scan.map(s=>`<details class="cxsc ${s.hits.length?"w":""}" ${s.hits.length&&s.T.g=="all"?"open":""}><summary><span class="cxch ${s.T.g}">${esc(s.T.n)}</span><span class="f1"></span><b>${s.hits.length?s.hits.length+" "+(s.hits.length==1?"voce":"voci"):"✓ ok"}</b></summary>${s.hits.length?`<div class="cxhl">${s.hits.slice(0,30).map(h=>`<div><b>${esc(h.m)}</b> <small class="mu">${esc(h.w)}</small><em>${h.f.map(esc).join(", ")}</em></div>`).join("")}${s.hits.length>30?`<div class="xs mu">… e altre ${s.hits.length-30}</div>`:""}</div>`:""}<ul>${s.T.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`).join("")}<p class="xs mu" style="margin:10px 0 0">Ricerca automatica per parole chiave nei pasti, nelle varianti e negli swap: verifica sempre le etichette e i casi dubbi.</p></section>`:""}
+${cxGuide()}`}
+function cxGuide(){const q=cxN(CX.fq||""),L=FPT.filter(t=>!q||cxN(t.n+" "+t.t.join(" ")).includes(q));
+ return `<section class="card"><div class="ch"><h3>${ik("book",18)} Guida rapida</h3><span>intolleranze, allergie e condizioni</span></div><input type="search" class="cxq" placeholder="Cerca: lattosio, reflusso, gotta…" value="${esc(CX.fq||"")}" oninput="CX.fq=this.value;const g=$('cxgl');if(g)g.outerHTML=cxGuideL()">${cxGuideL(L)}<p class="xs mu" style="margin:10px 0 0">Indicazioni generali di supporto al lavoro del nutrizionista: diagnosi, terapie e restrizioni importanti vanno sempre concordate con il medico curante.</p></section>`}
+function cxGuideL(L){const q=cxN(CX.fq||"");L=L||FPT.filter(t=>!q||cxN(t.n+" "+t.t.join(" ")).includes(q));return `<div id="cxgl">${FPG.map(([g,gn])=>{const it=L.filter(t=>t.g==g);return it.length?`<p class="sm b" style="margin:14px 0 6px">${gn}</p>`+it.map(t=>`<details class="cxsc"><summary><span class="cxch ${t.g}">${esc(t.n)}</span></summary><ul>${t.t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="xs mu" style="margin:6px 0 0">Nel piano cerco: ${t.kw.slice(0,12).map(esc).join(", ")}${t.kw.length>12?"…":""}</p></details>`).join(""):""}).join("")||`<div class="sm mu" style="margin-top:8px">Nessun risultato.</div>`}</div>`}
+function cxFpEd(){const fp=(CX.c.info&&CX.c.info.fp)||{t:[],req:"",cl:""},on=new Set(fp.t||[]);const box=document.createElement("div");box.className="cxed";
+ box.innerHTML=`<div class="card"><h3 style="margin:0 0 4px">Profilo alimentare di ${esc(CX.c.username)}</h3><p class="xs mu" style="margin:0 0 6px">Lo vedi solo tu. Il piano viene controllato in automatico contro quello che selezioni.</p>${FPG.map(([g,gn])=>`<p class="sm b" style="margin:12px 0 6px">${gn}</p><div class="chips" data-g="${g}">${FPT.filter(t=>t.g==g).map(t=>`<button class="chip ${on.has(t.id)?"on":""}" data-t="${t.id}" onclick="this.classList.toggle('on')">${esc(t.n)}</button>`).join("")}</div>`).join("")}
+<label class="fl" style="margin-top:12px"><span>Richieste del cliente e preferenze</span><textarea id="cxreq" rows="3" maxlength="800" placeholder="es. Non ama il pesce · pranza in mensa il martedì · vuole un dolce la domenica">${esc(fp.req||"")}</textarea></label>
+<label class="fl"><span>Note cliniche (farmaci, esami, medico di riferimento)</span><textarea id="cxcl" rows="3" maxlength="800" placeholder="es. Ferritina bassa (esami di ottobre) · in terapia con levotiroxina">${esc(fp.cl||"")}</textarea></label>
+<div class="two"><button class="btn" onclick="cxSaveInfo({fp:{t:[...document.querySelectorAll('.cxed .chip.on')].map(b=>b.dataset.t),req:$('cxreq').value.trim(),cl:$('cxcl').value.trim()}})">Salva il profilo</button><button class="btn g" onclick="this.closest('.cxed').remove()">Annulla</button></div></div>`;
+ document.querySelector(".cxb").prepend(box);$("shc").scrollTop=0}
+
+/* ---------- messaggi e gestione (il contenuto del vecchio pannello cliente) ---------- */
+function cxMg(){const{c,N}=CX,x=c.x||{},id=c.id,info=c.info||{};
+ return `<div class="cxg2"><div><p class="sm b" style="margin:4px 0 6px">Messaggi</p><div class="th cxth">${N.length?N.slice().reverse().map(n=>`<div class="ms ${n.dir=="p2c"?"me":""}">${n.dir=="c2p"?`<b>${(KN[n.kind]||KN.domanda)[0]} ${(KN[n.kind]||KN.domanda)[1]}</b> `:""}${esc(n.text)}<small>${ago(n.created)}</small></div>`).join(""):`<div class="sm mu">Nessun messaggio.</div>`}</div>
+<label class="fl"><span>Scrivi a ${esc(c.username)}</span><textarea id="pmt" rows="3" maxlength="500" placeholder="es. Questa settimana sostituisci lo squat con la pressa"></textarea></label><button class="btn" onclick="pmSend(${id})">Invia</button></div>
+<div><p class="sm b" style="margin:4px 0 6px">Abbonamento</p><button class="card subc" onclick="subS(${id})">${c.sub?`<div class="row" style="justify-content:space-between;gap:8px"><span><b>${subTxt(c.sub)}</b><br><small class="mu">dal ${dIT(c.sub.start)} al ${dIT(c.sub.end)}</small></span>${subBadge(c.sub)}</div>`:`<span class="mu">Nessun abbonamento impostato.</span> <b style="color:var(--ac)">Imposta prezzo e durata ›</b>`}</button>
+${info.goal||info.lim?`<div class="card" style="padding:10px 14px">${info.goal?`<div class="sm"><b>Obiettivo:</b> ${esc(info.goal)}</div>`:""}${info.lim?`<div class="sm" style="margin-top:4px"><b>Note:</b> ${esc(info.lim)}</div>`:""}</div>`:""}
+<p class="sm b" style="margin:18px 0 6px">Chi lo segue</p><div class="card" style="padding:10px 14px"><div class="row" style="padding:4px 0">${avt(PD.pro.name)}<span class="f1"><b>Tu</b><br><small class="mu">${esc(SCN[c.scope])}</small></span></div>${(c.team||[]).map(t=>`<div class="row" style="padding:4px 0;border-top:1px solid var(--bd)">${avt(t.name)}<span class="f1"><b>${esc(t.name)}</b><br><small class="mu">${esc(SCN[t.scope]||"")}</small></span></div>`).join("")}<div class="xs mu" style="margin-top:6px">Ogni area ha un solo professionista: modifichi solo la tua parte del piano.</div></div>
+${c.status=="on"?`<button class="btn g" onclick="peOpen(${id})">${ik("pen",18)} ${x.np?"Crea il piano":"Modifica il piano"}</button>`:""}${c.status=="off"&&c.pb=="c"?`<div class="sm mu" style="margin:10px 0">${esc(c.username)} ha interrotto il collegamento o ha affidato la tua area a un altro professionista. Per riprendere serve un nuovo invito.</div>`:`<button class="btn g" onclick="pLink(${id},'${c.status=="on"?"off":"on"}')">${c.status=="on"?"Metti in pausa il collegamento":"Riattiva il collegamento"}</button>`}<button class="btn g" onclick="closeS()">Chiudi</button></div></div>`}
+
+/* ---------- squadra: come sta il team stamattina ---------- */
+function teamPulse(C){const on=C.filter(c=>c.status=="on"&&c.x&&!c.x.np);if(!on.length)return"";const L=on.map(c=>({c,w:c.x.wb||{}})).sort((a,b)=>(a.w.rd??101)-(b.w.rd??101));
+ const ck=L.filter(o=>o.w.rd!=null),ra=avg(ck.map(o=>o.w.rd)),sa=avg(ck.map(o=>o.w.h));
+ return `<section class="card dkc tpl"><div class="ch"><h3>Come sta il team</h3><span>${ck.length}/${on.length} check-in recenti${ra!=null?" · prontezza media "+Math.round(ra):""}${sa!=null?" · sonno "+n1(sa)+" h":""}</span></div><div class="tpg">${L.map(({c,w})=>`<button class="tpc" onclick="pcS(${c.id})">${ring((w.rd||0)/100,54,6,rdC(w.rd),`<b style="font-size:13px">${w.rd??"—"}</b>`)}<span class="f1"><b>${esc(c.username)}</b><small>${w.rd==null?"nessun check-in":`${ik("moon",13)} ${n1(w.h)} h${w.dm!=null?" · DOMS "+w.dm:""}${w.hr?" · "+w.hr+" bpm":""}`}</small><em style="color:${rdC(w.rd)}">${w.rd==null?"":rdL(w.rd)+(w.old?" · "+w.old:"")}</em></span></button>`).join("")}</div></section>`}
+
 /* ---------- navigazione e disegno ---------- */
 const TABS=[["t","Oggi","home"],["w","Allenamento","gym"],["m","Dieta","food"],["p","Spesa","cart"],["j","Percorso","path"]];
 function modeSw(){if(!me||!me.pro)return"";const x=tab=="x";return `<div class="msw ${x?"x":""}" role="tablist" aria-label="Vista"><button class="${x?"":"on"}" onclick="go('t')" aria-selected="${!x}">${ik("user",17)} Il mio percorso</button><button class="${x?"on":""}" onclick="go('x')" aria-selected="${x}">${ik("coach",17)} Pannello Pro</button></div>`}

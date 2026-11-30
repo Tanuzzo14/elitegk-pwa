@@ -44,7 +44,11 @@ async function push(env,uid,title,body,path,host){if(!env.VAPID_PRIVATE_KEY)retu
 const SPK=/^[a-z0-9_]{2,30}$/,DT=/^\d{4}-\d{2}-\d{2}$/;
 function SUB(b){if(!b||typeof b!="object")return null;const price=Math.max(0,Math.min(100000,Math.round((parseFloat(String(b.price).replace(",","."))||0)*100)/100)),per=b.per=="p"?"p":"m",n=Math.max(1,Math.min(104,parseInt(b.n)||1)),u=b.u=="w"?"w":"m";
  const start=DT.test(String(b.start))?String(b.start):new Date().toISOString().slice(0,10);let end=DT.test(String(b.end))?String(b.end):null;if(!end){const d=new Date(start+"T12:00:00Z");if(u=="w")d.setUTCDate(d.getUTCDate()+7*n);else d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(d.getUTCDate()-1);end=d.toISOString().slice(0,10)}return{price,per,n,u,start,end}}
-function INF(b){b=b||{};return{name:String(b.name||"").slice(0,60),goal:String(b.goal||"").slice(0,200),lim:String(b.lim||"").slice(0,300)}}
+function INF(b){b=b||{};const s=(v,n)=>String(v||"").slice(0,n),o={name:s(b.name,60),goal:s(b.goal,200),lim:s(b.lim,300)};
+ if(b.fp&&typeof b.fp=="object")o.fp={t:(Array.isArray(b.fp.t)?b.fp.t:[]).map(x=>String(x).replace(/[^a-z0-9_]/g,"").slice(0,24)).filter(Boolean).slice(0,40),req:s(b.fp.req,800),cl:s(b.fp.cl,800)};
+ if(b.inj)o.inj=s(b.inj,400);return o}
+// unisce le info nuove con quelle salvate, senza perdere profilo alimentare e infortuni se non arrivano
+function INFM(old,b){let o={};try{o=JSON.parse(old||"null")||{}}catch(e){}const n=INF({...o,...(b||{})});return n}
 const today0=()=>new Date(Date.now()+36e5).toISOString().slice(0,10),expd=s=>{try{const o=JSON.parse(s||"null");return!!(o&&o.end&&o.end<today0())}catch(e){return false}};
 function mergePlan(o,np,scope){if(!(o.plan&&typeof o.plan=="object")||scope=="wm")return np;const out={...o.plan},keep=scope=="w"?["ex","sessions","week","weeks","prog","sem","tests","gk","wkt"]:["meals","ml","sw","mac","sup","shop","kcal"];keep.forEach(k=>{if(k in np)out[k]=np[k]});["name","info","goals","focus","reward","rt"].forEach(k=>{if(k in np)out[k]=np[k]});return out}
 const HB=h=>(Array.isArray(h)?h:[]).slice(0,20).map(x=>({id:String(x.id||"h"+Math.random().toString(36).slice(2,7)).slice(0,12),n:String(x.n||"Abitudine").slice(0,44),i:String(x.i||"✳️").slice(0,4)}));
@@ -136,7 +140,7 @@ export async function onRequest({request:req,env}){
   // ---- messaggi tra cliente e professionista
   if(p=="notes"&&m=="GET"){const r=(await env.DB.prepare("SELECT n.*,p.name FROM notes n JOIN pros p ON p.uid=n.pro WHERE n.client=? ORDER BY n.created DESC LIMIT 60").bind(me.id).all()).results||[];await env.DB.prepare("UPDATE notes SET seen=1 WHERE client=? AND dir='p2c'").bind(me.id).run();return J({notes:r})}
   if(p=="note"&&m=="POST"){if(!await rl(env,"nt:"+me.id,60,36e5))return J({e:"Hai inviato troppi messaggi: riprova tra poco"},429);const pro=Number(body.pro),l=await env.DB.prepare("SELECT * FROM links WHERE pro=? AND client=? AND status='on'").bind(pro,me.id).first();if(!l)return J({e:"nf"},404);
-   const kind=["dolore","difficolta","domanda"].includes(body.kind)?body.kind:"domanda",text=String(body.text||"").trim().slice(0,500);if(!text)return J({e:"Scrivi un messaggio"},400);
+   const kind=["dolore","difficolta","domanda","cibo"].includes(body.kind)?body.kind:"domanda",text=String(body.text||"").trim().slice(0,500);if(!text)return J({e:"Scrivi un messaggio"},400);
    await env.DB.prepare("INSERT INTO notes(pro,client,dir,kind,text,created) VALUES(?,?,'c2p',?,?,?)").bind(pro,me.id,kind,text,Date.now()).run();
    await push(env,pro,(kind=="dolore"?"🔴 ":kind=="difficolta"?"🟠 ":"💬 ")+"@"+me.username,text.slice(0,120),"/?pro=1",url.host);return J({ok:1})}
   if(p=="link/stop"&&m=="POST"){await aud(env,me.id,"link/stop",body.pro);await env.DB.prepare("UPDATE links SET status='off',pause_by='c' WHERE pro=? AND client=?").bind(Number(body.pro),me.id).run();return J({ok:1})}
@@ -175,8 +179,9 @@ export async function onRequest({request:req,env}){
     await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(cid,JSON.stringify(o),Date.now()).run();
     if(cid!=me.id)await push(env,cid,"📋 "+pr.name,"Ho aggiornato il tuo piano: aprilo per vedere le novità.","/",url.host);return J({ok:1,planRev:o.planRev})}
    if(p=="pro/profile"&&m=="POST"){await aud(env,me.id,"pro/profile",cid);if(lk.status!="on"||lk.scope=="m")return J({e:"Non segui l’allenamento di questo cliente"},403);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(PRF(body)),cid).run();return J({ok:1})}
-   if(p=="pro/sub"&&m=="POST"){await aud(env,me.id,"pro/sub",cid);const s=body.sub===null?null:SUB(body.sub);await env.DB.prepare("UPDATE links SET sub=?,info=COALESCE(?,info) WHERE pro=? AND client=?").bind(s?JSON.stringify(s):null,body.info?JSON.stringify(INF(body.info)):null,me.id,cid).run();
+   if(p=="pro/sub"&&m=="POST"){await aud(env,me.id,"pro/sub",cid);const s=body.sub===null?null:SUB(body.sub);await env.DB.prepare("UPDATE links SET sub=?,info=COALESCE(?,info) WHERE pro=? AND client=?").bind(s?JSON.stringify(s):null,body.info?JSON.stringify(INFM(lk.info,body.info)):null,me.id,cid).run();
     if(s&&cid!=me.id&&body.notify)await push(env,cid,"✅ "+pr.name,"Percorso rinnovato"+(s.end?" fino al "+s.end.split("-").reverse().join("/"):"")+".","/",url.host);return J({ok:1})}
+   if(p=="pro/info"&&m=="POST"){await aud(env,me.id,"pro/info",cid);if(!body.info||typeof body.info!="object")return J({e:"Dati non validi"},400);const inf=INFM(lk.info,body.info);await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(inf),me.id,cid).run();return J({ok:1,info:inf})}
    if(p=="pro/link"&&m=="POST"){if(body.status=="off"){await env.DB.prepare("UPDATE links SET status='off',pause_by='p' WHERE pro=? AND client=?").bind(me.id,cid).run();return J({ok:1})}
     if(lk.pause_by=="c")return J({e:"Il cliente ha interrotto il collegamento: per riprendere mandagli un nuovo invito."},403);
     const cl=await clash(env,cid,me.id,lk.scope);if(cl.length)return J({e:"Nel frattempo "+cl.map(c=>c.name).join(", ")+" segue questo cliente per "+[...new Set(cl.flatMap(c=>c.areas))].map(k=>ARN[k]).join(" e ")+"."},409);

@@ -136,3 +136,47 @@ const GUIDE={
 };
 const EMP=[["vede","👀 Vede"],["sente","👂 Sente"],["pensa","💭 Pensa e prova"],["dice","🗣️ Dice e fa"],["pain","😣 Pain"],["gain","✨ Gain"]];
 const IVRULES=["Chiedi del passato, non del futuro: “l’ultima volta che…” vale più di “useresti…?”","Ascolta l’80% del tempo e non difendere la tua idea","Se senti un complimento, chiedi un fatto o un impegno","Dopo una risposta, conta fino a tre in silenzio: spesso arriva la parte vera","La demo solo alla fine, mai all’inizio"];
+
+// --- roadmap: i prossimi step dall'analisi di mercato e dal metodo del corso.
+// pre = già fatto (dalla cronologia del progetto); a = stato calcolato dai dati della cabina di regia; g = sezione; c = concetto del master
+const ROAD=[
+ {id:"f0",t:"Prodotto di base",goal:"Avere qualcosa di vero da far provare",steps:[
+  {id:"app",t:"App cliente con piani, check-in, abitudini e promemoria",w:"Senza un prodotto funzionante le interviste restano astratte: la demo a fine intervista serve a misurare la Reaction.",pre:1,c:"ins4r"},
+  {id:"pro",t:"Pannello Pro con dashboard del cliente e del team",w:"È il valore per chi paga: vedere subito chi segue il piano e chi no.",pre:1,c:"b2b"},
+  {id:"sec",t:"Sicurezza degli account e dei dati",w:"I dati sulla salute sono una categoria particolare per il GDPR: la fiducia si costruisce prima del lancio.",pre:1,g:"mkt"},
+  {id:"land",t:"Landing /pro con questionario e lista d’attesa",w:"Il primo canale per trovare persone da intervistare.",pre:1,g:"leads"},
+  {id:"hq",t:"Cabina di regia per guidare la crescita",w:"Un solo posto per decidere con i dati, non a memoria.",pre:1},
+  {id:"svfix",t:"Sondaggio: invio anche da dominio personalizzato",w:"Prima il form mostrava il grazie senza salvare le risposte su domini diversi da quello di prova.",pre:1,g:"leads"},
+  {id:"ov",t:"Togliere le correzioni fisse (ov) dal profilo di Gaetano e usare MD-1 e MD+1",w:"Ora il calendario segue la partita da solo: le correzioni manuali non servono più e possono confondere.",g:"pros"}]},
+ {id:"f1",t:"Ricerca desk",goal:"Capire il mercato con le fonti, prima di parlare con le persone",steps:[
+  {id:"facts",t:"Dati di domanda, offerta, professionisti, regole e trend con fonte",w:"È il grandangolo delle fonti per capire il cliente (Pini).",pre:1,g:"mkt",c:"src"},
+  {id:"comp",t:"Mappa dei concorrenti e dei prezzi",w:"La concorrenza che conta è quella percepita: lo status quo è il primo rivale (Cellini).",pre:1,g:"mkt",c:"val"},
+  {id:"hyps",t:"Ipotesi del modello di business scritte, con criterio di decisione",w:"Lean Startup: prima scrivi cosa deve essere vero, poi lo metti alla prova.",pre:1,g:"hyp",c:"lean"},
+  {id:"guide",t:"Tracce di intervista per PT e nutrizionisti",w:"Domande sul passato e su fatti concreti, la demo solo alla fine.",pre:1,g:"iv",c:"emp"},
+  {id:"weakC",t:"Verificare i dati con affidabilità C (numero di PT, biologi nutrizionisti, prezzi delle sedute)",w:"Prima di un pitch o di un business plan servono fonti primarie: FNOB per i biologi, associazioni e federazioni per i PT.",g:"mkt",c:"src"},
+  {id:"tcprice",t:"Verificare i prezzi di TrueCoach sul sito ufficiale",w:"Due fonti secondarie non coincidono.",g:"mkt"}]},
+ {id:"f2",t:"Scoperta: interviste",goal:"Trovare l’insight vero e decidere le ipotesi",steps:[
+  {id:"contact",t:"Contattare i lead che hanno accettato la chiacchierata",w:"Sono le persone più facili da intervistare: partire da loro accelera.",a:"contact",g:"leads",c:"ins4r"},
+  {id:"ivs",t:"Fare le interviste fino all’obiettivo",w:"Le ipotesi si confermano con fatti raccolti, non con opinioni.",a:"ivs",g:"iv",c:"lean"},
+  {id:"synth",t:"Sintesi di ogni intervista: Empathy Map e insight con le 4R",w:"Gli insight non li danno i clienti: li costruisci interpretando quello che raccontano.",a:"synth",g:"iv",c:"emp"},
+  {id:"hypdec",t:"Decidere lo stato di ogni ipotesi",w:"Un’ipotesi non decisa resta un dogma.",a:"hypdec",g:"hyp",c:"dog"},
+  {id:"pers",t:"Scrivere 2-3 personas dalle interviste",w:"Dagli insight alle personas e alla customer journey: è il passo successivo del corso sugli insight.",g:"iv",c:"ins4r"},
+  {id:"vpc",t:"Value Proposition Canvas e Lean Canvas aggiornati",w:"Collega pain e gain delle interviste a cosa fa Zeno Fit, e mostra cosa manca.",c:"lean"}]},
+ {id:"f3",t:"Validazione con i numeri",goal:"Misurare la domanda senza illudersi",steps:[
+  {id:"split",t:"Separare il questionario di ricerca dalla lista d’attesa",w:"Chi si iscrive a una lista d’attesa è già interessato: il campione è distorto.",g:"leads",c:"trial"},
+  {id:"fixp",t:"Domanda sul prezzo a prezzi fissi con la scala di intenzione d’acquisto",w:"Serve per applicare la correzione 80% e 30% delle intenzioni dichiarate.",g:"num",c:"trial"},
+  {id:"reach",t:"Diffondere il questionario fuori dalla tua cerchia (gruppi, associazioni, formatori)",w:"Un campione più ampio riduce la distorsione e prova i canali di acquisizione.",c:"dig"},
+  {id:"num1",t:"Primo calcolo di trial, take rate, CLTV e CAC",w:"Con le interviste e il questionario hai i primi numeri da correggere col pilota.",a:"num",g:"num",c:"cltv"},
+  {id:"funnel",t:"Misurare il funnel della landing: visite, questionario iniziato e inviato, intervista",w:"Metriche digital del corso: ogni passaggio ha il suo tasso di conversione.",c:"dig"}]},
+ {id:"f4",t:"Pilota",goal:"Dati veri di attivazione, retention e prezzo",steps:[
+  {id:"pick",t:"Scegliere 5-10 professionisti per il pilota",w:"Chi ha detto sì con una data è il segnale di impegno più forte.",a:"pilot",g:"iv",c:"lean"},
+  {id:"accts",t:"Creare gli account e convertire i loro piani",w:"La conversione fatta da voi è il servizio che riduce il costo di partenza.",a:"pros",g:"pros",c:"srv"},
+  {id:"act",t:"Ogni professionista collega almeno 3 clienti",w:"Senza clienti attivi il professionista non vede il valore.",a:"act",g:"pros",c:"srv"},
+  {id:"pay",t:"Far pagare anche una cifra simbolica",w:"Pagare è l’unico modo per validare il prezzo; per incassare valuta Stripe Connect.",g:"num",c:"cltv"},
+  {id:"ret",t:"Misurare la retention a 30 e 60 giorni",w:"È il numero che decide la CLTV, e oggi non lo conosci.",g:"num",c:"cltv"}]},
+ {id:"f5",t:"Piano e lancio",goal:"Un modello che sta in piedi, poi la crescita",steps:[
+  {id:"bp",t:"Piano economico-finanziario con i dati del pilota",w:"FCFF e FCFE del corso di Garitta, con retention e CAC veri al posto delle stime.",c:"fcf"},
+  {id:"price",t:"Decidere prezzo e modello di pagamento",w:"In base a spesa attuale, reazione nel pilota e prezzi dei concorrenti.",g:"mkt",c:"val"},
+  {id:"legal",t:"Informativa privacy, consensi per i dati sulla salute e termini di servizio, rivisti da un professionista",w:"Art. 9 GDPR e regole sulle diete: meglio farli verificare prima di crescere.",g:"mkt"},
+  {id:"chan",t:"Scegliere i canali di acquisizione e il loro budget",w:"Il CAC decide se il modello sta in piedi in un mercato di tanti piccoli professionisti.",c:"cltv"}]}
+];

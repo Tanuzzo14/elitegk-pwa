@@ -1,66 +1,17 @@
-// Elite GK API - Cloudflare Pages Functions + D1 (binding: DB)
-import {buildPushHTTPRequest} from "../../lib/pushforge.js";
-const J=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"same-origin",...h}});
-// ---- Sicurezza
-// SQL: tutte le query usano parametri (bind), mai testo dell'utente concatenato.
-// cln: pulisce ricorsivamente ciò che arriva dagli utenti prima di salvarlo: niente HTML, apici o codice
-// può finire nelle schermate di un altro utente (cliente → professionista e viceversa).
-const KEY=/^[^<>"'`\\\u0000-\u001f]{1,80}$/;
-function cln(v,d=0){if(d>14)return null;if(typeof v=="string")return v.slice(0,4000).replace(/[<>`\\'"]/g,c=>({"<":"‹",">":"›","`":"’","\\":"/","'":"’",'"':"”"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
- if(typeof v=="number")return Number.isFinite(v)?v:0;if(typeof v=="boolean"||v===null)return v;if(Array.isArray(v))return v.slice(0,5000).map(x=>cln(x,d+1));
- if(typeof v=="object"){const o={};let n=0;for(const k of Object.keys(v)){if(!KEY.test(k)||k=="__proto__"||k=="constructor"||k=="prototype")continue;if(++n>5000)break;o[k]=cln(v[k],d+1)}return o}return null}
-// limite di richieste per chiave (ip o utente) in una finestra di tempo
-async function rl(env,k,max,win){const now=Date.now();await env.DB.prepare("CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY,n INTEGER,t INTEGER)").run();const r=await env.DB.prepare("SELECT n,t FROM rl WHERE k=?").bind(k).first();
- if(!r||now-r.t>win){await env.DB.prepare("INSERT INTO rl(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=1,t=excluded.t").bind(k,now).run();return true}if(r.n>=max)return false;await env.DB.prepare("UPDATE rl SET n=n+1 WHERE k=?").bind(k).run();return true}
-// registro delle azioni sensibili (chi, cosa, quando), senza dati sanitari
-async function aud(env,uid,act,tgt){try{await env.DB.prepare("CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER,uid INTEGER,act TEXT,tgt TEXT)").run();await env.DB.prepare("INSERT INTO audit(at,uid,act,tgt) VALUES(?,?,?,?)").bind(Date.now(),uid||0,String(act).slice(0,40),String(tgt??"").slice(0,80)).run()}catch(e){}}
-// le notifiche push si inviano solo ai server ufficiali dei browser (niente indirizzi arbitrari)
-const PUSHH=/^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
-const csv=v=>{v=String(v??"");return /^[=+\-@\t\r]/.test(v)?"'"+v:v};
-
-const E=new TextEncoder(),b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const eq=(a,b)=>{a=E.encode(a);b=E.encode(b);let r=a.length^b.length;for(let i=0;i<a.length;i++)r|=a[i]^(b[i]||0);return r===0};
-async function pb(pw,salt){const k=await crypto.subtle.importKey("raw",E.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},k,256)))}
-const sha=async s=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",E.encode(s))));
-async function mk(env,u,pw,prof){const s=crypto.getRandomValues(new Uint8Array(16));const r=await env.DB.prepare("INSERT INTO users(username,salt,hash,profile,created) VALUES(?,?,?,?,?)").bind(u,b64(s),await pb(pw,s),JSON.stringify(prof),Date.now()).run();return r.meta.last_row_id}
-async function sess(env,uid){const t=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g,"x");await env.DB.prepare("INSERT INTO sessions(th,uid,exp) VALUES(?,?,?)").bind(await sha(t),uid,Date.now()+30*864e5).run();return `sid=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
-async function who(env,req){const m=/(?:^|; )sid=([^;]+)/.exec(req.headers.get("cookie")||"");if(!m)return null;return await env.DB.prepare("SELECT u.id,u.username,u.profile FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?").bind(await sha(m[1]),Date.now()).first()}
-let ready=false;
-async function tables(env){if(ready)return;for(const q of["CREATE TABLE IF NOT EXISTS pros(uid INTEGER PRIMARY KEY,name TEXT,roles TEXT,created INTEGER)",
- "CREATE TABLE IF NOT EXISTS links(pro INTEGER NOT NULL,client INTEGER NOT NULL,scope TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'on',created INTEGER,PRIMARY KEY(pro,client))",
- "CREATE TABLE IF NOT EXISTS invites(code TEXT PRIMARY KEY,pro INTEGER NOT NULL,scope TEXT NOT NULL,label TEXT,created INTEGER,used_by INTEGER,used_at INTEGER)",
- "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT,pro INTEGER NOT NULL,client INTEGER NOT NULL,dir TEXT NOT NULL,kind TEXT,text TEXT,created INTEGER,seen INTEGER DEFAULT 0)",
- "CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,uid INTEGER NOT NULL,p256dh TEXT,auth TEXT,created INTEGER)"])await env.DB.prepare(q).run();for(const q of["ALTER TABLE links ADD COLUMN pause_by TEXT","ALTER TABLE links ADD COLUMN sub TEXT","ALTER TABLE links ADD COLUMN info TEXT","ALTER TABLE invites ADD COLUMN data TEXT"])try{await env.DB.prepare(q).run()}catch(e){}ready=true}
-const SC=v=>["w","m","wm"].includes(v)?v:"wm";
-const code=()=>b64(crypto.getRandomValues(new Uint8Array(9))).replace(/[+/=]/g,"").slice(0,10);
-// dati del cliente filtrati per ambito: il professionista vede solo ciò che gli serve, mai il diario
-function forPro(data,scope){let s={};try{s=JSON.parse(data||"{}")}catch(e){}for(const d in s.log||{}){const g=s.log[d];if(!g)continue;delete g.j;if(scope=="w"){delete g.m;delete g.x}if(scope=="m"){delete g.e;delete g.ws}}if(scope=="m")s.lg={};delete s.sp;delete s.rm;return s}
-async function proOf(env,uid){return await env.DB.prepare("SELECT * FROM pros WHERE uid=?").bind(uid).first()}
-async function push(env,uid,title,body,path,host){if(!env.VAPID_PRIVATE_KEY)return 0;let jwk;try{jwk=JSON.parse(env.VAPID_PRIVATE_KEY)}catch(e){return 0}
- const subs=(await env.DB.prepare("SELECT * FROM push_subs WHERE uid=?").bind(uid).all()).results||[];let n=0;
- for(const x of subs){try{const r=await buildPushHTTPRequest({privateJWK:jwk,subscription:{endpoint:x.endpoint,keys:{p256dh:x.p256dh,auth:x.auth}},message:{payload:{web_push:8030,notification:{title,body,navigate:"https://"+host+(path||"/"),lang:"it",dir:"ltr"}},adminContact:env.PUSH_CONTACT||"https://"+host,options:{ttl:86400,urgency:"normal"}}});
-  const res=await fetch(r.endpoint,{method:"POST",headers:r.headers,body:r.body});if(res.status==404||res.status==410)await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=?").bind(x.endpoint).run();else if(res.ok)n++}catch(e){}}
- return n}
-const SPK=/^[a-z0-9_]{2,30}$/,DT=/^\d{4}-\d{2}-\d{2}$/;
-function SUB(b){if(!b||typeof b!="object")return null;const price=Math.max(0,Math.min(100000,Math.round((parseFloat(String(b.price).replace(",","."))||0)*100)/100)),per=b.per=="p"?"p":"m",n=Math.max(1,Math.min(104,parseInt(b.n)||1)),u=b.u=="w"?"w":"m";
- const start=DT.test(String(b.start))?String(b.start):new Date().toISOString().slice(0,10);let end=DT.test(String(b.end))?String(b.end):null;if(!end){const d=new Date(start+"T12:00:00Z");if(u=="w")d.setUTCDate(d.getUTCDate()+7*n);else d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(d.getUTCDate()-1);end=d.toISOString().slice(0,10)}return{price,per,n,u,start,end}}
-function INF(b){b=b||{};const s=(v,n)=>String(v||"").slice(0,n),o={name:s(b.name,60),goal:s(b.goal,200),lim:s(b.lim,300)};
- if(b.fp&&typeof b.fp=="object")o.fp={t:(Array.isArray(b.fp.t)?b.fp.t:[]).map(x=>String(x).replace(/[^a-z0-9_]/g,"").slice(0,24)).filter(Boolean).slice(0,40),req:s(b.fp.req,800),cl:s(b.fp.cl,800)};
- if(b.inj)o.inj=s(b.inj,400);return o}
-// unisce le info nuove con quelle salvate, senza perdere profilo alimentare e infortuni se non arrivano
-function INFM(old,b){let o={};try{o=JSON.parse(old||"null")||{}}catch(e){}const n=INF({...o,...(b||{})});return n}
-const today0=()=>new Date(Date.now()+36e5).toISOString().slice(0,10),expd=s=>{try{const o=JSON.parse(s||"null");return!!(o&&o.end&&o.end<today0())}catch(e){return false}};
-function mergePlan(o,np,scope){if(!(o.plan&&typeof o.plan=="object")||scope=="wm")return np;const out={...o.plan},keep=scope=="w"?["ex","sessions","week","weeks","prog","sem","tests","gk","wkt"]:["meals","ml","sw","mac","sup","shop","kcal"];keep.forEach(k=>{if(k in np)out[k]=np[k]});["name","info","goals","focus","reward","rt"].forEach(k=>{if(k in np)out[k]=np[k]});return out}
-const HB=h=>(Array.isArray(h)?h:[]).slice(0,20).map(x=>({id:String(x.id||"h"+Math.random().toString(36).slice(2,7)).slice(0,12),n:String(x.n||"Abitudine").slice(0,44),i:String(x.i||"✳️").slice(0,4)}));
-function PRF(b){b=b||{};const nt=Math.min(6,Math.max(1,parseInt(b.nt)||2)),team=[...new Set((Array.isArray(b.team)?b.team:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7))].slice(-nt);
- const mt=[...new Set((Array.isArray(b.mt)?b.mt:Number.isInteger(b.match)&&b.match>=0?[b.match]:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7&&!team.includes(n)))].slice(0,4);
- const HM=/^\d{1,2}:\d{2}$/,tm=o=>{const r={};if(o&&typeof o=="object")for(const k in o)if(/^[0-6]$/.test(k)&&HM.test(String(o[k])))r[k]=String(o[k]);return r},ov={};if(b.ov&&typeof b.ov=="object")for(const k in b.ov)if(/^[0-6]$/.test(k)&&/^[\w-]{1,30}$/.test(String(b.ov[k])))ov[k]=String(b.ov[k]);
- return{sport:!!b.sport,sp:SPK.test(String(b.sp||""))?String(b.sp):"futsal",nt,team,mt,match:mt.length?mt[0]:-1,tt:tm(b.tt),mtt:tm(b.mtt),ov}}
-const AR=s=>s=="wm"?["w","m"]:[s],ARN={w:"l’allenamento",m:"l’alimentazione"},sub=(s,x)=>{const r=AR(s).filter(k=>!AR(x).includes(k));return r.length==2?"wm":r[0]||null};
-async function clash(env,client,pro,scope){const L=(await env.DB.prepare("SELECT l.pro,l.scope,p.name FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>? AND l.status='on'").bind(client,pro).all()).results||[];
- return L.filter(l=>AR(l.scope).some(k=>AR(scope).includes(k))).map(l=>({pro:l.pro,name:l.name,scope:l.scope,areas:AR(l.scope).filter(k=>AR(scope).includes(k))}))}
-async function cede(env,client,cl,scope,who,host){for(const c of cl){const ns=sub(c.scope,scope);if(ns)await env.DB.prepare("UPDATE links SET scope=? WHERE pro=? AND client=?").bind(ns,c.pro,client).run();else await env.DB.prepare("UPDATE links SET status='off',pause_by='c' WHERE pro=? AND client=?").bind(c.pro,client).run();
- await push(env,c.pro,"Cambio nel team","@"+who+" ha affidato "+c.areas.map(k=>ARN[k]).join(" e ")+" a un altro professionista.","/?pro=1",host)}}
+// Zeno Fit API - Cloudflare Pages Functions + D1 (binding: DB)
+// Il codice di supporto sta in /lib/api (non raggiungibile dal browser, vedi functions/_middleware.js):
+//   http.js      risposte JSON e lettura del corpo
+//   sanitize.js  pulizia e validazione dei dati in ingresso
+//   auth.js      password, sessioni, cookie
+//   db.js        tabelle, limiti di richieste, registro delle azioni
+//   push.js      notifiche push
+//   links.js     collegamenti professionista-cliente
+import {J,readJson} from "../../lib/api/http.js";
+import {cln,csv,SC,SUB,INF,INFM,expd,HB,PRF} from "../../lib/api/sanitize.js";
+import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../../lib/api/auth.js";
+import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
+import {PUSHH,push} from "../../lib/api/push.js";
+import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
@@ -68,7 +19,9 @@ export async function onRequest({request:req,env}){
  if(+(req.headers.get("content-length")||0)>400000)return J({e:"big"},413);
  const ip=req.headers.get("cf-connecting-ip")||"x";
  try{
-  let body=m=="GET"?{}:await req.json().catch(()=>({}));if(!body||typeof body!="object"||Array.isArray(body))body={};{const pw0=body.p;body=cln(body)||{};if(pw0!==undefined)body.p=typeof pw0=="string"?pw0.slice(0,200):""}
+  let body=m=="GET"?{}:await readJson(req,400000);if(body===null)return J({e:"big"},413);
+  // le password restano come le ha scritte la persona (non passano dalla pulizia del testo)
+  {const raw={p:body.p,n:body.n};body=cln(body)||{};for(const k in raw)if(raw[k]!==undefined)body[k]=typeof raw[k]=="string"?raw[k].slice(0,200):""}
   if(p=="cron"){if(!env.CRON_KEY||!eq(String(req.headers.get("x-cron")||""),env.CRON_KEY))return J({e:"no"},403);await tables(env);
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS rem_sent(uid INTEGER NOT NULL,id TEXT NOT NULL,at INTEGER,PRIMARY KEY(uid,id))").run();
    const now=Date.now(),rows=(await env.DB.prepare("SELECT uid,data FROM state WHERE uid IN (SELECT DISTINCT uid FROM push_subs)").all()).results||[];let n=0,due=0;
@@ -88,6 +41,7 @@ export async function onRequest({request:req,env}){
    let row=await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(u).first(),ok=false;
    if(adm){ok=eq(pw,env.ADMIN_PASSWORD);if(ok&&!row){await mk(env,u,crypto.randomUUID(),{sport:true,team:[1,4],match:0});row=await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(u).first()}}
    else if(row)ok=eq(await pb(pw,ub(row.salt)),row.hash);
+   else await pb(pw,DUMMY_SALT);
    if(!ok){await fail();return J({e:"Credenziali errate"},401)}
    await env.DB.prepare("DELETE FROM login_fail WHERE k=?").bind("u:"+u).run();
    await aud(env,row.id,"login",ip);return J({ok:1},200,{"set-cookie":await sess(env,row.id)});
@@ -96,7 +50,7 @@ export async function onRequest({request:req,env}){
   if(p=="register"&&m=="POST"){await tables(env);if(!await rl(env,"reg:"+ip,10,36e5))return J({e:"Troppi tentativi. Riprova più tardi."},429);
    let invOk=false;if(body.inv){await tables(env);invOk=!!await env.DB.prepare("SELECT 1 FROM invites WHERE code=? AND used_by IS NULL").bind(String(body.inv)).first()}
    if(env.REGISTRATION=="closed"&&!invOk)return J({e:"Registrazioni chiuse"},403);
-   if(!/^[a-z0-9_.-]{3,32}$/.test(u)||pw.length<8)return J({e:"Utente 3-32 caratteri (a-z, 0-9, . _ -), password minimo 8"},400);
+   if(!/^[a-z0-9_.-]{3,32}$/.test(u))return J({e:"Utente 3-32 caratteri (a-z, 0-9, . _ -)"},400);{const bad=pwBad(u,pw);if(bad)return J({e:bad},400)}
    if(adm||await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(u).first())return J({e:"Utente non disponibile"},409);
    const id=await mk(env,u,pw,PRF({sport:!!body.sport,sp:"futsal",nt:2,team:[1,4],match:0}));
    await aud(env,id,"register",ip);return J({ok:1},200,{"set-cookie":await sess(env,id)});
@@ -120,6 +74,21 @@ export async function onRequest({request:req,env}){
   if(p=="me"){const s=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first(),pr=await proOf(env,me.id);
    const pros=(await env.DB.prepare("SELECT l.pro,l.scope,l.status,l.sub,p.name,p.roles,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='p2c' AND n.seen=0) un FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>l.client").bind(me.id).all()).results||[];
    return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s?JSON.parse(s.data):{},pros,push:!!env.VAPID_PRIVATE_KEY})}
+  // ---- sicurezza dell'account: cambio password, esci da tutti i dispositivi, elimina l'account
+  if(p=="account/password"&&m=="POST"){if(!await rl(env,"pw:"+me.id,10,36e5))return J({e:"Troppi tentativi: riprova tra un'ora"},429);
+   if(isAdm)return J({e:"La password dell’amministratore si cambia dalle impostazioni di Cloudflare (ADMIN_PASSWORD)"},403);
+   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash)){await aud(env,me.id,"pw/fail","");return J({e:"La password attuale non è corretta"},401)}
+   const np=String(body.n||""),bad=pwBad(me.username,np);if(bad)return J({e:bad},400);if(np===pw)return J({e:"La nuova password è uguale a quella attuale"},400);
+   const sl=crypto.getRandomValues(new Uint8Array(16));await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(sl),await pb(np,sl),me.id).run();
+   await env.DB.prepare("DELETE FROM sessions WHERE uid=? AND th<>?").bind(me.id,me.th).run();await aud(env,me.id,"pw/change","");return J({ok:1})}
+  if(p=="account/logout-all"&&m=="POST"){await env.DB.prepare("DELETE FROM sessions WHERE uid=?").bind(me.id).run();await aud(env,me.id,"logout-all","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
+  if(p=="account/delete"&&m=="POST"){if(!await rl(env,"del:"+me.id,5,36e5))return J({e:"Troppi tentativi"},429);if(isAdm)return J({e:"L’account amministratore non si può eliminare dall’app"},403);
+   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash))return J({e:"Password non corretta"},401);
+   if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
+   await tables(env);const id=me.id;
+   for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
+   for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();
+   await aud(env,id,"account/delete","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   // ---- notifiche push
   if(p=="push/key"){if(!env.VAPID_PRIVATE_KEY)return J({e:"off"},404);const k=JSON.parse(env.VAPID_PRIVATE_KEY),u8=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),raw=new Uint8Array([4,...u8(k.x),...u8(k.y)]);return J({key:b64(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})}
   if(p=="push/sub"&&m=="POST"){const e=String(body.endpoint||""),k=body.keys||{};if(!PUSHH.test(e)||e.length>800||!k.p256dh||!k.auth||String(k.p256dh).length>200||String(k.auth).length>100)return J({e:"bad"},400);await env.DB.prepare("INSERT INTO push_subs(endpoint,uid,p256dh,auth,created) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth").bind(e,me.id,String(k.p256dh),String(k.auth),Date.now()).run();return J({ok:1})}
@@ -192,7 +161,7 @@ export async function onRequest({request:req,env}){
    if(ex){let o={};try{o=JSON.parse(ex.data)}catch(e){}if((o.planRev||0)>(body.planRev||0)){body.plan=o.plan;body.planRev=o.planRev;body.planBy=o.planBy;body.planAt=o.planAt;if(o.planHb){body.hb=o.hb;body.planHb=o.planHb}back={plan:o.plan,planRev:o.planRev,planBy:o.planBy,planAt:o.planAt,hb:o.planHb?o.hb:null}}}
    const d=JSON.stringify(body);if(d.length>200000)return J({e:"big"},413);await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(me.id,d,Date.now()).run();return J({ok:1,...(back||{})})}
   if(p=="profile"&&m=="PUT"){const pr=PRF(body);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(pr),me.id).run();return J({ok:1})}
-  if(p=="logout"&&m=="POST"){const c=/(?:^|; )sid=([^;]+)/.exec(req.headers.get("cookie")||"");if(c)await env.DB.prepare("DELETE FROM sessions WHERE th=?").bind(await sha(c[1])).run();return J({ok:1},200,{"set-cookie":"sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"})}
+  if(p=="logout"&&m=="POST"){const t=sidOf(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE th=?").bind(await sha(t)).run();const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   return J({e:"nf"},404);
  }catch(e){return J({e:"server"},500)}
 }

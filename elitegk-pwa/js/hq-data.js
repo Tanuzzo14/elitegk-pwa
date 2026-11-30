@@ -154,7 +154,7 @@ const ROAD=[
   {id:"hyps",t:"Ipotesi del modello di business scritte, con criterio di decisione",w:"Lean Startup: prima scrivi cosa deve essere vero, poi lo metti alla prova.",pre:1,g:"hyp",c:"lean"},
   {id:"guide",t:"Tracce di intervista per PT e nutrizionisti",w:"Domande sul passato e su fatti concreti, la demo solo alla fine.",pre:1,g:"iv",c:"emp"},
   {id:"weakC",t:"Verificare i dati con affidabilità C (numero di PT, biologi nutrizionisti, prezzi delle sedute)",w:"Prima di un pitch o di un business plan servono fonti primarie: FNOB per i biologi, associazioni e federazioni per i PT.",g:"mkt",c:"src"},
-  {id:"tcprice",t:"Verificare i prezzi di TrueCoach sul sito ufficiale",w:"Due fonti secondarie non coincidono.",g:"mkt"}]},
+  {id:"tcprice",t:"Prezzi dei concorrenti dalle pagine ufficiali (Trainerize, Everfit, TrueCoach, App Palestre)",w:"Le fonti secondarie non coincidevano: ora i prezzi principali hanno affidabilità A.",pre:1,g:"mkt"}]},
  {id:"f2",t:"Scoperta: interviste",goal:"Trovare l’insight vero e decidere le ipotesi",steps:[
   {id:"contact",t:"Contattare i lead che hanno accettato la chiacchierata",w:"Sono le persone più facili da intervistare: partire da loro accelera.",a:"contact",g:"leads",c:"ins4r"},
   {id:"ivs",t:"Fare le interviste fino all’obiettivo",w:"Le ipotesi si confermano con fatti raccolti, non con opinioni.",a:"ivs",g:"iv",c:"lean"},

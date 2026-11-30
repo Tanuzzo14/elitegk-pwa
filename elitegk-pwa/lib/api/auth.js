@@ -1,0 +1,19 @@
+// Password, sessioni e confronto a tempo costante
+export const E=new TextEncoder(),b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+export const eq=(a,b)=>{a=E.encode(a);b=E.encode(b);let r=a.length^b.length;for(let i=0;i<a.length;i++)r|=a[i]^(b[i]||0);return r===0};
+export async function pb(pw,salt){const k=await crypto.subtle.importKey("raw",E.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},k,256)))}
+export const sha=async s=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",E.encode(s))));
+export async function mk(env,u,pw,prof){const s=crypto.getRandomValues(new Uint8Array(16));const r=await env.DB.prepare("INSERT INTO users(username,salt,hash,profile,created) VALUES(?,?,?,?,?)").bind(u,b64(s),await pb(pw,s),JSON.stringify(prof),Date.now()).run();return r.meta.last_row_id}
+// cookie di sessione: prefisso __Host- (solo HTTPS, solo questo dominio), HttpOnly e SameSite=Strict
+export const CK="__Host-sid",CK_OLD="sid",SESS_DAYS=30;
+export async function sess(env,uid){const t=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g,"x");await env.DB.prepare("INSERT INTO sessions(th,uid,exp) VALUES(?,?,?)").bind(await sha(t),uid,Date.now()+SESS_DAYS*864e5).run();return `${CK}=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESS_DAYS*86400}`}
+// token della sessione corrente: nuovo cookie, oppure quello vecchio "sid" delle sessioni già aperte
+export function sidOf(req){const c=req.headers.get("cookie")||"",m=/(?:^|;\s*)__Host-sid=([^;]+)/.exec(c)||/(?:^|;\s*)sid=([^;]+)/.exec(c);return m?m[1]:null}
+export const clearCk=()=>[`${CK}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,`${CK_OLD}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`];
+export async function who(env,req){const t=sidOf(req);if(!t)return null;return await env.DB.prepare("SELECT u.id,u.username,u.profile,s.th FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?").bind(await sha(t),Date.now()).first()}
+// politica password: almeno 8 caratteri, diversa dal nome utente, non tra le più usate
+const COMMON=new Set(["password","password1","password123","12345678","123456789","1234567890","qwertyui","qwerty123","11111111","00000000","iloveyou","abcd1234","asdfghjk","juventus","forzajuve","forzanapoli","forzainter","forzamilan","ciaociao","passw0rd","amoremio","benvenuto","zenofit1","elitegk1"]);
+export function pwBad(u,pw){if(typeof pw!="string"||pw.length<8)return"La password deve avere almeno 8 caratteri";if(pw.length>200)return"Password troppo lunga";const l=pw.toLowerCase();
+ if(u&&(l==u||l.includes(u)&&u.length>=4))return"La password non può contenere il nome utente";if(COMMON.has(l)||/^(.)\1+$/.test(pw)||/^(0123456789|123456789|12345678)/.test(pw))return"Password troppo facile: usa una frase o mescola parole e numeri";return null}
+// salt fittizio: con un utente inesistente il login impiega lo stesso tempo (niente scoperta degli utenti)
+export const DUMMY_SALT=new Uint8Array(16);

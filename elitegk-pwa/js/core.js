@@ -160,10 +160,12 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
   // sedute legate alla partita (md: -1 = giorno prima, 1 = giorno dopo): seguono la partita, non il giorno fisso
   const isRel=id=>!!(S[id]&&[-1,1].includes(+S[id].md)),REL=[...new Set(M1.map(d=>base[d]).filter(isRel))];
   const ind=M1.filter(d=>base[d]!="rest"&&!isEv(base[d])&&!isRel(base[d])).map(d=>({d,id:base[d]}));
-  const fits=ind.every(x=>!EV.has(x.d)&&AV.includes(x.d)&&!(isGym(x.id)&&pre(x.d)));
+  // i giorni legati alla partita (MD-1, MD+1) si prenotano prima: la palestra si sposta, il recupero no
+  const RD=new Set();if(MD.length)REL.forEach(id=>MD.forEach(m=>{const d=(m+(+S[id].md)+7)%7;if(!EV.has(d))RD.add(d)}));
+  const fits=ind.every(x=>!EV.has(x.d)&&!RD.has(x.d)&&AV.includes(x.d)&&!(isGym(x.id)&&pre(x.d)));
   for(let d=0;d<7;d++)DAY[d]="rest";
   if(fits)ind.forEach(x=>DAY[x.d]=x.id);
-  else{const order=ind.map(x=>x.id),free=[0,1,2,3,4,5,6].filter(d=>!EV.has(d)&&AV.includes(d)),wk=x=>(x+6)%7;
+  else{const order=ind.map(x=>x.id),free=[0,1,2,3,4,5,6].filter(d=>!EV.has(d)&&!RD.has(d)&&AV.includes(d)),wk=x=>(x+6)%7;
    // 1) palestra: mai il giorno prima della partita, distanziate tra loro e dallo sport
    const gy=order.filter(isGym),li=order.filter(id=>!isGym(id)),okG=free.filter(d=>!pre(d));
    const gd=spread(Math.min(gy.length,okG.length),okG,[...EV],()=>false).sort((x,y)=>wk(x)-wk(y));gd.forEach((d,i)=>DAY[d]=gy[i]);

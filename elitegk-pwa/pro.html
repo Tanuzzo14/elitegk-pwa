@@ -479,7 +479,8 @@ function wGo(d){if(d>0&&!wOk())return;wi=Math.max(0,Math.min(WS.length-1,wi+d));
 $("#wzNext").addEventListener("click",()=>wGo(1));$("#wzBack").addEventListener("click",()=>wGo(-1));
 $("#wl").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"&&wi<WS.length-1){e.preventDefault();wGo(1)}});
 
-const isLive=/pages\.dev$|elitegk/.test(location.hostname)&&location.protocol=="https:"&&!/claude|anthropic|usercontent/.test(location.hostname);
+// invio reale su qualsiasi dominio in HTTPS (anche un dominio personalizzato); solo le anteprime locali o incorporate non inviano
+const isLive=location.protocol=="https:"&&!/claude|anthropic|usercontent/.test(location.hostname);
 if(!isLive)$("#pv").hidden=false;
 $("#wl").addEventListener("submit",async e=>{e.preventDefault();if(wi<WS.length-1){wGo(1);return}const f=e.target,fd=new FormData(f),m=$("#msg");
  const pr=pNs.checked?"Non saprei":(pIn.value.trim()?Math.round(+pIn.value)+" €":"");

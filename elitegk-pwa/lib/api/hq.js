@@ -13,7 +13,7 @@ async function hqTables(env){if(hqReady)return;await tables(env);for(const q of[
  for(const c of["follow","pain","hours","pilot","interview","src"])try{await env.DB.prepare(`ALTER TABLE waitlist ADD COLUMN ${c} TEXT`).run()}catch(e){}
  hqReady=true}
 // documenti salvabili dalla pagina (chiave → limite in byte)
-const KV={hyp:60000,ue:8000,leads:60000,todo:30000,notes:60000,goal:2000,road:30000};
+const KV={hyp:60000,ue:8000,leads:60000,todo:30000,notes:60000,goal:2000,road:30000,mkt:120000};
 // password provvisoria leggibile (niente caratteri ambigui), mostrata una sola volta
 const ALPHA="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const tmpPw=()=>{const r=crypto.getRandomValues(new Uint8Array(14));let s="";for(const b of r)s+=ALPHA[b%ALPHA.length];return s.slice(0,4)+"-"+s.slice(4,9)+"-"+s.slice(9)};

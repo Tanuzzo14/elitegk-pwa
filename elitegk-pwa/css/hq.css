@@ -321,3 +321,8 @@ textarea.notes{min-height:220px;font-size:16px}
 
 .st{white-space:nowrap;display:inline-block}
 .ufc{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:7px;background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ok);font-size:11px;font-weight:900}
+.spk{max-height:190px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px;background:var(--c2)}
+.spk label{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0}.spk small{display:inline}
+.nsrc{margin-top:8px}.nsrc summary{cursor:pointer;color:var(--ac)}
+.tagm{background:color-mix(in srgb,var(--bl) 14%,var(--card));color:var(--bl);border-radius:6px;padding:1px 6px;font-weight:800}
+.mdc{max-height:calc(100vh - 32px);overflow:auto}

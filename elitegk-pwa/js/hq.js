@@ -29,7 +29,7 @@ const HELP={home:["In alto trovi il prossimo passo della roadmap: è la cosa pi�
  study:["Ogni concetto ha il file del master da riaprire.","Il riquadro grigio dice dove lo usi in questa pagina.","I link 📘 nelle altre sezioni portano qui."]};
 
 // ---------- dati salvati (documenti chiave-valore)
-const KVD={hyp:()=>({h:HYP0.map(h=>({...h,st:"t",n:""}))}),leads:()=>({}),ue:()=>({}),goal:()=>({iv:12}),notes:()=>([]),todo:()=>({dis:[],my:[],help:[]}),road:()=>({s:{},c:{}})};
+const KVD={mkt:()=>({f:{},add:[],src:{},log:[]}),hyp:()=>({h:HYP0.map(h=>({...h,st:"t",n:""}))}),leads:()=>({}),ue:()=>({}),goal:()=>({iv:12}),notes:()=>([]),todo:()=>({dis:[],my:[],help:[]}),road:()=>({s:{},c:{}})};
 const kv=k=>{if(!D.kv[k])D.kv[k]={v:KVD[k](),u:0};return D.kv[k].v};
 const kvT={};
 function kvSave(k,now){clearTimeout(kvT[k]);const go=()=>api("hq/kv","POST",{k,v:kv(k)}).then(()=>{D.kv[k].u=Date.now()}).catch(e=>toast(e.message,1));if(now)return go();kvT[k]=setTimeout(go,700)}
@@ -39,7 +39,7 @@ async function boot(){
  let me=null;try{me=await api("me")}catch(e){}
  if(!me||!me.user||!me.user.admin)return vLogin(me&&me.user);
  try{[D,MK]=await Promise.all([api("hq"),api("hq/market")])}catch(e){$("root").innerHTML=`<div class="login"><div class="card"><h3>Non riesco a caricare i dati</h3><p class="mu sm">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Riprova</button></div></div>`;return}
- shell();route();
+ MK0=MK;applyMkt();shell();route();
  const dr=draftGet();if(dr&&dr.iv&&dr.iv.st=="live"&&!LV)setTimeout(()=>{if(confirm("C’è un’intervista non chiusa con "+(dr.iv.name||"senza nome")+". La riprendo?"))liveOpen(dr.iv,dr.id)},300);
 }
 function vLogin(u){$("root").innerHTML=`<div class="login"><div class="brand" style="color:var(--tx);padding:0 0 18px"><i>Z</i><div>Zeno HQ<small>Cabina di regia</small></div></div><div class="card">${u?`<h3>Accesso riservato</h3><p class="mu sm">Sei entrato come @${esc(u.username)}: questa pagina è solo per l’amministratore.</p><a class="btn g" href="/">Torna all’app</a>`:`<h3>Accedi</h3><p class="sub">Solo l’amministratore di Zeno Fit.</p><form id="lf"><label class="l" for="lu">Utente</label><input class="f" id="lu" autocomplete="username" required><label class="l" for="lp">Password</label><input class="f" id="lp" type="password" autocomplete="current-password" required><p id="le" class="sm" style="color:var(--ko);min-height:18px"></p><button class="btn" style="width:100%">Entra</button></form>`}</div></div>`;
@@ -296,6 +296,43 @@ function hypSet(i,k,v){kv("hyp").h[i][k]=String(v).slice(0,600);kvSave("hyp")}
 function hypAdd(){modal({t:"Nuova ipotesi",sub:"Una frase che puoi confermare o smentire con i fatti.",body:`<label class="l" for="hat">Ipotesi</label><textarea class="f" id="hat" rows="2" maxlength="300" required placeholder="es. I nutrizionisti preferiscono pagare a paziente attivo"></textarea><label class="l">Tipo</label>${chipsOne("hak",[["Problema","Problema"],["Soluzione","Soluzione"],["Ricavi","Ricavi"],["Canali","Canali"],["Concorrenza","Concorrenza"],["Altro","Altro"]],"Altro")}<label class="l" for="hac">Criterio di decisione</label><input class="f" id="hac" maxlength="300" placeholder="es. almeno metà degli intervistati lo dice con un esempio">`,ok:"Aggiungi",onOk:w=>{const t=w.querySelector("#hat").value.trim();if(!t)return"Scrivi l’ipotesi";const H=kv("hyp").h;let n=H.length+1;while(H.some(h=>h.id=="h"+n))n++;H.push({id:"h"+n,t,k:chipVals(w,"hak")[0]||"Altro",c:w.querySelector("#hac").value.trim(),st:"t",n:""});kvSave("hyp",1);route()}})}
 
 // ---------- MERCATO
+// ---------- MERCATO: dati modificabili dall'amministratore
+// Le modifiche restano nel documento "mkt": {f:{id:{v,q,n,s}}, add:[dati nuovi], src:{id:{t,u,d}}, log:[storico]}
+let MK0=null;
+function applyMkt(){MK=structuredClone(MK0);const o=kv("mkt");Object.assign(MK.src,o.src||{});
+ for(const f of MK.facts){const x=(o.f||{})[f.id];if(x)Object.assign(f,x,{mod:1})}
+ for(const a of o.add||[])MK.facts.push({...a,mine:1})}
+const urlOk=u=>!u||/^https:\/\/[^\s<>"']+$/.test(u);
+function srcPick(sel){const all=Object.entries(MK.src);return`<div class="spk">${all.map(([k,x])=>`<label><input type="checkbox" value="${esc(k)}" ${sel.includes(k)?"checked":""}> <span>${esc(x.t)} <small class="mu">${esc(x.d)}</small></span></label>`).join("")}</div>
+ <details class="nsrc"><summary class="b sm">+ Nuova fonte o studio</summary><label class="l" for="ns_t">Titolo (chi lo pubblica e cosa)</label><input class="f" id="ns_t" maxlength="200" placeholder="es. ENPAB, Bilancio tecnico 2025"><label class="l" for="ns_u">Link (https://…)</label><input class="f" id="ns_u" maxlength="400" placeholder="https://"><label class="l" for="ns_d">Data</label><input class="f" id="ns_d" maxlength="40" placeholder="es. dicembre 2025"></details>`}
+function newSrc(w){const t=w.querySelector("#ns_t").value.trim(),u=w.querySelector("#ns_u").value.trim(),d=w.querySelector("#ns_d").value.trim();if(!t&&!u)return null;
+ if(!t)return{e:"Dai un titolo alla nuova fonte"};if(!urlOk(u))return{e:"Il link deve iniziare con https://"};const id="u"+Date.now().toString(36);const o=kv("mkt");o.src=o.src||{};o.src[id]={t,u,d:d||"senza data"};return{id}}
+const Q3=[["A","A · primaria"],["B","B · secondaria"],["C","C · da verificare"]];
+function factForm(f){const areas=[...new Set(MK.facts.map(x=>x.a))];return`
+ ${f?"":`<label class="l" for="ff_a">Area</label><input class="f" id="ff_a" list="ff_al" maxlength="40" placeholder="es. Professionisti"><datalist id="ff_al">${areas.map(a=>`<option value="${esc(a)}">`).join("")}</datalist><label class="l" for="ff_l">Dato</label><input class="f" id="ff_l" maxlength="160" placeholder="es. Biologi nutrizionisti iscritti all’ENPAB">`}
+ <label class="l" for="ff_v">Valore</label><input class="f" id="ff_v" maxlength="300" value="${esc(f?f.v:"")}" placeholder="es. circa 20.000 (2025)">
+ <label class="l">Affidabilità</label>${chipsOne("ff_q",Q3,f?f.q:"C")}
+ <div class="xs mu" style="margin-top:4px">A: chi produce il dato (ISTAT, ordini, enti, pagine ufficiali, norme). B: fonte seria che lo riporta. C: stima o fonte da verificare.</div>
+ <label class="l" for="ff_n">Nota (facoltativa)</label><textarea class="f" id="ff_n" rows="2" maxlength="600">${esc(f&&f.n||"")}</textarea>
+ <label class="l">Fonti</label>${srcPick(f?f.s:[])}
+ <label class="l" for="ff_w">Perché lo ${f?"modifichi":"aggiungi"}</label><input class="f" id="ff_w" maxlength="300" placeholder="es. trovato il dato ufficiale FNOB">`}
+function factRead(w,f){const v=w.querySelector("#ff_v").value.trim(),q=chipVals(w,"ff_q")[0],n=w.querySelector("#ff_n").value.trim(),why=w.querySelector("#ff_w").value.trim();
+ if(!v)return{e:"Scrivi il valore"};let s=[...w.querySelectorAll(".spk input:checked")].map(i=>i.value);const ns=newSrc(w);if(ns&&ns.e)return ns;if(ns)s.push(ns.id);
+ if(!s.length)return{e:"Serve almeno una fonte: è la regola di questo report"};
+ if(q=="A"&&s.every(id=>!(MK.src[id]||kv("mkt").src[id]||{}).u))return{e:"Per l’affidabilità A serve una fonte con il link"};
+ if(f&&q!=f.q&&!why)return{e:"Scrivi perché cambi l’affidabilità: resta nello storico"};return{v,q,n,s,why}}
+function factEdit(id){const f=MK.facts.find(x=>x.id==id);if(!f)return;
+ modal({t:"Modifica il dato",sub:esc(f.l),body:factForm(f),onOk:w=>{const r=factRead(w,f);if(r.e)return r.e;const o=kv("mkt");
+  if(f.mine){const a=o.add.find(x=>x.id==id);Object.assign(a,{v:r.v,q:r.q,n:r.n,s:r.s})}else{o.f=o.f||{};o.f[id]={v:r.v,q:r.q,n:r.n,s:r.s}}
+  o.log=[...(o.log||[]),{at:Date.now(),id,l:f.l,from:f.q,to:r.q,why:r.why||"modifica"}].slice(-200);kvSave("mkt",1).then(()=>{applyMkt();route();toast("Dato aggiornato")})}})}
+function factAdd(){modal({t:"Aggiungi un dato",sub:"Ogni dato nuovo entra nel report con la sua fonte e la sua affidabilità.",body:factForm(null),ok:"Aggiungi",onOk:w=>{const a=w.querySelector("#ff_a").value.trim(),l=w.querySelector("#ff_l").value.trim();if(!a||!l)return"Scrivi area e dato";const r=factRead(w,null);if(r.e)return r.e;
+  const o=kv("mkt");o.add=o.add||[];const id="my"+Date.now().toString(36);o.add.push({id,a,l,v:r.v,q:r.q,n:r.n,s:r.s});o.log=[...(o.log||[]),{at:Date.now(),id,l,from:"",to:r.q,why:r.why||"nuovo dato"}].slice(-200);
+  kvSave("mkt",1).then(()=>{applyMkt();route();toast("Dato aggiunto")})}})}
+function srcAdd(){modal({t:"Aggiungi una fonte o uno studio",sub:"Poi la colleghi ai dati che sostiene.",body:`<label class="l" for="ns_t">Titolo (chi lo pubblica e cosa)</label><input class="f" id="ns_t" maxlength="200" required><label class="l" for="ns_u">Link (https://…)</label><input class="f" id="ns_u" maxlength="400" placeholder="https://"><label class="l" for="ns_d">Data</label><input class="f" id="ns_d" maxlength="40">`,ok:"Aggiungi",onOk:w=>{const r=newSrc(w);if(!r)return"Scrivi almeno il titolo";if(r.e)return r.e;kvSave("mkt",1).then(()=>{applyMkt();route();toast("Fonte aggiunta")})}})}
+function factReset(id){if(!confirm("Tornare al dato originale del dossier?"))return;const o=kv("mkt");const f=MK.facts.find(x=>x.id==id);
+ if(f&&f.mine){o.add=o.add.filter(x=>x.id!=id)}else if(o.f)delete o.f[id];o.log=[...(o.log||[]),{at:Date.now(),id,l:f?f.l:id,from:f?f.q:"",to:f&&f.mine?"tolto":"originale",why:f&&f.mine?"dato tolto":"ripristinato"}].slice(-200);
+ kvSave("mkt",1).then(()=>{applyMkt();route();toast(f&&f.mine?"Dato tolto":"Dato ripristinato")})}
+
 // ---------- MERCATO: report visivo
 const F=id=>MK.facts.find(f=>f.id==id)||{s:[],q:"C"};
 const srcs=ids=>`<div class="srcs">${(ids||[]).map(id=>{const s=MK.src[id];return s?(s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(s.t)} <span class="mu">(${esc(s.d)})</span></a>`:`<span>${esc(s.t)} <span class="mu">(${esc(s.d)})</span></span>`):""}).join("")}</div>`;
@@ -355,12 +392,13 @@ function vMkt(){const nC=MK.facts.filter(f=>f.q=="C").length,S=MK.size,lo=S.pros
   <div class="grid g2"><div class="card lw"><span class="lwi">⚖️</span><h3>Le diete personalizzate solo a professionisti abilitati</h3><p class="sm">${esc(F("law_diet").v)}.</p><p class="sm mu">${esc(F("law_diet").n||"")}</p>${srcs(F("law_diet").s)}</div>
   <div class="card lw"><span class="lwi">🔒</span><h3>I dati sulla salute sono una categoria particolare</h3><p class="sm">${esc(F("law_gdpr").v)}.</p><p class="sm mu">Server in UE, consenso di ogni cliente e dati separati per professionista sono già nel prodotto. Informativa e termini vanno fatti rivedere da un professionista prima del lancio.</p>${srcs(F("law_gdpr").s)}</div></div>
  </section>
- <section id="m_concl" class="rs1"><div class="ey">07 · Conclusioni</div><h2 class="rh">Sei conclusioni da confermare con le interviste</h2>
+ <section id="m_concl" class="rs1"><div class="ey">07 · Conclusioni</div><h2 class="rh">${["Zero","Una","Due","Tre","Quattro","Cinque","Sei","Sette","Otto","Nove"][MK.concl.length]||MK.concl.length} conclusioni da confermare con le interviste</h2>
   <div class="cl">${MK.concl.map((c,i)=>`<div class="card cli"><span class="cln">${i+1}</span><div><h3>${esc(c.t)}</h3><p class="sm">${esc(c.b)}</p><div class="row" style="gap:6px">${c.f.map(id=>sc(id)).join("")}</div>${c.c?srcs(c.c):""}</div></div>`).join("")}</div>
  </section>
- <section id="m_src" class="rs1"><div class="ey">08 · Fonti</div><h2 class="rh">Tutti i dati, con la loro fonte</h2>
-  <div class="row" style="margin-bottom:10px"><div class="chips">${[["","Tutti"],["A","Solo A"],["B","Solo B"],["C","Da verificare (C)"]].map(([k,n])=>`<button class="chip ${MQ==k?"on":""}" onclick="MQ='${k}';route();setTimeout(()=>mGo('src'),30)">${n}</button>`).join("")}</div></div>
-  <div class="card"><div class="tw"><table class="t"><thead><tr><th></th><th>Dato</th><th>Valore</th><th>Fonti</th></tr></thead><tbody>${MK.facts.filter(f=>!MQ||f.q==MQ).map(f=>`<tr><td>${qb(f.q)}</td><td class="sm"><b>${esc(f.l)}</b><div class="xs mu">${esc(f.a)}</div></td><td class="sm">${esc(f.v)}${f.n?`<div class="xs mu">${esc(f.n)}</div>`:""}</td><td>${srcs(f.s)}</td></tr>`).join("")}</tbody></table></div></div>
+ <section id="m_src" class="rs1"><div class="ey">08 · Fonti</div><h2 class="rh">Tutti i dati, con la loro fonte</h2><p class="sm mu" style="margin:-8px 0 14px">Puoi cambiare valore e affidabilità di un dato, aggiungerne di nuovi e collegare nuovi studi. Ogni modifica chiede una fonte e resta nello storico. Per alzare un dato ad A serve una fonte con il link.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="factAdd()">+ Aggiungi un dato</button><button class="btn g sm" onclick="srcAdd()">+ Aggiungi una fonte o uno studio</button><span class="sp"></span><div class="chips">${[["","Tutti"],["A","Solo A"],["B","Solo B"],["C","Da verificare (C)"]].map(([k,n])=>`<button class="chip ${MQ==k?"on":""}" onclick="MQ='${k}';route();setTimeout(()=>mGo('src'),30)">${n}</button>`).join("")}</div></div>
+  <div class="card"><div class="tw"><table class="t"><thead><tr><th></th><th>Dato</th><th>Valore</th><th>Fonti</th><th></th></tr></thead><tbody>${MK.facts.filter(f=>!MQ||f.q==MQ).map(f=>`<tr><td>${qb(f.q)}</td><td class="sm"><b>${esc(f.l)}</b><div class="xs mu">${esc(f.a)}${f.mine?` · <span class="tagm">aggiunto da te</span>`:f.mod?` · <span class="tagm">modificato da te</span>`:""}</div></td><td class="sm">${esc(f.v)}${f.n?`<div class="xs mu">${esc(f.n)}</div>`:""}</td><td>${srcs(f.s)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn g sm" onclick="factEdit('${esc(f.id)}')">Modifica</button>${f.mod||f.mine?`<button class="btn g sm" onclick="factReset('${esc(f.id)}')" data-tip="${f.mine?"Togli questo dato":"Torna al dato originale"}">${f.mine?"Togli":"↺"}</button>`:""}</div></td></tr>`).join("")}</tbody></table></div></div>
+  ${(()=>{const L=(kv("mkt").log||[]).slice().reverse();return L.length?`<details class="card" style="margin-top:14px"><summary class="b">Storico delle modifiche (${L.length})</summary>${L.slice(0,40).map(x=>`<div class="row sm" style="border-top:1px solid var(--bd);padding:8px 0"><span class="xs mu" style="width:110px">${day(x.at)}</span><b class="sp">${esc(x.l)}</b>${x.from?qb(x.from):""}${x.to&&x.to.length==1?` → ${qb(x.to)}`:` <span class="xs mu">${esc(x.to)}</span>`}<span class="xs mu" style="flex-basis:100%;padding-left:120px">${esc(x.why)}</span></div>`).join("")}</details>`:""})()}
  </section>
  </div></div>`}
 function mGo(k){const e=$("m_"+k);if(e)e.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"})}

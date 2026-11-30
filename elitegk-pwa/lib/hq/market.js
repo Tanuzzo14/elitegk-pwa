@@ -37,6 +37,17 @@ const S={
  tcO:{t:"TrueCoach, pagina prezzi ufficiale",u:"https://truecoach.co/pricing/",d:"testo letto il 30/11/2026"},
  efO:{t:"Everfit, pagina prezzi ufficiale",u:"https://everfit.io/pricing/",d:"testo letto il 30/11/2026"},
  apO:{t:"App Palestre, pagina Prezzi ufficiale (testo fornito da Tano)",u:"",d:"30/11/2026"},
+ fnob13:{t:"FNOB, Svolta storica per i biologi nutrizionisti",u:"https://www.fnob.it/2026/06/13/svolta-storica-per-i-biologi-nutrizionisti-tutele-poct-e-inserimento-nel-ssn-allorizzonte/",d:"13 giugno 2026"},
+ fnob13b:{t:"FNOB, Biologi nutrizionisti e novità del settore",u:"https://www.fnob.it/2025/12/05/biologi-nutrizionisti-e-novita-del-settore/",d:"5 dicembre 2025"},
+ istatP:{t:"ISTAT, Fattori di rischio per la salute: peso, sedentarietà, fumo e alcol – Anno 2025",u:"https://www.istat.it/comunicato-stampa/fattori-di-rischio-per-la-salute-peso-sedentarieta-fumo-e-alcol-anno-2025/",d:"1 aprile 2026"},
+ mypos:{t:"myPOS, guida all’apertura di una palestra",u:"https://www.mypos.com/it-it/blog/guida-imprese/come-aprire-una-palestra-quanto-costa-requisiti-e-consigli",d:"2026"},
+ cronoN:{t:"Cronoshare, quanto costa un nutrizionista",u:"https://www.cronoshare.it/quanto-costa/nutrizionista",d:"consultato nov 2026"},
+ dlgs36:{t:"D.Lgs. 28 febbraio 2021, n. 36 (Riforma dello sport), art. 41",u:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2021-02-28;36",d:"in vigore"},
+ l145:{t:"Legge 30 dicembre 2018, n. 145, art. 1 comma 525 (pubblicità sanitaria)",u:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2018-12-30;145",d:"in vigore"},
+ tuir:{t:"TUIR (DPR 917/1986), art. 15: detrazione del 19% per le spese sanitarie",u:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1986-12-22;917",d:"in vigore"},
+ conasm:{t:"Università di Bari, CoNaSM – Stati generali delle Scienze motorie e sportive",u:"https://www.uniba.it/it/corsi/scienze-e-tecniche-dello-sport/bacheca/notizie/conasm-stati-generali-delle-scienze-motorie-e-sportive",d:"consultato nov 2026"},
+ unioncam:{t:"Unioncamere-Infocamere, imprese sportive 2014-2019",u:"https://www.unioncamere.gov.it/sites/default/files/articoli/2020-10/06092019_com_impresesportive_2014-2019.pdf",d:"6 settembre 2019"},
+ tanoR:{t:"Report di ricerca fornito da Tano (sintesi scritta da un’AI, da verificare fonte per fonte)",u:"",d:"30/11/2026"},
  trz:{t:"Trainerize blog, costi dei software di coaching 2026",u:"https://www.trainerize.com/blog/coaching-management-software-costs/",d:"2026"}
 };
 export const MARKET={
@@ -49,7 +60,7 @@ export const MARKET={
   {id:"eu_club",a:"Offerta",l:"Club attivi in Europa nel 2025",v:"67.515",q:"B",s:["sgi"]},
   {id:"it_mem",a:"Domanda",l:"Iscritti ai club in Italia",v:"5,9 mln nel 2025 (5,3 mln nel 2017: +11%; Spagna +37% nello stesso periodo)",q:"B",s:["anif"]},
   {id:"it_pen",a:"Domanda",l:"Penetrazione del fitness in Italia",v:"sotto il 10% (dato non pubblicato in forma ufficiale nelle fonti trovate)",q:"C",s:["wbox"],n:"Calcolo di controllo: 5,9 mln iscritti su circa 59 mln di abitanti ≈ 10%. Il report Deloitte completo (a pagamento, 399 €) ha il dato esatto."},
-  {id:"it_club",a:"Offerta",l:"Palestre in Italia",v:"circa 8.000, in gran parte indipendenti e piccole",q:"C",s:["rdn"],n:"Nel 2019 erano 7.700 club con 5,46 mln di iscritti, circa 709 iscritti per club: un mercato frammentato (fonte ANIF 2019)."},
+  {id:"it_club",a:"Offerta",l:"Palestre in Italia",v:"circa 7.500-8.000, in gran parte indipendenti e piccole",q:"C",s:["mypos","rdn"],n:"Contando anche piscine e impianti stagionali si arriva a circa 11.300 (dato riportato nel report di ricerca, da verificare). Nel 2019 erano 7.700 club con 5,46 mln di iscritti (fonte ANIF)."},
   {id:"it_club19",a:"Offerta",l:"Club e iscritti medi per club in Italia (2019)",v:"7.700 club, 5,46 mln iscritti, ~709 per club",q:"B",s:["anif19"]},
   {id:"it_sport",a:"Domanda",l:"Italiani (3+ anni) che praticano sport",v:"37,5% (oltre 21,5 mln); in modo continuativo 28,7%",q:"A",s:["istat","agi"]},
   {id:"it_sed",a:"Domanda",l:"Chi non pratica sport: attività fisica e sedentari",v:"29,7% fa comunque attività fisica; 32,8% è sedentario nel 2024 (35% nel 2023)",q:"A",s:["istat"]},
@@ -57,11 +68,19 @@ export const MARKET={
   {id:"it_app",a:"Comportamento",l:"Utenti che gestiscono prenotazioni e abbonamenti via app",v:"18% nel 2023 → 33% nel 2025",q:"B",s:["anif"]},
   {id:"it_trend",a:"Trend",l:"Attività in crescita più rapida",v:"forza, functional training, pilates e mind-body; attenzione a longevità, mobilità e recupero",q:"B",s:["anif"]},
   {id:"it_inact",a:"Trend",l:"Over 65 sedentari nel 2025",v:"46,8%",q:"B",s:["anif"]},
+  {id:"it_sed25",a:"Domanda",l:"Sedentari in Italia nel 2025",v:"30,8% (meno 2,4 punti sul 2024)",q:"A",s:["istatP"]},
+  {id:"nu_peso",a:"Domanda nutrizione",l:"Adulti in eccesso di peso nel 2025",v:"46,4%: 34,8% in sovrappeso e 11,6% con obesità (5,75 mln di persone)",q:"A",s:["istatP"],n:"È la domanda potenziale dei nutrizionisti: quasi un adulto su due."},
+  {id:"nu_price",a:"Prezzi",l:"Prezzo di una visita dal nutrizionista",v:"prima visita 70-150 €, controlli 30-60 €",q:"C",s:["cronoN"],n:"Il report di ricerca cita una mediana di 100 € su 424 listini MioDottore (rilevazione Theia, novembre 2026): da verificare sulla fonte originale."},
   {id:"pt_n",a:"Professionisti",l:"Personal trainer e istruttori in Italia",v:"circa 70.000 qualificati, circa 100.000 con i non qualificati (FIF); altra stima: quasi 120.000",q:"C",s:["piva","piva2"],n:"Non esiste un albo: il numero esatto non è misurabile. Usare solo come ordine di grandezza."},
-  {id:"diet_n",a:"Professionisti",l:"Dietisti iscritti all’albo",v:"circa 6.000 (10 ogni 100.000 abitanti)",q:"B",s:["diet"],n:"Data dell’intervista da verificare. Il dato ufficiale è nei report FNO TSRM e PSTRP."},
-  {id:"bio_n",a:"Professionisti",l:"Biologi iscritti all’albo e quota in nutrizione",v:"oltre 65.000 biologi; in nutrizione stimato 35-40%",q:"C",s:["cf"],n:"Fonte secondaria: chiedere il numero degli iscritti alla FNOB, che lo comunica ogni anno agli ordini territoriali."},
+  {id:"chin_n",a:"Professionisti",l:"Laureati in Scienze motorie (chinesiologi formati)",v:"oltre 140.000 in 20 anni di corsi",q:"B",s:["conasm"],n:"Sono i formati, non gli attivi: indicano il bacino da cui escono molti PT, ma non dicono quanti lavorano oggi."},
+  {id:"gym_imp",a:"Offerta",l:"Imprese registrate come gestione di palestre (2019)",v:"5.100, cresciute del 23,9% tra il 2014 e il 2019 insieme alle altre imprese sportive",q:"A",s:["unioncam"],n:"Conta le imprese iscritte alla Camera di Commercio, non le ASD e SSD: per questo è più basso delle stime di 7.500-8.000 palestre."},
+  {id:"diet_n",a:"Professionisti",l:"Dietisti iscritti all’albo",v:"circa 6.000 (10 ogni 100.000 abitanti)",q:"B",s:["diet"],n:"Secondo il report di ricerca circa un terzo lavora nel SSN e due terzi nel privato: da verificare con i dati FNO TSRM e PSTRP."},
+  {id:"bio_n",a:"Professionisti",l:"Biologi nutrizionisti",v:"circa 13.000 su circa 54.000 biologi iscritti all’albo",q:"A",s:["fnob13"],n:"Corregge la stima precedente (22.750-26.000, affidabilità C). Altre fonti parlano di oltre 15.000: il massimo resta da verificare."},
   {id:"pt_price",a:"Prezzi",l:"Prezzo medio di una seduta di personal training",v:"40-80 € a seduta (range 20-100 €)",q:"C",s:["crono"]},
   {id:"law_diet",a:"Regole",l:"Chi può elaborare una dieta personalizzata",v:"solo medici, biologi nutrizionisti (albo sez. A) e dietisti; chi lo fa senza titolo commette esercizio abusivo (art. 348 c.p.)",q:"A",s:["cass","espr","fnobL"],n:"Per Zeno Fit è un vantaggio: l’app separa già i ruoli (il PT gestisce l’allenamento, il nutrizionista la dieta) e il PT può lavorare in team con un nutrizionista senza rischi."},
+  {id:"law_chin",a:"Regole",l:"Chinesiologo",v:"figura definita dall’art. 41 del D.Lgs. 36/2021: chinesiologo di base (laurea triennale in Scienze motorie) e chinesiologo delle attività motorie preventive e adattate (laurea magistrale)",q:"A",s:["dlgs36"],n:"Non esiste un albo obbligatorio, quindi neanche un conteggio ufficiale dei chinesiologi."},
+  {id:"law_tax",a:"Regole",l:"Spese per la nutrizione e per il fitness",v:"le visite di medici, biologi nutrizionisti e dietisti sono spese sanitarie detraibili al 19%; abbonamenti e personal training no",q:"A",s:["tuir"],n:"Per il cliente il percorso nutrizionale costa meno di quanto sembra: un argomento per il lavoro in squadra PT più nutrizionista, con fatture separate."},
+  {id:"law_adv",a:"Regole",l:"Pubblicità sanitaria",v:"la comunicazione dei professionisti sanitari deve essere informativa, senza elementi promozionali o suggestivi",q:"A",s:["l145"],n:"Vale per i nutrizionisti: i messaggi di Zeno Fit Pro rivolti a loro, e quelli che faranno ai clienti, devono rispettarla."},
   {id:"law_gdpr",a:"Regole",l:"Dati sulla salute",v:"categoria particolare di dati (art. 9 GDPR): serve consenso esplicito e protezione adeguata",q:"A",s:["gdpr"]}
  ],
  // concorrenti (ep prezzo d'ingresso a pagamento come pubblicato, ep2 secondo valore se le fonti divergono o piano principale, cur valuta, fr piano gratuito, tr allenamento, nu nutrizione: sì / no / extra = a pagamento a parte / n.d. = non trovato nelle fonti; n nome, k tipo, t target, p prezzo, m modello, it lingua, f forze, w limiti, s fonti, x nota): prezzi in valuta originale, così come pubblicati. Le fonti di altri concorrenti possono essere di parte.
@@ -78,7 +97,7 @@ export const MARKET={
  ],
  // calcolo dell'ordine di grandezza: solo da numeri con fonte, gli intervalli restano intervalli
  size:{
-  pros:[{l:"Personal trainer",lo:70000,hi:120000,f:"pt_n"},{l:"Biologi nutrizionisti (65.000 × 35-40%)",lo:22750,hi:26000,f:"bio_n"},{l:"Dietisti",lo:6000,hi:6000,f:"diet_n"}],
+  pros:[{l:"Personal trainer",lo:70000,hi:120000,f:"pt_n"},{l:"Biologi nutrizionisti",lo:13000,hi:15000,f:"bio_n"},{l:"Dietisti",lo:6000,hi:6000,f:"diet_n"}],
   price:{lo:14,hi:50,why:"prezzo d’ingresso mensile dei concorrenti in euro (Harbiz da 14 €, Nutrium da 30 €, FitSuite da 50 €)"},
   note:"È un TAM teorico: tutti i professionisti per un prezzo d’ingresso, per 12 mesi. Per il SAM e il SOM servono due numeri che ancora non hai: quanti seguono clienti in modo continuativo e userebbero un’app (dalle interviste e dal sondaggio) e quale quota puoi raggiungere coi tuoi canali (è una decisione tua). Li inserisci in Numeri."
  },
@@ -89,6 +108,7 @@ export const MARKET={
   {t:"I concorrenti fanno pagare per cliente e aggiungono extra",b:"Le pagine prezzi ufficiali lo confermano: Trainerize, Everfit e TrueCoach salgono a scaglioni di clienti e vendono a parte nutrizione avanzata, pagamenti e automazioni; App Palestre vende a parte il modulo Personal Training. C’è spazio per un prezzo semplice, tutto incluso, con app in italiano e conversione dei piani.",f:[],c:["trzO","efO","tcO","apO"]},
   {t:"Il vantaggio più solido viene dalla legge",b:"Un PT non può dare diete personalizzate. Zeno Fit separa già i ruoli e fa lavorare PT e nutrizionista sullo stesso cliente. È un messaggio forte per entrambi: lavorare in squadra, in regola.",f:["law_diet"]},
   {t:"Il valore vero è l’aderenza",b:"Un italiano su quattro ha smesso uno sport praticato in passato, e l’uso delle app per il fitness cresce (dal 18% al 33%). Il professionista non compra un’app: compra clienti che restano e ottengono risultati.",f:["it_drop","it_app"]},
+  {t:"Il nutrizionista ha un mercato protetto e una domanda enorme",b:"Circa 13.000 biologi nutrizionisti e 6.000 dietisti per quasi un adulto su due in eccesso di peso. Le loro visite sono detraibili, il personal training no: un PT che lavora in squadra con un nutrizionista offre al cliente un percorso più completo e in regola.",f:["bio_n","nu_peso","law_tax"]},
   {t:"Cosa non sappiamo ancora (lo dicono le interviste)",b:"Quanto tempo perdono oggi, cosa usano, chi pagherebbe (il professionista o il cliente), quanto e con che modello. Senza questi numeri qualsiasi previsione di fatturato sarebbe inventata.",f:[]}
  ]
 };

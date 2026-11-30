@@ -9,7 +9,7 @@ function strip(){const m=mon(today()),td=iso(today());return `<div class="ds" ro
 
 /* ---------- vista: OGGI ---------- */
 function vWelcome(){if(!ADM())return `<header class="hd"><div><div class="ey">Benvenuto</div><h1>Il tuo percorso</h1></div><button class="ib" onclick="setS()" aria-label="Impostazioni">${IC.gear}</button></header>
-<section class="card welcome zint" style="text-align:center"><div style="display:flex;justify-content:center">${zeno("happy",150,"wave")}</div><h3 style="font-size:20px;margin:6px 0">Piacere, sono Zeno</h3><p class="sm mu">${PROS&&PROS.length?"Il tuo piano arriva da chi ti segue: appena è pronto lo trovi qui, ora per ora.":"Quando un professionista ti invita, il tuo piano compare qui. Intanto possiamo partire con studio e abitudini."}</p><button class="btn" onclick="plSet('base')">Inizia con il piano base</button></section>`;
+${typeof consCard=="function"?consCard():""}<section class="card welcome zint" style="text-align:center"><div style="display:flex;justify-content:center">${zeno("happy",150,"wave")}</div><h3 style="font-size:20px;margin:6px 0">Piacere, sono Zeno</h3><p class="sm mu">${PROS&&PROS.length?"Il tuo piano arriva da chi ti segue: appena è pronto lo trovi qui, ora per ora.":"Quando un professionista ti invita, il tuo piano compare qui. Intanto possiamo partire con studio e abitudini."}</p><button class="btn" onclick="plSet('base')">Inizia con il piano base</button></section>`;
  return `<header class="hd"><div><div class="ey">Benvenuto</div><h1>Il tuo percorso</h1></div><button class="ib" onclick="setS()" aria-label="Impostazioni">${IC.gear}</button></header>
 <section class="card welcome"><b>🧭</b><h3 style="font-size:20px;margin:6px 0">Carica il tuo piano</h3><p class="sm mu">Ogni persona ha il suo piano: allenamento, alimentazione, abitudini, obiettivo principale e premio. Se ne hai uno in file (.json), importalo. Altrimenti parti dal piano base e lo personalizzi.</p>
 <label class="btn" style="cursor:pointer">📥 Importa il mio piano<input type="file" accept=".json,application/json" style="display:none" onchange="plImp(this)"></label>
@@ -34,7 +34,7 @@ function vToday(){if(!hasPlan())return vWelcome();
 <section class="now ${h.tone||""}" aria-live="polite"><div class="ey">Adesso · ${hm(nowH())}</div><div class="nw"><span class="ne" aria-hidden="true">${h.ic}</span><div class="f1"><h2>${esc(h.t)}</h2>${h.s?`<p>${esc(h.s)}</p>`:""}${h.k?`<span class="kc">≈ ${h.k} kcal</span>`:""}</div></div>${h.b?`<button class="btn" onclick="${h.a}">${h.b}</button>`:""}</section>
 ${st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?`<section class="card pup"><div class="row" style="gap:12px">${zeno("happy",52)}<div class="f1"><div class="ey">Piano aggiornato</div><h3>${esc(st.planBy||"Il tuo professionista")} ha aggiornato il tuo piano</h3><p class="sm mu" style="margin:2px 0 0">${esc(PL().name)} · ${st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}</p></div></div><div class="two"><button class="btn sm" onclick="st.planSeen=st.planRev;sv();go(PL().meals&&!Object.keys(PL().sessions||{}).length?'m':'w')">Guarda</button><button class="btn g sm" onclick="st.planSeen=st.planRev;sv();rd()">Ok</button></div></section>`:""}
 ${znCard()}
-${teamCard()}
+${consCard()}${teamCard()}
 <section class="qt"><div class="ey" style="color:var(--gd)">Il pensiero di oggi</div><blockquote>${Q[0]}</blockquote><cite>${Q[1]} · ${Q[2]}</cite></section>
 ${N.also.length?`<div class="also">`+N.also.map(x=>`<button class="al" onclick="${x.a||""}"><span class="ne" aria-hidden="true">${x.ic}</span><span class="f1"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:""}</span>${x.b?`<span class="go">${x.b} ›</span>`:""}</button>`).join("")+`</div>`:""}
 ${semBox(ds)}
@@ -61,7 +61,7 @@ function vWork(){const p=PL(),d=selDate(),ds=iso(d),S=ses(d,ds),ex=exOf(d,ds),g=
  const B=S.baseS;if(B&&B.alts)h+=`<div class="alt">`+[S.base,...B.alts].map(id=>{const x=id==S.base?B:p.sessions[id];return `<button class="chip ${S.id==id?"on":""}" onclick="setAlt('${ds}','${id==S.base?"":id}')">${esc(x.n)}</button>`}).join("")+`</div>`;
  if(((p.sessions&&p.sessions.match)||pfN(prof).sport)&&ds>=iso(today())){const xm=st.evx&&st.evx[ds],G2=spOf(pfN(prof).sp).t=="s"?"partita":"gara";h+=xm?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',0)">✕ Togli la ${G2} extra di ${GN[d.getDay()].toLowerCase()}</button>`:DAY[d.getDay()]!="match"?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',1)">🏆 ${GN[d.getDay()]} ho una ${G2} in più</button>`:""}
  h+=(ds==iso(today())?semBox(ds):"");
- h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+`</section>`;
+ h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+rpeBox(ds,g,S,dn,ex)+`</section>`;
  const CB=condBlocks(d,ds);if(CB.length)h+=CB.map(x=>{const on=g.bc&&g.bc[x.bk];return `<div class="cbk ${on?"on":""}"><span class="f1"><b>${esc(x.b.h||"Blocco extra")}</b><small>${esc(x.b.c)}</small></span><button class="chip ${on?"on":""}" onclick="bcT('${ds}','${x.bk}')">${on?"✓ Oggi sì":"Oggi serve?"}</button></div>`}).join("");
  if(!ex.length)return h+`<div class="empty zint">${zeno("sleepy",120)}<div>${esc(S.s||"Giorno di recupero.")}</div></div>`+infoBox();
  let lastH="";
@@ -198,3 +198,10 @@ function spReset(){st.sp[spKey()]={i:{},d:0};sv();rd()}
 function xDel(ds,i){const g=L(ds);g.x.splice(i,1);sv();rd()}
 function go(t){if(t=="x"){PD=null;proLoad().then(()=>{if(tab=="x")draw(1)})}tab=t;if(t=="w"||t=="m")sel=new Date().getDay();nav();draw()}
 function jump(id){const e=$(id);e&&e.scrollIntoView({behavior:"smooth",block:"center"})}
+
+/* ---------- fatica della seduta: alimenta il carico settimanale che vede il PT ---------- */
+function rpeMin(ds,g,S){if(g.mn)return g.mn;const m=/(\d{2,3})\s*[’'′]/.exec((S.n||"")+" "+(S.s||""));if(m)return+m[1];if(g.ws&&ds==iso(today()))return Math.max(10,Math.min(180,Math.round((Date.now()-g.ws)/6e4)));return 60}
+function rpeBox(ds,g,S,dn,ex){if(ds>iso(today())||!S||!S.k||S.k=="rest")return"";if(!(dn>0||!ex.length||g.rp))return"";
+ if(g.rp&&!rpeBox.ed)return`<div class="rpe on"><span>💪 Fatica <b>${g.rp}/10</b> · ${g.mn||"—"} min</span><button class="lk" onclick="rpeBox.ed=1;rd()">modifica</button></div>`;
+ return`<div class="rpe"><div class="sm b">Quanto è stata dura? <span class="mu" style="font-weight:500">1 = facilissima, 10 = massimo sforzo</span></div><div class="rpg">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip ${g.rp==v?"on":""}" onclick="rpeSet('${ds}',${v})">${v}</button>`).join("")}</div><label class="rpm">Durata <input id="rpm_${ds}" inputmode="numeric" maxlength="3" value="${rpeMin(ds,g,S)}"> min</label></div>`}
+function rpeSet(ds,v){const g=L(ds),m=parseInt(($("rpm_"+ds)||{}).value,10);g.rp=v;g.mn=m>0&&m<=600?m:60;rpeBox.ed=0;sv();rd();toast("Registrato ✓")}

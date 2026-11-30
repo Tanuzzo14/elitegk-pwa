@@ -15,7 +15,7 @@ function dmMeals(p,kc){p.meals={fix:{c:["Yogurt greco 170 g, fiocchi d’avena 4
 function dmLog(q,nu){const t=today();st.start=iso(addD(t,-40));st.wt={};let w=nu?84.5:76.2;
  for(let i=40;i>=0;i--){const ds=iso(addD(t,-i)),g=L(ds),r=()=>Math.random();if(i%7==0){w-=nu?.35+r()*.2:r()*.2-.05;st.wt[ds]=Math.round(w*10)/10}
   if(r()>q*1.05||(i==0&&r()<.3))continue;g.h={};(st.hb||[]).forEach(h=>{if(r()<q+.1)g.h[h.id]=1});if(r()<q)g.jd=1;{const h=Math.round((5.5+r()*2.5+q)*2)/2;g.sl={b:"23:30",w:"07:30",h:Math.min(9.5,h),q:Math.max(1,Math.min(5,Math.round(1+q*3+r()*1.5)))};if(r()<.8)g.dm=Math.round(r()*6*(1.2-q));if(r()<.75)g.hr=Math.round(53+r()*6+(1-q)*8);if(r()<.6){g.bo=Math.round(14+q*16+r()*6);g.rr=Math.round(11+r()*4)}}
-  g.e={};g.s={};st.lg=st.lg||{};exOf(pd(ds),ds).forEach(e=>{const ns=nSets(e.d||"");if(r()<q+.15)g.e[e.id]=1;else if(ns>1&&r()<.5)g.s[e.id]=(1<<Math.max(1,Math.floor(r()*ns)))-1;if(e.ld&&(g.e[e.id]||g.s[e.id])){const h0=[...e.id].reduce((a,ch)=>a+ch.charCodeAt(0),0),b=20+h0%60;(st.lg[e.id]=st.lg[e.id]||{})[ds]=Math.round((b*(1+(40-i)*.004)+r()*2)*2)/2}});if(nu&&r()<.12)g.x=[[r()<.5?"Gelato":"Aperitivo con amici",r()<.5?220:380]];g.m={};slots(pd(ds),ds).forEach(s=>{if(r()<q+.15)g.m[s.id]=1});if(PL().focus)g.fo=Math.round(q*PL().focus.goal*(.6+r()*.6))}}
+  g.e={};g.s={};st.lg=st.lg||{};exOf(pd(ds),ds).forEach(e=>{const ns=nSets(e.d||"");if(r()<q+.15)g.e[e.id]=1;else if(ns>1&&r()<.5)g.s[e.id]=(1<<Math.max(1,Math.floor(r()*ns)))-1;if(e.ld&&(g.e[e.id]||g.s[e.id])){const h0=[...e.id].reduce((a,ch)=>a+ch.charCodeAt(0),0),b=20+h0%60;(st.lg[e.id]=st.lg[e.id]||{})[ds]=Math.round((b*(1+(40-i)*.004)+r()*2)*2)/2}});if(nu&&r()<.12)g.x=[[r()<.5?"Gelato":"Aperitivo con amici",r()<.5?220:380]];g.m={};slots(pd(ds),ds).forEach(s=>{if(r()<q+.15)g.m[s.id]=1});if(PL().focus)g.fo=Math.round(q*PL().focus.goal*(.6+r()*.6));if(Object.keys(g.e).length){g.rp=Math.max(3,Math.min(9,Math.round(5+r()*2+(i<7?1:0))));g.mn=Math.round((45+r()*30+(i<7?15:0))/5)*5}}}
 function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.includes("nu"),both=pt&&nu,now=Date.now(),t=today(),dIso=n=>iso(addD(t,n));
  const C=[["luca.ferri","Luca Ferri",.92,"gk",both?"wm":pt?"w":"m",{price:90,per:"m",n:3,u:"m",start:dIso(-50)},"Tornare titolare entro marzo","Pubalgia l’anno scorso"],
   ["giulia.marino","Giulia Marino",.78,"pt",both?"wm":pt?"w":"m",{price:240,per:"p",n:12,u:"w",start:dIso(-80)},"Perdere 6 kg mantenendo la forza",""],
@@ -60,22 +60,43 @@ function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.incl
    meds:[],bia:[{d:dIso(-18),w:71.2,fm:14.9,ffm:60.6,tbw:60.1,pa:6.9}],labs:L(-18,{hb:[14.8,13.5,17.5],ferr:[61,30,400],vitd:[38,30,100]}),
    team:[{r:"fisio",n:"Dott. Simone Villa",c:"fisioterapista",note:"tendine d’Achille"},{r:"pt",n:"Coach Davide Sala",c:"programma di corsa"}],
    vis:[{d:dIso(-18),t:"prima",note:"Strategia dei carboidrati nei lunghi della domenica."}],next:dIso(24),ref:[],goal:{}}};
+ delete CLD[105];// Matteo: nessun consenso ancora, per mostrare la richiesta
  Object.entries(CLD).forEach(([id,v])=>{const c=clients.find(x=>x.id==id);if(c)c.info.clin=v});
+ const CSD={101:{clin:{st:"ok",at:now-864e5*48},ath:{st:"ok",at:now-864e5*48}},102:{clin:{st:"ok",at:now-864e5*79},ath:{st:"ok",at:now-864e5*78}},103:{clin:{st:"ok",at:now-864e5*27}},104:{clin:{st:"ok",at:now-864e5*39}},105:{ath:{st:"ok",at:now-864e5*18}}};clients.forEach(c=>c.cs=CSD[c.id]||{});
+ // schede atletiche demo: test e infortuni inventati per la presentazione
+ const T=(d,o)=>Object.entries(o).map(([k,v])=>({d:dIso(d),k,v}));
+ const ATD={101:{tests:[...T(-45,{cmj:41.2,sp10:1.84,cod:2.41,sq1:120,hrr:58}),...T(-14,{cmj:43.5,sp10:1.79,cod:2.36,sq1:127.5,hrr:55}),{d:dIso(-45),k:"ctuffo",v:1.62},{d:dIso(-14),k:"ctuffo",v:1.55}],ct:[{k:"ctuffo",n:"Tuffo laterale a 2 m",u:"s",hi:false}],
+   inj:[{d:dIso(-400),z:"adduttori",side:"bil",tp:"sovraccarico",stop:35,st:"ok",ret:dIso(-365),note:"Pubalgia: progressione lenta sugli adduttori, niente cambi di direzione massimali a freddo."}],note:"Obiettivo: titolare entro marzo. Priorità a esplosività sul primo passo e tuffi bassi."},
+  102:{tests:[...T(-76,{sq1:55,dl1:70,bp1:32.5,plk:45}),...T(-20,{sq1:65,dl1:82.5,bp1:35,plk:75})],ct:[],inj:[],note:"Forza mantenuta in deficit calorico: progressione +2,5 kg ogni 2 settimane sui fondamentali."},
+  105:{tests:[...T(-18,{yoyo:1520,sp30:4.62,hrr:52})],ct:[],inj:[{d:dIso(-6),z:"polp",side:"dx",tp:"tendinea",stop:null,st:"att",ret:null,note:"Fastidio al tendine d’Achille dopo la corsa, 4/10. Niente salti ad alto impatto; ripetute in salita sospese."}],note:"Mezza maratona a marzo."}};
+ {const g=clients.find(x=>x.id==102);if(g){g.files=[{id:"dmf1",name:"Esami del sangue – laboratorio",mime:"application/pdf",size:412000,d:dIso(-10)},{id:"dmf2",name:"Referto ecografia tiroidea",mime:"application/pdf",size:236000,d:dIso(-70)},{id:"dmf3",name:"Foto BIA",mime:"image/jpeg",size:318000,d:dIso(-3)}];
+  g.shares=[{id:"dms1",role:"endocrinologo",name:"Dott.ssa Elena Rizzo",secs:["an","meds","bia","labs","vis","goal","files"],exp:now+864e5*21,created:now-864e5*9,st:"ok",revoked:null,views:3,last:now-864e5*2},{id:"dms2",role:"psicologo",name:"Dott.ssa Chiara Fumagalli",secs:["an","vis","goal"],exp:now+864e5*28,created:now-36e5*5,st:"ask",revoked:null,views:0,last:null}]}}
+ Object.entries(ATD).forEach(([id,v])=>{const c=clients.find(x=>x.id==id);if(c&&c.scope!="m")c.info.ath=v});
  notes[102].push({dir:"c2p",kind:"cibo",text:"Lo yogurt a colazione mi gonfia: posso sostituirlo?",created:now-36e5*26,seen:1});
  clients.forEach(c=>{const N=notes[c.id]||[];c.un=N.filter(n=>n.dir=="c2p"&&!n.seen).length;c.uk=(N.find(n=>n.dir=="c2p"&&!n.seen)||{}).kind||null});
  const mine=fresh("base");
- DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
+ CVER0="2026-11-1";DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R,dpa:"2026-11-1",dver:"2026-11-1"},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
 async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>({ok:false,s,d:{e}});const D=dmInit(),u=new URL("/api/"+p,location.origin),pp=u.pathname.slice(5),cid=Number((b&&b.client)||u.searchParams.get("c")),c=D.clients.find(x=>x.id==cid);
  await new Promise(r=>setTimeout(r,120));
  switch(pp){
-  case "me":return ok({user:{username:"demo",admin:false,pro:{...D.pro},canPro:false},profile:{sport:false},state:clone(D.me),pros:[],push:false});
+  case "me":return ok({user:{username:"demo",admin:false,pro:{...D.pro},canPro:false},profile:{sport:false},state:clone(D.me),pros:[],push:false,cons:[],shares:[],cver:"2026-11-1"});
   case "pro":return ok({pro:{...D.pro},clients:clone(D.clients),invites:clone(D.invites)});
   case "pro/notes":if(!c)return ko("?");(D.notes[cid]||[]).forEach(n=>n.seen=1);c.un=0;c.uk=null;return ok({notes:clone([...(D.notes[cid]||[])].sort((a,b)=>b.created-a.created))});
   case "pro/msg":if(!c)return ko("?");(D.notes[cid]=D.notes[cid]||[]).push({dir:"p2c",kind:null,text:String(b.text||"").slice(0,500),created:Date.now(),seen:0});return ok({ok:1});
   case "pro/plan":if(!c)return ko("?");{const x=subSt(c.sub);if(x&&x.exp)return ko("Abbonamento scaduto: rinnovalo per modificare il piano",403)}c.state.plan=b.plan;c.state.planRev=(c.state.planRev||0)+1;if(b.habits)c.state.hb=b.habits;return ok({ok:1,planRev:c.state.planRev});
   case "pro/sub":if(!c)return ko("?");c.sub=b.sub?{...b.sub,end:b.sub.end||subEnd(b.sub.start,b.sub.n,b.sub.u)}:null;return ok({ok:1});
   case "pro/profile":if(!c)return ko("?");c.profile=pfN(b);return ok({ok:1});
-  case "pro/info":if(!c)return ko("?");c.info={...(c.info||{}),...(b.info||{})};return ok({ok:1,info:c.info});
+  case "pro/info":if(!c)return ko("?");for(const k of["clin","ath"])if(b.info&&b.info[k]!==undefined&&((c.cs||{})[k]||{}).st!="ok")return ko("Serve il consenso del cliente: chiedilo dalla scheda",403);c.info={...(c.info||{}),...(b.info||{})};return ok({ok:1,info:c.info});
+  case "pro/dpa":D.pro.dpa=b.ver;return ok({ok:1,dpa:b.ver});
+  case "pro/consent/ask":if(!c)return ko("?");c.cs=c.cs||{};c.cs[b.kind]={st:"ask",at:Date.now()};
+   setTimeout(()=>{c.cs[b.kind]={st:"ok",at:Date.now()};toast("Demo: "+(c.info.name||c.username)+" ha dato il consenso");if(CX&&CX.c&&CX.c.id==c.id){CX.c.cs=c.cs;cxDraw(1)}},4000);return ok({ok:1,st:"ask"});
+  case "pro/health/del":if(!c)return ko("?");delete c.info[b.kind];if(b.kind=="clin")c.files=[];return ok({ok:1,info:c.info});
+  case "pro/files":if(!c)return ok({on:true,files:[],shares:[]});return ok({on:true,files:clone(c.files||[]),shares:clone(c.shares||[])});
+  case "pro/file/del":if(c)c.files=(c.files||[]).filter(f=>f.id!=b.f);return ok({ok:1});
+  case "pro/share":if(!c)return ko("?");if(!b.name)return ko("Scrivi il nome della persona");if(!(b.secs||[]).length)return ko("Scegli almeno una sezione");{const id="dm"+Date.now().toString(36);c.shares=[{id,role:b.role,name:b.name,secs:b.secs,exp:Date.now()+(b.days||30)*864e5,created:Date.now(),st:"ask",revoked:null,views:0,last:null},...(c.shares||[])];
+   setTimeout(()=>{const s=(c.shares||[]).find(x=>x.id==id);if(s&&!s.revoked){s.st="ok";toast("Demo: il cliente ha approvato la condivisione")}},4000);return ok({ok:1,id,token:"DEMO-link-non-attivo"})}
+  case "pro/share/del":if(c)(c.shares||[]).forEach(s=>{if(s.id==b.id)s.revoked=Date.now()});return ok({ok:1});
+  case "consent":return ok({cons:[],shares:[],cver:"2026-11-1"});
   case "pro/link":if(!c)return ko("?");c.status=b.status=="off"?"off":"on";return ok({ok:1});
   case "pro/invite":{const code="DEMO"+Math.random().toString(36).slice(2,8).toUpperCase();D.invites.unshift({code,scope:b.scope,label:b.label||"",created:Date.now(),data:b.data||null});return ok({ok:1,code,user:b.data&&b.data.user})}
   case "pro/invite/data":{const i=D.invites.find(x=>x.code==b.code);if(!i)return ko("Invito non trovato",404);i.data=b.data;return ok({ok:1})}

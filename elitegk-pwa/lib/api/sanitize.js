@@ -15,7 +15,7 @@ export function SUB(b){if(!b||typeof b!="object")return null;const price=Math.ma
  const start=DT.test(String(b.start))?String(b.start):new Date().toISOString().slice(0,10);let end=DT.test(String(b.end))?String(b.end):null;if(!end){const d=new Date(start+"T12:00:00Z");if(u=="w")d.setUTCDate(d.getUTCDate()+7*n);else d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(d.getUTCDate()-1);end=d.toISOString().slice(0,10)}return{price,per,n,u,start,end}}
 export function INF(b){b=b||{};const s=(v,n)=>String(v||"").slice(0,n),o={name:s(b.name,60),goal:s(b.goal,200),lim:s(b.lim,300)};
  if(b.fp&&typeof b.fp=="object")o.fp={t:(Array.isArray(b.fp.t)?b.fp.t:[]).map(x=>String(x).replace(/[^a-z0-9_]/g,"").slice(0,24)).filter(Boolean).slice(0,40),req:s(b.fp.req,800),cl:s(b.fp.cl,800)};
- if(b.inj)o.inj=s(b.inj,400);if(b.clin&&typeof b.clin=="object")o.clin=CLIN(b.clin);return o}
+ if(b.inj)o.inj=s(b.inj,400);if(b.clin&&typeof b.clin=="object")o.clin=CLIN(b.clin);if(b.ath&&typeof b.ath=="object")o.ath=ATH(b.ath);return o}
 // unisce le info nuove con quelle salvate, senza perdere profilo alimentare e infortuni se non arrivano
 export function INFM(old,b){let o={};try{o=JSON.parse(old||"null")||{}}catch(e){}const n=INF({...o,...(b||{})});return n}
 export const today0=()=>new Date(Date.now()+36e5).toISOString().slice(0,10),expd=s=>{try{const o=JSON.parse(s||"null");return!!(o&&o.end&&o.end<today0())}catch(e){return false}};
@@ -41,3 +41,10 @@ export function CLIN(c){const t=(v,n)=>String(v||"").slice(0,n),L=(a,n)=>Array.i
   ref:L(c.ref,60).map(r=>{const d=CD(r&&r.d);return d?{d,to:t(r.to,20),why:t(r.why,400),st:CK(r.st,["i","a","f"],"i")}:null}).filter(Boolean),
   goal:{w:CN(c.goal&&c.goal.w,20,400),fm:CN(c.goal&&c.goal.fm,2,70),vita:CN(c.goal&&c.goal.vita,30,250)}};
  return o}
+
+// scheda atletica: test datati, test personalizzati, infortuni
+export function ATH(a){const t=(v,n)=>String(v||"").slice(0,n),L=(x,n)=>Array.isArray(x)?x.slice(-n):[];
+ return{tests:L(a.tests,400).map(x=>{const d=CD(x&&x.d),v=CN(x&&x.v,-1e5,1e5),k=t(x&&x.k,16);if(!d||v==null||!/^[a-z0-9_]+$/.test(k))return null;return{d,k,v}}).filter(Boolean),
+  ct:L(a.ct,20).map(x=>({k:t(x&&x.k,16).replace(/[^a-z0-9_]/g,""),n:t(x&&x.n,40),u:t(x&&x.u,10),hi:!!(x&&x.hi)})).filter(x=>x.k&&x.n),
+  inj:L(a.inj,60).map(x=>{const d=CD(x&&x.d);if(!d)return null;return{d,z:t(x.z,20),side:CK(x.side,["sx","dx","bil","-"],"-"),tp:t(x.tp,20),stop:CN(x.stop,0,999),st:CK(x.st,["att","rit","ok"],"att"),ret:CD(x.ret),note:t(x.note,400)}}).filter(Boolean),
+  note:t(a.note,1500)}}

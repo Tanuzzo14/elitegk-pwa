@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cartella condivisa · Zeno Fit</title>
+<style>
+:root{--tx:#0E1B2C;--mu:#5E6878;--bd:#E3E0D8;--c2:#F4F2EC;--ac:#E8590C;--bg:#FAF8F3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ac)}
+.mu{color:var(--mu)}.sm{font-size:13.5px}.xs{font-size:12px}
+.ban{background:#EEF3FC;border:1px solid #C9D8F5;border-radius:12px;padding:10px 14px;font-size:13.5px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{font-size:12px;color:var(--mu);font-weight:700}
+.hi{color:#B42318;font-weight:700}.tw{overflow-x:auto}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:10px 0}
+a{color:#2552A8}.err{text-align:center;padding:60px 16px}
+button{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+@media print{button,.ban{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<main id="m"><p class="mu">Carico la cartella…</p></main>
+<script>
+"use strict";
+// Pagina in sola lettura per l'équipe: il token sta dopo il # (non arriva nei log dei server né nei referrer).
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>v==null?"—":String(Math.round(v*100)/100).replace(".",",");
+const dt=s=>{if(!s)return"—";const[a,b,c]=String(s).split("-");return`${+c}/${+b}/${a}`};
+const LAB={gl:["Glicemia a digiuno","mg/dL"],hba1c:["Emoglobina glicata (HbA1c)","%"],ins:["Insulina a digiuno","µU/mL"],ct:["Colesterolo totale","mg/dL"],ldl:["Colesterolo LDL","mg/dL"],hdl:["Colesterolo HDL","mg/dL"],tg:["Trigliceridi","mg/dL"],tsh:["TSH","mUI/L"],ft4:["FT4","ng/dL"],alt:["ALT (GPT)","U/L"],ast:["AST (GOT)","U/L"],ggt:["Gamma GT","U/L"],crea:["Creatinina","mg/dL"],uric:["Acido urico","mg/dL"],hb:["Emoglobina","g/dL"],ferr:["Ferritina","ng/mL"],vitd:["Vitamina D (25-OH)","ng/mL"],b12:["Vitamina B12","pg/mL"],fol:["Folati","ng/mL"],na:["Sodio","mmol/L"],k:["Potassio","mmol/L"],pcr:["Proteina C reattiva","mg/L"],pas:["Pressione sistolica","mmHg"],pad:["Pressione diastolica","mmHg"]};
+const BIA=[["w","Peso","kg"],["fm","Massa grassa","%"],["ffm","Massa magra","kg"],["mm","Massa muscolare","kg"],["tbw","Acqua corporea","%"],["pa","Angolo di fase","°"],["vf","Grasso viscerale","liv."],["vita","Vita","cm"],["fian","Fianchi","cm"]];
+const VT={prima:"Prima visita",ctrl:"Controllo",tele:"Televisita",bia:"Solo misure (BIA)",equipe:"Riunione d’équipe"};
+const RN={dietologo:"medico dietologo",endocrinologo:"endocrinologo",diabetologo:"diabetologo",biologo:"biologo nutrizionista",dietista:"dietista",psicologo:"psicologo",mmg:"medico di base",cardiologo:"cardiologo",gastro:"gastroenterologo",chirurgo:"chirurgo bariatrico",fisio:"fisioterapista",pt:"personal trainer",altro:"altra figura"};
+(async()=>{const t=new URLSearchParams(location.hash.slice(1)).get("t")||"",M=document.getElementById("m");
+ if(!t){M.innerHTML='<div class="err"><h1>Link incompleto</h1><p class="mu">Apri il link esattamente come l’hai ricevuto.</p></div>';return}
+ let r,d={};try{r=await fetch("/api/share?t="+encodeURIComponent(t),{credentials:"omit",referrerPolicy:"no-referrer"});d=await r.json()}catch(x){}
+ if(!r||!r.ok){M.innerHTML=`<div class="err"><h1>Accesso non disponibile</h1><p class="mu">${e(d.e||"Il link non è valido, è scaduto, è stato chiuso o il cliente non l’ha ancora approvato.")}</p><p class="sm mu">Chiedi al professionista che te l’ha inviato.</p></div>`;return}
+ const W=d.who,C=d.clin,S=d.secs;let h=`<div class="top"><div><div class="xs mu">Cartella nutrizionale condivisa in sola lettura</div><h1>${e(W.name)}</h1><div class="sm mu">Da ${e(W.pro)} per ${e(W.to)} (${e(RN[W.role]||W.role)}) · valido fino al ${new Date(W.exp).toLocaleDateString("it-IT")}</div></div><button onclick="print()">Stampa o salva PDF</button></div>
+ <div class="ban">Dati sanitari riservati. Il paziente ha approvato questo accesso. Ogni apertura viene registrata. Non inoltrare il link.</div>`;
+ if(S.includes("an")){h+=`<h2>Anamnesi e condizioni</h2>`;const A=C.an||{};h+=[["Altezza",C.h?C.h+" cm":""],["Condizioni note",C.dx],["Anamnesi patologica",A.pat],["Anamnesi familiare",A.fam],["Stile di vita",A.life],["Obiettivi clinici",A.obj],["Limitazioni",C.lim]].filter(x=>x[1]).map(([k,v])=>`<p class="sm"><b>${k}:</b> ${e(v)}</p>`).join("")||'<p class="sm mu">Nessun dato.</p>'}
+ if(S.includes("meds")){h+=`<h2>Farmaci e integratori</h2>`+((C.meds||[]).length?`<div class="tw"><table><tr><th>Nome</th><th>Tipo</th><th>Dose</th><th>Nota</th></tr>${C.meds.map(m=>`<tr><td>${e(m.n)}</td><td>${m.k=="i"?"integratore":"farmaco"}</td><td>${e(m.dose)}</td><td>${e(m.note)}</td></tr>`).join("")}</table></div>`:'<p class="sm mu">Nessuno.</p>')}
+ if(S.includes("bia")){const B=(C.bia||[]).slice().sort((a,b)=>a.d<b.d?-1:1),F=BIA.filter(([k])=>B.some(b=>b[k]!=null));h+=`<h2>Misure corporee</h2>`+(B.length?`<div class="tw"><table><tr><th>Data</th>${F.map(f=>`<th>${f[1]} (${f[2]})</th>`).join("")}</tr>${B.map(b=>`<tr><td>${dt(b.d)}</td>${F.map(([k])=>`<td>${n(b[k])}</td>`).join("")}</tr>`).join("")}</table></div>`:'<p class="sm mu">Nessuna misura.</p>')}
+ if(S.includes("labs")){const L=(C.labs||[]).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);h+=`<h2>Esami</h2>`+(L.length?`<div class="tw"><table><tr><th>Data</th><th>Esame</th><th>Valore</th><th>Intervallo del referto</th></tr>${L.map(x=>{const o=(x.lo!=null&&x.v<x.lo)||(x.hi!=null&&x.v>x.hi),M2=LAB[x.k]||[x.k,""];return`<tr><td>${dt(x.d)}</td><td>${e(M2[0])}</td><td class="${o?"hi":""}">${n(x.v)} ${e(M2[1])}</td><td>${x.lo!=null||x.hi!=null?(x.lo!=null?n(x.lo):"…")+"–"+(x.hi!=null?n(x.hi):"…"):"—"}</td></tr>`}).join("")}</table></div><p class="xs mu">In rosso i valori fuori dall’intervallo riportato sul referto del laboratorio.</p>`:'<p class="sm mu">Nessun esame.</p>')}
+ if(S.includes("vis")){const V=(C.vis||[]).slice().sort((a,b)=>a.d<b.d?1:-1);h+=`<h2>Visite</h2><p class="sm"><b>Prossimo controllo:</b> ${dt(C.next)}</p>`+(V.length?`<div class="tw"><table><tr><th>Data</th><th>Tipo</th><th>Note</th></tr>${V.map(v=>`<tr><td>${dt(v.d)}</td><td>${e(VT[v.t]||"Visita")}</td><td>${e(v.note)}</td></tr>`).join("")}</table></div>`:"")}
+ if(S.includes("goal")){const G=C.goal||{};h+=`<h2>Obiettivi</h2><p class="sm">${[G.w!=null?"Peso "+n(G.w)+" kg":"",G.fm!=null?"Massa grassa "+n(G.fm)+"%":"",G.vita!=null?"Vita "+n(G.vita)+" cm":""].filter(Boolean).join(" · ")||"Nessun obiettivo numerico."}</p>${C.lim&&!S.includes("an")?`<p class="sm"><b>Limitazioni:</b> ${e(C.lim)}</p>`:""}`}
+ if(S.includes("files")){const F=C.files||[];h+=`<h2>Referti allegati</h2>`+(F.length?F.map(f=>`<p class="sm"><a href="/api/share/file?t=${encodeURIComponent(t)}&f=${encodeURIComponent(f.id)}" target="_blank" rel="noopener noreferrer">${f.mime=="application/pdf"?"📄":"🖼️"} ${e(f.name)}</a> <span class="mu">· ${dt(f.d)}</span></p>`).join(""):'<p class="sm mu">Nessun allegato.</p>')}
+ h+=`<p class="xs mu" style="margin-top:30px">Zeno Fit · sola lettura · le informazioni sono inserite dal professionista che segue il paziente.</p>`;M.innerHTML=h})();
+</script>
+</body>
+</html>

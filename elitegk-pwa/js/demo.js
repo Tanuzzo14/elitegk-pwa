@@ -60,22 +60,34 @@ function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.incl
    meds:[],bia:[{d:dIso(-18),w:71.2,fm:14.9,ffm:60.6,tbw:60.1,pa:6.9}],labs:L(-18,{hb:[14.8,13.5,17.5],ferr:[61,30,400],vitd:[38,30,100]}),
    team:[{r:"fisio",n:"Dott. Simone Villa",c:"fisioterapista",note:"tendine d’Achille"},{r:"pt",n:"Coach Davide Sala",c:"programma di corsa"}],
    vis:[{d:dIso(-18),t:"prima",note:"Strategia dei carboidrati nei lunghi della domenica."}],next:dIso(24),ref:[],goal:{}}};
+ delete CLD[105];// Matteo: nessun consenso ancora, per mostrare la richiesta
  Object.entries(CLD).forEach(([id,v])=>{const c=clients.find(x=>x.id==id);if(c)c.info.clin=v});
+ const CSD={101:{clin:{st:"ok",at:now-864e5*48}},102:{clin:{st:"ok",at:now-864e5*79}},103:{clin:{st:"ok",at:now-864e5*27}},104:{clin:{st:"ok",at:now-864e5*39}},105:{}};clients.forEach(c=>c.cs=CSD[c.id]||{});
  notes[102].push({dir:"c2p",kind:"cibo",text:"Lo yogurt a colazione mi gonfia: posso sostituirlo?",created:now-36e5*26,seen:1});
  clients.forEach(c=>{const N=notes[c.id]||[];c.un=N.filter(n=>n.dir=="c2p"&&!n.seen).length;c.uk=(N.find(n=>n.dir=="c2p"&&!n.seen)||{}).kind||null});
  const mine=fresh("base");
- DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
+ CVER0="2026-11-1";DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R,dpa:"2026-11-1",dver:"2026-11-1"},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
 async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>({ok:false,s,d:{e}});const D=dmInit(),u=new URL("/api/"+p,location.origin),pp=u.pathname.slice(5),cid=Number((b&&b.client)||u.searchParams.get("c")),c=D.clients.find(x=>x.id==cid);
  await new Promise(r=>setTimeout(r,120));
  switch(pp){
-  case "me":return ok({user:{username:"demo",admin:false,pro:{...D.pro},canPro:false},profile:{sport:false},state:clone(D.me),pros:[],push:false});
+  case "me":return ok({user:{username:"demo",admin:false,pro:{...D.pro},canPro:false},profile:{sport:false},state:clone(D.me),pros:[],push:false,cons:[],shares:[],cver:"2026-11-1"});
   case "pro":return ok({pro:{...D.pro},clients:clone(D.clients),invites:clone(D.invites)});
   case "pro/notes":if(!c)return ko("?");(D.notes[cid]||[]).forEach(n=>n.seen=1);c.un=0;c.uk=null;return ok({notes:clone([...(D.notes[cid]||[])].sort((a,b)=>b.created-a.created))});
   case "pro/msg":if(!c)return ko("?");(D.notes[cid]=D.notes[cid]||[]).push({dir:"p2c",kind:null,text:String(b.text||"").slice(0,500),created:Date.now(),seen:0});return ok({ok:1});
   case "pro/plan":if(!c)return ko("?");{const x=subSt(c.sub);if(x&&x.exp)return ko("Abbonamento scaduto: rinnovalo per modificare il piano",403)}c.state.plan=b.plan;c.state.planRev=(c.state.planRev||0)+1;if(b.habits)c.state.hb=b.habits;return ok({ok:1,planRev:c.state.planRev});
   case "pro/sub":if(!c)return ko("?");c.sub=b.sub?{...b.sub,end:b.sub.end||subEnd(b.sub.start,b.sub.n,b.sub.u)}:null;return ok({ok:1});
   case "pro/profile":if(!c)return ko("?");c.profile=pfN(b);return ok({ok:1});
-  case "pro/info":if(!c)return ko("?");c.info={...(c.info||{}),...(b.info||{})};return ok({ok:1,info:c.info});
+  case "pro/info":if(!c)return ko("?");for(const k of["clin","ath"])if(b.info&&b.info[k]!==undefined&&((c.cs||{})[k]||{}).st!="ok")return ko("Serve il consenso del cliente: chiedilo dalla scheda",403);c.info={...(c.info||{}),...(b.info||{})};return ok({ok:1,info:c.info});
+  case "pro/dpa":D.pro.dpa=b.ver;return ok({ok:1,dpa:b.ver});
+  case "pro/consent/ask":if(!c)return ko("?");c.cs=c.cs||{};c.cs[b.kind]={st:"ask",at:Date.now()};
+   setTimeout(()=>{c.cs[b.kind]={st:"ok",at:Date.now()};toast("Demo: "+(c.info.name||c.username)+" ha dato il consenso");if(CX&&CX.c&&CX.c.id==c.id){CX.c.cs=c.cs;cxDraw(1)}},4000);return ok({ok:1,st:"ask"});
+  case "pro/health/del":if(!c)return ko("?");delete c.info[b.kind];if(b.kind=="clin")c.files=[];return ok({ok:1,info:c.info});
+  case "pro/files":if(!c)return ok({on:true,files:[],shares:[]});return ok({on:true,files:clone(c.files||[]),shares:clone(c.shares||[])});
+  case "pro/file/del":if(c)c.files=(c.files||[]).filter(f=>f.id!=b.f);return ok({ok:1});
+  case "pro/share":if(!c)return ko("?");if(!b.name)return ko("Scrivi il nome della persona");if(!(b.secs||[]).length)return ko("Scegli almeno una sezione");{const id="dm"+Date.now().toString(36);c.shares=[{id,role:b.role,name:b.name,secs:b.secs,exp:Date.now()+(b.days||30)*864e5,created:Date.now(),st:"ask",revoked:null,views:0,last:null},...(c.shares||[])];
+   setTimeout(()=>{const s=(c.shares||[]).find(x=>x.id==id);if(s&&!s.revoked){s.st="ok";toast("Demo: il cliente ha approvato la condivisione")}},4000);return ok({ok:1,id,token:"DEMO-link-non-attivo"})}
+  case "pro/share/del":if(c)(c.shares||[]).forEach(s=>{if(s.id==b.id)s.revoked=Date.now()});return ok({ok:1});
+  case "consent":return ok({cons:[],shares:[],cver:"2026-11-1"});
   case "pro/link":if(!c)return ko("?");c.status=b.status=="off"?"off":"on";return ok({ok:1});
   case "pro/invite":{const code="DEMO"+Math.random().toString(36).slice(2,8).toUpperCase();D.invites.unshift({code,scope:b.scope,label:b.label||"",created:Date.now(),data:b.data||null});return ok({ok:1,code,user:b.data&&b.data.user})}
   case "pro/invite/data":{const i=D.invites.find(x=>x.code==b.code);if(!i)return ko("Invito non trovato",404);i.data=b.data;return ok({ok:1})}

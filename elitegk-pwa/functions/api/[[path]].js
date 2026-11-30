@@ -13,11 +13,14 @@ import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../..
 import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
+import {clinic,clinicEarly,consMap,forClient,healthGate,stripHealth,wipeUser,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
  if(m!="GET"&&req.headers.get("sec-fetch-site")=="cross-site")return J({e:"origin"},403);
+ // upload degli allegati e link in sola lettura per l’équipe: gestiti prima della lettura JSON
+ if(p=="pro/file/up"||p=="share"||p=="share/file"){try{const r=await clinicEarly(env,req,url,p,m,req.headers.get("cf-connecting-ip")||"x");if(r)return r}catch(e){return J({e:"Errore del server"},500)}}
  if(+(req.headers.get("content-length")||0)>400000)return J({e:"big"},413);
  const ip=req.headers.get("cf-connecting-ip")||"x";
  try{
@@ -74,9 +77,10 @@ export async function onRequest({request:req,env}){
    if(url.searchParams.get("csv")){const c=["data","nome","contatto","ruolo","citta","clienti","strumenti","come_segue","difficolta","ore_settimana","prezzo_mese","modello","pilota","intervista","provenienza","note"],q=v=>'"'+csv(v).replace(/"/g,'""')+'"';const lines=[c.join(";")].concat(rows.map(r=>[new Date(r.created).toISOString().slice(0,16).replace("T"," "),r.name,r.contact,r.role,r.city,r.clients,r.tools,r.follow,r.pain,r.hours,r.price,r.model,r.pilot,r.interview,r.src,r.note].map(q).join(";")));return new Response("\ufeff"+lines.join("\n"),{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=lista-attesa-pro.csv","cache-control":"no-store"}})}
    return J({rows})}
   await tables(env);
+  {const r=await clinic(env,p,m,body,me,url);if(r)return r}
   if(p=="me"){const s=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first(),pr=await proOf(env,me.id);
    const pros=(await env.DB.prepare("SELECT l.pro,l.scope,l.status,l.sub,p.name,p.roles,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='p2c' AND n.seen=0) un FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>l.client").bind(me.id).all()).results||[];
-   return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s?JSON.parse(s.data):{},pros,push:!!env.VAPID_PRIVATE_KEY})}
+   return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s?JSON.parse(s.data):{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
   // ---- sicurezza dell'account: cambio password, esci da tutti i dispositivi, elimina l'account
   if(p=="account/password"&&m=="POST"){if(!await rl(env,"pw:"+me.id,10,36e5))return J({e:"Troppi tentativi: riprova tra un'ora"},429);
    if(isAdm)return J({e:"La password dell’amministratore si cambia dalle impostazioni di Cloudflare (ADMIN_PASSWORD)"},403);
@@ -88,7 +92,7 @@ export async function onRequest({request:req,env}){
   if(p=="account/delete"&&m=="POST"){if(!await rl(env,"del:"+me.id,5,36e5))return J({e:"Troppi tentativi"},429);if(isAdm)return J({e:"L’account amministratore non si può eliminare dall’app"},403);
    const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash))return J({e:"Password non corretta"},401);
    if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
-   await tables(env);const id=me.id;
+   await tables(env);const id=me.id;await wipeUser(env,id);
    for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
    for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();
    await aud(env,id,"account/delete","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
@@ -103,7 +107,7 @@ export async function onRequest({request:req,env}){
    await env.DB.prepare("INSERT INTO links(pro,client,scope,status,created) VALUES(?,?,?,'on',?) ON CONFLICT(pro,client) DO UPDATE SET scope=excluded.scope,status='on',pause_by=NULL").bind(i.pro,me.id,i.scope,Date.now()).run();
    await env.DB.prepare("UPDATE invites SET used_by=?,used_at=? WHERE code=?").bind(me.id,Date.now(),i.code).run();
    let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}
-   if(d){const pr0=await proOf(env,i.pro);if(d.sub||d.info)await env.DB.prepare("UPDATE links SET sub=?,info=? WHERE pro=? AND client=?").bind(d.sub?JSON.stringify(SUB(d.sub)):null,JSON.stringify(INF(d.info)),i.pro,me.id).run();
+   if(d){const pr0=await proOf(env,i.pro);if(d.sub||d.info)await env.DB.prepare("UPDATE links SET sub=?,info=? WHERE pro=? AND client=?").bind(d.sub?JSON.stringify(SUB(d.sub)):null,JSON.stringify(stripHealth(INF(d.info))),i.pro,me.id).run();
     if(d.profile&&i.scope!="m")await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(PRF(d.profile)),me.id).run();
     if(d.plan&&typeof d.plan=="object"){const row=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first();let o={};try{o=JSON.parse(row?row.data:"{}")||{}}catch(e){}
      o.plan=mergePlan(o,d.plan,i.scope);o.planRev=(o.planRev||0)+1;o.planBy=pr0&&pr0.name;o.planAt=Date.now();if(Array.isArray(d.habits)&&d.habits.length){o.hb=HB(d.habits);o.planHb=o.planRev}if(!o.v)o.v=3;if(d.sub&&d.sub.start&&o.set){o.set.ps=o.set.ps||d.sub.start}
@@ -123,8 +127,9 @@ export async function onRequest({request:req,env}){
   if(p=="pro"||p.startsWith("pro/")){const pr=await proOf(env,me.id);if(!pr)return J({e:"nf"},404);
    if(p=="pro"&&m=="GET"){const cl=(await env.DB.prepare("SELECT l.client id,l.scope,l.status,l.pause_by pb,l.sub,l.info,l.created,(SELECT group_concat(p2.name||'|'||l2.scope,';') FROM links l2 JOIN pros p2 ON p2.uid=l2.pro WHERE l2.client=l.client AND l2.pro<>l.pro AND l2.status='on') team,u.username,u.profile,s.data,s.updated,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0) un,(SELECT kind FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0 ORDER BY created DESC LIMIT 1) uk FROM links l JOIN users u ON u.id=l.client LEFT JOIN state s ON s.uid=l.client WHERE l.pro=? ORDER BY l.created").bind(me.id).all()).results||[];
     const inv=(await env.DB.prepare("SELECT code,scope,label,created,data FROM invites WHERE pro=? AND used_by IS NULL ORDER BY created DESC").bind(me.id).all()).results||[];
-    return J({pro:{name:pr.name,roles:pr.roles},clients:cl.map(c=>({id:c.id,username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope)})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
-   const IDT=b=>{if(!b||typeof b!="object")return null;const d={user:String(b.user||"").toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,32),info:INF(b.info),sub:b.sub?SUB(b.sub):null,profile:b.profile?PRF(b.profile):null,habits:b.habits?HB(b.habits):null,plan:b.plan&&typeof b.plan=="object"&&typeof b.plan.name=="string"?b.plan:null};return JSON.stringify(d).length<160000?d:false};
+    const CS=await consMap(env,me.id),dp=await env.DB.prepare("SELECT dpa FROM pros WHERE uid=?").bind(me.id).first();
+    return J({pro:{name:pr.name,roles:pr.roles,dpa:dp&&dp.dpa?dp.dpa.split("|")[0]:null,dver:DVER},clients:cl.map(c=>({id:c.id,cs:CS[c.id]||{},username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope)})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
+   const IDT=b=>{if(!b||typeof b!="object")return null;const d={user:String(b.user||"").toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,32),info:stripHealth(INF(b.info)),sub:b.sub?SUB(b.sub):null,profile:b.profile?PRF(b.profile):null,habits:b.habits?HB(b.habits):null,plan:b.plan&&typeof b.plan=="object"&&typeof b.plan.name=="string"?b.plan:null};return JSON.stringify(d).length<160000?d:false};
    if(p=="pro/invite"&&m=="POST"){const d=IDT(body.data);if(d===false)return J({e:"Piano troppo grande"},413);if(d&&d.user&&await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(d.user).first())d.user="";
     const c=code();await env.DB.prepare("INSERT INTO invites(code,pro,scope,label,created,data) VALUES(?,?,?,?,?,?)").bind(c,me.id,SC(body.scope),String(body.label||(d&&d.info.name)||"").trim().slice(0,40),Date.now(),d?JSON.stringify(d):null).run();return J({ok:1,code:c,user:d&&d.user})}
    if(p=="pro/invite/data"&&m=="POST"){const d=IDT(body.data);if(!d)return J({e:"Dati non validi"},400);const r=await env.DB.prepare("UPDATE invites SET data=?,label=COALESCE(NULLIF(?,''),label) WHERE code=? AND pro=? AND used_by IS NULL").bind(JSON.stringify(d),d.info.name,String(body.code||""),me.id).run();return r.meta&&r.meta.changes?J({ok:1}):J({e:"Invito non trovato"},404)}
@@ -151,9 +156,9 @@ export async function onRequest({request:req,env}){
     await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(cid,JSON.stringify(o),Date.now()).run();
     if(cid!=me.id)await push(env,cid,"📋 "+pr.name,"Ho aggiornato il tuo piano: aprilo per vedere le novità.","/",url.host);return J({ok:1,planRev:o.planRev})}
    if(p=="pro/profile"&&m=="POST"){await aud(env,me.id,"pro/profile",cid);if(lk.status!="on"||lk.scope=="m")return J({e:"Non segui l’allenamento di questo cliente"},403);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(PRF(body)),cid).run();return J({ok:1})}
-   if(p=="pro/sub"&&m=="POST"){await aud(env,me.id,"pro/sub",cid);const s=body.sub===null?null:SUB(body.sub);await env.DB.prepare("UPDATE links SET sub=?,info=COALESCE(?,info) WHERE pro=? AND client=?").bind(s?JSON.stringify(s):null,body.info?JSON.stringify(INFM(lk.info,body.info)):null,me.id,cid).run();
+   if(p=="pro/sub"&&m=="POST"){await aud(env,me.id,"pro/sub",cid);const s=body.sub===null?null:SUB(body.sub);await env.DB.prepare("UPDATE links SET sub=?,info=COALESCE(?,info) WHERE pro=? AND client=?").bind(s?JSON.stringify(s):null,body.info?JSON.stringify(INFM(lk.info,stripHealth({...body.info}))):null,me.id,cid).run();
     if(s&&cid!=me.id&&body.notify)await push(env,cid,"✅ "+pr.name,"Percorso rinnovato"+(s.end?" fino al "+s.end.split("-").reverse().join("/"):"")+".","/",url.host);return J({ok:1})}
-   if(p=="pro/info"&&m=="POST"){await aud(env,me.id,"pro/info",cid);if(!body.info||typeof body.info!="object")return J({e:"Dati non validi"},400);const bi={...body.info};if(lk.scope=="w")delete bi.clin;const inf=INFM(lk.info,bi);if(JSON.stringify(inf).length>120000)return J({e:"Cartella troppo grande: togli qualche misura vecchia"},413);await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(inf),me.id,cid).run();return J({ok:1,info:inf})}
+   if(p=="pro/info"&&m=="POST"){await aud(env,me.id,"pro/info",cid);if(!body.info||typeof body.info!="object")return J({e:"Dati non validi"},400);const bi={...body.info},hg=await healthGate(env,me.id,cid,lk.scope,bi);if(hg)return J({e:hg},403);const inf=INFM(lk.info,bi);if(JSON.stringify(inf).length>120000)return J({e:"Cartella troppo grande: togli qualche misura vecchia"},413);await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(inf),me.id,cid).run();return J({ok:1,info:inf})}
    if(p=="pro/link"&&m=="POST"){if(body.status=="off"){await env.DB.prepare("UPDATE links SET status='off',pause_by='p' WHERE pro=? AND client=?").bind(me.id,cid).run();return J({ok:1})}
     if(lk.pause_by=="c")return J({e:"Il cliente ha interrotto il collegamento: per riprendere mandagli un nuovo invito."},403);
     const cl=await clash(env,cid,me.id,lk.scope);if(cl.length)return J({e:"Nel frattempo "+cl.map(c=>c.name).join(", ")+" segue questo cliente per "+[...new Set(cl.flatMap(c=>c.areas))].map(k=>ARN[k]).join(" e ")+"."},409);

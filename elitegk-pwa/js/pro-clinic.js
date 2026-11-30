@@ -37,12 +37,30 @@ function labLast(L){const by={};for(const x of L){if(x.v==null)continue;(by[x.k]
 function clStats(){const C=clOf(),lb=C.bia[C.bia.length-1],fb=C.bia[0],F=CX.D&&CX.D.f,wl=lb&&lb.w!=null?lb.w:(F&&F.wp&&F.wp.length?F.wp[F.wp.length-1][1]:null),bmi=C.h&&wl?wl/((C.h/100)**2):null;
  const LL=labLast(C.labs),out=LL.filter(x=>x.out=="low"||x.out=="high"),nx=clTo(C.next),whtr=C.h&&lb&&lb.vita?lb.vita/C.h:null;return{C,lb,fb,wl,bmi,LL,out,nx,whtr}}
 
+// può scrivere? accordo accettato e consenso del cliente valido
+const dpaDone=()=>!!(PD&&PD.pro&&PD.pro.dpa&&PD.pro.dpa==PD.pro.dver);
+const csOf=(c,k)=>((c&&c.cs)||{})[k]||{};
+const clCan=()=>dpaDone()&&csOf(CX.c,"clin").st=="ok";
+function clGate(kind){const c=CX.c,st=csOf(c,kind).st,at=csOf(c,kind).at,nm=esc((c.info&&c.info.name)||c.username),K=kind=="clin"?"cartella nutrizionale":"scheda atletica";
+ if(!dpaDone())return`<section class="card clgate"><h3>${ik("clip",18)} Prima di registrare dati sanitari</h3><p class="sm">La ${K} contiene dati sulla salute. Per usarla accetti una volta l’accordo sul trattamento dei dati: tu sei titolare dei dati dei tuoi clienti, Zeno Fit li conserva per tuo conto.</p><button class="btn" onclick="clDpa()">Leggi e accetta l’accordo</button></section>`;
+ if(st=="ok")return"";
+ const msg={ask:`Richiesta inviata${at?" il "+dIT(iso(new Date(at))):""}: in attesa che ${nm} legga e decida.`,old:"Il testo dell’informativa è cambiato: il cliente deve rileggerlo.",rev:`${nm} ha revocato il consenso${at?" il "+dIT(iso(new Date(at))):""}. Quello che c’era resta consultabile, ma non puoi aggiungere dati.`,no:`${nm} non ha dato il consenso. Puoi seguirlo come sempre, senza ${K}.`}[st]||`Per registrare la ${K} serve il consenso di ${nm}. Riceve una notifica, legge l’informativa nell’app e decide.`;
+ return`<section class="card clgate ${st=="rev"||st=="no"?"w":""}"><h3>${ik("clip",18)} Consenso del cliente</h3><p class="sm">${msg}</p><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="clAsk('${kind}')">${st=="ask"?"Invia di nuovo":"Chiedi il consenso"}</button><button class="btn g sm" onclick="clPreview('${kind}')">Cosa legge il cliente</button></div></section>`}
+function clDpa(){const v=esc(PD.pro.dver||"");clInline(`<h2 style="margin-top:0">Accordo sul trattamento dei dati</h2>${DPA_TXT}<p class="xs mu">Versione ${v}.</p><div class="two"><button class="btn" onclick="dpaOk('${v}')">Accetto l’accordo</button><button class="btn g" onclick="this.closest('.cxed').remove()">Non ora</button></div>`)}
+async function clAsk(kind){const r=await api("pro/consent/ask","POST",{client:CX.c.id,kind});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.c.cs=CX.c.cs||{};CX.c.cs[kind]={st:r.d.st,at:Date.now()};toast(r.d.st=="ok"?"Il consenso c’è già ✓":"Richiesta inviata ✓");cxDraw(1)}
+// riquadro dentro la scheda del cliente (il foglio laterale è già occupato dalla scheda stessa)
+function clInline(h){document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";box.innerHTML=`<div class="card clread">${h}</div>`;const host=document.querySelector(".cxb");if(!host){sheet(h);return}host.prepend(box);$("shc").scrollTop=0}
+function clPreview(kind){const nm=(PD&&PD.pro&&PD.pro.name)||"Il tuo professionista";clInline(`<p class="xs mu" style="margin:0 0 6px">Anteprima: è quello che legge il cliente</p><h2 style="margin-top:0">Consenso per la ${KNM[kind]}</h2>${infoTxt(kind,nm)}<button class="btn g" onclick="this.closest('.cxed').remove()">Chiudi l’anteprima</button>`)}
+async function clWipe(kind){const K=kind=="clin"?"la cartella nutrizionale e i suoi allegati":"la scheda atletica";if(!confirm("Eliminare "+K+" di questo cliente? Non si può annullare."))return;
+ const r=await api("pro/health/del","POST",{client:CX.c.id,kind});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.c.info=r.d.info;toast("Eliminata");cxDraw(1)}
 function cxCl(){const{c}=CX,S=clStats(),C=S.C,glp=C.meds.some(m=>GLP.test(m.n||"")),refOpen=C.ref.filter(r=>r.st!="f");
  const k=[cxK("BMI",S.bmi?n1(S.bmi):"—",C.h?`altezza ${C.h} cm${S.wl?" · "+n1(S.wl)+" kg":""}`:`<button class="lk" onclick="clEdAn()">inserisci l’altezza</button>`,"body","linear-gradient(135deg,#0B1F3A,#17406D)"),
   cxK("MASSA GRASSA",S.lb&&S.lb.fm!=null?n1(S.lb.fm)+"<small>%</small>":"—",S.fb&&S.lb&&S.fb!==S.lb&&S.fb.fm!=null&&S.lb.fm!=null?`${S.lb.fm-S.fb.fm>0?"+":""}${n1(S.lb.fm-S.fb.fm)} punti dal ${clDt(S.fb.d)}`:"dall’ultima BIA","spark","linear-gradient(135deg,#1F9D55,#0E9F8E)"),
   cxK("ESAMI FUORI RANGE",S.LL.length?String(S.out.length):"—",S.LL.length?`su ${S.LL.length} con l’ultimo valore`:"nessun esame inserito","flask",S.out.length?"linear-gradient(135deg,#D64545,#E8590C)":"linear-gradient(135deg,#2F6FDB,#6C63D9)"),
   cxK("PROSSIMO CONTROLLO",C.next?(S.nx<0?`<span style="color:#D64545">scaduto</span>`:S.nx==0?"oggi":S.nx+" g"):"—",C.next?clDt(C.next)+(S.nx<0?" · da riprogrammare":""):`<button class="lk" onclick="clEdVis()">fissalo</button>`,"cal","linear-gradient(135deg,#E8590C,#E3A008)")];
- return `<div class="clbar"><div><b>${ik("clip",18)} Cartella nutrizionale di ${esc((c.info&&c.info.name)||c.username)}</b><small>Dati sanitari: li vedono solo i professionisti che seguono l’alimentazione di questo cliente. Il cliente non li vede.</small></div><button class="btn g" onclick="clPrint()">${ik("print",17)} Relazione per l’équipe</button></div>
+ const ro=!clCan(),has=!!(c.info&&c.info.clin),gate=clGate("clin");
+ if(!has&&ro)return gate+`<section class="card"><h3>Cosa contiene la cartella</h3><p class="sm">Équipe di cura e consulti, anamnesi, farmaci e integratori, composizione corporea con obiettivi, esami con gli intervalli del referto, visite e prossimo controllo, referti allegati, relazione stampabile e accesso in sola lettura per i medici che approvi insieme al cliente.</p></section>`;
+ return gate+`<div class="${ro?"clro":""}"><div class="clbar"><div><b>${ik("clip",18)} Cartella nutrizionale di ${esc((c.info&&c.info.name)||c.username)}</b><small>Dati sanitari: li vedono solo i professionisti che seguono l’alimentazione di questo cliente. Il cliente non li vede.</small></div><button class="btn g" onclick="clPrint()">${ik("print",17)} Relazione per l’équipe</button></div>
 <div class="cxkp">${k.join("")}</div>
 ${glp?`<div class="clal">${ik("pill",18)}<span><b>Terapia farmacologica per il peso in corso.</b> Coordina il piano alimentare con il medico che l’ha prescritta.</span></div>`:""}
 ${S.out.length?`<div class="clal w">${ik("alert",18)}<span><b>Fuori dall’intervallo del referto:</b> ${S.out.map(x=>`${esc(LABm[x.k]?LABm[x.k][1]:x.k)} ${n1(x.l.v)} ${esc(LABm[x.k]?LABm[x.k][2]:"")} (${x.out=="high"?"alto":"basso"})`).join(" · ")}</span></div>`:""}
@@ -50,7 +68,7 @@ ${S.out.length?`<div class="clal w">${ik("alert",18)}<span><b>Fuori dall’inter
 ${clBia(C,S)}
 ${clLabs(C,S)}
 <div class="cxg2">${clAnam(C)}${clMeds(C)}</div>
-${clTimeline(C)}`}
+${clTimeline(C)}<p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('clin')">Elimina la cartella</button></p></div>`}
 
 function clTeam(C,R){return `<section class="card"><div class="ch"><h3>${ik("users",18)} Équipe di cura</h3><button class="lk" onclick="clEdTeam()">+ Aggiungi</button></div>
 ${C.team.length?`<div class="clteam">${C.team.map((t,i)=>`<div class="cltm"><span class="clav">${esc((t.n||CLRn(t.r)).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</span><span class="f1"><b>${esc(t.n||"—")}</b><small>${esc(CLRn(t.r))}${t.c?" · "+esc(t.c):""}</small>${t.note?`<em>${esc(t.note)}</em>`:""}</span><span class="clta"><button class="lk" onclick="clEdRef(${i})">Consulto</button><button class="lk mu" onclick="clEdTeam(${i})">Modifica</button></span></div>`).join("")}</div>`:`<p class="sm mu">Aggiungi le figure che seguono questo paziente con te: medico dietologo, endocrinologo, psicologo, medico di base, personal trainer. Ognuna con il suo contatto.</p>`}
@@ -90,7 +108,7 @@ function clTimeline(C){const E=[...C.vis.map(v=>({d:v.d,i:"cal",t:(VIST.find(t=>
  return E.length?`<section class="card"><div class="ch"><h3>Diario del percorso</h3><span>${E.length} eventi</span></div><div class="cltl">${E.map(e=>`<div><span class="clti">${ik(e.i,15)}</span><span class="f1"><b>${esc(e.t)}</b><small>${clDt(e.d)}</small>${e.s?`<em>${esc(e.s)}</em>`:""}</span></div>`).join("")}</div></section>`:""}
 
 /* ---------- editor ---------- */
-function clBox(title,body,save){document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";
+function clBox(title,body,save){if(!clCan()&&!clBox.free){toast(!dpaDone()?"Prima accetta l’accordo sul trattamento dei dati":"Serve il consenso del cliente");return}document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";
  box.innerHTML=`<div class="card"><h3 style="margin:0 0 10px">${title}</h3>${body}<p class="sm" id="cler" style="color:#D64545;min-height:16px;margin:6px 0 0"></p><div class="two"><button class="btn" id="clok">Salva</button><button class="btn g" onclick="this.closest('.cxed').remove()">Annulla</button></div></div>`;
  document.querySelector(".cxb").prepend(box);$("shc").scrollTop=0;box.querySelector("#clok").onclick=async()=>{const e=await save(box);if(typeof e=="string"){box.querySelector("#cler").textContent=e;return}};const f=box.querySelector("input,textarea,select");f&&f.focus()}
 const clFl=(id,l,v,a="")=>`<label class="fl"><span>${l}</span><input id="${id}" value="${esc(v??"")}" ${a}></label>`;

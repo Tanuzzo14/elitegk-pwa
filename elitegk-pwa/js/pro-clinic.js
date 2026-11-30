@@ -23,7 +23,8 @@ const LAB=[
  ["na","Sodio","mmol/L","Elettroliti"],["k","Potassio","mmol/L","Elettroliti"],["pcr","Proteina C reattiva","mg/L","Infiammazione"],
  ["pas","Pressione sistolica","mmHg","Pressione"],["pad","Pressione diastolica","mmHg","Pressione"]];
 const LABm=Object.fromEntries(LAB.map(x=>[x[0],x]));
-const BIAF=[["w","Peso","kg"],["fm","Massa grassa","%"],["ffm","Massa magra (FFM)","kg"],["mm","Massa muscolare","kg"],["tbw","Acqua corporea totale","%"],["pa","Angolo di fase","°"],["vf","Grasso viscerale","livello"],["vita","Circonferenza vita","cm"],["fian","Circonferenza fianchi","cm"]];
+const BIAF=[["w","Peso","kg"],["fm","Massa grassa","%"],["ffm","Massa magra (FFM)","kg"],["mm","Massa muscolare","kg"],["tbw","Acqua corporea totale","%"],["pa","Angolo di fase","°"],["vf","Grasso viscerale","livello"],["vita","Circonferenza vita","cm"],["fian","Circonferenza fianchi","cm"],["pl","Somma delle pliche","mm"]];
+const BIM={bia:"BIA",pli:"Plicometro",met:"Metro",bil:"Bilancia"},MDEP=["fm","ffm","mm","tbw","pa","vf"];
 const VIST=[["prima","Prima visita"],["ctrl","Controllo"],["tele","Televisita"],["bia","Solo misure (BIA)"],["equipe","Riunione d’équipe"]];
 const GLP=/semaglutide|tirzepatide|liraglutide|ozempic|wegovy|mounjaro|saxenda|glp-?1/i;
 const clNum=v=>{const x=parseFloat(String(v??"").replace(",","."));return Number.isFinite(x)?x:null};
@@ -50,7 +51,7 @@ function clDpa(){const v=esc(PD.pro.dver||"");clInline(`<h2 style="margin-top:0"
 async function clAsk(kind){const r=await api("pro/consent/ask","POST",{client:CX.c.id,kind});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.c.cs=CX.c.cs||{};CX.c.cs[kind]={st:r.d.st,at:Date.now()};toast(r.d.st=="ok"?"Il consenso c’è già ✓":"Richiesta inviata ✓");cxDraw(1)}
 // riquadro dentro la scheda del cliente (il foglio laterale è già occupato dalla scheda stessa)
 function clInline(h){document.querySelectorAll(".cxed").forEach(e=>e.remove());const box=document.createElement("div");box.className="cxed";box.innerHTML=`<div class="card clread">${h}</div>`;const host=document.querySelector(".cxb");if(!host){sheet(h);return}host.prepend(box);$("shc").scrollTop=0}
-function clPreview(kind){const nm=(PD&&PD.pro&&PD.pro.name)||"Il tuo professionista";clInline(`<p class="xs mu" style="margin:0 0 6px">Anteprima: è quello che legge il cliente</p><h2 style="margin-top:0">Consenso per la ${KNM[kind]}</h2>${infoTxt(kind,nm)}<button class="btn g" onclick="this.closest('.cxed').remove()">Chiudi l’anteprima</button>`)}
+function clPreview(kind){const nm=(PD&&PD.pro&&PD.pro.name)||"Il tuo professionista";clInline(`<p class="xs mu" style="margin:0 0 6px">Anteprima: è quello che legge il cliente</p><h2 style="margin-top:0">Consenso per ${KT[kind]}</h2>${infoTxt(kind,nm)}<button class="btn g" onclick="this.closest('.cxed').remove()">Chiudi l’anteprima</button>`)}
 async function clWipe(kind){const K=kind=="clin"?"la cartella nutrizionale e i suoi allegati":"la scheda atletica";if(!confirm("Eliminare "+K+" di questo cliente? Non si può annullare."))return;
  const r=await api("pro/health/del","POST",{client:CX.c.id,kind});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.c.info=r.d.info;toast("Eliminata");cxDraw(1)}
 function cxCl(){setTimeout(clFilesLoad,0);const{c}=CX,S=clStats(),C=S.C,glp=C.meds.some(m=>GLP.test(m.n||"")),refOpen=C.ref.filter(r=>r.st!="f");
@@ -66,7 +67,8 @@ ${glp?`<div class="clal">${ik("pill",18)}<span><b>Terapia farmacologica per il p
 ${S.out.length?`<div class="clal w">${ik("alert",18)}<span><b>Fuori dall’intervallo del referto:</b> ${S.out.map(x=>`${esc(LABm[x.k]?LABm[x.k][1]:x.k)} ${n1(x.l.v)} ${esc(LABm[x.k]?LABm[x.k][2]:"")} (${x.out=="high"?"alto":"basso"})`).join(" · ")}</span></div>`:""}
 <div class="cxg2">${clTeam(C,refOpen)}${clNext(C,refOpen)}</div>
 ${clFilesBox()}
-${clBia(C,S)}
+${clBia(C,S,{sh:(c.xs&&c.xs.meas)||[],ctl:measCtl()})}
+${tnCard()}${pnFrom()}
 ${clLabs(C,S)}
 <div class="cxg2">${clAnam(C)}${clMeds(C)}</div>
 ${clTimeline(C)}<p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('clin')">Elimina la cartella</button></p></div>`}
@@ -82,15 +84,19 @@ ${last&&last.note?`<p class="sm" style="margin:10px 0 0;white-space:pre-wrap"><b
 ${up.length?`<p class="sm b" style="margin:12px 0 6px">In agenda</p>${up.map(v=>`<div class="cxrw"><span class="f1">${esc((VIST.find(t=>t[0]==v.t)||[0,"Visita"])[1])}</span><b>${clDt(v.d)}</b></div>`).join("")}`:""}
 ${C.dx?`<p class="sm" style="margin:12px 0 0;white-space:pre-wrap"><b>Condizioni note:</b> ${esc(C.dx)}</p>`:""}</section>`}
 
-function clBia(C,S){const B=C.bia,ser=k=>B.map(b=>b[k]??null),has=k=>B.some(b=>b[k]!=null),G=C.goal,last=S.lb;
- const gl=[["w","Peso","kg",-1],["fm","Massa grassa","%",-1],["vita","Vita","cm",-1]].filter(([k])=>G[k]!=null).map(([k,n,u])=>{const st=(B.find(b=>b[k]!=null)||{})[k],cu=last&&last[k]!=null?last[k]:null;if(st==null||cu==null)return`<div class="clgo"><span>${n}</span><b>obiettivo ${n1(G[k])} ${u}</b><em>servono misure</em></div>`;
+// misure: le proprie più quelle condivise dagli altri professionisti del cliente (con il suo consenso)
+function clBia(C,S,o={}){const at=!!o.at,sh=(o.sh||[]).flatMap(x=>x.rows.map(r=>({...r,_f:x.from}))),B=[...C.bia.map(b=>({...b,_o:1})),...sh].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),ser=k=>B.map(b=>b[k]??null),has=k=>B.some(b=>b[k]!=null),G=C.goal||{},last=B[B.length-1];
+ const gl=[["w","Peso","kg",-1],["fm","Massa grassa","%",-1],["vita","Vita","cm",-1]].filter(([k])=>G[k]!=null).map(([k,n,u])=>{const R0=B.filter(b=>b[k]!=null),lm=R0.length?R0[R0.length-1].m:null,R=MDEP.includes(k)?R0.filter(b=>(b.m||"")==(lm||"")):R0,st=R.length?R[0][k]:null,cu=R.length?R[R.length-1][k]:null;if(st==null||cu==null)return`<div class="clgo"><span>${n}</span><b>obiettivo ${n1(G[k])} ${u}</b><em>servono misure</em></div>`;
   const tot=st-G[k],done=st-cu,p=tot?Math.max(0,Math.min(100,100*done/tot)):100;return`<div class="clgo"><span>${n}: ${n1(cu)} → ${n1(G[k])} ${u}</span><div class="bar"><i style="width:${p}%"></i></div><em>${Math.round(p)}% del percorso · partenza ${n1(st)} ${u}</em></div>`}).join("");
- return `<section class="card"><div class="ch"><h3>${ik("body",18)} Composizione corporea</h3><span><button class="lk" onclick="clEdGoal()">Obiettivi</button> · <button class="lk" onclick="clEdBia()">+ Misura</button></span></div>
-${B.length?`<div class="clsp">${BIAF.filter(([k])=>has(k)).map(([k,n,u])=>{const v=ser(k).filter(x=>x!=null),l=v[v.length-1],f=v[0];return`<div><small>${n}</small><b>${n1(l)} <i>${u}</i></b><em>${v.length>1?(l-f>0?"+":"")+n1(l-f)+" "+u+" dal "+clDt((B.find(b=>b[k]!=null)||{}).d):"una misura"}</em>${v.length>1?cxSpark(v,150,34,k=="fm"||k=="vf"||k=="vita"?"#E8590C":"#2F6FDB"):""}</div>`}).join("")}</div>
+ return `<section class="card"><div class="ch"><h3>${ik("body",18)} Composizione corporea</h3><span>${at?"":`<button class="lk" onclick="clEdGoal()">Obiettivi</button> · `}<button class="lk" onclick="clEdBia()">+ Misura</button></span></div>${o.ctl||""}
+${B.length?`<div class="clsp">${BIAF.filter(([k])=>has(k)).map(([k,n,u])=>{
+  // grasso, magra, acqua, angolo di fase e viscerale cambiano con lo strumento: l’andamento usa solo misure fatte con lo stesso metodo dell’ultima
+  const R0=B.filter(b=>b[k]!=null),lm=R0[R0.length-1].m,R=MDEP.includes(k)?R0.filter(b=>(b.m||"")==(lm||"")):R0,v=R.map(b=>b[k]),l=v[v.length-1],f=v[0];
+  return`<div><small>${n}${MDEP.includes(k)&&lm?` · ${BIM[lm]}`:""}</small><b>${n1(l)} <i>${u}</i></b><em>${v.length>1?(l-f>0?"+":"")+n1(l-f)+" "+u+" dal "+clDt(R[0].d):"una misura"}${R.length<R0.length?" · stesso metodo":""}</em>${v.length>1?cxSpark(v,150,34,k=="fm"||k=="vf"||k=="vita"||k=="pl"?"#E8590C":"#2F6FDB"):""}</div>`}).join("")}</div>
 ${S.whtr?`<p class="xs mu" style="margin:6px 0 0">Rapporto vita/altezza (WHtR): <b>${S.whtr.toFixed(2).replace(".",",")}</b> · calcolato dall’ultima circonferenza vita e dall’altezza.</p>`:""}
 ${gl?`<div class="clgl">${gl}</div>`:""}
-<details style="margin-top:10px"><summary class="sm b">Tutte le misure (${B.length})</summary><div class="tw"><table class="cltb"><thead><tr><th>Data</th>${BIAF.filter(([k])=>has(k)).map(([,n,u])=>`<th>${n}<small>${u}</small></th>`).join("")}<th></th></tr></thead><tbody>${B.slice().reverse().map(b=>`<tr><td>${clDt(b.d)}</td>${BIAF.filter(([k])=>has(k)).map(([k])=>`<td>${b[k]!=null?n1(b[k]):"—"}</td>`).join("")}<td><button class="lk mu" onclick="clDel('bia','${b.d}')">Togli</button></td></tr>`).join("")}</tbody></table></div></details>`
-:`<p class="sm mu">Inserisci peso, massa grassa e magra, acqua, angolo di fase, grasso viscerale e circonferenze dalla bioimpedenziometria (BIA) o dalla plicometria. Con due misure compaiono andamenti e obiettivi.</p>`}</section>`}
+<details style="margin-top:10px"><summary class="sm b">Tutte le misure (${B.length})</summary><div class="tw"><table class="cltb"><thead><tr><th>Data</th><th>Metodo</th>${BIAF.filter(([k])=>has(k)).map(([,n,u])=>`<th>${n}<small>${u}</small></th>`).join("")}<th></th></tr></thead><tbody>${B.slice().reverse().map(b=>`<tr><td>${clDt(b.d)}</td><td>${BIM[b.m]||"—"}</td>${BIAF.filter(([k])=>has(k)).map(([k])=>`<td>${b[k]!=null?n1(b[k]):"—"}</td>`).join("")}<td>${b._o?`<button class="lk mu" onclick="clDel('bia','${b.d}')">Togli</button>`:`<small class="mu">da ${esc(b._f)}</small>`}</td></tr>`).join("")}</tbody></table></div></details>`
+:`<p class="sm mu">Inserisci peso, circonferenze, somma delle pliche o i valori della bioimpedenziometria (BIA). Con due misure compaiono gli andamenti${at?"":" e gli obiettivi"}.</p>`}${sh.length?`<p class="xs mu" style="margin:8px 0 0">Comprende ${sh.length} misur${sh.length==1?"a":"e"} condivis${sh.length==1?"a":"e"} da ${[...new Set(sh.map(x=>x._f))].map(esc).join(", ")}, con il consenso del cliente.</p>`:""}</section>`}
 
 function clLabs(C,S){const L=S.LL,G=[...new Set(LAB.map(x=>x[3]))];
  return `<section class="card"><div class="ch"><h3>${ik("flask",18)} Esami e parametri</h3><button class="lk" onclick="clEdLab()">+ Esami</button></div>
@@ -126,9 +132,9 @@ function clEdRef(i){const C=clOf(),t=C.team[i]||{};clBox("Richiesta di consulto 
 async function clRefSt(i,st){const C=clOf(),R=C.ref.slice();R[i]={...R[i],st};await clSave({ref:R})}
 function clEdVis(){const C=clOf();clBox("Visita o controllo",clSel("clt","Tipo",VIST,"ctrl")+clFl("cld","Data",iso(today()),'type="date"')+clTa("clvn","Note della visita","","es. Aderenza buona nei giorni feriali, difficoltà nel weekend. Ridotto lo spuntino serale.")+clFl("clnx","Prossimo controllo",C.next||"",'type="date"'),
  async b=>{const d=clGv(b,"cld"),nx=clGv(b,"clnx");if(!clOkD(d))return"Data non valida";await clSave({vis:[...C.vis,{d,t:clGv(b,"clt"),note:clGv(b,"clvn")}],next:clOkD(nx)?nx:C.next})})}
-function clEdBia(){clBox("Nuova misura corporea",clFl("clbd","Data",iso(today()),'type="date"')+`<div class="clfg">${BIAF.map(([k,n,u])=>clFl("clb_"+k,n+" ("+u+")","",'inputmode="decimal"')).join("")}</div><p class="xs mu">Lascia vuoto quello che non hai misurato.</p>`,
- async b=>{const C=clOf(),d=clGv(b,"clbd");if(!clOkD(d))return"Data non valida";const o={d};let n=0;for(const[k]of BIAF){const v=clNum(clGv(b,"clb_"+k));if(v!=null){o[k]=v;n++}}if(!n)return"Inserisci almeno un valore";
-  await clSave({bia:[...C.bia.filter(x=>x.d!=d),o]})})}
+function clEdBia(){const at=CX.tab=="at";clBox("Nuova misura corporea",clFl("clbd","Data",iso(today()),'type="date"')+clSel("clbm","Metodo",Object.entries(BIM),at?"pli":"bia")+`<div class="clfg">${BIAF.map(([k,n,u])=>clFl("clb_"+k,n+" ("+u+")","",'inputmode="decimal"')).join("")}</div><p class="xs mu">Lascia vuoto quello che non hai misurato.</p>`,
+ async b=>{const d=clGv(b,"clbd");if(!clOkD(d))return"Data non valida";const o={d,m:clGv(b,"clbm")};let n=0;for(const[k]of BIAF){const v=clNum(clGv(b,"clb_"+k));if(v!=null){o[k]=v;n++}}if(!n)return"Inserisci almeno un valore";
+  if(at){const A=(CX.c.info&&CX.c.info.ath)||{};await atSave({bia:[...(A.bia||[]).filter(x=>x.d!=d),o]})}else{const C=clOf();await clSave({bia:[...C.bia.filter(x=>x.d!=d),o]})}})}
 function clEdLab(){const G=[...new Set(LAB.map(x=>x[3]))];clBox("Esami dal referto",clFl("clld","Data del prelievo o della misura",iso(today()),'type="date"')+`<p class="xs mu" style="margin:0 0 8px">Per ogni esame scrivi il valore e, se vuoi, l’intervallo di riferimento del laboratorio (min e max) come sul referto.</p>`+G.map(g=>`<details ${g=="Metabolismo"||g=="Lipidi"?"open":""}><summary class="sm b">${g}</summary><div class="cllf">${LAB.filter(x=>x[3]==g).map(([k,n,u])=>`<div><span>${esc(n)} <small>${esc(u)}</small></span><input id="cll_${k}" inputmode="decimal" placeholder="valore"><input id="cllo_${k}" inputmode="decimal" placeholder="min"><input id="clhi_${k}" inputmode="decimal" placeholder="max"></div>`).join("")}</div></details>`).join(""),
  async b=>{const C=clOf(),d=clGv(b,"clld");if(!clOkD(d))return"Data non valida";const N=[];for(const[k]of LAB){const v=clNum(clGv(b,"cll_"+k));if(v==null)continue;const lo=clNum(clGv(b,"cllo_"+k)),hi=clNum(clGv(b,"clhi_"+k));if(lo!=null&&hi!=null&&lo>hi)return"Per "+LABm[k][1]+" il minimo è più alto del massimo";N.push({d,k,v,lo,hi})}
   if(!N.length)return"Inserisci almeno un valore";await clSave({labs:[...C.labs.filter(x=>!(x.d==d&&N.some(y=>y.k==x.k))),...N]})})}
@@ -139,7 +145,7 @@ function clEdMed(i){const C=clOf(),m=i!=null?C.meds[i]:{k:"f"};clBox(i!=null?"Mo
 async function clMedDel(i){if(!confirm("Togliere questa voce?"))return;const M=clOf().meds.slice();M.splice(i,1);await clSave({meds:M})}
 function clEdGoal(){const G=clOf().goal;clBox("Obiettivi",clFl("clgw","Peso obiettivo (kg)",G.w??"",'inputmode="decimal"')+clFl("clgf","Massa grassa obiettivo (%)",G.fm??"",'inputmode="decimal"')+clFl("clgv","Circonferenza vita obiettivo (cm)",G.vita??"",'inputmode="decimal"'),
  async b=>{await clSave({goal:{w:clNum(clGv(b,"clgw")),fm:clNum(clGv(b,"clgf")),vita:clNum(clGv(b,"clgv"))}})})}
-async function clDel(k,d){if(!confirm("Togliere questa misura?"))return;const C=clOf();await clSave({[k]:C[k].filter(x=>x.d!=d)})}
+async function clDel(k,d){if(!confirm("Togliere questa misura?"))return;if(CX.tab=="at"){const A=(CX.c.info&&CX.c.info.ath)||{};await atSave({[k]:(A[k]||[]).filter(x=>x.d!=d)});return}const C=clOf();await clSave({[k]:C[k].filter(x=>x.d!=d)})}
 
 /* ---------- relazione stampabile per l'équipe ---------- */
 function clPrint(){const{c}=CX,S=clStats(),C=S.C,nm=(c.info&&c.info.name)||c.username,F=CX.D&&CX.D.f,pro=(PD&&PD.pro&&PD.pro.name)||me.username;
@@ -180,12 +186,14 @@ function atLoad(){const lg=(CX.c.state&&CX.c.state.log)||{},W={},mon=d=>{const x
  const sum=(a,b)=>{let l=0,n=0,r=0;for(let i=a;i<b;i++){const g=lg[iso(addD(today(),-i))];if(g&&g.rp){l+=g.rp*(g.mn||60);n++;r+=g.rp}}return{l,n,r}};
  out.r7=sum(0,7);out.p28=sum(7,35);return out}
 function cxAt(){const{c}=CX,gate=clGate("ath"),ro=!clCan("ath"),has=!!(c.info&&c.info.ath);
- if(!has&&ro)return gate+`<section class="card"><h3>Cosa contiene la scheda atletica</h3><p class="sm">Test fisici con data e andamento (salto, sprint, forza, mobilità e test tuoi), storico degli infortuni con zona, tipo, giorni di stop e rientro, e il carico settimanale calcolato dalla fatica che il cliente segna a fine seduta.</p></section>`+atLoadCard();
+ if(!has&&ro)return gate+tnFrom()+`<section class="card"><h3>Cosa contiene la scheda atletica</h3><p class="sm">Test fisici con data e andamento (salto, sprint, forza, mobilità e test tuoi), storico degli infortuni con zona, tipo, giorni di stop e rientro, e il carico settimanale calcolato dalla fatica che il cliente segna a fine seduta.</p></section>`+atLoadCard();
  const A=atOf(),D=atDefs(A),open=A.inj.filter(x=>x.st!="ok");
  return gate+`<div class="${ro?"clro":""}"><div class="clbar"><div><b>${ik("bolt",18)} Scheda atletica di ${esc((c.info&&c.info.name)||c.username)}</b><small>Dati sanitari (infortuni): li vedi solo tu. Il nutrizionista e il cliente non li vedono.</small></div></div>
 ${open.length?`<div class="clal w">${ik("alert",18)}<span><b>Infortuni aperti:</b> ${open.map(x=>`${esc((ATZ.find(z=>z[0]==x.z)||[0,x.z])[1])}${x.side!="-"?" "+({sx:"sinistra",dx:"destra",bil:"bilaterale"}[x.side]):""} · ${ATS[x.st][0].toLowerCase()}`).join(" · ")}</span></div>`:""}
-${atLoadCard()}
+${tnFrom()}${atLoadCard()}
 <div class="cxg2">${atTests(A,D)}${atInj(A)}</div>
+${clBia({bia:((c.info&&c.info.ath)||{}).bia||[]},{},{at:1,sh:(c.xs&&c.xs.meas)||[],ctl:measCtl()})}
+${pnCard()}
 <section class="card"><div class="ch"><h3>Note del preparatore</h3><button class="lk" onclick="atEdNote()">Modifica</button></div><p class="sm" style="white-space:pre-wrap;margin:0">${A.note?esc(A.note):'<span class="mu">Obiettivi atletici, limitazioni, indicazioni per le prossime settimane.</span>'}</p></section>
 <p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('ath')">Elimina la scheda atletica</button></p></div>`}
 function atLoadCard(){const W=atLoad(),cur=W.r7,pm=W.p28.n>=4?W.p28.l/4:0,ch=pm?Math.round(100*(cur.l-pm)/pm):null,mx=Math.max(1,...W.map(w=>w.l)),any=W.some(w=>w.n);
@@ -248,3 +256,32 @@ ${clSel("shd","Per quanto tempo",[["7","7 giorni"],["30","30 giorni"],["90","90 
   const r=await api("pro/share","POST",{client:CX.c.id,role:t.r,name:t.n||CLRn(t.r),secs,days:+clGv(b,"shd")});if(!r.ok)return r.d.e||"Non riuscito";
   const url=location.origin+"/share.html#t="+r.d.token;CX.fl=null;
   clInline(`<h2 style="margin-top:0">Link creato per ${esc(t.n||CLRn(t.r))}</h2><p class="sm">Copialo adesso: per sicurezza non lo mostriamo più. Funziona quando il cliente approva; puoi chiuderlo in ogni momento.</p><div class="shl"><input id="shu" readonly value="${esc(url)}"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('shu').value).then(()=>toast('Link copiato ✓'))">Copia</button></div><p class="xs mu">Mandalo solo alla persona indicata, meglio per email o messaggio diretto.</p><button class="btn g" onclick="this.closest('.cxed').remove();clFilesLoad()">Fatto</button>`)})}
+
+
+/* ---------- tra professionisti dello stesso cliente: nota per l'allenamento, nota per il nutrizionista, misure ---------- */
+const others=(area)=>((CX.c.team)||[]).filter(t=>t.scope=="wm"||t.scope==area);
+function csLine(kind,what){const c=CX.c,st=csOf(c,kind).st,nm=esc((c.info&&c.info.name)||c.username);
+ return st=="ok"?`<p class="xs" style="margin:4px 0 0;color:#16774A">✓ ${nm} ha dato il consenso: ${what}.</p>`:`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><span class="xs mu">${st=="ask"?"Richiesta inviata, in attesa del cliente.":st=="rev"?"Il cliente ha revocato il consenso.":st=="no"?"Il cliente non ha dato il consenso.":"Serve il consenso del cliente per condividerla."}</span><button class="btn g sm" style="width:auto" onclick="clAsk('${kind}')">${st=="ask"?"Invia di nuovo":"Chiedi il consenso"}</button><button class="lk" onclick="clPreview('${kind}')">Cosa legge il cliente</button></div>`}
+function measCtl(){const O=(CX.c.team||[]);if(!O.length)return"";return`<div class="clsh">${csLine("meas","le tue misure sono visibili agli altri professionisti a cui ha dato lo stesso consenso, e tu vedi le loro")}</div>`}
+// nutrizionista: scrive la nota per il PT
+function tnCard(){if(!others("w").length)return"";const T=(CX.c.info&&CX.c.info.tn)||{},pt=others("w").map(t=>esc(t.name)).join(", ");
+ return`<section class="card"><div class="ch"><h3>${ik("dumb",18)} Nota per l’allenamento</h3><button class="lk" onclick="tnEd()">${T.cond||T.ther||T.lim||T.goal?"Modifica":"Scrivi"}</button></div>
+<p class="xs mu" style="margin:0 0 6px">La vede ${pt} nella sua scheda, solo con il consenso del cliente. Scrivi solo ciò che cambia il modo di allenarlo: niente esami né altri dettagli della cartella.</p>
+${T.cond||T.ther||T.lim||T.goal?[["Condizioni da considerare",T.cond],["Terapie che influenzano l’allenamento",T.ther],["Limitazioni",T.lim],["Obiettivi di peso e composizione",T.goal]].filter(x=>x[1]).map(([k,v])=>`<p class="sm" style="margin:6px 0 0;white-space:pre-wrap"><b>${k}:</b> ${esc(v)}</p>`).join("")+(T.at?`<p class="xs mu" style="margin:6px 0 0">Aggiornata il ${clDt(T.at)}</p>`:""):`<p class="sm mu">Esempio: “Ipotiroidismo in terapia: evitare l’allenamento a digiuno al mattino. Obiettivo −4 kg mantenendo la massa magra.”</p>`}
+${csLine("tn","la nota è visibile al personal trainer")}</section>`}
+function tnEd(){const T=(CX.c.info&&CX.c.info.tn)||{};clBox("Nota per l’allenamento",clTa("tnc","Condizioni da considerare",T.cond,"es. ipotiroidismo in terapia, reflusso")+clTa("tnt","Terapie che influenzano l’allenamento",T.ther,"es. levotiroxina al mattino: allenamento almeno 1 ora dopo")+clTa("tnl","Limitazioni",T.lim,"es. evitare digiuno prolungato prima dell’allenamento")+clTa("tng","Obiettivi di peso e composizione",T.goal,"es. −4 kg in 4 mesi mantenendo la massa magra"),
+ async b=>{await cxSaveInfo({tn:{cond:clGv(b,"tnc"),ther:clGv(b,"tnt"),lim:clGv(b,"tnl"),goal:clGv(b,"tng"),at:iso(today())}})})}
+// PT: legge la nota del nutrizionista
+function tnFrom(){const T=CX.c.xs&&CX.c.xs.tn;if(!T){return others("m").length?`<div class="clal">${ik("leaf",18)}<span>${others("m").map(t=>esc(t.name)).join(", ")} segue anche l’alimentazione: può condividere con te una nota per l’allenamento, se il cliente acconsente.</span></div>`:""}
+ return`<section class="card cltn"><div class="ch"><h3>${ik("leaf",18)} Dal nutrizionista · ${esc(T.from)}</h3>${T.at?`<span>aggiornata il ${clDt(T.at)}</span>`:""}</div>${[["Condizioni da considerare",T.cond],["Terapie che influenzano l’allenamento",T.ther],["Limitazioni",T.lim],["Obiettivi di peso e composizione",T.goal]].filter(x=>x[1]).map(([k,v])=>`<p class="sm" style="margin:6px 0 0;white-space:pre-wrap"><b>${k}:</b> ${esc(v)}</p>`).join("")||'<p class="sm mu">Nota vuota.</p>'}<p class="xs mu" style="margin:8px 0 0">Condivisa con il consenso del cliente. Per dubbi clinici rivolgiti al nutrizionista.</p></section>`}
+// PT: scrive la nota per il nutrizionista (gli infortuni aperti passano in automatico)
+function pnCard(){if(!others("m").length)return"";const A=(CX.c.info&&CX.c.info.ath)||{},open=(A.inj||[]).filter(x=>x.st!="ok"),nu=others("m").map(t=>esc(t.name)).join(", ");
+ return`<section class="card"><div class="ch"><h3>${ik("leaf",18)} Nota per il nutrizionista</h3><button class="lk" onclick="pnEd()">${A.pn?"Modifica":"Scrivi"}</button></div>
+<p class="xs mu" style="margin:0 0 6px">La vede ${nu}, insieme agli infortuni in corso (${open.length}), solo con il consenso del cliente. Non vede test, storico né le tue note interne.</p>
+${A.pn?`<p class="sm" style="white-space:pre-wrap;margin:0">${esc(A.pn)}</p>`:`<p class="sm mu">Esempio: “Da questa settimana 4 sedute invece di 3, due con corsa lunga: carico in aumento.”</p>`}
+${csLine("pn","la nota è visibile al nutrizionista")}</section>`}
+function pnEd(){const A=(CX.c.info&&CX.c.info.ath)||{};clBox("Nota per il nutrizionista",clTa("pnt","Nota",A.pn,"es. preparazione per la gara di marzo: volume in aumento fino a febbraio"),async b=>{await atSave({pn:clGv(b,"pnt")})})}
+// nutrizionista: legge la nota del PT
+function pnFrom(){const P=CX.c.xs&&CX.c.xs.pn;if(!P)return"";
+ return`<section class="card cltn"><div class="ch"><h3>${ik("dumb",18)} Dal personal trainer · ${esc(P.from)}</h3></div>${P.note?`<p class="sm" style="white-space:pre-wrap;margin:0">${esc(P.note)}</p>`:""}
+${P.inj.length?`<p class="sm b" style="margin:8px 0 4px">Infortuni in corso</p>${P.inj.map(x=>`<p class="sm" style="margin:2px 0">• ${esc((ATZ.find(z=>z[0]==x.z)||[0,x.z])[1])}${x.side!="-"?" "+({sx:"sinistra",dx:"destra",bil:"bilaterale"}[x.side]||""):""} · ${esc((ATP.find(z=>z[0]==x.tp)||[0,x.tp])[1]).toLowerCase()} · dal ${clDt(x.d)} · ${ATS[x.st][0].toLowerCase()}</p>`).join("")}`:`<p class="xs mu" style="margin:6px 0 0">Nessun infortunio in corso.</p>`}<p class="xs mu" style="margin:8px 0 0">Condivisa con il consenso del cliente.</p></section>`}

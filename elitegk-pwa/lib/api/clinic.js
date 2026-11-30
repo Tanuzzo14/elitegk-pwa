@@ -11,8 +11,13 @@ import {push} from "./push.js";
 
 export const CVER="2026-11-1";   // versione dell'informativa e del consenso mostrati al cliente
 export const DVER="2026-11-1";   // versione dell'accordo di trattamento per i professionisti
-const KINDS={clin:"m",ath:"w"};  // tipo di dato → area che il collegamento deve includere
-const okScope=(kind,scope)=>scope=="wm"||scope==KINDS[kind];
+// tipo di dato → area che il collegamento deve includere ("*" = qualunque)
+// clin cartella nutrizionale · ath scheda atletica · tn nota per l'allenamento (nutrizionista → PT)
+// pn nota per il nutrizionista (PT → nutrizionista) · meas misure corporee condivise tra i professionisti del cliente
+const KINDS={clin:"m",ath:"w",tn:"m",pn:"w",meas:"*"};
+const KNAME={clin:"cartella nutrizionale",ath:"scheda atletica",tn:"nota per l’allenamento",pn:"nota per il nutrizionista",meas:"condivisione delle misure"};
+const okScope=(kind,scope)=>KINDS[kind]=="*"||scope=="wm"||scope==KINDS[kind];
+const has=(sc,a)=>sc=="wm"||sc==a;
 const FMAX=10*1024*1024,FCOUNT=80,FTOT=150*1024*1024;
 const ROLES=["dietologo","endocrinologo","diabetologo","biologo","dietista","psicologo","mmg","cardiologo","gastro","chirurgo","fisio","pt","altro"];
 const SECS=["an","meds","bia","labs","vis","goal","files"];
@@ -32,13 +37,13 @@ async function lastAct(env,client,pro,kind){return await env.DB.prepare("SELECT 
 export async function consOk(env,client,pro,kind){const r=await lastAct(env,client,pro,kind);return!!(r&&r.act=="ok"&&r.ver==CVER)}
 const stOf=r=>!r?null:r.act=="ok"?(r.ver==CVER?"ok":"old"):r.act; // ok, old (testo cambiato), ask, rev, no
 // mappa client → {clin:{st,at}, ath:{st,at}} per tutti i clienti di un professionista
-export async function consMap(env,pro){await ctables(env);const R=(await env.DB.prepare("SELECT c.client,c.kind,c.act,c.ver,c.at FROM consent_log c JOIN (SELECT MAX(id) id FROM consent_log WHERE pro=? AND kind IN ('clin','ath') GROUP BY client,kind) x ON x.id=c.id").bind(pro).all()).results||[];
+export async function consMap(env,pro){await ctables(env);const R=(await env.DB.prepare("SELECT c.client,c.kind,c.act,c.ver,c.at FROM consent_log c JOIN (SELECT MAX(id) id FROM consent_log WHERE pro=? GROUP BY client,kind) x ON x.id=c.id").bind(pro).all()).results||[];
  const o={};for(const r of R){(o[r.client]=o[r.client]||{})[r.kind]={st:stOf(r),at:r.at}}return o}
 export async function dpaOk(env,pro){const r=await env.DB.prepare("SELECT dpa FROM pros WHERE uid=?").bind(pro).first();return!!(r&&r.dpa&&r.dpa.split("|")[0]==DVER)}
 // per il cliente: consensi e richieste, data del prossimo controllo (mai il contenuto della cartella), condivisioni da approvare
 export async function forClient(env,uid){await ctables(env);
  const L=(await env.DB.prepare("SELECT l.pro,l.scope,l.info,p.name FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.status='on' AND l.pro<>l.client").bind(uid).all()).results||[];
- const out=[];for(const l of L){const c={pro:l.pro,name:l.name,k:{}};for(const kind of Object.keys(KINDS))if(okScope(kind,l.scope)){const r=await lastAct(env,uid,l.pro,kind);c.k[kind]={st:stOf(r),at:r?r.at:null}}
+ const out=[];for(const l of L){const c={pro:l.pro,name:l.name,k:{}};for(const kind of Object.keys(KINDS))if(okScope(kind,l.scope)){const r=await lastAct(env,uid,l.pro,kind);if(r||kind=='clin'||kind=='ath')c.k[kind]={st:stOf(r),at:r?r.at:null}}
   let inf={};try{inf=JSON.parse(l.info||"{}")||{}}catch(e){}if(okScope("clin",l.scope)&&inf.clin&&/^\d{4}-\d{2}-\d{2}$/.test(inf.clin.next||""))c.next=inf.clin.next;out.push(c)}
  const S=(await env.DB.prepare("SELECT s.id,s.pro,s.role,s.name,s.secs,s.exp,s.st,p.name pn FROM shares s JOIN pros p ON p.uid=s.pro WHERE s.client=? AND s.revoked IS NULL AND s.exp>?").bind(uid,Date.now()).all()).results||[];
  return{cons:out,cver:CVER,shares:S.map(s=>({id:s.id,pro:s.pro,pn:s.pn,role:s.role,name:s.name,secs:JSON.parse(s.secs||"[]"),exp:s.exp,st:s.st}))}}
@@ -46,6 +51,7 @@ export async function forClient(env,uid){await ctables(env);
 export function stripHealth(info){if(info&&typeof info=="object"){delete info.clin;delete info.ath}return info}
 // controllo prima di scrivere info: restituisce un messaggio d'errore o null
 export async function healthGate(env,pro,client,scope,info){if(!info||typeof info!="object")return null;
+ if(info.tn!==undefined){if(!has(scope,"m"))return"La nota per l’allenamento la scrive chi segue l’alimentazione";if(!await dpaOk(env,pro))return"Prima accetta l’accordo sul trattamento dei dati";if(!await consOk(env,client,pro,"clin"))return"Serve il consenso del cliente: chiedilo dalla scheda"}
  for(const kind of["clin","ath"])if(info[kind]!==undefined){
   if(!okScope(kind,scope))return kind=="clin"?"La cartella nutrizionale si usa solo se segui l’alimentazione di questo cliente":"La scheda atletica si usa solo se segui l’allenamento di questo cliente";
   if(!await dpaOk(env,pro))return"Prima accetta l’accordo sul trattamento dei dati";
@@ -124,7 +130,7 @@ export async function clinic(env,p,m,body,me,url){
   if(act=="ok"&&body.ver!==CVER)return J({e:"Il testo è stato aggiornato: rileggilo",ver:CVER},409);
   await env.DB.prepare("INSERT INTO consent_log(client,pro,kind,ver,act,at) VALUES(?,?,?,?,?,?)").bind(me.id,pro,kind,CVER,act,Date.now()).run();await aud(env,me.id,"consent/"+act,pro+":"+kind);
   if(act=="rev")await env.DB.prepare("UPDATE shares SET revoked=? WHERE client=? AND pro=? AND revoked IS NULL").bind(Date.now(),me.id,pro).run();
-  await push(env,pro,act=="ok"?"Consenso ricevuto":"Consenso "+(act=="rev"?"revocato":"non dato"),"@"+me.username+(act=="ok"?" ha dato il consenso per la "+(kind=="clin"?"cartella nutrizionale":"scheda atletica")+".":" non ha dato il consenso per la "+(kind=="clin"?"cartella nutrizionale":"scheda atletica")+"."),"/?pro=1",url.host);return J({ok:1,st:act})}
+  await push(env,pro,act=="ok"?"Consenso ricevuto":"Consenso "+(act=="rev"?"revocato":"non dato"),"@"+me.username+(act=="ok"?" ha dato il consenso per: ":" non ha dato il consenso per: ")+KNAME[kind]+".","/?pro=1",url.host);return J({ok:1,st:act})}
  if(p=="share/answer"&&m=="POST"){const s=await env.DB.prepare("SELECT * FROM shares WHERE id=? AND client=? AND revoked IS NULL").bind(String(body.id||""),me.id).first();if(!s)return J({e:"nf"},404);
   const ok=body.ok===true;if(ok&&!await consOk(env,me.id,s.pro,"clin"))return J({e:"Prima serve il consenso alla cartella"},409);
   await env.DB.prepare("UPDATE shares SET st=?,revoked=? WHERE id=?").bind(ok?"ok":"no",ok?null:Date.now(),s.id).run();await aud(env,me.id,"share/"+(ok?"ok":"no"),s.id);
@@ -137,7 +143,7 @@ export async function clinic(env,p,m,body,me,url){
   if(!await dpaOk(env,me.id))return J({e:"Prima accetta l’accordo sul trattamento dei dati"},403);if(!await rl(env,"ca:"+me.id+":"+cid,6,864e5))return J({e:"Hai già chiesto più volte oggi"},429);
   const cur=await lastAct(env,cid,me.id,kind);if(cur&&cur.act=="ok"&&cur.ver==CVER)return J({ok:1,st:"ok"});
   await env.DB.prepare("INSERT INTO consent_log(client,pro,kind,ver,act,at) VALUES(?,?,?,?,?,?)").bind(cid,me.id,kind,CVER,"ask",Date.now()).run();await aud(env,me.id,"consent/ask",cid+":"+kind);
-  await push(env,cid,pr.name,"Ti chiede il consenso per la "+(kind=="clin"?"cartella nutrizionale":"scheda atletica")+". Leggi e decidi nell’app.","/?consent=1",url.host);return J({ok:1,st:"ask"})}
+  await push(env,cid,pr.name,"Ti chiede il consenso per: "+KNAME[kind]+". Leggi e decidi nell’app.","/?consent=1",url.host);return J({ok:1,st:"ask"})}
  if(p=="pro/health/del"&&m=="POST"){const kind=String(body.kind||"");if(!KINDS[kind])return J({e:"bad"},400);let o={};try{o=JSON.parse(lk.info||"{}")||{}}catch(e){}delete o[kind];
   await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(o),me.id,cid).run();let n=0;if(kind=="clin"){n=await delFiles(env,"pro=? AND client=?",[me.id,cid]);await env.DB.prepare("UPDATE shares SET revoked=? WHERE pro=? AND client=? AND revoked IS NULL").bind(Date.now(),me.id,cid).run()}
   await aud(env,me.id,"health/del",cid+":"+kind);return J({ok:1,files:n,info:o})}
@@ -158,3 +164,15 @@ export async function clinic(env,p,m,body,me,url){
   return J({ok:1,id,token:tok})}
  if(p=="pro/share/del"&&m=="POST"){await env.DB.prepare("UPDATE shares SET revoked=? WHERE id=? AND pro=? AND client=? AND revoked IS NULL").bind(Date.now(),String(body.id||""),me.id,cid).run();await aud(env,me.id,"share/del",cid);return J({ok:1})}
  return J({e:"nf"},404)}
+
+// ---------- dati che un professionista vede dagli altri professionisti dello stesso cliente ----------
+// Solo con il consenso del cliente, dato al professionista che li ha scritti (tn, pn) o a entrambi (meas).
+export async function crossFor(env,me,clients){await ctables(env);const out={};if(!clients.length)return out;
+ const ids=clients.map(c=>c.id),mine=Object.fromEntries(clients.map(c=>[c.id,c.scope]));
+ const R=(await env.DB.prepare(`SELECT l.client,l.pro,l.scope,l.info,p.name FROM links l JOIN pros p ON p.uid=l.pro WHERE l.status='on' AND l.pro<>? AND l.pro<>l.client AND l.client IN (${ids.map(()=>"?").join(",")})`).bind(me,...ids).all()).results||[];
+ for(const r of R){let inf={};try{inf=JSON.parse(r.info||"{}")||{}}catch(e){}const my=mine[r.client],o=out[r.client]||(out[r.client]={});
+  if(has(my,"w")&&has(r.scope,"m")&&inf.tn&&await consOk(env,r.client,r.pro,"tn"))o.tn={from:r.name,...inf.tn};
+  if(has(my,"m")&&has(r.scope,"w")&&inf.ath&&await consOk(env,r.client,r.pro,"pn")){const a=inf.ath;o.pn={from:r.name,note:a.pn||"",inj:(a.inj||[]).filter(x=>x.st!="ok").map(x=>({d:x.d,z:x.z,side:x.side,tp:x.tp,st:x.st,ret:x.ret}))}}
+  if(await consOk(env,r.client,r.pro,"meas")&&await consOk(env,r.client,me,"meas")){const rows=[...((has(r.scope,"m")&&inf.clin&&inf.clin.bia)||[]),...((has(r.scope,"w")&&inf.ath&&inf.ath.bia)||[])];
+   if(rows.length)(o.meas=o.meas||[]).push({from:r.name,rows})}}
+ return out}

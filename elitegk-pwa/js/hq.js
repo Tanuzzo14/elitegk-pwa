@@ -26,7 +26,7 @@ const HELP={home:["In alto trovi il prossimo passo della roadmap: è la cosa pi�
  hyp:["Ogni ipotesi è una frase che deve essere vera perché il progetto funzioni.","Le ✓ e ✗ arrivano dalle interviste.","Quando hai almeno 3 evidenze, decidi: confermata o smentita."],
  mkt:["Dati: ogni numero ha fonte, data e affidabilità A, B o C.","Concorrenti e Dimensione mostrano prezzi e ordine di grandezza del mercato.","Conclusioni: le ipotesi che le interviste devono confermare."],
  num:["Inserisci solo i numeri che hai davvero.","Quello che dipende da un dato mancante resta vuoto.","Le formule sono quelle della lezione 01 di Pini."],
- study:["Ogni concetto ha il file del master da riaprire.","Il riquadro grigio dice dove lo usi in questa pagina.","I link 📘 nelle altre sezioni portano qui."]};
+ study:["Lezioni: una scheda per ogni lezione del master, prima quelle che usi. Aprila per concetti chiave, chicca e dove la usi.","Concetti che usi: quelli già dentro la cabina di regia; i link 📘 nelle altre sezioni portano qui.","Glossario: ogni sigla dell’app e della cabina di regia. Le sigle sottolineate nel testo si spiegano passandoci sopra."]};
 
 // ---------- dati salvati (documenti chiave-valore)
 const KVD={mkt:()=>({f:{},add:[],src:{},log:[]}),hyp:()=>({h:HYP0.map(h=>({...h,st:"t",n:""}))}),leads:()=>({}),ue:()=>({}),goal:()=>({iv:12}),notes:()=>([]),todo:()=>({dis:[],my:[],help:[]}),road:()=>({s:{},c:{}})};
@@ -435,7 +435,44 @@ function numCalc(){const U=kv("ue"),n=k=>{const v=U[k]??({ws:80,wp:30}[k]);const
  if($("ueo2"))$("ueo2").innerHTML=o("Margine mensile per cliente",eur(mm))+o("CLTV",eur(cltv))+o("CAC",eur(cac))+o("CLTV / CAC",ratio==null?"—":ratio.toLocaleString("it-IT",{maximumFractionDigits:2})+"×",ratio==null?"":ratio>=1?"ogni cliente vale più di quanto costa acquisirlo":"acquisire un cliente costa più di quanto rende")+o("Payback",pb==null?"—":fmt(pb)+" mesi","mesi di margine per ripagare il CAC")}
 
 // ---------- RIPASSO MASTER
-function vStudy(arg){const K=[...new Set(CONC.map(c=>c.k))];
- return hdr("Ripasso master","I concetti del Polimi GSOM che usi in questa cabina di regia, con il file da riaprire.")+`<div class="conc">${CONC.map(c=>`<div class="card" id="c_${c.id}" style="${arg==c.id?"border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)":""}"><div class="row"><span class="pill">${esc(c.k)}</span></div><h3 style="margin-top:8px">${esc(c.t)}</h3><p>${esc(c.b)}</p><div class="use"><b>Dove lo usi qui:</b> ${esc(c.u)}</div><div class="xs mu" style="margin-top:8px">📄 ${esc(MAT[c.m]||"")}</div></div>`).join("")}</div>`}
-addEventListener("hashchange",()=>{const m=/^#study\/(\w+)/.exec(location.hash);if(m)setTimeout(()=>{const e=$("c_"+m[1]);if(e)e.scrollIntoView({behavior:"smooth",block:"center"})},60)});
+/* ---------- RIPASSO MASTER: lezioni, concetti in uso, glossario (dati in hq-study.js) ---------- */
+const GLK=(()=>{const m=new Map();GLO.forEach(g=>g[0].split(" / ").forEach(k=>m.set(k.trim(),g)));return m})();
+const GLRE=new RegExp("(^|[^\\wÀ-ÿ])("+[...GLK.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\wÀ-ÿ])","g");
+// testo con le sigle spiegate al passaggio del mouse (o al tocco)
+const gx=t=>esc(t).replace(GLRE,(m,a,k)=>{const g=GLK.get(k);return g?`${a}<abbr class="gl" tabindex="0" title="${esc(g[1]+" — "+g[2])}">${k}</abbr>`:m});
+const PRI={3:["La usi in HQ","hq3"],2:["Ti serve per crescere","hq2"],1:["Cultura manageriale","hq1"]};
+let SQ={c:"all",p:0,q:"",g:""};const SDONE=(()=>{try{return new Set(JSON.parse(localStorage.getItem("hq_rip")||"[]"))}catch(e){return new Set()}})();
+function sDone(id){SDONE.has(id)?SDONE.delete(id):SDONE.add(id);try{localStorage.setItem("hq_rip",JSON.stringify([...SDONE]))}catch(e){}const b=$("lb_"+id);if(b){b.classList.toggle("on",SDONE.has(id));b.textContent=SDONE.has(id)?"✓ Ripassata":"Segna come ripassata"}const n=$("rip_n");if(n)n.textContent=LES.filter(l=>SDONE.has(l.id)).length}
+function vStudy(arg){const isC=CONC.some(c=>c.id==arg),isL=LES.some(l=>l.id==arg),tab=arg=="g"?"g":isC||arg=="c"?"c":"l";
+ if(isL){SQ.c="all";SQ.p=0;SQ.q=""}
+ const T=[["l","Lezioni",LES.length],["c","Concetti che usi",CONC.length],["g","Glossario delle sigle",GLO.length]];
+ const head=hdr("Ripasso master",`Tutte le lezioni del Polimi GSOM, in ordine di quanto le usi. Le sigle sottolineate si spiegano da sole: passaci sopra o toccale.`,
+  `<span class="pill">Ripassate <b id="rip_n">${LES.filter(l=>SDONE.has(l.id)).length}</b>/${LES.length}</span>`);
+ const tabs=`<div class="tabs" role="tablist">${T.map(([k,n,c])=>`<button class="tab ${tab==k?"on":""}" role="tab" aria-selected="${tab==k}" onclick="go('study/${k}')">${n} <span class="mu">${c}</span></button>`).join("")}</div>`;
+ const body=tab=="g"?stGlo():tab=="c"?stConc(arg):stLes(arg);
+ if(arg&&arg!="g"&&arg!="c"&&arg!="l")setTimeout(()=>{const e=$((isC?"c_":"l_")+arg);if(e){e.scrollIntoView({behavior:"smooth",block:"center"});if(e.tagName=="DETAILS")e.open=true}},80);
+ return head+tabs+body}
+function stLes(arg){const C=CRS.filter(c=>SQ.c=="all"||SQ.c==c[0]);
+ const flt=`<div class="card stf"><div class="chips">${[["all","Tutti i corsi"],...CRS.map(c=>[c[0],c[1]])].map(([k,n])=>`<button class="chip ${SQ.c==k?"on":""}" onclick="SQ.c='${k}';route.last=null;$('v').innerHTML=vStudy('l')">${esc(n)}</button>`).join("")}</div>
+ <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><input class="f sp" id="sq" placeholder="Cerca un concetto, un docente, una sigla…" value="${esc(SQ.q)}" oninput="SQ.q=this.value;stLesList()" style="flex:1;min-width:220px">
+ <div class="chips">${[[0,"Tutte"],[3,"Solo quelle che usi"],[2,"Usate o utili"]].map(([k,n])=>`<button class="chip ${SQ.p==k?"on":""}" onclick="SQ.p=${k};route.last=null;$('v').innerHTML=vStudy('l')">${n}</button>`).join("")}</div></div></div>`;
+ return flt+`<div id="slist">${stLesHtml(C,arg)}</div>`}
+function stLesList(){const C=CRS.filter(c=>SQ.c=="all"||SQ.c==c[0]);$("slist").innerHTML=stLesHtml(C)}
+function stLesHtml(C,arg){const q=SQ.q.trim().toLowerCase(),hit=l=>!q||[l.t,l.doc,l.s,l.ch,l.w,...l.k,...l.f].join(" ").toLowerCase().includes(q);
+ const out=C.map(c=>{const L=LES.filter(l=>l.c==c[0]&&l.p>=SQ.p&&hit(l)).sort((a,b)=>b.p-a.p);if(!L.length)return"";
+  return `<section class="stc"><div class="sth"><h2>${esc(c[1])}</h2><p class="mu">${esc(c[2])} · ${gx(c[3])}</p></div>${L.map(l=>stCard(l,arg==l.id)).join("")}</section>`}).join("");
+ return out||`<div class="empty">Nessuna lezione trovata${q?` per “${esc(SQ.q)}”`:""}. Prova con un’altra parola o guarda il glossario.</div>`}
+function stCard(l,open){const P=PRI[l.p],dn=SDONE.has(l.id),CC=l.cc.map(id=>CONC.find(c=>c.id==id)).filter(Boolean);
+ return `<details class="card stl" id="l_${l.id}" ${open?"open":""}><summary><span class="row" style="gap:8px;flex-wrap:wrap"><span class="pill ${P[1]}">${P[0]}</span>${dn?`<span class="pill hqd">✓ ripassata</span>`:""}</span>
+ <h3>${esc(l.t)}</h3><span class="xs mu">${esc(l.doc)}</span><p>${gx(l.s)}</p></summary>
+ <div class="stb"><div><h4>Concetti chiave</h4><ul>${l.k.map(k=>`<li>${gx(k)}</li>`).join("")}</ul></div>
+ <div><div class="chic"><b>✦ La chicca</b><p>${gx(l.ch)}</p></div><div class="use"><b>Dove la usi:</b> ${gx(l.w)}</div>
+ ${CC.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${CC.map(c=>`<button class="link" onclick="go('study/${c.id}')">📘 ${esc(c.t)}</button>`).join("")}</div>`:""}</div></div>
+ <div class="stft"><span class="xs mu">📄 ${l.f.map(esc).join(" · ")}</span><button class="btn sm ${dn?"g on":"g"}" id="lb_${l.id}" onclick="sDone('${l.id}')">${dn?"✓ Ripassata":"Segna come ripassata"}</button></div></details>`}
+function stConc(arg){return `<p class="mu" style="margin:0 0 12px">Sono i concetti già dentro la cabina di regia: il riquadro grigio dice in quale sezione. Da ogni concetto apri la lezione da cui viene.</p><div class="conc">${CONC.map(c=>{const L=LES.filter(l=>l.cc.includes(c.id));return `<div class="card" id="c_${c.id}" style="${arg==c.id?"border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)":""}"><div class="row"><span class="pill">${esc(c.k)}</span></div><h3 style="margin-top:8px">${gx(c.t)}</h3><p>${gx(c.b)}</p><div class="use"><b>Dove lo usi qui:</b> ${gx(c.u)}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${L.map(l=>`<button class="link" onclick="go('study/${l.id}')">🎓 ${esc(l.t)}</button>`).join("")}</div><div class="xs mu" style="margin-top:6px">📄 ${esc(MAT[c.m]||"")}</div></div>`}).join("")}</div>`}
+function stGlo(){return `<div class="card stf"><input class="f sp" id="gq" placeholder="Cerca una sigla o una parola (es. CAC, churn, tiroide)…" value="${esc(SQ.g)}" oninput="SQ.g=this.value;$('glist').innerHTML=stGloHtml()" style="width:100%"><p class="xs mu" style="margin:8px 0 0">Ogni sigla usata nella cabina di regia, nell’app e nella cartella nutrizionale, con dove la trovi.</p></div><div id="glist">${stGloHtml()}</div>`}
+function stGloHtml(){const q=SQ.g.trim().toLowerCase(),G=GLO.filter(g=>!q||g.join(" ").toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0],"it"));if(!G.length)return`<div class="empty">Nessuna sigla trovata per “${esc(SQ.g)}”.</div>`;
+ const by={};G.forEach(g=>{const L=g[0][0].toUpperCase();(by[L]=by[L]||[]).push(g)});
+ return Object.entries(by).map(([L,a])=>`<section class="glg"><h2>${L}</h2><div class="gll">${a.map(g=>`<div class="gli"><b>${esc(g[0])}</b><span><i>${esc(g[1])}</i>${esc(g[2])}<small>📍 ${esc(g[3])}</small></span></div>`).join("")}</div></section>`).join("")}
 boot();

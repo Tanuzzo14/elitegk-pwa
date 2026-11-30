@@ -15,7 +15,7 @@ export function SUB(b){if(!b||typeof b!="object")return null;const price=Math.ma
  const start=DT.test(String(b.start))?String(b.start):new Date().toISOString().slice(0,10);let end=DT.test(String(b.end))?String(b.end):null;if(!end){const d=new Date(start+"T12:00:00Z");if(u=="w")d.setUTCDate(d.getUTCDate()+7*n);else d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(d.getUTCDate()-1);end=d.toISOString().slice(0,10)}return{price,per,n,u,start,end}}
 export function INF(b){b=b||{};const s=(v,n)=>String(v||"").slice(0,n),o={name:s(b.name,60),goal:s(b.goal,200),lim:s(b.lim,300)};
  if(b.fp&&typeof b.fp=="object")o.fp={t:(Array.isArray(b.fp.t)?b.fp.t:[]).map(x=>String(x).replace(/[^a-z0-9_]/g,"").slice(0,24)).filter(Boolean).slice(0,40),req:s(b.fp.req,800),cl:s(b.fp.cl,800)};
- if(b.inj)o.inj=s(b.inj,400);return o}
+ if(b.inj)o.inj=s(b.inj,400);if(b.clin&&typeof b.clin=="object")o.clin=CLIN(b.clin);return o}
 // unisce le info nuove con quelle salvate, senza perdere profilo alimentare e infortuni se non arrivano
 export function INFM(old,b){let o={};try{o=JSON.parse(old||"null")||{}}catch(e){}const n=INF({...o,...(b||{})});return n}
 export const today0=()=>new Date(Date.now()+36e5).toISOString().slice(0,10),expd=s=>{try{const o=JSON.parse(s||"null");return!!(o&&o.end&&o.end<today0())}catch(e){return false}};
@@ -24,3 +24,20 @@ export function PRF(b){b=b||{};const nt=Math.min(6,Math.max(1,parseInt(b.nt)||2)
  const mt=[...new Set((Array.isArray(b.mt)?b.mt:Number.isInteger(b.match)&&b.match>=0?[b.match]:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7&&!team.includes(n)))].slice(0,4);
  const HM=/^\d{1,2}:\d{2}$/,tm=o=>{const r={};if(o&&typeof o=="object")for(const k in o)if(/^[0-6]$/.test(k)&&HM.test(String(o[k])))r[k]=String(o[k]);return r},ov={};if(b.ov&&typeof b.ov=="object")for(const k in b.ov)if(/^[0-6]$/.test(k)&&/^[\w-]{1,30}$/.test(String(b.ov[k])))ov[k]=String(b.ov[k]);
  return{sport:!!b.sport,sp:SPK.test(String(b.sp||""))?String(b.sp):"futsal",nt,team,mt,match:mt.length?mt[0]:-1,tt:tm(b.tt),mtt:tm(b.mtt),ov}}
+
+// cartella nutrizionale: solo campi noti, liste e testi limitati
+const CD=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):null;
+const CN=(v,lo,hi)=>{const x=typeof v=="number"?v:parseFloat(String(v??"").replace(",","."));return Number.isFinite(x)&&x>=lo&&x<=hi?Math.round(x*100)/100:null};
+const CK=(v,ok,d)=>ok.includes(v)?v:d;
+export function CLIN(c){const t=(v,n)=>String(v||"").slice(0,n),L=(a,n)=>Array.isArray(a)?a.slice(-n):[];
+ const BK=["w","fm","ffm","mm","tbw","pa","vf","vita","fian"];
+ const o={h:CN(c.h,80,250),dx:t(c.dx,1500),next:CD(c.next),
+  an:{pat:t(c.an&&c.an.pat,1500),fam:t(c.an&&c.an.fam,1500),life:t(c.an&&c.an.life,1500),obj:t(c.an&&c.an.obj,1500)},
+  meds:L(c.meds,30).map(m=>({k:CK(m&&m.k,["f","i"],"f"),n:t(m&&m.n,60),dose:t(m&&m.dose,60),note:t(m&&m.note,200)})).filter(m=>m.n),
+  bia:L(c.bia,120).map(b=>{const d=CD(b&&b.d);if(!d)return null;const r={d};for(const k of BK){const v=CN(b[k],0,400);if(v!=null)r[k]=v}return r}).filter(Boolean),
+  labs:L(c.labs,600).map(x=>{const d=CD(x&&x.d),v=CN(x&&x.v,-1e5,1e5),k=t(x&&x.k,12);if(!d||v==null||!/^[a-z0-9]+$/.test(k))return null;return{d,k,v,lo:CN(x.lo,-1e5,1e5),hi:CN(x.hi,-1e5,1e5)}}).filter(Boolean),
+  team:L(c.team,20).map(m=>({r:t(m&&m.r,20),n:t(m&&m.n,80),c:t(m&&m.c,120),note:t(m&&m.note,200)})).filter(m=>m.n),
+  vis:L(c.vis,200).map(v=>{const d=CD(v&&v.d);return d?{d,t:CK(v.t,["prima","ctrl","tele","bia","equipe"],"ctrl"),note:t(v.note,1500)}:null}).filter(Boolean),
+  ref:L(c.ref,60).map(r=>{const d=CD(r&&r.d);return d?{d,to:t(r.to,20),why:t(r.why,400),st:CK(r.st,["i","a","f"],"i")}:null}).filter(Boolean),
+  goal:{w:CN(c.goal&&c.goal.w,20,400),fm:CN(c.goal&&c.goal.fm,2,70),vita:CN(c.goal&&c.goal.vita,30,250)}};
+ return o}

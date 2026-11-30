@@ -14,3 +14,8 @@
 
 /cron-worker/*
   X-Robots-Tag: noindex
+
+/share.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

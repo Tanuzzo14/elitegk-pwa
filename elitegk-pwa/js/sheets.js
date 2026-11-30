@@ -82,7 +82,7 @@ ${p.focus?`<h4>Obiettivo principale</h4><div class="two"><label class="fl"><span
 ${p.meals&&ADM()?`<h4>Calorie</h4><label class="fl"><span>Obiettivo giornaliero (0 = automatico dal piano)</span><input type="number" inputmode="numeric" value="${st.set.kt||0}" onchange="st.set.kt=Math.max(0,parseInt(this.value)||0);sv();draw(1)"></label>`:""}
 ${ntBox()}${teamBox()}
 <h4>Aspetto</h4><div class="chips">${[["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([k,l])=>`<button class="chip ${th==k?"on":""}" onclick="st.set.th='${k}';theme();sv();setS()">${l}</button>`).join("")}</div>
-${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4><button class="btn g sm" onclick="exp()">⬇︎ Esporta tutti i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
+${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4><button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
 <button class="btn" onclick="closeS()">Fatto</button>`);
  if(sec){const e=$("s-"+sec);e&&setTimeout(()=>e.scrollIntoView({block:"start"}),50)}}
 const ADM=()=>!!(me&&me.admin);
@@ -92,7 +92,13 @@ function avT(d){let a=avOf().slice();a=a.includes(d)?a.filter(x=>x!=d):[...a,d];
 function wdT(d){const a=st.set.wd||(st.set.wd=[]),i=a.indexOf(d);if(i>=0)a.splice(i,1);else a.push(d);sv();setS();draw(1)}
 function hbAdd(){const n=$("nhn").value.trim();if(!n)return;st.hb.push({id:"h"+Date.now().toString(36),n:n.slice(0,44),i:$("nhi").value||"✳️"});sv();setS("hb");draw(1)}
 function dl(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function exp(){dl("elitegk-dati-"+iso(today())+".json",st)}
+// copia completa dei dati della persona (diritto di accesso e portabilità, artt. 15 e 20 GDPR)
+async function exp(){const out={app:"Zeno Fit",esportato:new Date().toISOString(),account:me?{utente:me.username}:null,profilo:prof||null,piano_e_diario:st};
+ if(me&&!DEMO){try{out.team=(PROS||[]).map(p=>({professionista:p.name,area:SCN[p.scope]||p.scope,stato:p.status,abbonamento:p.sub?(()=>{try{return JSON.parse(p.sub)}catch(e){return p.sub}})():null}));
+  const c=await api("consent");if(c.ok)out.consensi=(c.d.cons||[]).map(x=>({professionista:x.name,stato:x.k,prossimo_controllo:x.next||null}));
+  const n=await api("notes");if(n.ok)out.messaggi=(n.d.notes||[]).map(x=>({data:new Date(x.created).toISOString(),da:x.dir=="c2p"?"tu":x.name,tipo:x.kind,testo:x.text}))}catch(e){}
+  out.nota="La cartella nutrizionale e la scheda atletica sono tenute dai tuoi professionisti: puoi chiederne una copia da Impostazioni › Il tuo team."}
+ dl("zenofit-miei-dati-"+iso(today())+".json",out);toast("File scaricato ✓")}
 function plExp(){const p=clone(PL());p.habits=clone(st.hb);dl("piano-"+(p.id||"personale")+".json",p)}
 /* modifica il piano: un modello incluso viene copiato nel piano personale */
 function plEdit(fn){if(typeof st.plan!="object"||!st.plan)st.plan=clone(PL());fn(st.plan);sv();draw(1)}

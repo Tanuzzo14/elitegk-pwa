@@ -24,3 +24,18 @@ La password admin non e' nel repo: per cambiarla modifica il secret e rifai il d
 - Cambio password (disconnette gli altri dispositivi), "Esci da tutti i dispositivi" ed eliminazione dell'account nelle Impostazioni.
 - Corpo delle richieste letto con limite reale di dimensione, controllo dell'origine sulle scritture, query sempre parametrizzate, testo degli utenti ripulito prima del salvataggio, header CSP e anti-framing.
 - La password dell'amministratore resta nel secret `ADMIN_PASSWORD` di Cloudflare.
+
+## Cabina di regia (/hq)
+
+Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, `js/hq.js`, `js/hq-data.js`, `css/hq.css`; API in `lib/api/hq.js`).
+
+- **Plancia**: indicatori, prossime azioni calcolate dai dati (ognuna con il perché e il concetto del master), promemoria e diario delle decisioni.
+- **Professionisti**: crea account con password provvisoria (mostrata una sola volta), ruoli, nuova password, disattivazione (i collegamenti con i clienti vanno in pausa, i dati restano).
+- **Lead e sondaggio**: risposte della landing /pro, grafici, stati della pipeline e note.
+- **Interviste**: tracce per PT e nutrizionisti, modalità dal vivo con salvataggio automatico, etichette ed evidenze sulle ipotesi; sintesi con Empathy Map e insight (4R).
+- **Ipotesi**: Lean Startup, con evidenze raccolte dalle interviste.
+- **Mercato**: dossier desk in `lib/hq/market.js`; ogni numero ha fonte, data e affidabilità (A, B, C).
+- **Numeri**: trial e take rate, CLTV, CAC e payback con le formule del corso. Calcola solo con i dati inseriti.
+- **Ripasso master**: i concetti del Polimi GSOM usati nella pagina.
+
+Tutti gli endpoint `hq/*` rispondono 404 a chi non è amministratore.

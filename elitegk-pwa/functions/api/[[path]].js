@@ -6,12 +6,14 @@
 //   db.js        tabelle, limiti di richieste, registro delle azioni
 //   push.js      notifiche push
 //   links.js     collegamenti professionista-cliente
+//   hq.js        cabina di regia dell'amministratore (/hq): professionisti, lead, interviste, mercato
 import {J,readJson} from "../../lib/api/http.js";
 import {cln,csv,SC,SUB,INF,INFM,expd,HB,PRF} from "../../lib/api/sanitize.js";
 import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../../lib/api/auth.js";
 import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
+import {hq} from "../../lib/api/hq.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
@@ -67,6 +69,7 @@ export async function onRequest({request:req,env}){
   }
   const me=await who(env,req);if(!me)return J({e:"auth"},401);
   const isAdm=!!(env.ADMIN_USER&&me.username===env.ADMIN_USER.toLowerCase());
+  if(p=="hq"||p.startsWith("hq/"))return await hq(env,p,m,body,me,isAdm);
   if(p=="waitlist"&&m=="GET"){if(!isAdm)return J({e:"nf"},404);let rows=[];try{rows=(await env.DB.prepare("SELECT * FROM waitlist ORDER BY created DESC").all()).results||[]}catch(e){}
    if(url.searchParams.get("csv")){const c=["data","nome","contatto","ruolo","citta","clienti","strumenti","come_segue","difficolta","ore_settimana","prezzo_mese","modello","pilota","intervista","provenienza","note"],q=v=>'"'+csv(v).replace(/"/g,'""')+'"';const lines=[c.join(";")].concat(rows.map(r=>[new Date(r.created).toISOString().slice(0,16).replace("T"," "),r.name,r.contact,r.role,r.city,r.clients,r.tools,r.follow,r.pain,r.hours,r.price,r.model,r.pilot,r.interview,r.src,r.note].map(q).join(";")));return new Response("\ufeff"+lines.join("\n"),{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=lista-attesa-pro.csv","cache-control":"no-store"}})}
    return J({rows})}

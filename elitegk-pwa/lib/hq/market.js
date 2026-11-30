@@ -1,0 +1,90 @@
+// Dossier di mercato di Zeno Fit Pro (ricerca desk). Visibile solo all'amministratore via /api/hq/market.
+// Regola: ogni numero ha una fonte con link e data di consultazione. Affidabilità:
+//   A = fonte primaria o istituzionale (ISTAT, chi produce il report, norme e sentenze)
+//   B = fonte secondaria seria (associazioni di settore, stampa specializzata, directory software)
+//   C = stima di terzi o blog: usarla solo come ordine di grandezza e verificarla
+// Quando un dato non esiste lo diciamo, non lo stimiamo.
+const S={
+ ea:{t:"EuropeActive, comunicato stampa EHFMR 2026 (dati 2025)",u:"https://www.europeactive.eu/blog/press-corner-4/strong-growth-in-members-and-revenues-for-european-health-fitness-market-in-2025-140",d:"aprile 2026"},
+ sgi:{t:"SGI Europe, sintesi EHFMR 2026 EuropeActive/Deloitte",u:"https://www.sgieurope.com/consumer/report-europes-fitness-market-breaks-records-in-2025/120714.article",d:"aprile 2026"},
+ anif:{t:"ANIF, dati Osservatorio Valore Sport (TEHA Group) presentati il 19/11/2026",u:"https://anifeurowellness.it/fitness-sport-italia-dati-osservatorio-valore-sport-anif",d:"25 novembre 2026"},
+ anif19:{t:"ANIF, dati EuropeActive/Deloitte presentati a FIBO 2019",u:"https://anifeurowellness.it/il-mercato-del-fitness-e-il-ruolo-dei-low-cost/",d:"2019"},
+ rdn:{t:"RomaDailyNews, Fitness e franchising crescono",u:"https://www.romadailynews.it/2026/10/20/fitness-e-franchising-crescono-tra-grandi-catene-e-boutique-976468",d:"20 ottobre 2026"},
+ wbox:{t:"Wbox, palestre e piscine ai massimi storici",u:"https://wbox.it/settembre-2025-palestre-e-piscine-ai-massimi-storici-con-prospettive-di-ulteriore-crescita-nel-2026/",d:"settembre 2025"},
+ istat:{t:"ISTAT, La pratica sportiva in Italia – Anno 2024",u:"https://www.istat.it/wp-content/uploads/2025/06/La-pratica-sportiva-in-Italia_2024.pdf",d:"30 giugno 2025"},
+ agi:{t:"AGI su dati ISTAT 2024",u:"https://www.agi.it/sport/news/2025-06-30/sport-italia-2024-pratica-sedentari-fitness-padel-32119581/",d:"30 giugno 2025"},
+ piva:{t:"PartitaIVA.it, dati FIF (Federazione Italiana Fitness)",u:"https://www.partitaiva.it/?p=109348",d:"2026"},
+ piva2:{t:"PartitaIVA.it, intervista Fioramonti",u:"https://www.partitaiva.it/lavorare-nello-sport/",d:"n.d."},
+ diet:{t:"Quotidiano Sanità, intervista al presidente della Commissione d’albo dei Dietisti",u:"https://www.quotidianosanita.it/lavoro-e-professioni/professioni-sanitarie-le-nuove-sfide-intervista-al-presidente-dei-dietisti-marco-tonelli/",d:"data articolo da verificare"},
+ cf:{t:"Centro Fiscale (CAF), guida partita IVA biologo nutrizionista 2026",u:"https://centrofiscale.com/partita-iva-biologo-nutrizionista-2026/",d:"2026"},
+ crono:{t:"Cronoshare, quanto costa un personal trainer",u:"https://www.cronoshare.it/quanto-costa/costo-personal-trainer",d:"consultato nov 2026"},
+ cass:{t:"Cassazione penale Sez. VI n. 20281 del 28/04/2017 (massima)",u:"https://brocardi.it/massimario/47255.html",d:"2017"},
+ espr:{t:"L’Espresso, nutrizionisti fai-da-te",u:"https://lespresso.it/c/attualita/2024/1/23/personal-trainer-erboristi-estetisti-e-influencer-occhio-ai-nutrizionisti-fai-da-te/49757",d:"23 gennaio 2024"},
+ fnobL:{t:"FNOB, nota su biologi nutrizionisti (Regione Lombardia)",u:"https://www.fnob.it/wp-content/uploads/2026/02/Regione-Lombardia-nutrizionista.pdf",d:"febbraio 2026"},
+ gdpr:{t:"Regolamento (UE) 2016/679 (GDPR), art. 9",u:"https://eur-lex.europa.eu/eli/reg/2016/679/oj",d:"in vigore"},
+ cw:{t:"Coachway, migliori app per personal trainer 2026 (sito di un concorrente)",u:"https://coachway.io/it/migliori-app-per-personal-trainer/",d:"2026"},
+ cwn:{t:"Coachway, migliori software per nutrizionisti 2026 (sito di un concorrente)",u:"https://coachway.io/it/migliori-software-per-nutrizionisti/",d:"settembre 2026"},
+ cwn2:{t:"Coachway, migliori app per nutrizionisti 2026 (sito di un concorrente)",u:"https://coachway.io/it/migliori-app-per-nutrizionisti/",d:"2026"},
+ cwt:{t:"Coachway, prezzi Trainerize 2026 (sito di un concorrente)",u:"https://coachway.io/articles/trainerize-pricing/",d:"2026"},
+ qce:{t:"QuickCoach, prezzi Everfit 2026 (sito di un concorrente)",u:"https://www.quickcoach.fit/everfit-pricing-2026.html",d:"giugno 2026"},
+ qct:{t:"QuickCoach, prezzi TrueCoach 2026 (sito di QuickCoach)",u:"https://www.quickcoach.fit/truecoach-pricing-2026.html",d:"maggio 2026"},
+ tcca:{t:"Capterra Canada, TrueCoach",u:"https://www.capterra.ca/software/155784/truecoach",d:"2026"},
+ tcfb:{t:"FitBudd, prezzi TrueCoach (sito di un concorrente)",u:"https://www.fitbudd.com/insights/truecoach-pricing-explained-plans-costs-and-what-coaches-actually-pay?c84a98fb_page=27",d:"ottobre 2026"},
+ harb:{t:"Software Advice, Harbiz",u:"https://www.softwareadvice.com/fitness/dudyfit-profile",d:"2026"},
+ nutr:{t:"Capterra Italia, Nutrium",u:"https://www.capterra.it/software/173803/nutrium",d:"2026"},
+ appp:{t:"Capterra Italia, App Palestre",u:"https://www.capterra.it/software/215012/app-palestre",d:"2026"},
+ trz:{t:"Trainerize blog, costi dei software di coaching 2026",u:"https://www.trainerize.com/blog/coaching-management-software-costs/",d:"2026"}
+};
+export const MARKET={
+ updated:"2026-11-30",
+ method:"Ricerca desk su fonti pubbliche. Ogni numero ha fonte, data e affidabilità (A primaria, B secondaria seria, C stima da verificare). Le conclusioni sono ipotesi finché le interviste non le confermano: è la logica di validated learning del corso di Ghezzi.",
+ src:S,
+ facts:[
+  {id:"eu_rev",a:"Domanda",l:"Ricavi del fitness in Europa nel 2025",v:"39,1 mld € (+9,1%)",q:"A",s:["ea","sgi"]},
+  {id:"eu_mem",a:"Domanda",l:"Iscritti ai club fitness in Europa a fine 2025",v:"75,5 mln (+5,8% da 71,4 mln)",q:"A",s:["ea"]},
+  {id:"eu_club",a:"Offerta",l:"Club attivi in Europa nel 2025",v:"67.515",q:"B",s:["sgi"]},
+  {id:"it_mem",a:"Domanda",l:"Iscritti ai club in Italia",v:"5,9 mln nel 2025 (5,3 mln nel 2017: +11%; Spagna +37% nello stesso periodo)",q:"B",s:["anif"]},
+  {id:"it_pen",a:"Domanda",l:"Penetrazione del fitness in Italia",v:"sotto il 10% (dato non pubblicato in forma ufficiale nelle fonti trovate)",q:"C",s:["wbox"],n:"Calcolo di controllo: 5,9 mln iscritti su circa 59 mln di abitanti ≈ 10%. Il report Deloitte completo (a pagamento, 399 €) ha il dato esatto."},
+  {id:"it_club",a:"Offerta",l:"Palestre in Italia",v:"circa 8.000, in gran parte indipendenti e piccole",q:"C",s:["rdn"],n:"Nel 2019 erano 7.700 club con 5,46 mln di iscritti, circa 709 iscritti per club: un mercato frammentato (fonte ANIF 2019)."},
+  {id:"it_club19",a:"Offerta",l:"Club e iscritti medi per club in Italia (2019)",v:"7.700 club, 5,46 mln iscritti, ~709 per club",q:"B",s:["anif19"]},
+  {id:"it_sport",a:"Domanda",l:"Italiani (3+ anni) che praticano sport",v:"37,5% (oltre 21,5 mln); in modo continuativo 28,7%",q:"A",s:["istat","agi"]},
+  {id:"it_sed",a:"Domanda",l:"Sedentari in Italia",v:"32,8% nel 2024 (35% nel 2023)",q:"A",s:["istat"]},
+  {id:"it_drop",a:"Comportamento",l:"Persone che hanno smesso uno sport praticato in passato",v:"25,4%",q:"A",s:["istat"],n:"È il problema che Zeno Fit risolve per i clienti dei professionisti: l’aderenza."},
+  {id:"it_app",a:"Comportamento",l:"Utenti che gestiscono prenotazioni e abbonamenti via app",v:"18% nel 2023 → 33% nel 2025",q:"B",s:["anif"]},
+  {id:"it_trend",a:"Trend",l:"Attività in crescita più rapida",v:"forza, functional training, pilates e mind-body; attenzione a longevità, mobilità e recupero",q:"B",s:["anif"]},
+  {id:"it_inact",a:"Trend",l:"Over 65 sedentari nel 2025",v:"46,8%",q:"B",s:["anif"]},
+  {id:"pt_n",a:"Professionisti",l:"Personal trainer e istruttori in Italia",v:"circa 70.000 qualificati, circa 100.000 con i non qualificati (FIF); altra stima: quasi 120.000",q:"C",s:["piva","piva2"],n:"Non esiste un albo: il numero esatto non è misurabile. Usare solo come ordine di grandezza."},
+  {id:"diet_n",a:"Professionisti",l:"Dietisti iscritti all’albo",v:"circa 6.000 (10 ogni 100.000 abitanti)",q:"B",s:["diet"],n:"Data dell’intervista da verificare. Il dato ufficiale è nei report FNO TSRM e PSTRP."},
+  {id:"bio_n",a:"Professionisti",l:"Biologi iscritti all’albo e quota in nutrizione",v:"oltre 65.000 biologi; in nutrizione stimato 35-40%",q:"C",s:["cf"],n:"Fonte secondaria: chiedere il numero degli iscritti alla FNOB, che lo comunica ogni anno agli ordini territoriali."},
+  {id:"pt_price",a:"Prezzi",l:"Prezzo medio di una seduta di personal training",v:"40-80 € a seduta (range 20-100 €)",q:"C",s:["crono"]},
+  {id:"law_diet",a:"Regole",l:"Chi può elaborare una dieta personalizzata",v:"solo medici, biologi nutrizionisti (albo sez. A) e dietisti; chi lo fa senza titolo commette esercizio abusivo (art. 348 c.p.)",q:"A",s:["cass","espr","fnobL"],n:"Per Zeno Fit è un vantaggio: l’app separa già i ruoli (il PT gestisce l’allenamento, il nutrizionista la dieta) e il PT può lavorare in team con un nutrizionista senza rischi."},
+  {id:"law_gdpr",a:"Regole",l:"Dati sulla salute",v:"categoria particolare di dati (art. 9 GDPR): serve consenso esplicito e protezione adeguata",q:"A",s:["gdpr"]}
+ ],
+ // concorrenti (n nome, k tipo, t target, p prezzo, m modello, it lingua, f forze, w limiti, s fonti, x nota): prezzi in valuta originale, così come pubblicati. Le fonti di altri concorrenti possono essere di parte.
+ comp:[
+  {n:"Excel, PDF e WhatsApp",k:"Status quo",t:"PT e nutrizionisti",p:"0 € (costo nascosto: tempo)",m:"—",it:"sì",f:"gratis, già conosciuti, nessun cambio di abitudini",w:"niente promemoria né aderenza misurabile, file sparsi",s:[],x:"È il vero concorrente da battere (concorrenza percepita, corso di Cellini). Quanto tempo costa va misurato nelle interviste."},
+  {n:"ABC Trainerize",k:"Internazionale",t:"PT, studi",p:"gratis 1 cliente · Grow 9 $/mese (2 clienti) · Pro da 23 $/mese (5→200 clienti) · Studio Plus 248 $/mese",m:"a scaglioni per numero di clienti, più componenti aggiuntivi",it:"da verificare",f:"ecosistema ampio, pagamenti integrati",w:"il costo sale con i clienti e con i componenti aggiuntivi",s:["cwt","trz"]},
+  {n:"Everfit",k:"Internazionale",t:"PT, coach online",p:"gratis fino a 5 clienti · Pro da 19 $/mese (5 clienti) fino a ~242 $ (300) · Studio da 105 $/mese (50 clienti) · piani alimentari +39 $/mese",m:"a scaglioni più componenti aggiuntivi",it:"da verificare",f:"piano gratuito utile, costruttore di allenamenti con IA",w:"i componenti aggiuntivi fanno salire il prezzo",s:["qce"]},
+  {n:"TrueCoach",k:"Internazionale",t:"PT, coach",p:"fonti in disaccordo: 19 $ (5) / 49 $ (20) / 99 $ (50) secondo Capterra; 29,98 $ / 69,98 $ / 164,98 $ secondo FitBudd (ottobre 2026)",m:"a scaglioni per clienti attivi",it:"da verificare",f:"app cliente curata",w:"oltre 50 clienti serve un preventivo",s:["tcca","tcfb","qct"],x:"Le due fonti non coincidono: verificare sul sito ufficiale prima di citarlo."},
+  {n:"Harbiz",k:"Europeo",t:"PT, nutrizionisti, fisioterapisti",p:"da 14 €/mese",m:"abbonamento a piani",it:"da verificare",f:"allenamento e nutrizione nella stessa app",w:"recensioni che segnalano lentezza dell’app",s:["harb"]},
+  {n:"Nutrium",k:"Internazionale",t:"Nutrizionisti, dietisti",p:"da 30 €/mese",m:"abbonamento",it:"app cliente in italiano",f:"specializzato in nutrizione",w:"niente allenamento",s:["nutr","cwn2"]},
+  {n:"MetaDieta · Dietosystem · Winfood",k:"Italiani clinici",t:"Nutrizionisti, dietisti, medici",p:"licenza o abbonamento su preventivo",m:"licenza",it:"sì",f:"banca dati alimenti italiana, calcolo delle diete",w:"orientati al calcolo, poco al seguire il cliente tra un controllo e l’altro",s:["cwn"]},
+  {n:"FitSuite",k:"Italiano",t:"PT, nutrizionisti",p:"da 50 €/mese (IVA esclusa)",m:"prezzo fisso",it:"sì",f:"app in italiano e in altre 5 lingue",w:"da approfondire",s:["cwn2"]},
+  {n:"App Palestre",k:"Italiano",t:"Palestre, studi, PT",p:"non pubblicato nella fonte",m:"gestionale",it:"sì",f:"abbonamenti, cassa, fatturazione elettronica",w:"pensato per la struttura più che per il singolo cliente",s:["appp"]}
+ ],
+ // calcolo dell'ordine di grandezza: solo da numeri con fonte, gli intervalli restano intervalli
+ size:{
+  pros:[{l:"Personal trainer",lo:70000,hi:120000,f:"pt_n"},{l:"Biologi nutrizionisti (65.000 × 35-40%)",lo:22750,hi:26000,f:"bio_n"},{l:"Dietisti",lo:6000,hi:6000,f:"diet_n"}],
+  price:{lo:14,hi:50,why:"prezzo d’ingresso mensile dei concorrenti in euro (Harbiz da 14 €, Nutrium da 30 €, FitSuite da 50 €)"},
+  note:"È un TAM teorico: tutti i professionisti per un prezzo d’ingresso, per 12 mesi. Per il SAM e il SOM servono due numeri che ancora non hai: quanti seguono clienti in modo continuativo e userebbero un’app (dalle interviste e dal sondaggio) e quale quota puoi raggiungere coi tuoi canali (è una decisione tua). Li inserisci in Numeri."
+ },
+ // conclusioni preliminari della sola ricerca desk
+ concl:[
+  {t:"La domanda cresce, ma l’Italia è in ritardo",b:"In Europa iscritti e ricavi sono ai massimi. In Italia gli iscritti crescono poco (+11% dal 2017, contro +37% in Spagna) e la penetrazione resta intorno al 10%. Ci sono margini, ma non contare su un mercato che corre da solo.",f:["eu_mem","it_mem","it_pen"]},
+  {t:"Offerta frammentata: tanti piccoli clienti",b:"Circa 8.000 palestre in gran parte indipendenti e tra 70.000 e 120.000 PT senza albo. Vendi a tanti piccoli professionisti, quindi il costo di acquisizione (CAC) deciderà se il modello sta in piedi.",f:["it_club","pt_n"]},
+  {t:"I concorrenti fanno pagare per cliente e aggiungono extra",b:"Le piattaforme internazionali alzano il prezzo con il numero di clienti e con i componenti aggiuntivi, e la lingua dell’app cliente va verificata caso per caso. C’è spazio per un prezzo semplice, l’app in italiano e la conversione dei piani inclusa.",f:[]},
+  {t:"Il vantaggio più solido viene dalla legge",b:"Un PT non può dare diete personalizzate. Zeno Fit separa già i ruoli e fa lavorare PT e nutrizionista sullo stesso cliente. È un messaggio forte per entrambi: lavorare in squadra, in regola.",f:["law_diet"]},
+  {t:"Il valore vero è l’aderenza",b:"Un italiano su quattro ha smesso uno sport praticato in passato, e l’uso delle app per il fitness cresce (dal 18% al 33%). Il professionista non compra un’app: compra clienti che restano e ottengono risultati.",f:["it_drop","it_app"]},
+  {t:"Cosa non sappiamo ancora (lo dicono le interviste)",b:"Quanto tempo perdono oggi, cosa usano, chi pagherebbe (il professionista o il cliente), quanto e con che modello. Senza questi numeri qualsiasi previsione di fatturato sarebbe inventata.",f:[]}
+ ]
+};

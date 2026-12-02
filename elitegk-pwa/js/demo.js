@@ -105,6 +105,7 @@ async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>(
    setTimeout(()=>{const s=(c.shares||[]).find(x=>x.id==id);if(s&&!s.revoked){s.st="ok";toast("Demo: il cliente ha approvato la condivisione")}},4000);return ok({ok:1,id,token:"DEMO-link-non-attivo"})}
   case "pro/share/del":if(c)(c.shares||[]).forEach(s=>{if(s.id==b.id)s.revoked=Date.now()});return ok({ok:1});
   case "consent":return ok({cons:[],shares:[],cver:"2026-11-1"});
+  case "league":return ok(dmLeague());case "league/new":case "league/join":case "league/leave":return ok({ok:1,code:"DEMO01"});
   case "pro/link":if(!c)return ko("?");c.status=b.status=="off"?"off":"on";return ok({ok:1});
   case "pro/invite":{const code="DEMO"+Math.random().toString(36).slice(2,8).toUpperCase();D.invites.unshift({code,scope:b.scope,label:b.label||"",created:Date.now(),data:b.data||null});return ok({ok:1,code,user:b.data&&b.data.user})}
   case "pro/invite/data":{const i=D.invites.find(x=>x.code==b.code);if(!i)return ko("Invito non trovato",404);i.data=b.data;return ok({ok:1})}
@@ -118,3 +119,6 @@ async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>(
 function dmExit(){try{sessionStorage.removeItem("demo")}catch(e){}location.href="/pro"}
 function dmBar(){if(!DEMO)return"";const R=[["pt","Personal trainer"],["nu","Nutrizionista"],["both","Entrambi"]];
  return `<div class="dmb"><span class="dmt">${ik("spark",16)} <b>Demo</b><span class="hide-s"> · dati di prova, nulla viene salvato</span></span><span class="dmr">${R.map(([k,l])=>`<a class="${DEMO==k?"on":""}" href="/?demo=${k}">${l}</a>`).join("")}</span><a class="dmx" href="/pro#lista">Voglio l’accesso</a><button class="dmq" onclick="dmExit()" aria-label="Esci dalla demo">${ik("x",16)}</button></div>`}
+
+// classifica demo: soprannomi e punti inventati per mostrare la funzione
+function dmLeague(){const S=streaks(),me0=Math.min(700,S.xpW);return{groups:[{code:"PRT7K2",name:"Portieri del venerdì",rank:[{nick:"Marti",xp:Math.max(me0+38,412),cur:23},{nick:"Demo",me:true,xp:me0,cur:S.cur},{nick:"Ale GK",xp:Math.max(me0-41,286),cur:9},{nick:"Fede",xp:Math.max(me0-97,198),cur:4},{nick:"Simo",xp:Math.max(me0-180,95),cur:0}].sort((a,b)=>b.xp-a.xp)}]}}

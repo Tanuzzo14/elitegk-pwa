@@ -302,7 +302,7 @@ function znMsg(){const ds=iso(today()),sc=dstat(ds).sc||0,S=streaks(),hr=new Dat
  if(hr<11)return{m:"ok",t:"Buongiorno! Obiettivo di oggi: 70 punti",s:S.cur?`${ser} Non spezzarla proprio oggi.`:"Inizia dalla prima cosa della schermata Adesso."};
  return{m:"ok",t:`Oggi sei a ${sc} punti su ${GOAL}`,s:ser||"Un passo alla volta: la prossima cosa è qui sopra."}}
 function znCard(){const z=znMsg(),sc=dstat(iso(today())).sc||0,S=streaks(),L2=lvXP(S.xp);
- return `<section class="card zc"><div class="row" style="gap:12px;align-items:center">${zeno(z.m,76,(()=>{try{if(!sessionStorage.getItem("zw")){sessionStorage.setItem("zw","1");return"wave"}}catch(e){}return undefined})())}<div class="f1"><div class="ey">Zeno · livello ${L2.n} · ${S.xp.toLocaleString("it-IT")} XP</div><h3>${esc(z.t)}</h3><p class="sm mu" style="margin:2px 0 0">${esc(z.s)}</p></div></div><div class="gb"><i style="width:${Math.min(100,100*sc/GOAL)}%"></i></div><div class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><span>Obiettivo del giorno: ${Math.min(sc,GOAL)}/${GOAL}</span><span>${S.fzOk?"🧊 Salva-serie disponibile":"🧊 Salva-serie usato questa settimana"}</span></div></section>`}
+ return `<section class="card zc"><div class="row" style="gap:12px;align-items:center">${zeno(z.m,76,(()=>{try{if(!sessionStorage.getItem("zw")){sessionStorage.setItem("zw","1");return"wave"}}catch(e){}return undefined})()).replace('class="zn','class="zn'+(!sc&&new Date().getHours()>=12?" zA-sway":""))}<div class="f1"><div class="ey">Zeno · livello ${L2.n} · ${S.xp.toLocaleString("it-IT")} XP</div><h3>${esc(z.t)}</h3><p class="sm mu" style="margin:2px 0 0">${esc(z.s)}</p></div></div><div class="gb"><i style="width:${Math.min(100,100*sc/GOAL)}%"></i></div><div class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><button class="lk xs" style="padding:0" onclick="dgSheet()">Obiettivo del giorno: ${Math.min(sc,GOAL)}/${GOAL} ✎</button><span>${S.fzOk?"🧊 Salva-serie disponibile":"🧊 Salva-serie usato questa settimana"}</span></div></section>`}
 let pSc=null;
 /* reazioni di Zeno: cambiano in base a cosa hai fatto e a quanti punti hai */
 let pG=null,zT=null;const zpick=a=>a[Math.floor(Math.random()*a.length)];
@@ -317,14 +317,14 @@ function zReact(sc,d,k){const r=$("zr");if(!r)return;let a,m,t;
  const sp=sc>=50&&d>0?Array.from({length:sc>=GOAL?10:6},(_,i)=>{const an=i/(sc>=GOAL?10:6)*6.28;return`<i class="zs" style="left:36px;bottom:40px;--dx:${Math.round(Math.cos(an)*60)}px;--dy:${Math.round(Math.sin(an)*50-30)}px;animation-delay:${i*.03}s">${sc>=GOAL?["⭐","✨","🔥"][i%3]:"✨"}</i>`}).join(""):"";
  r.innerHTML=`${zeno(m,72).replace('class="zn','class="zn zA-'+a)}<div class="zb" onclick="zHide()"><b>${esc(t)}</b><span class="xs mu">${sc}/${GOAL} punti oggi</span><div class="zg"><i style="width:${Math.min(100,100*Math.max(0,sc-d)/GOAL)}%"></i></div></div>${d?`<span class="zp">${d>0?"+":""}${d}</span>`:""}${sp}`;
  r.classList.add("on");setTimeout(()=>{const i=r.querySelector(".zg i");if(i)i.style.width=Math.min(100,100*sc/GOAL)+"%"},60);
- try{navigator.vibrate&&navigator.vibrate(d<0?15:sc>=50?[15,30,15]:12)}catch(e){}
+ snd(d<0?"undo":"ok");try{navigator.vibrate&&navigator.vibrate(d<0?15:sc>=50?[15,30,15]:12)}catch(e){}
  clearTimeout(zT);zT=setTimeout(zHide,sc>=50?3200:2400)}
 function zHide(){const r=$("zr");if(r)r.classList.remove("on")}
 let zPk=0;function zPoke(el){const L=["Eccomi! Orecchie dritte, si parte.","Dicotomia del controllo: pensa a ciò che dipende da te.","Un passo alla volta, ma ogni giorno.","Non serve essere la lepre della favola: basta non fermarsi.","Respira. Poi fai la prossima cosa.","Non devi essere perfetto, devi essere costante.","Tienimi premuto: mi piacciono le coccole."];
  const svg=el.closest?el.closest("svg")||el:el;svg.classList.remove("zA-wig","zA-hop");void svg.getBoundingClientRect();svg.classList.add(zPk%2?"zA-hop":"zA-wig");
- const h=svg.parentNode.querySelector("h3");if(h){h.dataset.o=h.dataset.o||h.textContent;h.textContent=L[zPk%L.length];clearTimeout(svg._t);svg._t=setTimeout(()=>{h.textContent=h.dataset.o},3800)}zPk++;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+ const h=svg.parentNode.querySelector("h3");if(h){h.dataset.o=h.dataset.o||h.textContent;h.textContent=L[zPk%L.length];clearTimeout(svg._t);svg._t=setTimeout(()=>{h.textContent=h.dataset.o},3800)}zPk++;snd("boop");try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 function zPet(svg){svg.classList.add("zpet");const r=svg.getBoundingClientRect();for(let i=0;i<6;i++){const e=document.createElement("i");e.className="zht";e.textContent=["❤️","🧡","✨"][i%3];e.style.left=(r.left+r.width/2-10+(Math.random()*30-15))+"px";e.style.top=(r.top+r.height*.3)+"px";e.style.setProperty("--hx",(Math.random()*80-40)+"px");e.style.animationDelay=i*.08+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
- setTimeout(()=>svg.classList.remove("zpet"),1600);try{navigator.vibrate&&navigator.vibrate([10,40,10])}catch(e){}}
+ setTimeout(()=>svg.classList.remove("zpet"),1600);snd("pet");try{navigator.vibrate&&navigator.vibrate([10,40,10])}catch(e){}}
 /* tocco breve = reazione, pressione lunga = coccole; gli occhi seguono il dito o il mouse */
 (()=>{let pt=null,lp=null;document.addEventListener("pointerdown",e=>{const z=e.target.closest&&e.target.closest("svg.zn");if(!z||!z.closest(".zc,.zint"))return;pt=z;lp=setTimeout(()=>{zPet(z);pt=null},550)});
  document.addEventListener("pointerup",e=>{clearTimeout(lp);if(pt){const z=pt;pt=null;zPoke(z)}});document.addEventListener("pointercancel",()=>{clearTimeout(lp);pt=null});
@@ -332,9 +332,9 @@ function zPet(svg){svg.classList.add("zpet");const r=svg.getBoundingClientRect()
  addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(look)},{passive:true});
  setInterval(()=>{const L=[...document.querySelectorAll(".zc svg.zn,.zint svg.zn")];if(!L.length||document.hidden)return;const z=L[0];if(Math.random()<.5){px=Math.random()*innerWidth;py=Math.random()*innerHeight;look()}else{z.classList.remove("zA-flap");void z.getBoundingClientRect();z.classList.add("zA-flap");setTimeout(()=>z.classList.remove("zA-flap"),1600)}},7000)})();
 
-function cheer(){const S=streaks(),c=$("cel");c.innerHTML=`<div class="cb">${zeno("proud",120)}<h2>Obiettivo del giorno!</h2><p>🔥 Serie a ${S.cur} ${S.cur==1?"giorno":"giorni"} · ${S.xp.toLocaleString("it-IT")} XP</p><button class="btn" onclick="$('cel').classList.remove('on')">Continua</button></div>`+Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.08}s;background:${["#E8590C","#E3A008","#1F9D55","#2F6FDB","#6C63D9"][i%5]}"></i>`).join("");c.classList.add("on");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
+function cheer(){const S=streaks(),c=$("cel");c.innerHTML=`<div class="cb">${zeno("proud",120)}<h2>Obiettivo del giorno!</h2><p>${flame(S.cur,20)} Serie a ${S.cur} ${S.cur==1?"giorno":"giorni"} · ${S.xp.toLocaleString("it-IT")} XP</p><button class="btn" onclick="$('cel').classList.remove('on')">Continua</button></div>`+Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.08}s;background:${["#E8590C","#E3A008","#1F9D55","#2F6FDB","#6C63D9"][i%5]}"></i>`).join("");c.classList.add("on");snd("goal");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 function ckGoal(){if(!hasPlan())return;const ds=iso(today()),sc=dstat(ds).sc||0,nG=JSON.parse(JSON.stringify(st.log[ds]||{}));
- if(pSc!=null){const d=sc-pSc;if(pSc<GOAL&&sc>=GOAL){zHide();setTimeout(cheer,250)}else if(d)zReact(sc,d,zKind(pG,nG))}pSc=sc;pG=nG}
+ if(pSc!=null){const d=sc-pSc;if(pSc<GOAL&&sc>=GOAL){zHide();setTimeout(()=>{if(!msCheck())cheer()},250)}else if(d)zReact(sc,d,zKind(pG,nG))}pSc=sc;pG=nG}
 
 /* ---------- stoicismo ---------- */
 const QS=[
@@ -429,7 +429,7 @@ let me=null;try{prof=JSON.parse(LST.getItem("egkp"))}catch(e){}
 const G=ds=>st.log[ds]||{};
 const L=ds=>st.log[ds]||(st.log[ds]={});
 let pt;
-function sv(){prune();ckGoal();try{st.rm=remCalc()}catch(e){}try{LST.setItem("egk",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(()=>api("state","PUT",st).then(planSync),700)}
+function sv(){prune();gSync();ckGoal();xwSync();try{st.rm=remCalc()}catch(e){}try{LST.setItem("egk",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(()=>api("state","PUT",st).then(planSync),700)}
 function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("egk",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
 function prune(){const t=today();const run=(keep,jk)=>{const a=iso(addD(t,-keep)),b=iso(addD(t,-jk));
   for(const d in st.log){const o=st.log[d];if(d<a&&!o.z){const z=zOf(d),j=o.j;st.log[d]=j?{z,j}:{z}}if(st.log[d].j&&d<b)delete st.log[d].j}};
@@ -461,10 +461,10 @@ function dstat(ds){const o=st.log[ds];
 const zOf=ds=>{const s=dstat(ds);return[s.sc,s.kc,s.kt,s.sl,s.wo,s.hb,s.j,s.mp,s.fo]};
 const inR=ds=>ds>=st.start&&ds<=iso(today());
 /* serie con un «salva-serie» per settimana, punti esperienza (XP = punti del giorno) e livelli */
-const GOAL=70;
+let GOAL=70; // obiettivo di oggi; lo storico delle scelte è in st.set.dg (vedi game.js)
 function streaks(){let run=0,best=0,full=0,xp=0,xpW=0;const t=today(),ts=iso(t),wk=iso(mon(t)),fz={};let d=pd(st.start),last=null;
  while(d<=t){const ds=iso(d),sc=dstat(ds).sc||0;xp+=sc;if(iso(mon(d))==wk)xpW+=sc;
-  if(sc>=GOAL){run++;full++;best=Math.max(best,run)}
+  if(sc>=gOn(ds)){run++;full++;best=Math.max(best,run)}
   else if(ds!=ts){const k=iso(mon(d));if(run>0&&!fz[k]){fz[k]=ds;last=ds}else run=0}
   d=addD(d,1)}
  return{cur:run,best,full,xp,xpW,fzOk:!fz[wk],fzLast:last,fzWeek:fz[wk]||null}}

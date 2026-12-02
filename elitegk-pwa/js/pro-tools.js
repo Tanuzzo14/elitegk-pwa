@@ -1,9 +1,11 @@
 /* Zeno Fit · Promemoria, abbonamenti e procedura guidata per il nuovo cliente */
 /* ---------- promemoria (inviati dal server con la voce di Zeno) ---------- */
-const RMD={wo:1,sc:1,jd:1,m:0,su:1,rt:1,bk:1};const rmS=()=>Object.assign({},RMD,st.set.rm||{});
+const RMD={wo:1,sc:1,jd:1,m:0,su:1,rt:1,bk:1,pq:1};const rmS=()=>Object.assign({},RMD,st.set.rm||{});
 function remCalc(){if(!me||!hasPlan())return[];const R=rmS(),out=[],now=Date.now(),t=today(),S=streaks(),cut=s=>s.length>90?s.slice(0,88)+"…":s;
  const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round((h%1)*60),0,0);return x.getTime()};
  for(let i=0;i<2;i++){const d=addD(t,i),ds=iso(d),g=st.log[ds]||{},td=!i;
+  // pensiero del giorno alle 7:30: stessa citazione che compare in Oggi
+  if(R.pq){const qi=(dd(new Date(d.getFullYear(),0,1),d)+d.getFullYear()*3)%QS.length,Q=QS[qi],q=Q[0].length>170?Q[0].slice(0,167).replace(/\s+\S*$/,"")+"…":Q[0];out.push({id:ds+":pq",k:"pq",ds,at:at(d,7.5),t:"🏛️ Pensiero del giorno",b:`«${q}» — ${Q[1]}`,p:"/?go=t"})}
   if(R.wo){const ex=exOf(d,ds),s=ses(d,ds),dn=ex.filter(e=>g.e&&g.e[e.id]).length;if(ex.length&&!dn&&!g.ws){const z=zrot("wo",ds,{s:s.n||"allenamento",x:ex.length});out.push({id:ds+":wo",k:"wo",ds,at:at(d,sessT(d,ds)-.25),t:cut(z.t),b:z.b,p:"/?go=w"})}}
   if(R.m)for(const m of slots(d,ds))if(!(g.m&&g.m[m.id])){const h=Math.max(7,m.h[0]);if(h<22)out.push({id:ds+":m:"+m.id,k:"m",s:m.id,ds,at:at(d,h),t:`🐇 ${m.n}`,b:cut(m.t)+" · Spunta quando hai fatto.",p:"/?go=m"})}
   if(R.su)supOf(d,ds).forEach(x=>{if(!(g.su&&g.su[x.id])&&x.h<23.9)out.push({id:ds+":su:"+x.id,k:"su",s:x.id,ds,at:at(d,x.h),t:`💊 ${x.n}`,b:(x.dose?x.dose+". ":"")+"Segnalo quando l’hai preso.",p:"/?go=m"})});
@@ -17,7 +19,7 @@ function remCalc(){if(!me||!hasPlan())return[];const R=rmS(),out=[],now=Date.now
  if(R.bk)[[2,0],[4,1],[7,2]].forEach(([n,i])=>{const d=addD(t,n),ds=iso(d),z=ZN.bk[i];out.push({id:iso(t)+":bk"+n,k:"bk",ds,at:at(d,19),t:z[0],b:z[1],p:"/?go=t"})});
  const L=out.filter(x=>x.at>now-6e4).sort((a,b)=>a.at-b.at);return[...L.filter(x=>x.k!="bk").slice(0,12),...L.filter(x=>x.k=="bk")]}
 function rmBox(){if(!me||!PUSH)return"";const R=rmS(),it=(k,ic,n,s)=>`<label class="rmi"><span class="hi">${ic}</span><span class="f1"><b>${n}</b><br><small class="mu">${s}</small></span><input type="checkbox" ${R[k]?"checked":""} onchange="st.set.rm=Object.assign(rmS(),{${k}:this.checked?1:0});sv()"></label>`;
- return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Zeno 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+it("bk","🐇","Se ti perdo di vista","dopo 2, 4 e 7 giorni senza aprire l’app, poi basta")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
+ return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Zeno 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("pq","🏛️","Pensiero del giorno","alle 7:30, la citazione stoica di oggi")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+it("bk","🐇","Se ti perdo di vista","dopo 2, 4 e 7 giorni senza aprire l’app, poi basta")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
 
 /* icone lineari minimal del pannello Pro (disegnate a mano, tratto 1.8) */
 const IK={

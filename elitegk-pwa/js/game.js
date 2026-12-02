@@ -30,7 +30,7 @@ function msGrid(){const S=streaks(),got=new Set(st.msk||[]);
 
 /* ---------- suoni: sintetizzati nel browser, nessun file audio ---------- */
 let AC=null;const sndOn=()=>!(st&&st.set&&st.set.snd===0);
-function snd(k){if(!sndOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){return}
+function snd(k,step=0){if(!sndOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){return}
  const t=AC.currentTime,note=(f,d,s=0,type="sine",v=.16,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(v,t+s+.012);g.gain.exponentialRampToValueAtTime(.0008,t+s+d);o.connect(g).connect(AC.destination);o.start(t+s);o.stop(t+s+d+.02)};
  // note in Hz: do5 523, mi5 659, sol5 784, do6 1047, la4 440, sol4 392
  ({tap:()=>note(880,.06,0,"triangle",.07),
@@ -39,8 +39,30 @@ function snd(k){if(!sndOn())return;try{AC=AC||new (window.AudioContext||window.w
    goal:()=>{[523,659,784,1047].forEach((f,i)=>note(f,.22,i*.09,"triangle",.14));note(1568,.35,.4,"sine",.06)},
    ms:()=>{[392,523,659,784,1047,1319].forEach((f,i)=>note(f,.26,i*.08,"triangle",.13));note(1047,.6,.5,"sine",.09);note(1319,.6,.5,"sine",.07)},
    pet:()=>{note(1175,.08,0,"sine",.06);note(1397,.1,.06,"sine",.06)},
-   boop:()=>note(523,.08,0,"sine",.09,784)}[k]||(()=>{}))()}
+   boop:()=>note(523,.08,0,"sine",.09,784),
+   // esercizio: "pop" brillante che sale con la serie di tocchi; dal 5° tocco una scintilla in più
+   k_e:()=>{const f=PENTA[step];note(f,.07,0,"square",.05);note(f*1.5,.14,.05,"triangle",.12);if(step>=4)note(f*2,.18,.12,"sine",.05)},
+   // pasto: doppio "bloop" morbido
+   k_m:()=>{const f=PENTA[Math.min(step,5)]*.75;note(f,.1,0,"sine",.14,f*1.25);note(f*1.25,.12,.09,"sine",.1,f*1.5)},
+   // abitudine: campanellino a due note
+   k_h:()=>{const f=PENTA[step];note(f*1.5,.25,0,"sine",.09);note(f*2,.3,.06,"sine",.06)},
+   // studio/concentrazione: tic-tac leggero
+   k_fo:()=>{note(1760,.03,0,"square",.04);note(1320,.05,.07,"triangle",.07)},
+   // esame serale: campana calda
+   k_jd:()=>{note(392,.6,0,"sine",.12);note(588,.5,.02,"sine",.06);note(784,.4,.04,"sine",.04)},
+   // peso: clic secco
+   k_w:()=>note(660,.05,0,"triangle",.09),
+   // allenamento completo: fanfara breve con accordo finale
+   wo:()=>{[392,523,659].forEach((f,i)=>note(f,.12,i*.1,"square",.06));[523,659,784,1047].forEach(f=>note(f,.55,.32,"triangle",.08));note(2093,.4,.45,"sine",.04)}}[k]||(()=>{}))()}
 
+/* ---------- suoni diversi per ogni cosa che segni, con la "serie di tocchi" ----------
+   Più cose segni di fila (entro 4 secondi), più la nota sale: da 1 a 8 gradini della scala pentatonica.
+   Esercizio, pasto, abitudine, studio e diario hanno timbri diversi; l'allenamento completo ha una fanfara. */
+let CMB={n:0,t:0};const PENTA=[523,587,659,784,880,1047,1175,1319,1568];
+function sndK(k,d){if(d<0){CMB.n=0;snd("undo");return}const now=Date.now();CMB.n=now-CMB.t<4000?Math.min(8,CMB.n+1):0;CMB.t=now;
+ if(k=="e"&&woDone()){CMB.n=0;snd("wo");return}snd("k_"+(({e:"e",m:"m",h:"h",fo:"fo",jd:"jd",mr:"h",x:"m",w:"w"})[k]||"e"),CMB.n)}
+// allenamento di oggi completato con l'ultimo esercizio segnato?
+function woDone(){try{const d=today(),ds=iso(d),ex=exOf(d,ds),g=G(ds);return ex.length>0&&ex.every(e=>g.e&&g.e[e.id])&&!woDone.ds?(woDone.ds=ds,true):false}catch(e){return false}}
 /* ---------- frasi di Zeno (originali): reazioni e promemoria ---------- */
 const ZMS=["Le orecchie non mi stavano più dritte dall’emozione.","Costanza vera, non fortuna.","Seneca direbbe che il tempo usato bene non si perde mai.","Così si costruisce un’abitudine: un giorno sopra l’altro.","Non sei veloce: sei costante. Ed è meglio."];
 const ZN={

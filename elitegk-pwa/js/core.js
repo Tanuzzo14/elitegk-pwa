@@ -317,7 +317,7 @@ function zReact(sc,d,k){const r=$("zr");if(!r)return;let a,m,t;
  const sp=sc>=50&&d>0?Array.from({length:sc>=GOAL?10:6},(_,i)=>{const an=i/(sc>=GOAL?10:6)*6.28;return`<i class="zs" style="left:36px;bottom:40px;--dx:${Math.round(Math.cos(an)*60)}px;--dy:${Math.round(Math.sin(an)*50-30)}px;animation-delay:${i*.03}s">${sc>=GOAL?["⭐","✨","🔥"][i%3]:"✨"}</i>`}).join(""):"";
  r.innerHTML=`${zeno(m,72).replace('class="zn','class="zn zA-'+a)}<div class="zb" onclick="zHide()"><b>${esc(t)}</b><span class="xs mu">${sc}/${GOAL} punti oggi</span><div class="zg"><i style="width:${Math.min(100,100*Math.max(0,sc-d)/GOAL)}%"></i></div></div>${d?`<span class="zp">${d>0?"+":""}${d}</span>`:""}${sp}`;
  r.classList.add("on");setTimeout(()=>{const i=r.querySelector(".zg i");if(i)i.style.width=Math.min(100,100*sc/GOAL)+"%"},60);
- snd(d<0?"undo":"ok");try{navigator.vibrate&&navigator.vibrate(d<0?15:sc>=50?[15,30,15]:12)}catch(e){}
+ sndK(k,d);try{navigator.vibrate&&navigator.vibrate(d<0?15:sc>=50?[15,30,15]:12)}catch(e){}
  clearTimeout(zT);zT=setTimeout(zHide,sc>=50?3200:2400)}
 function zHide(){const r=$("zr");if(r)r.classList.remove("on")}
 let zPk=0;function zPoke(el){const L=["Eccomi! Orecchie dritte, si parte.","Dicotomia del controllo: pensa a ciò che dipende da te.","Un passo alla volta, ma ogni giorno.","Non serve essere la lepre della favola: basta non fermarsi.","Respira. Poi fai la prossima cosa.","Non devi essere perfetto, devi essere costante.","Tienimi premuto: mi piacciono le coccole."];
@@ -424,13 +424,15 @@ function mig(s,defPlan){if(!s||typeof s!="object")return fresh(defPlan);
  const n=fresh(defPlan);
  if(s.l)for(const k in s.l){const v=parseFloat(String(s.l[k]).replace(",","."));const id=k.split("|").pop();if(v>0)(n.lg[id]=n.lg[id]||{})["0000-00-00"]=v}
  return n}
-let st=mig((()=>{try{return JSON.parse(LST.getItem("egk"))}catch(e){return null}})(),"gk");
-let me=null;try{prof=JSON.parse(LST.getItem("egkp"))}catch(e){}
+// chiavi di salvataggio: "zf…" (Zeno Fit). Le vecchie "egk…" (Elite GK) si spostano una volta sola, senza perdere dati.
+(()=>{try{for(const[o,n]of[["egk","zf"],["egkp","zfp"],["egkpush","zfpush"]]){const v=LST.getItem(o);if(v!=null){if(LST.getItem(n)==null)LST.setItem(n,v);LST.removeItem(o)}}}catch(e){}})();
+let st=mig((()=>{try{return JSON.parse(LST.getItem("zf"))}catch(e){return null}})(),"gk");
+let me=null;try{prof=JSON.parse(LST.getItem("zfp"))}catch(e){}
 const G=ds=>st.log[ds]||{};
 const L=ds=>st.log[ds]||(st.log[ds]={});
 let pt;
-function sv(){prune();gSync();ckGoal();xwSync();try{st.rm=remCalc()}catch(e){}try{LST.setItem("egk",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(()=>api("state","PUT",st).then(planSync),700)}
-function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("egk",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
+function sv(){prune();gSync();ckGoal();xwSync();try{st.rm=remCalc()}catch(e){}try{LST.setItem("zf",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(()=>api("state","PUT",st).then(planSync),700)}
+function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("zf",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
 function prune(){const t=today();const run=(keep,jk)=>{const a=iso(addD(t,-keep)),b=iso(addD(t,-jk));
   for(const d in st.log){const o=st.log[d];if(d<a&&!o.z){const z=zOf(d),j=o.j;st.log[d]=j?{z,j}:{z}}if(st.log[d].j&&d<b)delete st.log[d].j}};
  run(45,120);

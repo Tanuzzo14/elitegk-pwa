@@ -13,6 +13,7 @@ import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../..
 import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
+import {league,wipeLeague} from "../../lib/api/league.js";
 import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
 export async function onRequest({request:req,env}){
@@ -78,6 +79,7 @@ export async function onRequest({request:req,env}){
    return J({rows})}
   await tables(env);
   {const r=await clinic(env,p,m,body,me,url);if(r)return r}
+  {const r=await league(env,p,m,body,me);if(r)return r}
   if(p=="me"){const s=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first(),pr=await proOf(env,me.id);
    const pros=(await env.DB.prepare("SELECT l.pro,l.scope,l.status,l.sub,p.name,p.roles,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='p2c' AND n.seen=0) un FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>l.client").bind(me.id).all()).results||[];
    return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s?JSON.parse(s.data):{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
@@ -92,7 +94,7 @@ export async function onRequest({request:req,env}){
   if(p=="account/delete"&&m=="POST"){if(!await rl(env,"del:"+me.id,5,36e5))return J({e:"Troppi tentativi"},429);if(isAdm)return J({e:"L’account amministratore non si può eliminare dall’app"},403);
    const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash))return J({e:"Password non corretta"},401);
    if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
-   await tables(env);const id=me.id;await wipeUser(env,id);
+   await tables(env);const id=me.id;await wipeUser(env,id);await wipeLeague(env,id);
    for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
    for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();
    await aud(env,id,"account/delete","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}

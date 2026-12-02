@@ -1,20 +1,23 @@
 /* Zeno Fit · Promemoria, abbonamenti e procedura guidata per il nuovo cliente */
 /* ---------- promemoria (inviati dal server con la voce di Zeno) ---------- */
-const RMD={wo:1,sc:1,jd:1,m:0,su:1,rt:1};const rmS=()=>Object.assign({},RMD,st.set.rm||{});
+const RMD={wo:1,sc:1,jd:1,m:0,su:1,rt:1,bk:1};const rmS=()=>Object.assign({},RMD,st.set.rm||{});
 function remCalc(){if(!me||!hasPlan())return[];const R=rmS(),out=[],now=Date.now(),t=today(),S=streaks(),cut=s=>s.length>90?s.slice(0,88)+"…":s;
  const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round((h%1)*60),0,0);return x.getTime()};
  for(let i=0;i<2;i++){const d=addD(t,i),ds=iso(d),g=st.log[ds]||{},td=!i;
-  if(R.wo){const ex=exOf(d,ds),s=ses(d,ds),dn=ex.filter(e=>g.e&&g.e[e.id]).length;if(ex.length&&!dn&&!g.ws)out.push({id:ds+":wo",k:"wo",ds,at:at(d,sessT(d,ds)-.25),t:`🐇 Tra 15 minuti: ${s.n||"allenamento"}`,b:`Scarpe, borraccia, telefono in modalità focus. ${ex.length} esercizi, uno alla volta: al resto penso io.`,p:"/?go=w"})}
+  if(R.wo){const ex=exOf(d,ds),s=ses(d,ds),dn=ex.filter(e=>g.e&&g.e[e.id]).length;if(ex.length&&!dn&&!g.ws){const z=zrot("wo",ds,{s:s.n||"allenamento",x:ex.length});out.push({id:ds+":wo",k:"wo",ds,at:at(d,sessT(d,ds)-.25),t:cut(z.t),b:z.b,p:"/?go=w"})}}
   if(R.m)for(const m of slots(d,ds))if(!(g.m&&g.m[m.id])){const h=Math.max(7,m.h[0]);if(h<22)out.push({id:ds+":m:"+m.id,k:"m",s:m.id,ds,at:at(d,h),t:`🐇 ${m.n}`,b:cut(m.t)+" · Spunta quando hai fatto.",p:"/?go=m"})}
   if(R.su)supOf(d,ds).forEach(x=>{if(!(g.su&&g.su[x.id])&&x.h<23.9)out.push({id:ds+":su:"+x.id,k:"su",s:x.id,ds,at:at(d,x.h),t:`💊 ${x.n}`,b:(x.dose?x.dose+". ":"")+"Segnalo quando l’hai preso.",p:"/?go=m"})});
   if(R.rt)rtOf(d,ds).forEach(r=>{if(!(g.rt&&g.rt[r.id]))out.push({id:ds+":rt:"+r.id,k:"rt",s:r.id,ds,at:at(d,r.h),t:`⏱️ ${r.n}`,b:(r.steps||[]).length+" passaggi guidati. Si parte?",p:"/?go=t"})});
   if(R.sc){const sc=td?(dstat(ds).sc||0):0;if(sc<GOAL){const ser=td?S.cur:(dstat(iso(t)).sc||0)>=GOAL?S.cur+(S.cur?0:1):S.cur,miss=GOAL-sc;
-   out.push({id:ds+":sc",k:"sc",ds,at:at(d,20.5),t:ser>0?`🐇 La serie di ${ser} ${ser==1?"giorno":"giorni"} è a rischio`:`🐇 Oggi sei a ${sc} su ${GOAL}`,b:(td&&sc?`Ti mancano ${miss} punti. `:"Non hai ancora chiuso la giornata. ")+"Abitudini ed esame serale: dieci minuti e ce la fai."+(S.fzOk&&ser>0?" Il salva-serie c’è, ma non sprecarlo.":""),p:"/?go=t"})}}
-  if(R.jd&&!g.jd)out.push({id:ds+":jd",k:"jd",ds,at:at(d,21.5),t:"🏛️ Esame serale",b:"Cosa ho fatto bene? Dove ho sbagliato? Cosa posso migliorare? Tre domande, due minuti. Poi si dorme da stoici.",p:"/?go=j"});
+   {const z=zrot(ser>0?"sc":"sc0",ds,{n:ser+" "+(ser==1?"giorno":"giorni"),miss,sc,goal:GOAL});out.push({id:ds+":sc",k:"sc",ds,at:at(d,20.5),t:z.t,b:z.b+(S.fzOk&&ser>0?" Il salva-serie c’è, ma non sprecarlo.":""),p:"/?go=t"})}}}
+  if(R.jd&&!g.jd){const z=zrot("jd",ds,{});out.push({id:ds+":jd",k:"jd",ds,at:at(d,21.5),t:z.t,b:z.b,p:"/?go=j"})}
  }
- return out.filter(x=>x.at>now-6e4).sort((a,b)=>a.at-b.at).slice(0,12)}
+ // rientro: se non riapri l’app, tre messaggi che si diradano (dopo 2, 4 e 7 giorni), poi silenzio.
+ // Si annullano da soli: ogni volta che apri l’app la lista viene ricalcolata e salvata.
+ if(R.bk)[[2,0],[4,1],[7,2]].forEach(([n,i])=>{const d=addD(t,n),ds=iso(d),z=ZN.bk[i];out.push({id:iso(t)+":bk"+n,k:"bk",ds,at:at(d,19),t:z[0],b:z[1],p:"/?go=t"})});
+ const L=out.filter(x=>x.at>now-6e4).sort((a,b)=>a.at-b.at);return[...L.filter(x=>x.k!="bk").slice(0,12),...L.filter(x=>x.k=="bk")]}
 function rmBox(){if(!me||!PUSH)return"";const R=rmS(),it=(k,ic,n,s)=>`<label class="rmi"><span class="hi">${ic}</span><span class="f1"><b>${n}</b><br><small class="mu">${s}</small></span><input type="checkbox" ${R[k]?"checked":""} onchange="st.set.rm=Object.assign(rmS(),{${k}:this.checked?1:0});sv()"></label>`;
- return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Zeno 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
+ return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Zeno 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+it("bk","🐇","Se ti perdo di vista","dopo 2, 4 e 7 giorni senza aprire l’app, poi basta")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
 
 /* icone lineari minimal del pannello Pro (disegnate a mano, tratto 1.8) */
 const IK={

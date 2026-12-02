@@ -65,12 +65,31 @@ function sndK(k,d){if(d<0){CMB.n=0;snd("undo");return}const now=Date.now();CMB.n
 function woDone(){try{const d=today(),ds=iso(d),ex=exOf(d,ds),g=G(ds);return ex.length>0&&ex.every(e=>g.e&&g.e[e.id])&&!woDone.ds?(woDone.ds=ds,true):false}catch(e){return false}}
 /* ---------- frasi di Zeno (originali): reazioni e promemoria ---------- */
 const ZMS=["Le orecchie non mi stavano più dritte dall’emozione.","Costanza vera, non fortuna.","Seneca direbbe che il tempo usato bene non si perde mai.","Così si costruisce un’abitudine: un giorno sopra l’altro.","Non sei veloce: sei costante. Ed è meglio."];
+// Notifiche a fasi: amichevole → urgenza serale → "ti ho beccato" → assenza (triste) → addio → cambio di voce.
+// Crono è la tartaruga del paradosso di Zenone (Achille e la tartaruga): arriva quando Zeno viene ignorato.
 const ZN={
- sc:[["🔥 La serie di {n} è a rischio","Ti mancano {miss} punti. Dieci minuti adesso e domani ringrazi."],["🐇 Zeno sta guardando l’orologio","{n} giorni di fila non si buttano così. Mancano {miss} punti."],["🔥 Ultima chiamata per oggi","Abitudini ed esame serale: è tutto quello che serve per salvare la serie di {n}."],["🐇 Ehi, campione","La fiamma è ancora accesa ma trema. Mancano {miss} punti."]],
- sc0:[["🐇 Oggi sei a {sc} su {goal}","Basta poco per chiudere la giornata in positivo."],["🐇 Accendiamo una serie?","Arriva a {goal} punti oggi e domani si comincia a contare."]],
+ // 20:30, serie in corso e obiettivo non raggiunto: urgenza e "ti ho beccato" a rotazione
+ sc:[["🔥 La fiamma trema","{n} di serie e ti mancano {miss} punti. Dieci minuti adesso valgono più di un’ora domani."],
+  ["⏰ Zeno ha guardato l’orologio due volte","La serie di {n} scade a mezzanotte. Un’abitudine e un pasto segnato, e sei a posto."],
+  ["👀 Telefono in mano, eh?","Visto che ci sei: apri Zeno Fit e porta a casa gli ultimi {miss} punti. La serie di {n} ringrazia."],
+  ["🐇 Zeno ha drizzato le orecchie","Ha sentito il rumore di una serie che sta per spegnersi. {n}, mancano {miss} punti."],
+  ["🔥 {n} non si buttano così","Hai sudato per ognuno di quei giorni. Mancano {miss} punti per tenerli tutti."]],
+ // 20:30, nessuna serie in corso
+ sc0:[["🐇 Oggi sei a {sc} su {goal}","Basta poco per chiudere la giornata in positivo e accendere la fiamma."],
+  ["🔥 Zeno ha un fiammifero in mano","Arriva a {goal} punti oggi e domani la serie parte da uno."],
+  ["🐇 Una cosa sola, giuro","Segna un’abitudine o un pasto: è così che si riparte."]],
+ // 22:30, ultima chiamata (solo con una serie in corso)
+ sc2:[["🚨 Ultima chiamata, davvero","Entro mezzanotte: {miss} punti e la serie di {n} è salva."],
+  ["🚨 Zeno ha già il pigiama. Tu?","Prima di spegnere la luce: {miss} punti per tenere viva la serie di {n}."],
+  ["🚨 Novanta minuti a mezzanotte","Come nei recuperi: si può ancora vincere. Mancano {miss} punti."]],
  wo:[["🐇 Tra 15 minuti: {s}","Scarpe, borraccia, telefono in modalità focus. Al resto penso io."],["🏋️ {s} ti aspetta","{x} esercizi, uno alla volta. Si parte tra un quarto d’ora."],["🐇 Riscaldamento mentale","Tra 15 minuti {s}. Respira: oggi conta esserci."]],
  jd:[["🏛️ Esame serale","Cosa ho fatto bene? Dove ho sbagliato? Cosa posso migliorare? Due minuti, poi si dorme da stoici."],["🏛️ Due minuti per te","Rileggi la giornata prima di chiuderla. Marco Aurelio lo faceva ogni sera."]],
- bk:[["🐇 Zeno ha tenuto il posto caldo","Sono passati due giorni. Bastano cinque minuti per ripartire."],["🐇 Le orecchie sono un po’ giù","Quattro giorni senza di te. Ricominciamo da una cosa sola?"],["🐇 Ultimo messaggio, promesso","Non ti scrivo più finché non torni. Quando vuoi, io sono qui."]]};
+ // assenza: si parte dal tono triste, poi l'addio, poi cambia voce
+ bk2:[["🥺 Due giorni senza di te","Le orecchie di Zeno stanno scendendo. Cinque minuti, un’abitudine sola?"],["🐇 Zeno ti ha tenuto il posto","Sono passati due giorni. Il tuo piano è ancora lì, uguale a come l’hai lasciato."]],
+ bk3:[["😢 Zeno conta i giorni","Sono tre. Il corpo non ha dimenticato nulla: ricominciare costa meno di quanto pensi."],["🐇 Ho provato a correre da solo","Non è la stessa cosa. Torna per un allenamento corto, anche solo il riscaldamento."]],
+ bk5:[["🐢 Sono Crono, l’amico lento di Zeno","Dice che lo stai ignorando. Io sono una tartaruga: vado piano, ma almeno mi muovo."],["🐢 Crono qui","Zeno è troppo agitato per scriverti. Io ti dico solo: un passo al giorno, anche piccolo."]],
+ bk7:[["🐇 Va bene, ho capito","Smetto di scriverti, promesso. Quando vorrai ripartire, la serie ricomincia da uno e io sarò qui."],["🐇 Mi faccio da parte","Una settimana di silenzio è un messaggio chiaro. Niente più notifiche da me. Ma la porta resta aperta."]],
+ bk30:[["🐢 È passato un mese","Crono nel frattempo ha fatto più strada di te. Un allenamento breve e lo raggiungi."],["🐢 Crono ti saluta","Trenta giorni. La lepre è ancora qui ad aspettare. Ripartiamo da una cosa sola?"]]};
 const zfill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
 // sceglie una frase diversa a seconda del giorno: varia senza essere casuale ad ogni ricalcolo
 const zrot=(k,ds,o)=>{const L=ZN[k];let h=0;for(const c of ds+k)h=(h*31+c.charCodeAt(0))>>>0;const p=L[h%L.length];return{t:zfill(p[0],o),b:zfill(p[1],o)}};

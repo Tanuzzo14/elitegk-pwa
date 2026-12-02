@@ -110,7 +110,7 @@ function plImp(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new Fil
  p.w=p.w||{wo:30,m:25,hb:20,sl:15,j:10,fo:p.focus?30:0};p.ex=p.ex||{};p.sessions=p.sessions||{};p.week=p.week||{};p.gk=0;
  st.plan=p;if(Array.isArray(p.habits)&&p.habits.length)st.hb=clone(p.habits);if(p.weeks)st.set.ps=iso(mon(today()));build();sv();closeS();toast("Piano importato: "+p.name);go("t")}catch(e){toast("File non valido: serve un piano .json")}};r.readAsText(f)}
 function theme(){const t=st.set.th;if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
-const lp=()=>{try{LST.setItem("egkp",JSON.stringify(prof))}catch(e){}};
+const lp=()=>{try{LST.setItem("zfp",JSON.stringify(prof))}catch(e){}};
 function pv2(){lp();build();if(me)api("profile","PUT",prof);setS("pl");draw(1)}
 /* ---------- sport e calendario (cliente e professionista) ---------- */
 const spCur=t=>t=="pe"?PE.pf:t=="nw"?NW.pf:pfN(prof);

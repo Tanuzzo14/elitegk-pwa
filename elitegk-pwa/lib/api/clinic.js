@@ -21,6 +21,11 @@ const has=(sc,a)=>sc=="wm"||sc==a;
 const FMAX=10*1024*1024,FCOUNT=80,FTOT=150*1024*1024;
 const ROLES=["dietologo","endocrinologo","diabetologo","biologo","dietista","psicologo","mmg","cardiologo","gastro","chirurgo","fisio","pt","altro"];
 const SECS=["an","meds","bia","labs","vis","goal","files"];
+// archivio dei file: Workers KV (binding FILES_KV, gratuito fino a 1 GB) oppure R2 (binding FILES). Nessuno dei due → allegati spenti.
+function store(env){
+ if(env.FILES_KV)return{put:(k,u,ct)=>env.FILES_KV.put(k,u,{metadata:{ct}}),get:async k=>{const r=await env.FILES_KV.getWithMetadata(k,{type:"arrayBuffer"});return r&&r.value?r.value:null},del:k=>env.FILES_KV.delete(k)};
+ if(env.FILES)return{put:(k,u,ct)=>env.FILES.put(k,u,{httpMetadata:{contentType:ct}}),get:async k=>{const o=await env.FILES.get(k);return o?o.body:null},del:k=>env.FILES.delete(k)};
+ return null}
 
 let ready=false;
 export async function ctables(env){if(ready)return;
@@ -78,7 +83,7 @@ const fname=s=>String(s||"referto").replace(/[^\p{L}\p{N} ._()-]/gu,"").trim().s
 const FH={"x-content-type-options":"nosniff","cache-control":"private, no-store","content-security-policy":"sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'","referrer-policy":"no-referrer","x-robots-tag":"noindex"};
 async function link(env,pro,client){return await env.DB.prepare("SELECT * FROM links WHERE pro=? AND client=?").bind(pro,client).first()}
 async function delFiles(env,where,args){const F=(await env.DB.prepare("SELECT id,client FROM files WHERE "+where).bind(...args).all()).results||[];
- if(env.FILES)for(const f of F){try{await env.FILES.delete("c/"+f.client+"/"+f.id)}catch(e){}}await env.DB.prepare("DELETE FROM files WHERE "+where).bind(...args).run();return F.length}
+ {const S=store(env);if(S)for(const f of F){try{await S.del("c/"+f.client+"/"+f.id)}catch(e){}}}await env.DB.prepare("DELETE FROM files WHERE "+where).bind(...args).run();return F.length}
 // cancellazione dell'account: tutto ciò che riguarda questa persona, come cliente o come professionista
 export async function wipeUser(env,id){await ctables(env);await delFiles(env,"client=? OR pro=?",[id,id]);
  for(const q of["DELETE FROM share_log WHERE share IN (SELECT id FROM shares WHERE client=? OR pro=?)","DELETE FROM shares WHERE client=? OR pro=?","DELETE FROM consent_log WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run()}
@@ -86,7 +91,7 @@ export async function wipeUser(env,id){await ctables(env);await delFiles(env,"cl
 // ---------- richieste che non passano dalla lettura JSON (upload) o senza login (link dell'équipe) ----------
 export async function clinicEarly(env,req,url,p,m,ip){
  if(p=="pro/file/up"&&m=="PUT"){const me=await who(env,req);if(!me)return J({e:"auth"},401);await ctables(env);
-  if(!env.FILES)return J({e:"Gli allegati non sono ancora attivi su questo server"},503);
+  if(!store(env))return J({e:"Gli allegati non sono ancora attivi su questo server"},503);
   if(!await rl(env,"fu:"+me.id,60,36e5))return J({e:"Troppi caricamenti: riprova tra poco"},429);
   const cid=Number(url.searchParams.get("c")),lk=await link(env,me.id,cid);if(!lk||lk.status!="on")return J({e:"nf"},404);
   const g=await healthGate(env,me.id,cid,lk.scope,{clin:1});if(g)return J({e:g},403);
@@ -97,7 +102,7 @@ export async function clinicEarly(env,req,url,p,m,ip){
   const tot=await env.DB.prepare("SELECT COUNT(*) n,COALESCE(SUM(size),0) s FROM files WHERE client=? AND pro=?").bind(cid,me.id).first();
   if(tot.n>=FCOUNT||tot.s+u.length>FTOT)return J({e:"Spazio per gli allegati di questo cliente esaurito: togli qualche file vecchio"},413);
   const id=fid(),d=okD(url.searchParams.get("d"))?url.searchParams.get("d"):new Date().toISOString().slice(0,10),name=fname(url.searchParams.get("n"));
-  await env.FILES.put("c/"+cid+"/"+id,u,{httpMetadata:{contentType:mime}});
+  await store(env).put("c/"+cid+"/"+id,u,mime);
   await env.DB.prepare("INSERT INTO files(id,pro,client,name,mime,size,d,created) VALUES(?,?,?,?,?,?,?,?)").bind(id,me.id,cid,name,mime,u.length,d,Date.now()).run();
   await aud(env,me.id,"file/up",cid);return J({ok:1,file:{id,name,mime,size:u.length,d}})}
  if(p=="share"&&m=="GET"){await ctables(env);if(!await rl(env,"sh:"+ip,120,36e5))return J({e:"Troppe richieste"},429);
@@ -116,9 +121,9 @@ export async function clinicEarly(env,req,url,p,m,ip){
 async function shareOf(env,t){t=String(t||"");if(!/^[A-Za-z0-9_-]{30,60}$/.test(t))return null;const h=await sha("share:"+t);
  const s=await env.DB.prepare("SELECT s.*,l.info,l.status,l.scope,u.username,p.name pn FROM shares s JOIN links l ON l.pro=s.pro AND l.client=s.client JOIN users u ON u.id=s.client JOIN pros p ON p.uid=s.pro WHERE s.hash=?").bind(h).first();
  if(!s||s.revoked||s.exp<Date.now()||s.st!="ok"||s.status!="on"||!okScope("clin",s.scope))return null;if(!await consOk(env,s.client,s.pro,"clin"))return null;return s}
-async function fileOut(env,pro,client,id,share){if(!env.FILES)return J({e:"off"},503);const f=await env.DB.prepare("SELECT * FROM files WHERE id=? AND pro=? AND client=?").bind(String(id||""),pro,client).first();if(!f)return J({e:"nf"},404);
- const o=await env.FILES.get("c/"+client+"/"+f.id);if(!o)return J({e:"nf"},404);if(share)await env.DB.prepare("INSERT INTO share_log(share,act,at) VALUES(?,?,?)").bind(share,"file",Date.now()).run();
- return new Response(o.body,{headers:{...FH,"content-type":f.mime,"content-disposition":`inline; filename="${encodeURIComponent(f.name)}${f.mime=="application/pdf"?".pdf":f.mime=="image/png"?".png":".jpg"}"`}})}
+async function fileOut(env,pro,client,id,share){const S=store(env);if(!S)return J({e:"off"},503);const f=await env.DB.prepare("SELECT * FROM files WHERE id=? AND pro=? AND client=?").bind(String(id||""),pro,client).first();if(!f)return J({e:"nf"},404);
+ const o=await S.get("c/"+client+"/"+f.id);if(!o)return J({e:"nf"},404);if(share)await env.DB.prepare("INSERT INTO share_log(share,act,at) VALUES(?,?,?)").bind(share,"file",Date.now()).run();
+ return new Response(o,{headers:{...FH,"content-type":f.mime,"content-disposition":`inline; filename="${encodeURIComponent(f.name)}${f.mime=="application/pdf"?".pdf":f.mime=="image/png"?".png":".jpg"}"`}})}
 
 // ---------- richieste con login (dopo la lettura del corpo JSON) ----------
 export async function clinic(env,p,m,body,me,url){
@@ -151,7 +156,7 @@ export async function clinic(env,p,m,body,me,url){
  const gate=async()=>await healthGate(env,me.id,cid,lk.scope,{clin:1});
  if(p=="pro/files"&&m=="GET"){if(!okScope("clin",lk.scope))return J({e:"nf"},404);const F=(await env.DB.prepare("SELECT id,name,mime,size,d,created FROM files WHERE pro=? AND client=? ORDER BY d DESC,created DESC").bind(me.id,cid).all()).results||[];
   const S=(await env.DB.prepare("SELECT id,role,name,secs,exp,created,st,revoked,views,last FROM shares WHERE pro=? AND client=? ORDER BY created DESC LIMIT 30").bind(me.id,cid).all()).results||[];
-  return J({on:!!env.FILES,files:F,shares:S.map(s=>({...s,secs:JSON.parse(s.secs||"[]")}))})}
+  return J({on:!!store(env),files:F,shares:S.map(s=>({...s,secs:JSON.parse(s.secs||"[]")}))})}
  if(p=="pro/file"&&m=="GET"){if(!okScope("clin",lk.scope))return J({e:"nf"},404);return await fileOut(env,me.id,cid,url.searchParams.get("f"))}
  if(p=="pro/file/del"&&m=="POST"){const n=await delFiles(env,"id=? AND pro=? AND client=?",[String(body.f||""),me.id,cid]);await aud(env,me.id,"file/del",cid);return J({ok:1,n})}
  if(p=="pro/share"&&m=="POST"){const g=await gate();if(g)return J({e:g},403);if(lk.status!="on")return J({e:"Collegamento non attivo"},400);

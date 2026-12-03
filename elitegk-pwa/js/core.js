@@ -86,8 +86,9 @@ v3:X("Mobilità","4’","90/90 anche 8 per lato; squat profondo mantenuto 1’; 
 v4:X("Core","2×10 / 2×8","Pallof con elastico 2×10 per lato; dead bug 2×8 per lato.","pallof press dead bug"),
 v5:X("Reattività da portiere","5’","Palla al muro con rimbalzo irregolare, lanci e riprese a una mano, footwork a scaletta immaginaria.","goalkeeper reaction drills futsal"),
 s1:X("Mobilità dinamica","5’","90/90, open book, oscillazioni gambe, squat con braccia in alto.","dynamic warm up mobility"),
-s2:X("Potenza","3×3 / 2×4 / 2×5","CMJ 3×3; salti laterali (skater) 2×4 per lato; spinta esplosiva con elastico 20-30 kg 2×5 a massima velocità.","countermovement jump tecnica"),
-s3:X("Sprint e reattività","4’","Shuffle laterale veloce con elastico leggero 4×5”; palla al muro 2×20”.","band lateral shuffle")},
+s2:X("Potenza","3×3 / 2×3","CMJ 3×3 alla massima altezza, recupero completo; salti laterali (skater) 2×3 per lato. Se sei in palestra: trap bar jump leggero 3×3 al massimo della velocità. Pochi salti, tutti esplosivi.","countermovement jump tecnica"),
+s3:X("Reattività da portiere","6’","Tuffi bassi tecnici 2×3 per lato a intensità media; prese a una mano su lanci ravvicinati 2×20”; palla al muro con rimbalzo irregolare 2×20”. Qualità, non fatica.","goalkeeper reaction drills"),
+s4:X("Accelerazioni","4×10 m + 2×20 m","4 partenze da 10 m (anche laterali, come nelle uscite) e 2 allunghi da 20 m quasi al massimo. Recupero completo, 60-90” tra una e l’altra: devi finire ogni ripetizione veloce come la prima.","acceleration sprint drills football")},
 sessions:{
 team:{n:"Squadra",k:"team",s:"FIFA 11+ ridotto prima del campo (10’), poi allenamento di squadra.",pre:1,post:1,blocks:[{h:"FIFA 11+ ridotto · prima della squadra",it:[{e:"f1"},{e:"f2"},{e:"f3"},{e:"f4"},{e:"f5"}]}],note:"Arrivi fresco: nessuna palestra oggi. Nordic e Copenhagen sono già in Palestra A."},
 match:{n:"Partita",k:"match",s:"Arrivi super performante. Dopo: latte al cioccolato.",post:1,blocks:[{h:"Pre-gara",it:[{e:"g1"}]}],note:"Se la partita è nel primo pomeriggio, puoi scambiare pranzo e cena: la carne rossa è più lenta da digerire."},
@@ -96,7 +97,7 @@ U:{n:"Seduta unica",k:"A",s:"Un solo giorno di palestra (martedì preferibile) �
 B:{n:"Palestra B",k:"B",s:"Upper: spinta, spalle, braccia, core · 55’ · gambe a riposo",pre:1,post:1,alts:["BH"],blocks:[{h:"Riscaldamento",it:[{e:"b0"}]},{h:"Lavoro",it:[{e:"b1",ss:"1A"},{e:"b2",ss:"1B"},{e:"b3",ss:"2A"},{e:"b4",ss:"2B"},{e:"b5"},{e:"b6"},{e:"b7"},{e:"b8"},{e:"b9"}]},{h:"Defaticamento",it:[{e:"b10"}]}],note:"Solo parte alta: gambe a riposo per giovedì."},
 BH:{n:"B-Home",k:"B",s:"Con gli elastici a casa, se non vai in palestra · 30’",blocks:[{h:"Circuito elastici",it:[{e:"bh1"},{e:"bh2"},{e:"bh3"},{e:"bh4"},{e:"bh5"},{e:"bh6"}]}]},
 R:{n:"Reset a casa",k:"reset",s:"Reset posturale, mobilità, reattività da portiere · 20’ · RPE max 5",blocks:[{h:"Postura",it:[{e:"v1"}]},{h:"Mobilità",it:[{e:"v3"}]},{h:"Core",it:[{e:"v4"}]},{h:"Reattività",it:[{e:"v5"}]}],note:"Recupero attivo: zero fatica residua."},
-P:{n:"Primer pre-gara",k:"pre",s:"Elastici · 15’ · RPE max 6: finisci elastico, non stanco",blocks:[{h:"Mobilità",it:[{e:"s1"}]},{h:"Potenza",it:[{e:"s2"}]},{h:"Sprint e reattività",it:[{e:"s3"}]}],note:"L’effetto di potenziamento è modesto e individuale: l’obiettivo del sabato è sentirsi pronto, non allenarsi."}},
+P:{n:"Primer pre-gara",k:"pre",s:"20’ · RPE max 6 · meglio 24-30 ore prima della partita: finisci elastico, non stanco",blocks:[{h:"Mobilità",it:[{e:"s1"}]},{h:"Potenza",it:[{e:"s2"}]},{h:"Velocità",it:[{e:"s4"}]},{h:"Reattività da portiere",it:[{e:"s3"}]}],note:"Il giorno prima della partita, se non c’è squadra. Pochi salti e scatti, tutti al massimo della velocità e con recupero completo: le revisioni sul priming indicano un beneficio su salto e sprint tra 6 e 48 ore dopo, con la finestra migliore il giorno prima (24-33 ore). L’effetto è individuale: l’obiettivo è sentirsi pronto, non allenarsi."}},
 week:{0:"match",1:"team",2:"A",3:"B",4:"team",5:"R",6:"P"},
 meals:{fix:{c:["Yogurt Greco 2% bianco 170 g + Fiocchi d’avena 40 g + Frutti rossi 50 g (o marmellata s/z 30 g) + Noci/Mandorle 10 g",355],s:["Frutto di stagione 150 g + 15 g Noci o Mandorle",160],pw:["60 g Pane integrale/segale + 60 g Fesa/Bresaola + 1 bicchiere di succo di amarena concentrato",280],n:["100 g Yogurt Greco o Fiocchi di latte",85],l:["300-400 ml di latte al cioccolato parzialmente scremato (o alternativa vegetale proteica al cacao)",245]},
 day:{1:[["Pasta o Riso 100 g; Legumi 140 g; Verdura qb; "+OL,760],["Pane 80 g; Carne bianca 250 g; Verdura qb; "+OL,740]],2:[["Pasta o Riso 100 g; Pesce 200 g; Verdura qb; "+OL,830],["Pane 80 g; Uova 2 + 1 albume; Verdura 200 g; "+OL,620]],3:[["Pasta o Riso 100 g; Ricotta 150 g; Verdura 200 g; "+OL,830],["Pane 50 g; Carne bianca 250 g; Verdura 200 g; "+OL,660]],4:[["Pasta o Riso 100 g; Parmigiano 40 g; Verdura 200 g; "+OL,770],["Patate 200 g; Pesce 250 g; Verdura qb; "+OL,700]],5:[["Pasta o Riso 80 g; Legumi 140 g; Verdura qb; "+OL,690],["Pane 80 g; Mozzarella 150 g; Verdura 200 g; "+OL,840]],6:[["Pane 60 g; Pesce 250 g (es. salmone); Verdura qb; "+OL,760],["CENA LIBERA: buon senso, evita cibi industriali o troppo pesanti (entro ~800 kcal)",800]],0:[["Primo a scelta 80 g; Carne rossa 200 g; Verdura qb; "+OL,820],["Pane 60 g; Formaggio spalmabile light 80 g; Verdura 200 g; "+OL,530]]}},
@@ -162,12 +163,14 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
   const ind=M1.filter(d=>base[d]!="rest"&&!isEv(base[d])&&!isRel(base[d])).map(d=>({d,id:base[d]}));
   // i giorni legati alla partita (MD-1, MD+1) si prenotano prima: la palestra si sposta, il recupero no
   const RD=new Set();if(MD.length)REL.forEach(id=>MD.forEach(m=>{const d=(m+(+S[id].md)+7)%7;if(!EV.has(d))RD.add(d)}));
-  const fits=ind.every(x=>!EV.has(x.d)&&!RD.has(x.d)&&AV.includes(x.d)&&!(isGym(x.id)&&pre(x.d)));
+  // palestra: almeno un giorno libero tra lei e squadra o partita (né il giorno prima né quello dopo)
+  const near=d=>EV.has((d+1)%7)||EV.has((d+6)%7),farOK=[0,1,2,3,4,5,6].some(d=>!EV.has(d)&&!RD.has(d)&&AV.includes(d)&&!near(d));
+  const fits=ind.every(x=>!EV.has(x.d)&&!RD.has(x.d)&&AV.includes(x.d)&&!(isGym(x.id)&&(pre(x.d)||(farOK&&near(x.d)))));
   for(let d=0;d<7;d++)DAY[d]="rest";
   if(fits)ind.forEach(x=>DAY[x.d]=x.id);
   else{const order=ind.map(x=>x.id),free=[0,1,2,3,4,5,6].filter(d=>!EV.has(d)&&!RD.has(d)&&AV.includes(d)),wk=x=>(x+6)%7;
    // 1) palestra: mai il giorno prima della partita, distanziate tra loro e dallo sport
-   const gy=order.filter(isGym),li=order.filter(id=>!isGym(id)),okG=free.filter(d=>!pre(d));
+   const gy=order.filter(isGym),li=order.filter(id=>!isGym(id)),okG0=free.filter(d=>!pre(d)),okF=okG0.filter(d=>!near(d)),okG=okF.length>=gy.length?okF:okG0;
    const gd=spread(Math.min(gy.length,okG.length),okG,[...EV],()=>false).sort((x,y)=>wk(x)-wk(y));gd.forEach((d,i)=>DAY[d]=gy[i]);
    let left=free.filter(d=>!gd.includes(d));const gx=gy.slice(gd.length);
    // 2) recupero attivo il giorno dopo la partita, poi le sedute leggere

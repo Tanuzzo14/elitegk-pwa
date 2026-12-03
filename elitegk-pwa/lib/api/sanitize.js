@@ -19,11 +19,12 @@ export function INF(b){b=b||{};const s=(v,n)=>String(v||"").slice(0,n),o={name:s
 // unisce le info nuove con quelle salvate, senza perdere profilo alimentare e infortuni se non arrivano
 export function INFM(old,b){let o={};try{o=JSON.parse(old||"null")||{}}catch(e){}const n=INF({...o,...(b||{})});return n}
 export const today0=()=>new Date(Date.now()+36e5).toISOString().slice(0,10),expd=s=>{try{const o=JSON.parse(s||"null");return!!(o&&o.end&&o.end<today0())}catch(e){return false}};
-export const HB=h=>(Array.isArray(h)?h:[]).slice(0,20).map(x=>({id:String(x.id||"h"+Math.random().toString(36).slice(2,7)).slice(0,12),n:String(x.n||"Abitudine").slice(0,44),i:String(x.i||"✳️").slice(0,4)}));
+export const HB=h=>(Array.isArray(h)?h:[]).slice(0,20).map(x=>({id:String(x.id||"h"+Math.random().toString(36).slice(2,7)).slice(0,12),n:String(x.n||"Abitudine").slice(0,44),i:String(x.i||"✳️").slice(0,4),...(parseInt(x.mn)>0?{mn:Math.min(120,parseInt(x.mn))}:{})}));
 export function PRF(b){b=b||{};const nt=Math.min(6,Math.max(1,parseInt(b.nt)||2)),team=[...new Set((Array.isArray(b.team)?b.team:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7))].slice(-nt);
  const mt=[...new Set((Array.isArray(b.mt)?b.mt:Number.isInteger(b.match)&&b.match>=0?[b.match]:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7&&!team.includes(n)))].slice(0,4);
  const HM=/^\d{1,2}:\d{2}$/,tm=o=>{const r={};if(o&&typeof o=="object")for(const k in o)if(/^[0-6]$/.test(k)&&HM.test(String(o[k])))r[k]=String(o[k]);return r},ov={};if(b.ov&&typeof b.ov=="object")for(const k in b.ov)if(/^[0-6]$/.test(k)&&/^[\w-]{1,30}$/.test(String(b.ov[k])))ov[k]=String(b.ov[k]);
- return{sport:!!b.sport,sp:SPK.test(String(b.sp||""))?String(b.sp):"futsal",nt,team,mt,match:mt.length?mt[0]:-1,tt:tm(b.tt),mtt:tm(b.mtt),ov}}
+ const ty=["gk","sq","gara","me","rip","base"].includes(b.ty)?b.ty:"",g=b.gl&&typeof b.gl=="object"&&/^\d{4}-\d{2}-\d{2}$/.test(String(b.gl.d||""))?{n:String(b.gl.n||"Evento").replace(/[<>]/g,"").slice(0,40)||"Evento",d:String(b.gl.d)}:null;
+ return{sport:!!b.sport,sp:SPK.test(String(b.sp||""))?String(b.sp):"futsal",nt,team,mt,match:mt.length?mt[0]:-1,tt:tm(b.tt),mtt:tm(b.mtt),ov,ty,gl:g}}
 
 // misure corporee (cartella e scheda atletica): BIA, metro e plicometria (somma delle pliche in mm)
 const BKF=["w","fm","ffm","mm","tbw","pa","vf","vita","fian","pl"];

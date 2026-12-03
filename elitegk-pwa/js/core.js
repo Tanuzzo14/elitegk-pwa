@@ -124,19 +124,87 @@ const BASE={v:1,id:"base",name:"Piano base: studio e abitudini",gk:0,weeks:0,sem
 w:{wo:20,m:15,hb:20,sl:15,j:10,fo:35},ex:{},sessions:{},week:{},meals:null,shop:null,kcal:"",work:null,goals:[{id:"peso",n:"Peso",u:"kg",dir:0}],tests:null,prog:null,info:[],
 habits:[{id:"h1",n:"Bere 2 litri d’acqua",i:"💧"},{id:"h3",n:"Camminata o movimento 20’",i:"🚶"},{id:"h2",n:"10 minuti di lettura",i:"📖"},{id:"h4",n:"Niente schermi 30’ prima di dormire",i:"🌙"},{id:"h5",n:"Pratica stoica del giorno",i:"🏛️"}],
 focus:{n:"Studio",ic:"📚",goal:180,len:[25,50]},reward:{n:"Cioccolatino",ic:"🍫",min:70}};
-const TPL={gk:GK,base:BASE};
+/* Sport di squadra (non portiere): stesso calendario di GK, senza esercizi e numeri da portiere. */
+const SQ=(()=>{const p=clone(GK),E=p.ex,S=p.sessions;Object.assign(p,{id:"sport-sq-v1",name:"Sport di squadra: palestra attorno ad allenamenti e partite",meals:null,shop:null,kcal:"",work:null,
+ goals:[{id:"peso",n:"Peso",u:"kg",dir:0},{id:"vita",n:"Vita (ombelico)",u:"cm",dir:0,every:14}],
+ habits:[{id:"h1",n:"Bere 2 litri d’acqua",i:"💧"},{id:"h2",n:"10 minuti di lettura",i:"📖"},{id:"h4",n:"Niente schermi 30’ prima di dormire",i:"🌙"},{id:"h5",n:"Pratica stoica del giorno",i:"🏛️"}]});
+ E.g1=X("Riscaldamento pre-gara","15’","Corsa leggera, mobilità, plank, salti laterali, scatti brevi.","pre match warm up team sport");
+ E.a6=X("Copenhagen Plank","3×20” per lato","Adduttori: fondamentali nei cambi di direzione e nei contrasti.","copenhagen plank tutorial",0,"90”");
+ E.a7=X("Nordic Hamstring","2×4 (prime 2 sett.: 1×4)","Prevenzione femorali. Progressione lenta per evitare indolenzimenti prima della partita.","nordic hamstring tutorial",0,"90”");
+ E.b1=X("Panca piana (bilanciere o manubri)","3×6-8","RIR 2, spinta stabile e controllata.","panca piana tecnica",1);
+ E.b8=X("Hammer Curl","2×10-12","Avambracci e presa.","hammer curl tecnica",1,"60”");
+ E.v5=X("Reattività","5’","Palla al muro con rimbalzo irregolare, partenze su segnale, footwork a scaletta immaginaria.","reaction drills team sport");
+ E.s3=X("Reattività","6’","Partenze su segnale 2×3, cambi di direzione 5 m 2×3 per lato, palla al muro con rimbalzo irregolare 2×20”. Qualità, non fatica.","reaction agility drills");
+ S.team.note="Arrivi fresco: nessuna palestra oggi. Nordic e Copenhagen sono già in Palestra A.";
+ S.A.note="Le lettere uguali (3A/3B) sono superset: esegui A, poi B, poi riposa. Settimana piena di impegni: Trap Bar 2 serie RIR 3, niente Nordic, Box Jump 2×3.";
+ S.U.s="Un solo giorno di palestra · 60’";S.U.note="Il resto del lavoro di spinta e trazione lo recuperi con B-Home in un altro giorno libero.";
+ S.B.note="Solo parte alta: gambe a riposo per l’allenamento successivo.";
+ S.R.s="Reset posturale, mobilità, reattività · 20’ · RPE max 5";
+ S.P.blocks=S.P.blocks.map(b=>b.h=="Reattività da portiere"?{...b,h:"Reattività"}:b);
+ p.info=p.info.filter(x=>x.h!="Postura da programmatore").map(x=>x.h=="Realismo"?{h:"Realismo",l:["Il miglior atleta si costruisce soprattutto in campo: tecnica, lettura, condizione. La palestra dà potenza, robustezza e prevenzione degli infortuni.","Max 2 sedute in palestra (la seconda facoltativa), 60 minuti al massimo.","Questo protocollo non sostituisce il parere di un medico o di un fisioterapista."]}:x.h=="Regole per arrivare fresco"?{...x,l:x.l.map(s=>s.replace("Gambe pesanti solo il martedì. Mercoledì zero gambe. ","Gambe pesanti lontano dalla partita, mai il giorno prima. ").replace(" (spalla, ginocchio, adduttori)",""))}:x.h=="Controllo"?{...x,l:x.l.map(s=>s.replace(", distanza occipite-muro",""))}:x);
+ p.tests={...p.tests,list:p.tests.list.filter(t=>t.id!="occ")};return p})();
+/* Forma e forza: linee guida OMS 2020 per gli adulti (150-300' di attività aerobica moderata a settimana + forza almeno 2 giorni).
+   Fonte: https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/ */
+const FIT={v:1,id:"fit-oms-v1",name:"Forma e forza (linee guida OMS)",gk:0,weeks:0,sem:0,oms:1,
+w:{wo:35,m:20,hb:20,sl:15,j:10,fo:0},
+ex:{
+fa0:X("Riscaldamento","5’","Camminata veloce o bici 2’, cerchi con le braccia, rotazioni d’anca, 1 serie leggera del primo esercizio.","full body warm up"),
+fa1:X("Goblet squat","3×8-12","Manubrio al petto, scendi controllato, talloni a terra. Fermati 2-3 ripetizioni prima del cedimento.","goblet squat tecnica",1,"90”"),
+fa2:X("Piegamenti","3×6-12","Sulle ginocchia o con le mani su un rialzo se servono. Corpo in linea.","piegamenti tecnica principianti",0,"90”"),
+fa3:X("Rematore con manubrio","3×10 per lato","Mano e ginocchio sulla panca, tira il gomito verso il fianco.","rematore manubrio tecnica",1,"60”"),
+fa4:X("Stacco rumeno con manubri","3×8-10","Schiena neutra, spingi il bacino indietro, senti i femorali.","stacco rumeno manubri tecnica",1,"90”"),
+fa5:X("Plank","3×20-40”","Glutei attivi, respira.","plank tecnica",0,"45”"),
+fb1:X("Affondi indietro","3×8 per gamba","Passo lungo, ginocchio sopra il piede. A corpo libero o con manubri.","affondi indietro tecnica",1,"90”"),
+fb2:X("Lento con manubri","3×8-10","Seduto o in piedi, core serrato.","lento manubri tecnica",1,"90”"),
+fb3:X("Lat machine (a casa: rematore con elastico)","3×8-12","Scapole in basso, tira verso il petto.","lat machine tecnica",1,"90”"),
+fb4:X("Ponte glutei o hip thrust","3×10-12","Fermo 1” in alto.","hip thrust tecnica",1,"60”"),
+fb5:X("Plank laterale","2×20-30” per lato","Fianchi alti, corpo in linea.","plank laterale tecnica",0,"45”"),
+fc1:X("Cardio moderato","30-40’","Camminata veloce, bici, ellittica, nuoto o corsa leggera. Intensità: riesci a parlare ma non a cantare.","talk test exercise intensity"),
+fc2:X("Allungamento","5’","Polpacci, flessori d’anca, pettorali, schiena.","stretching dopo camminata")},
+sessions:{
+F1:{n:"Forza 1",k:"gym",dur:45,s:"Tutto il corpo · 45’ · fermati 2-3 ripetizioni prima del cedimento",pre:1,post:1,blocks:[{h:"Riscaldamento",it:[{e:"fa0"}]},{h:"Lavoro",it:[{e:"fa1"},{e:"fa2"},{e:"fa3"},{e:"fa4"},{e:"fa5"}]}],note:"Aumenta il carico quando fai tutte le ripetizioni con 2-3 ancora in canna."},
+F2:{n:"Forza 2",k:"gym",dur:45,s:"Tutto il corpo · 45’ · fermati 2-3 ripetizioni prima del cedimento",pre:1,post:1,blocks:[{h:"Riscaldamento",it:[{e:"fa0"}]},{h:"Lavoro",it:[{e:"fb1"},{e:"fb2"},{e:"fb3"},{e:"fb4"},{e:"fb5"}]}],note:"Le linee guida OMS chiedono esercizi di forza per i grandi gruppi muscolari almeno 2 giorni a settimana."},
+C1:{n:"Cardio",k:"cardio",dur:35,aer:1,s:"30-40’ a intensità moderata: riesci a parlare ma non a cantare",blocks:[{h:"Cardio",it:[{e:"fc1"}]},{h:"Fine",it:[{e:"fc2"}]}],note:"Conta per i minuti di attività aerobica della settimana."}},
+week:{1:"F1",2:"C1",4:"F2",5:"C1"},
+meals:null,shop:null,kcal:"",work:null,goals:[{id:"peso",n:"Peso",u:"kg",dir:0},{id:"vita",n:"Vita (ombelico)",u:"cm",dir:0,every:14}],tests:null,prog:null,
+info:[{h:"Quanto muoversi",l:["OMS 2020, adulti: 150-300 minuti a settimana di attività aerobica moderata (o 75-150 intensa) e forza per i grandi gruppi muscolari almeno 2 giorni a settimana.","Moderata vuol dire che riesci a parlare ma non a cantare (talk test dei CDC).","La camminata a passo svelto conta: per questo è anche tra le abitudini."]},{h:"Progressione",l:["Prime 2 settimane: 2 serie per esercizio, impara la tecnica.","Poi 3 serie. Quando completi tutte le ripetizioni con margine, aumenta di poco il carico.","Se un dolore articolare dura più di 48 ore, fermati su quell’esercizio e chiedi a un professionista."]}],
+habits:[{id:"h1",n:"Bere 2 litri d’acqua",i:"💧"},{id:"hw",n:"Camminata a passo svelto 20’",i:"🚶",mn:20},{id:"h2",n:"10 minuti di lettura",i:"📖"},{id:"h4",n:"Niente schermi 30’ prima di dormire",i:"🌙"}],
+focus:null,reward:null};
+/* Ripartenza: sedute brevi per chi è fermo da tempo. Anche pochi minuti contano (OMS 2020: ogni attività è meglio di nessuna). */
+const RIP={v:1,id:"rip-v1",name:"Ripartenza: pochi minuti, tutti i giorni che puoi",gk:0,weeks:0,sem:0,oms:1,
+w:{wo:35,m:20,hb:25,sl:15,j:5,fo:0},
+ex:{
+ra1:X("Alzarsi dalla sedia","2×8","Braccia incrociate al petto, alzati e siediti piano. Se serve, aiutati con le mani.","sit to stand exercise"),
+ra2:X("Piegamenti al muro","2×8","Mani al muro all’altezza delle spalle, corpo in linea.","wall push up"),
+ra3:X("Ponte glutei","2×10","Sdraiato, piedi a terra, solleva il bacino e fermati 1”.","glute bridge principianti"),
+ra4:X("Marcia sul posto","2’","Ginocchia alte quanto ti viene comodo, braccia che accompagnano.","marching in place exercise"),
+ra5:X("Respirazione e mobilità","2’","5 respiri lenti, cerchi con le spalle, rotazioni del busto da seduto.","gentle mobility routine"),
+rw1:X("Camminata","10-20’","Passo che ti permette di parlare. Parti da 10’ e aggiungi 5’ a settimana se ti senti bene.","brisk walking tips")},
+sessions:{
+M1:{n:"Muoversi 10’",k:"home",dur:12,s:"10-12’ a casa · 1 giro (dalla 3ª settimana 2 giri)",blocks:[{h:"Circuito",it:[{e:"ra5"},{e:"ra1"},{e:"ra2"},{e:"ra3"},{e:"ra4"}]}],note:"Deve restare facile: alla fine devi sentirti meglio di prima."},
+W1:{n:"Camminata",k:"cardio",dur:15,aer:1,s:"10-20’ a passo comodo ma deciso",blocks:[{h:"Camminata",it:[{e:"rw1"}]}],note:"Conta per i minuti di attività della settimana."}},
+week:{1:"M1",2:"W1",4:"M1",6:"W1"},
+meals:null,shop:null,kcal:"",work:null,goals:[{id:"peso",n:"Peso",u:"kg",dir:0}],tests:null,prog:null,
+info:[{h:"Come funziona",l:["Sedute da 10-15 minuti. Anche poco movimento è meglio di nessuno: lo dicono le linee guida OMS 2020.","Ogni 2 settimane, se va tutto bene, aggiungi un giro al circuito o 5’ alla camminata.","Dopo 6-8 settimane puoi passare al piano «Forma e forza» dalle Impostazioni.","Se hai una condizione medica o dubbi, parlane prima con il tuo medico."]}],
+habits:[{id:"h1",n:"Bere 2 litri d’acqua",i:"💧"},{id:"hw",n:"Camminata 10’",i:"🚶",mn:10},{id:"h3",n:"Alzarsi e muoversi ogni ora",i:"🧍"},{id:"h4",n:"Niente schermi 30’ prima di dormire",i:"🌙"}],
+focus:null,reward:null};
+const TPL={gk:GK,base:BASE,sq:SQ,fit:FIT,rip:RIP};
+/* profilo scelto all'inizio: cosa fai → modello di partenza */
+const TYS=[["gk","🧤","Portiere","Calcio o futsal: palestra, primer e recupero attorno a squadra e partite","gk",1],["sq","⚽","Sport di squadra","Allenamenti e partite fisse: la palestra si organizza attorno","sq",1],["gara","🏁","Mi preparo per una gara o un evento","Corsa, ciclismo, una camminata in montagna: scarico nelle 2 settimane prima","fit",0],["me","💪","Mi alleno per me","Forma, forza, salute: forza 2 giorni e cardio, come dice l’OMS","fit",0],["rip","🌱","Riparto da zero","Fermo da tempo: sedute da 10 minuti per ricominciare","rip",0],["base","📚","Solo studio e abitudini","Nessuna seduta fissa","base",0]];
 const PL=()=>{const p=st.plan;return typeof p=="string"?(TPL[p]||BASE):(p||BASE)};
 const hasPlan=()=>!!st.plan;
 
 /* ---------- calendario della settimana ---------- */
-const KL={team:["Squadra","#2F6FDB"],match:["Partita","#E8590C"],A:["Palestra A","#7C4DDB"],B:["Palestra B","#7C4DDB"],pre:["Primer","#0E9F8E"],reset:["Reset","#0E9F8E"],rest:["Riposo","#8A96A8"],gym:["Allenamento","#7C4DDB"],home:["Casa","#0E9F8E"],sport:["Sport","#2F6FDB"]};
+const KL={team:["Squadra","#2F6FDB"],match:["Partita","#E8590C"],A:["Palestra A","#7C4DDB"],B:["Palestra B","#7C4DDB"],pre:["Primer","#0E9F8E"],reset:["Reset","#0E9F8E"],rest:["Riposo","#8A96A8"],cardio:["Cardio","#D9822B"],gym:["Allenamento","#7C4DDB"],home:["Casa","#0E9F8E"],sport:["Sport","#2F6FDB"]};
 const kc=k=>KL[k]||KL.gym;
 const REST={n:"Riposo",k:"rest",s:"Giornata di recupero: cammina, dormi, segui i pasti.",blocks:[]};
 const SPORTS=[["futsal","Futsal","⚽","s"],["calcio","Calcio","⚽","s"],["calcio7","Calcio a 7","⚽","s"],["calcio8","Calcio a 8","⚽","s"],["beach_soccer","Beach soccer","⚽","s"],["pallavolo","Pallavolo","🏐","s"],["beach_volley","Beach volley","🏐","s"],["basket","Basket","🏀","s"],["basket3x3","Basket 3x3","🏀","s"],["pallamano","Pallamano","🤾","s"],["pallanuoto","Pallanuoto","🤽","s"],["rugby","Rugby","🏉","s"],["rugby7","Rugby a 7","🏉","s"],["football_americano","Football americano","🏈","s"],["flag_football","Flag football","🏈","s"],["hockey_ghiaccio","Hockey su ghiaccio","🏒","s"],["hockey_prato","Hockey su prato","🏑","s"],["hockey_pista","Hockey su pista","🏒","s"],["hockey_inline","Hockey in-line","🏒","s"],["floorball","Floorball","🏑","s"],["baseball","Baseball","⚾","s"],["softball","Softball","🥎","s"],["cricket","Cricket","🏏","s"],["lacrosse","Lacrosse","🥍","s"],["ultimate","Ultimate frisbee","🥏","s"],["sitting_volley","Sitting volley","🏐","s"],["korfball","Korfball","🏀","s"],["netball","Netball","🏀","s"],["sepak_takraw","Sepak takraw","🏐","s"],["calcio_tavolo","Calcio balilla","⚽","s"],["padel","Padel","🎾","i"],["tennis","Tennis","🎾","i"],["tennistavolo","Tennistavolo","🏓","i"],["badminton","Badminton","🏸","i"],["squash","Squash","🎾","i"],["pickleball","Pickleball","🏓","i"],["beach_tennis","Beach tennis","🎾","i"],["atletica","Atletica leggera","🏃","i"],["corsa","Corsa su strada","🏃","i"],["trail","Trail running","🏃","i"],["maratona","Maratona","🏃","i"],["marcia","Marcia","🚶","i"],["nuoto","Nuoto","🏊","i"],["nuoto_acque_libere","Nuoto in acque libere","🏊","i"],["nuoto_artistico","Nuoto artistico","🏊","i"],["tuffi","Tuffi","🤿","i"],["triathlon","Triathlon","🏊","i"],["duathlon","Duathlon","🚴","i"],["ciclismo","Ciclismo su strada","🚴","i"],["mtb","Mountain bike","🚵","i"],["bmx","BMX","🚲","i"],["ciclismo_pista","Ciclismo su pista","🚴","i"],["canottaggio","Canottaggio","🚣","i"],["canoa","Canoa e kayak","🛶","i"],["sup","Stand up paddle","🏄","i"],["surf","Surf","🏄","i"],["windsurf","Windsurf","🏄","i"],["kitesurf","Kitesurf","🪁","i"],["vela","Vela","⛵","i"],["sci","Sci alpino","⛷️","i"],["sci_fondo","Sci di fondo","⛷️","i"],["sci_alpinismo","Sci alpinismo","⛷️","i"],["snowboard","Snowboard","🏂","i"],["biathlon","Biathlon","⛷️","i"],["pattinaggio_artistico","Pattinaggio artistico","⛸️","i"],["pattinaggio_velocita","Pattinaggio di velocità","⛸️","i"],["pattinaggio_rotelle","Pattinaggio a rotelle","🛼","i"],["skateboard","Skateboard","🛹","i"],["curling","Curling","🥌","s"],["bob","Bob","🛷","s"],["slittino","Slittino","🛷","i"],["arrampicata","Arrampicata sportiva","🧗","i"],["boulder","Boulder","🧗","i"],["alpinismo","Alpinismo","🏔️","i"],["escursionismo","Escursionismo","🥾","i"],["orienteering","Orienteering","🧭","i"],["ginnastica_artistica","Ginnastica artistica","🤸","i"],["ginnastica_ritmica","Ginnastica ritmica","🤸","i"],["trampolino","Trampolino elastico","🤸","i"],["parkour","Parkour","🤸","i"],["danza","Danza sportiva","💃","i"],["cheerleading","Cheerleading","📣","s"],["pesistica","Sollevamento pesi","🏋️","i"],["powerlifting","Powerlifting","🏋️","i"],["bodybuilding","Bodybuilding","💪","i"],["crossfit","CrossFit e functional","🏋️","i"],["calisthenics","Calisthenics","🤸","i"],["hyrox","Hyrox","🏋️","i"],["boxe","Pugilato","🥊","i"],["kickboxing","Kickboxing","🥊","i"],["muay_thai","Muay thai","🥊","i"],["mma","MMA","🥋","i"],["judo","Judo","🥋","i"],["karate","Karate","🥋","i"],["taekwondo","Taekwondo","🥋","i"],["jujitsu","Brazilian jiu-jitsu","🥋","i"],["lotta","Lotta","🤼","i"],["scherma","Scherma","🤺","i"],["kendo","Kendo","🥋","i"],["aikido","Aikido","🥋","i"],["kung_fu","Kung fu","🥋","i"],["krav_maga","Krav maga","🥋","i"],["golf","Golf","⛳","i"],["padel_racchettoni","Racchettoni","🎾","i"],["tiro_arco","Tiro con l’arco","🏹","i"],["tiro_volo","Tiro a volo","🎯","i"],["tiro_segno","Tiro a segno","🎯","i"],["freccette","Freccette","🎯","i"],["biliardo","Biliardo","🎱","i"],["bocce","Bocce","🎳","i"],["bowling","Bowling","🎳","i"],["equitazione","Equitazione","🏇","i"],["pentathlon","Pentathlon moderno","🤺","i"],["motociclismo","Motociclismo","🏍️","i"],["motocross","Motocross","🏍️","i"],["automobilismo","Automobilismo e kart","🏎️","i"],["paracadutismo","Paracadutismo","🪂","i"],["apnea","Apnea","🤿","i"],["subacquea","Pesca subacquea","🤿","i"],["yoga","Yoga","🧘","i"],["pilates","Pilates","🧘","i"],["scacchi","Scacchi","♟️","i"],["esports","eSport","🎮","s"],["padbol","Padbol","⚽","i"],["teqball","Teqball","⚽","i"],["footgolf","Footgolf","⚽","i"],["dodgeball","Dodgeball","🤾","s"],["altro","Altro sport","🏅","s"]];
 const PFD={sport:true,sp:"futsal",nt:2,team:[1,4],match:0};
 function pfN(p){p=p||PFD;const team=(Array.isArray(p.team)?p.team:[]).map(Number).filter(d=>d>=0&&d<7);const nt=Math.min(6,Math.max(1,parseInt(p.nt)||Math.max(2,team.length)));
  const T=team.slice(-nt),mt=[...new Set((Array.isArray(p.mt)?p.mt:Number.isInteger(p.match)&&p.match>=0?[p.match]:[]).map(Number).filter(d=>d>=0&&d<7&&!T.includes(d)))].slice(0,4);
- const ob=o=>o&&typeof o=="object"&&!Array.isArray(o)?{...o}:{};return{sport:!!p.sport,sp:SPORTS.some(x=>x[0]==p.sp)?p.sp:"futsal",nt,team:T,mt,match:mt.length?mt[0]:-1,tt:ob(p.tt),mtt:ob(p.mtt),ov:ob(p.ov)}}
+ const ob=o=>o&&typeof o=="object"&&!Array.isArray(o)?{...o}:{};return{sport:!!p.sport,sp:SPORTS.some(x=>x[0]==p.sp)?p.sp:"futsal",nt,team:T,mt,match:mt.length?mt[0]:-1,tt:ob(p.tt),mtt:ob(p.mtt),ov:ob(p.ov),ty:TYS.some(x=>x[0]==p.ty)?p.ty:"",gl:glN(p.gl)}}
+// evento obiettivo (gara, camminata, esame…): nome e data; vale per tutti i profili
+const glN=g=>g&&typeof g=="object"&&/^\d{4}-\d{2}-\d{2}$/.test(String(g.d||""))?{n:String(g.n||"Evento").replace(/[<>]/g,"").slice(0,40)||"Evento",d:String(g.d)}:null;
 const spOf=k=>{const x=SPORTS.find(y=>y[0]==k)||SPORTS[0];return{k:x[0],n:x[1],e:x[2],t:x[3]}};
 let DAY={},prof=null;
 /* calendario: sport (squadra, partite) prima di tutto; le sedute individuali si organizzano attorno,
@@ -145,7 +213,8 @@ const avOf=()=>{const a=st.set&&Array.isArray(st.set.av)?st.set.av.filter(d=>d>=
 const cdist=(a,b)=>{const x=Math.abs(a-b)%7;return Math.min(x,7-x)};
 function spread(n,free,taken,avoid){const ch=[];for(let k=0;k<n;k++){let best=-1,bs=-1;const M=[1,2,3,4,5,6,0];for(const d of M){if(!free.includes(d)||ch.includes(d)||avoid(d,k))continue;const ref=[...ch,...taken],sc=ref.length?Math.min(...ref.map(x=>cdist(x,d))):7;if(sc>bs){bs=sc;best=d}}
   if(best<0)for(const d of M){if(free.includes(d)&&!ch.includes(d)){best=d;break}}if(best<0)break;ch.push(best)}return ch}
-const VIRT={team:{n:"Sport",k:"team",s:"Allenamento con la squadra.",blocks:[]},match:{n:"Partita",k:"match",s:"Giorno di gara: segui i pasti del piano.",blocks:[]}};
+const VIRT={team:{n:"Sport",k:"team",s:"Allenamento con la squadra.",blocks:[]},match:{n:"Partita",k:"match",s:"Giorno di gara: segui i pasti del piano.",blocks:[]},
+ gpre:{n:"Vigilia",k:"pre",s:"Riposo o 15-20’ leggeri con 3-4 allunghi brevi: arrivi fresco, non stanco.",blocks:[]},grec:{n:"Dopo l’evento",k:"reset",s:"Camminata o mobilità 15-20’, niente carichi. Mangia e dormi bene.",blocks:[]}};
 function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?pr0.team:[],MS=pr0.sport?pr0.mt:[],SP=spOf(pr0.sp),AV=avOf(),ev=new Set([...T,...MS]),preM=d=>MS.includes((d+1)%7);
  KL.team[0]=SP.n;KL.match[0]=SP.t=="s"?"Partita":"Gara";
  if(p.gk){const free=[0,1,2,3,4,5,6].filter(d=>!ev.has(d)&&AV.includes(d)),P=new Set();
@@ -182,9 +251,17 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
  // le correzioni a mano non sostituiscono mai partite e allenamenti di squadra
  const evk=id=>{const x=(p.sessions&&p.sessions[id])||VIRT[id];return!!(x&&(x.k=="team"||x.k=="match"))};
  const OV=(prof&&prof.ov)||{};for(const d in OV){const v=OV[d];if(evk(DAY[+d]))continue;if(v&&(v=="rest"||(p.sessions&&p.sessions[v])))DAY[+d]=v}}
-function ses(d,ds){const p=PL(),x1=st.evx&&st.evx[ds||iso(d)],sid=x1&&((p.sessions&&p.sessions[x1])||VIRT[x1])?x1:DAY[d.getDay()],base=(p.sessions&&p.sessions[sid])||VIRT[sid]||REST,g=G(ds||iso(d));
+/* minuti di attività della settimana (lun-oggi) e giorni di forza, per i piani basati sulle linee guida OMS */
+function omsW(){const t=today(),m=mon(t),r={a:0,f:0};for(let d=new Date(m);d<=t;d=addD(d,1)){const ds=iso(d),g=st.log[ds]||{},S=ses(d,ds),ex=exOf(d,ds),dn=ex.some(e=>g.e&&g.e[e.id])||!!g.rp;
+ if(dn&&S.k&&S.k!="rest"){const mn=+g.mn||+S.dur||30;if(S.aer||["cardio","team","match"].includes(S.k))r.a+=mn;else if(["gym","A","B","home"].includes(S.k))r.f++}
+ (st.hb||[]).forEach(h=>{if(h.mn>0&&g.h&&g.h[h.id])r.a+=+h.mn})}return r}
+function glDay(ds){const g=pfN(prof).gl;if(!g)return null;const n=dd(pd(ds),pd(g.d));return n>=-1&&n<=14?{g,n}:null}
+/* giorno rispetto all'evento: 0 = evento, 1 = vigilia, -1 = giorno dopo, 2-14 = scarico (volume −40/60%, stessa intensità e frequenza: Bosquet 2007, https://pubmed.ncbi.nlm.nih.gov/17762369/) */
+function glSid(p,ds,cur){const x=glDay(ds);if(!x)return null;const S=p.sessions||{},ck=id=>((S[id]||VIRT[id]||{}).k);if(ck(cur)=="team"||ck(cur)=="match")return null;
+ if(x.n==0)return"match";if(x.n==1)return S.P?"P":"gpre";if(x.n==-1)return S.R?"R":"grec";return null}
+function ses(d,ds){const p=PL(),x1=st.evx&&st.evx[ds||iso(d)],gs=glSid(p,ds||iso(d),DAY[d.getDay()]),sid=x1&&((p.sessions&&p.sessions[x1])||VIRT[x1])?x1:gs||DAY[d.getDay()],base=(p.sessions&&p.sessions[sid])||VIRT[sid]||REST,g=G(ds||iso(d));
  if(base.alts&&g.alt&&p.sessions[g.alt])return{...p.sessions[g.alt],id:g.alt,base:sid,baseS:base};
- const o={...base,id:sid,base:sid,baseS:base};if(sid=="team"||sid=="match"){const SP=spOf(pfN(prof).sp);if(sid=="team"&&(!base.n||base.n=="Squadra"))o.n=SP.e+" "+SP.n;if(sid=="match"&&(!base.n||base.n=="Partita"))o.n=SP.t=="s"?"Partita":"Gara"}return o}
+ const o={...base,id:sid,base:sid,baseS:base},gx=glDay(ds||iso(d));if(gx&&gx.n>=2&&["gym","A","B","cardio","home"].includes(o.k))o.s="Scarico per «"+gx.g.n+"»: metà delle serie e dei minuti, stessa intensità · "+(o.s||"");if(sid=="team"||sid=="match"){const SP=spOf(pfN(prof).sp);if(sid=="team"&&(!base.n||base.n=="Squadra"))o.n=SP.e+" "+SP.n;if(sid=="match"&&(!base.n||base.n=="Partita"))o.n=SP.t=="s"?"Partita":"Gara"}if(gx&&gx.n==0&&sid=="match"&&!x1){o.n="🏁 "+gx.g.n;o.s="Il tuo giorno: riscaldati bene, parti con calma, goditela."}return o}
 function exOf(d,ds,all){ds=ds||iso(d);const s=ses(d,ds),E=PL().ex||{},g=G(ds),r=[];(s.blocks||[]).forEach((b,bi)=>{const bk=s.id+":"+bi;if(b.c&&!all&&!(g.bc&&g.bc[bk]))return;(b.it||[]).forEach(it=>{
  const al=(it.alt||[]).filter(x=>E[x]),ch=g.ea&&g.ea[it.e]&&al.includes(g.ea[it.e])?g.ea[it.e]:it.e,e=E[ch];if(e)r.push({id:ch,base:it.e,alts:al.length?[it.e,...al].map(x=>({id:x,n:E[x].n})):null,n:e.n,d:(ch==it.e?it.d:null)||e.d,no:e.no,yt:e.yt,ld:e.ld,rec:e.rec,ss:it.ss||"",h:b.h,bk:b.c?bk:null})})});return r}
 function condBlocks(d,ds){const s=ses(d,ds);return(s.blocks||[]).map((b,bi)=>({b,bk:s.id+":"+bi})).filter(x=>x.b.c)}
@@ -233,7 +310,7 @@ function slots(d,ds){ds=ds||iso(d);const p=PL();if(!hasML(p))return[];const S=se
   r.push({id:m.id,n:m.n||"Pasto",ic:m.ic||"🍽️",h:[t,t+nx],at:t,t:c.txt,k:c.k,mac:c.mac,vn:c.n,vi:c.vi,sw:c.sw,ing:c.ing,nalt:(m.alt||[]).length,post:(m.at&&m.at.rel=="post")?1:0,rel:m.at&&m.at.rel})});
  r.sort((a,b)=>a.h[0]-b.h[0]);for(let i=0;i<r.length-1;i++)r[i].h[1]=Math.max(r[i].h[0]+.5,Math.min(r[i].h[1],r[i+1].h[0]));return r}
 // macro: obiettivi in g/kg per tipo di giornata (p.mac={c:{gym:5,team:6,match:7,rest:3,def:4},p:2,f:1})
-const MACK={gym:"Palestra",home:"Casa",team:"Allenamento sport",match:"Partita / gara",pre:"Attivazione",reset:"Recupero attivo",rest:"Riposo"};
+const MACK={gym:"Palestra",home:"Casa",cardio:"Cardio",team:"Allenamento sport",match:"Partita / gara",pre:"Attivazione",reset:"Recupero attivo",rest:"Riposo"};
 function macT(ds){const p=PL();if(!p.mac)return null;const S=ses(pd(ds),ds),k=S.k||"rest",wk=Object.keys(st.wt||{}).sort().pop(),kg=wk?+st.wt[wk]:(+p.mac.kg||0);if(!kg)return{nokg:1};
  const gk=x=>typeof x=="object"&&x?(x[k]??x.def??0):+x||0;return{kg,k,c:Math.round(gk(p.mac.c)*kg),p:Math.round(gk(p.mac.p)*kg),f:Math.round(gk(p.mac.f)*kg),gc:gk(p.mac.c)}}
 function macSum(L){return L.reduce((a,s)=>{const m=s.mac||{};a.p+=+m.p||0;a.c+=+m.c||0;a.f+=+m.f||0;return a},{p:0,c:0,f:0})}
@@ -309,14 +386,17 @@ function znCard(){const z=znMsg(),sc=dstat(iso(today())).sc||0,S=streaks(),L2=lv
 let pSc=null;
 /* reazioni di Zeno: cambiano in base a cosa hai fatto e a quanti punti hai */
 let pG=null,zT=null;const zpick=a=>a[Math.floor(Math.random()*a.length)];
-const ZK={e:["Ripetizione dopo ripetizione.","Un esercizio in meno, un portiere in più.","Così si costruisce."],m:["Pasto segnato, energia in cassa.","Mangiare bene è allenarsi seduti.","Benzina buona."],x:["Annotato. Onestà prima di tutto.","Segnato: i conti tornano."],h:["Piccola abitudine, grande carattere.","Abitudine fatta. Seneca approva.","Un mattone alla volta."],jd:["Giornata esaminata. Ora dormi sereno.","Chi si esamina ogni sera migliora ogni giorno."],fo:["Minuti di studio in banca.","Testa sui libri, piedi per terra."],mr:["In piedi! Il corpo ringrazia.","Pausa attiva fatta."],w:["Peso registrato. Solo dati, niente drammi."],_:["Fatto. Avanti così.","Segnato!"]};
+// frasi sull'allenamento che cambiano con il profilo «cosa fai?»
+const zkOf=k=>{if(k!="e")return ZK[k]||ZK._;const t=typeof tyCur=="function"?tyCur():"";return[...ZK.e,...(ZKT[t]||ZKT.gk)]};
+const ZKT={gk:["Un esercizio in meno, un portiere in più.","Pali coperti, gambe pronte."],sq:["Un esercizio in meno alla partita.","La squadra ringrazia."],gara:["Un passo più vicino al traguardo.","Il giorno dell’evento si prepara così."],me:["Più forte di ieri, un esercizio alla volta.","Lo fai per te: vale doppio."],rip:["Ogni minuto conta, davvero.","Ripartire è la parte più difficile: la stai facendo."]};
+const ZK={e:["Ripetizione dopo ripetizione.","Così si costruisce."],m:["Pasto segnato, energia in cassa.","Mangiare bene è allenarsi seduti.","Benzina buona."],x:["Annotato. Onestà prima di tutto.","Segnato: i conti tornano."],h:["Piccola abitudine, grande carattere.","Abitudine fatta. Seneca approva.","Un mattone alla volta."],jd:["Giornata esaminata. Ora dormi sereno.","Chi si esamina ogni sera migliora ogni giorno."],fo:["Minuti di studio in banca.","Testa sui libri, piedi per terra."],mr:["In piedi! Il corpo ringrazia.","Pausa attiva fatta."],w:["Peso registrato. Solo dati, niente drammi."],_:["Fatto. Avanti così.","Segnato!"]};
 function zKind(o,n){o=o||{};n=n||{};for(const k of["jd","e","m","x","h","fo","mr","w"])if(JSON.stringify(o[k]||null)!==JSON.stringify(n[k]||null))return k;return"_"}
 function zReact(sc,d,k){const r=$("zr");if(!r)return;let a,m,t;
  if(d<0){a="shake";m="worried";t="Tolto. Nessun problema, si sistema."}
  else if(sc>=GOAL){a="dance";m="proud";t=zpick(["Oltre l’obiettivo: punti extra!","Già a "+GOAL+" e non ti fermi.","Così si fa la differenza."])}
- else if(sc>=50){a="flip";m="happy";t=`${zpick(ZK[k]||ZK._)} Mancano ${GOAL-sc} punti!`}
- else if(sc>=25){a="flap";m="happy";t=zpick(ZK[k]||ZK._)}
- else{a="hop";m="ok";t=zpick(ZK[k]||ZK._)}
+ else if(sc>=50){a="flip";m="happy";t=`${zpick(zkOf(k))} Mancano ${GOAL-sc} punti!`}
+ else if(sc>=25){a="flap";m="happy";t=zpick(zkOf(k))}
+ else{a="hop";m="ok";t=zpick(zkOf(k))}
  const sp=sc>=50&&d>0?Array.from({length:sc>=GOAL?10:6},(_,i)=>{const an=i/(sc>=GOAL?10:6)*6.28;return`<i class="zs" style="left:36px;bottom:40px;--dx:${Math.round(Math.cos(an)*60)}px;--dy:${Math.round(Math.sin(an)*50-30)}px;animation-delay:${i*.03}s">${sc>=GOAL?["⭐","✨","🔥"][i%3]:"✨"}</i>`}).join(""):"";
  r.innerHTML=`${zeno(m,72).replace('class="zn','class="zn zA-'+a)}<div class="zb" onclick="zHide()"><b>${esc(t)}</b><span class="xs mu">${sc}/${GOAL} punti oggi</span><div class="zg"><i style="width:${Math.min(100,100*Math.max(0,sc-d)/GOAL)}%"></i></div></div>${d?`<span class="zp">${d>0?"+":""}${d}</span>`:""}${sp}`;
  r.classList.add("on");setTimeout(()=>{const i=r.querySelector(".zg i");if(i)i.style.width=Math.min(100,100*sc/GOAL)+"%"},60);

@@ -282,7 +282,7 @@ const GLO=[
  ["GDPR","General Data Protection Regulation","Regolamento europeo sulla privacy (UE 2016/679). I dati di salute sono “categorie particolari” (art. 9).","Mercato, Cartella nutrizionale"],
  ["GEO","Generative Engine Optimization","Ottimizzare i contenuti perché gli assistenti AI li citino nelle risposte.","Ripasso (Analytics for Acquisition)"],
  ["GGT","Gamma-glutamil transferasi","Esame del fegato e delle vie biliari.","Cartella nutrizionale › Esami"],
- ["GK","Goalkeeper","Portiere: il modello di allenamento Elite GK dell’app.","App"],
+ ["GK","Goalkeeper","Portiere: il modello di allenamento per portieri dell’app.","App"],
  ["GLP-1","Glucagon-Like Peptide 1","Ormone; i farmaci che lo imitano (es. semaglutide, tirzepatide) si usano per diabete e obesità.","Cartella nutrizionale › Farmaci"],
  ["GSOM","Graduate School of Management","La business school del Politecnico di Milano.","Ripasso"],
  ["HbA1c","Emoglobina glicata","Media della glicemia degli ultimi 2-3 mesi.","Cartella nutrizionale › Esami"],

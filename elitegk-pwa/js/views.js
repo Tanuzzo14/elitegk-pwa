@@ -36,7 +36,7 @@ function vToday(){if(!hasPlan())return vWelcome();
 <section class="now ${h.tone||""}" aria-live="polite"><div class="ey">Adesso · ${hm(nowH())}</div><div class="nw"><span class="ne" aria-hidden="true">${h.ic}</span><div class="f1"><h2>${esc(h.t)}</h2>${h.s?`<p>${esc(h.s)}</p>`:""}${h.k?`<span class="kc">≈ ${h.k} kcal</span>`:""}</div></div>${h.b?`<button class="btn" onclick="${h.a}">${h.b}</button>`:""}</section>
 ${st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?`<section class="card pup"><div class="row" style="gap:12px">${zeno("happy",52)}<div class="f1"><div class="ey">Piano aggiornato</div><h3>${esc(st.planBy||"Il tuo professionista")} ha aggiornato il tuo piano</h3><p class="sm mu" style="margin:2px 0 0">${esc(PL().name)} · ${st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}</p></div></div><div class="two"><button class="btn sm" onclick="st.planSeen=st.planRev;sv();go(PL().meals&&!Object.keys(PL().sessions||{}).length?'m':'w')">Guarda</button><button class="btn g sm" onclick="st.planSeen=st.planRev;sv();rd()">Ok</button></div></section>`:""}
 ${znCard()}
-${consCard()}${teamCard()}
+${consCard()}${wkAsk()}${teamCard()}
 <section class="qt"><div class="ey" style="color:var(--gd)">Il pensiero di oggi</div><blockquote>${Q[0]}</blockquote><cite>${Q[1]} · ${Q[2]}</cite></section>
 ${N.also.length?`<div class="also">`+N.also.map(x=>`<button class="al" onclick="${x.a||""}"><span class="ne" aria-hidden="true">${x.ic}</span><span class="f1"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:""}</span>${x.b?`<span class="go">${x.b} ›</span>`:""}</button>`).join("")+`</div>`:""}
 ${semBox(ds)}
@@ -55,6 +55,17 @@ function prevLoad(id,ds){const o=st.lg[id];if(!o)return null;const k=Object.keys
 function nSets(s){const m=/^(\d+)\s*(×|giri)/.exec(s);const n=m?+m[1]:1;return n>6?1:n}
 const cupK=()=>iso(mon(today()));
 function evX(ds,on){st.evx=st.evx||{};const lim=iso(addD(today(),-14));for(const k in st.evx)if(k<lim)delete st.evx[k];if(on)st.evx[ds]="match";else delete st.evx[ds];sv();rd();if(on)toast("Segnata: quel giorno trovi pre-gara e recupero al posto della seduta")}
+/* settimana variabile: tocca un giorno per passare da niente → squadra → partita; le sedute si spostano da sole */
+const wkOn=()=>pfN(prof).sport;
+function wkCur(k){const pr=pfN(prof),w=st.wkx&&st.wkx[k];return w?{t:[...(w.t||[])],m:[...(w.m||[])]}:{t:pr.sport?[...pr.team]:[],m:pr.sport?[...pr.mt]:[]}}
+function wkCyc(k,wd){const w=wkCur(k),t=w.t.includes(wd),m=w.m.includes(wd);w.t=w.t.filter(x=>x!=wd);w.m=w.m.filter(x=>x!=wd);if(!t&&!m)w.t.push(wd);else if(t)w.m.push(wd);
+ st.wkx=st.wkx||{};const lim=iso(addD(mon(today()),-14));for(const x in st.wkx)if(x<lim)delete st.wkx[x];const pr=pfN(prof),same=pr.sport&&[...w.t].sort()+""==[...pr.team].sort()+""&&[...w.m].sort()+""==[...pr.mt].sort()+"";
+ if(same)delete st.wkx[k];else st.wkx[k]=w;st.wkok=k;build();sv();rd()}
+function wkReset(k){if(st.wkx)delete st.wkx[k];build();sv();rd();toast("Settimana standard")}
+function wkBox(d){if(!wkOn())return"";const m0=mon(d),k=iso(m0),w=wkCur(k),ov=!!(st.wkx&&st.wkx[k]),SP=spOf(pfN(prof).sp);
+ return `<section class="card"><h3 style="margin:0 0 4px">📅 ${k==wkKey(today())?"Questa settimana":"Settimana del "+m0.getDate()+"/"+(m0.getMonth()+1)}</h3><p class="xs mu" style="margin:0 0 8px">Tocca un giorno: niente → ${esc(SP.n.toLowerCase())} → ${SP.t=="s"?"partita":"gara"}. Le sedute si spostano da sole.</p><div class="chips">${[1,2,3,4,5,6,0].map(wd=>{const t=w.t.includes(wd),mm=w.m.includes(wd);return `<button class="chip ${t||mm?"on":""}" onclick="wkCyc('${k}',${wd})">${GN[wd].slice(0,3)}${mm?" ⚽":t?" 👥":""}</button>`}).join("")}</div>${ov?`<button class="lk" style="margin-top:6px" onclick="wkReset('${k}')">↺ Torna alla settimana standard</button>`:""}</section>`}
+function wkAsk(){if(!wkOn())return"";const k=wkKey(today());if(st.wkok==k||(st.wkx&&st.wkx[k]))return"";const w=wkCur(k),L1=a=>a.length?[1,2,3,4,5,6,0].filter(x=>a.includes(x)).map(x=>GN[x].slice(0,3)).join(" · "):"nessuno",SP=spOf(pfN(prof).sp);
+ return `<section class="card"><div class="sm"><b>📅 Questa settimana</b>: ${esc(SP.n)} ${L1(w.t)}, ${SP.t=="s"?"partita":"gara"} ${L1(w.m)}. È così?</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" onclick="st.wkok='${k}';sv();rd()">Sì</button><button class="btn g sm" onclick="st.wkok='${k}';sv();go('w')">Cambia</button></div></section>`}
 function vWork(){const p=PL(),d=selDate(),ds=iso(d),S=ses(d,ds),ex=exOf(d,ds),g=G(ds),dn=ex.filter(e=>g.e&&g.e[e.id]).length,pw=pweek(),past=ds<=iso(today());
  const pr=pw&&p.prog?p.prog[pw.c-1]:null,cup=st.cup[cupK()];
  let h=`<header class="hd"><div><div class="ey">${pw?`Settimana ${pw.n} di ${pw.of} · ciclo ${pw.c}/4${pw.c==4?" · scarico":""}`:esc(p.name)}</div><h1>Allenamento</h1></div><button class="ib" onclick="setS('pl')" aria-label="Piano">${IC.gear}</button></header>${strip()}`;
@@ -63,7 +74,7 @@ function vWork(){const p=PL(),d=selDate(),ds=iso(d),S=ses(d,ds),ex=exOf(d,ds),g=
  const B=S.baseS;if(B&&B.alts)h+=`<div class="alt">`+[S.base,...B.alts].map(id=>{const x=id==S.base?B:p.sessions[id];return `<button class="chip ${S.id==id?"on":""}" onclick="setAlt('${ds}','${id==S.base?"":id}')">${esc(x.n)}</button>`}).join("")+`</div>`;
  if(((p.sessions&&p.sessions.match)||pfN(prof).sport)&&ds>=iso(today())){const xm=st.evx&&st.evx[ds],G2=spOf(pfN(prof).sp).t=="s"?"partita":"gara";h+=xm?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',0)">✕ Togli la ${G2} extra di ${GN[d.getDay()].toLowerCase()}</button>`:DAY[d.getDay()]!="match"?`<button class="lk" style="margin:8px 0" onclick="evX('${ds}',1)">🏆 ${GN[d.getDay()]} ho una ${G2} in più</button>`:""}
  h+=(ds==iso(today())?semBox(ds):"");
- h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+rpeBox(ds,g,S,dn,ex)+`</section>`;
+ h+=(ex.length&&past?`<button class="btn" onclick="fstart('${ds}')">${dn==ex.length?"✓ Completato · rivedi":dn||g.ws?"▶ Riprendi in modalità focus":"▶ Inizia · un esercizio alla volta"}</button>`:"")+(ex.length&&!past?`<div class="sm mu" style="margin-top:10px">In programma ${GN[d.getDay()].toLowerCase()} alle ${sessHM(d,ds)}.</div>`:"")+rpeBox(ds,g,S,dn,ex)+`</section>`+wkBox(d);
  const CB=condBlocks(d,ds);if(CB.length)h+=CB.map(x=>{const on=g.bc&&g.bc[x.bk];return `<div class="cbk ${on?"on":""}"><span class="f1"><b>${esc(x.b.h||"Blocco extra")}</b><small>${esc(x.b.c)}</small></span><button class="chip ${on?"on":""}" onclick="bcT('${ds}','${x.bk}')">${on?"✓ Oggi sì":"Oggi serve?"}</button></div>`}).join("");
  if(!ex.length)return h+`<div class="empty zint">${zeno("sleepy",120)}<div>${esc(S.s||"Giorno di recupero.")}</div></div>`+infoBox();
  let lastH="";

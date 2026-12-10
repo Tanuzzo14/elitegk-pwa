@@ -1,4 +1,4 @@
-// Elite GK · promemoria automatici
+// Zeno Fit · promemoria automatici
 // Ogni 5 minuti chiama /api/cron dell'app: lì si decide chi va avvisato e si inviano le notifiche.
 // Variabili: APP_URL (es. https://elitegk-pwa.pages.dev) · segreto CRON_KEY (lo stesso impostato su Pages).
 export default {
@@ -10,7 +10,7 @@ export default {
     if (u.pathname === "/run" && env.CRON_KEY && req.headers.get("x-cron") === env.CRON_KEY) {
       return new Response(await run(env), { headers: { "content-type": "application/json" } });
     }
-    return new Response("Elite GK · promemoria attivi");
+    return new Response("Zeno Fit · promemoria attivi");
   }
 };
 async function run(env) {

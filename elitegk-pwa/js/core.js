@@ -45,7 +45,7 @@ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 const X=(n,d,no,yt,ld,rec)=>({n,d,no,yt,ld:ld?1:0,rec:rec||""});
 const OL="Olio EVO 15 g; Frutta di stagione 150 g";
 const P="Dispensa",V="Frutta e verdura",LT="Latticini e uova",C="Carne e pesce",q=(n,g,c,u="g")=>[n,g,c,u];
-const GK={v:1,id:"elite-gk-v6",name:"Protocollo Elite GK v6",gk:1,weeks:12,sem:1,
+const GK={v:1,id:"portiere-v6",name:"Portiere: palestra attorno a squadra e partite",gk:1,weeks:12,sem:1,
 w:{wo:30,m:25,hb:20,sl:15,j:10,fo:0},
 ex:{
 f1:X("Attivazione","3’","Corsetta leggera + skip, passi laterali, rotazioni d’anca.","fifa 11+ warm up"),
@@ -61,11 +61,11 @@ a3:X("Trazioni (zavorrate o assistite)","3×5-6","RIR 2, scapole attive, discesa
 a4:X("Face Pull al cavo","3×15","Rotazione esterna, fermo 2” a fine corsa. Deltoide posteriore e cuffia: correzione della cifosi.","face pull tecnica",1,"90”"),
 a5:X("Rematore petto-appoggiato","3×8-10","Fermo 2” in contrazione, scapole indietro e in basso.","chest supported row tecnica",1),
 a6:X("Copenhagen Plank","3×20” per lato","Adduttori: fondamentali per tuffi e scivolate del portiere.","copenhagen plank tutorial",0,"90”"),
-a7:X("Nordic Hamstring","2×4 (prime 2 sett.: 1×4)","Prevenzione femorali. Progressione lenta per evitare DOMS prima del giovedì.","nordic hamstring tutorial",0,"90”"),
+a7:X("Nordic Hamstring","2×4 (prime 2 sett.: 1×4)","Prevenzione femorali. Progressione lenta per evitare DOMS prima della partita.","nordic hamstring tutorial",0,"90”"),
 a8:X("Pallof Press","3×10 per lato","Stabilità anti-rotazionale del core nei tuffi.","pallof press tecnica",1,"45”"),
 a9:X("Curl EZ (1×30)","1×30","Finisher bicipiti: peso circa 60% di quello delle 12 rip., RIR 2-3.","curl bilanciere EZ tecnica",1),
 b0:X("Riscaldamento","6’","Pull-apart 2×15, rotazioni esterne con elastico 2×12, serie di avvicinamento.","band external rotation warm up"),
-b1:X("Panca piana (bilanciere o manubri)","3×6-8","RIR 2, spinta stabile. Tieni i tuoi 80 kg solidi.","panca piana tecnica",1),
+b1:X("Panca piana (bilanciere o manubri)","3×6-8","RIR 2, spinta stabile e controllata.","panca piana tecnica",1),
 b2:X("Rematore al cavo basso, presa neutra","3×10","Fermo 2”. Mantiene il rapporto 2:1 trazione/spinta.","seated cable row tecnica",1,"2’"),
 b3:X("Military Press manubri seduto","3×8-10","Core serrato, RIR 2.","military press manubri seduto",1),
 b4:X("Band Pull-Apart o Face Pull","3×15","Scapole basse, collo lungo.","band pull apart tecnica",0,"90”"),
@@ -92,9 +92,9 @@ s4:X("Accelerazioni","4×10 m + 2×20 m","4 partenze da 10 m (anche laterali, co
 sessions:{
 team:{n:"Squadra",k:"team",s:"FIFA 11+ ridotto prima del campo (10’), poi allenamento di squadra.",pre:1,post:1,blocks:[{h:"FIFA 11+ ridotto · prima della squadra",it:[{e:"f1"},{e:"f2"},{e:"f3"},{e:"f4"},{e:"f5"}]}],note:"Arrivi fresco: nessuna palestra oggi. Nordic e Copenhagen sono già in Palestra A."},
 match:{n:"Partita",k:"match",s:"Arrivi super performante. Dopo: latte al cioccolato.",post:1,blocks:[{h:"Pre-gara",it:[{e:"g1"}]}],note:"Se la partita è nel primo pomeriggio, puoi scambiare pranzo e cena: la carne rossa è più lenta da digerire."},
-A:{n:"Palestra A",k:"A",s:"Potenza, forza, dorsali, prevenzione · 60’ · RIR 2-3",pre:1,post:1,alts:["U"],blocks:[{h:"Riscaldamento",it:[{e:"a0"}]},{h:"Lavoro",it:[{e:"a1"},{e:"a2"},{e:"a3",ss:"3A"},{e:"a4",ss:"3B"},{e:"a5",ss:"4A"},{e:"a6",ss:"4B"},{e:"a7"},{e:"a8"},{e:"a9"}]}],note:"Le lettere uguali (3A/3B) sono superset: esegui A, poi B, poi riposa. Se puoi venire solo di mercoledì: Trap Bar 2 serie RIR 3, niente Nordic, Box Jump 2×3."},
-U:{n:"Seduta unica",k:"A",s:"Un solo giorno di palestra (martedì preferibile) · 60’",pre:1,post:1,blocks:[{h:"Riscaldamento",it:[{e:"a0"}]},{h:"Lavoro",it:[{e:"a1",d:"3×3"},{e:"a2",d:"3×5 (RIR 3)"},{e:"b1",d:"3×6-8",ss:"3A"},{e:"a3",d:"3×5-6",ss:"3B"},{e:"b3",d:"2×8-10",ss:"4A"},{e:"a4",d:"3×15",ss:"4B"},{e:"a6",d:"2×20” per lato",ss:"5"},{e:"a7",d:"2×4",ss:"5"},{e:"b6",d:"1×30",ss:"6"},{e:"a9",d:"1×30",ss:"6"},{e:"a8",d:"2×10 per lato"}]}],note:"Il resto del lavoro di spinta e trazione lo recuperi con B-Home il mercoledì."},
-B:{n:"Palestra B",k:"B",s:"Upper: spinta, spalle, braccia, core · 55’ · gambe a riposo",pre:1,post:1,alts:["BH"],blocks:[{h:"Riscaldamento",it:[{e:"b0"}]},{h:"Lavoro",it:[{e:"b1",ss:"1A"},{e:"b2",ss:"1B"},{e:"b3",ss:"2A"},{e:"b4",ss:"2B"},{e:"b5"},{e:"b6"},{e:"b7"},{e:"b8"},{e:"b9"}]},{h:"Defaticamento",it:[{e:"b10"}]}],note:"Solo parte alta: gambe a riposo per giovedì."},
+A:{n:"Palestra A",k:"A",s:"Potenza, forza, dorsali, prevenzione · 60’ · RIR 2-3",pre:1,post:1,alts:["U"],blocks:[{h:"Riscaldamento",it:[{e:"a0"}]},{h:"Lavoro",it:[{e:"a1"},{e:"a2"},{e:"a3",ss:"3A"},{e:"a4",ss:"3B"},{e:"a5",ss:"4A"},{e:"a6",ss:"4B"},{e:"a7"},{e:"a8"},{e:"a9"}]}],note:"Le lettere uguali (3A/3B) sono superset: esegui A, poi B, poi riposa. Settimana piena di impegni: Trap Bar 2 serie RIR 3, niente Nordic, Box Jump 2×3."},
+U:{n:"Seduta unica",k:"A",s:"Un solo giorno di palestra · 60’",pre:1,post:1,blocks:[{h:"Riscaldamento",it:[{e:"a0"}]},{h:"Lavoro",it:[{e:"a1",d:"3×3"},{e:"a2",d:"3×5 (RIR 3)"},{e:"b1",d:"3×6-8",ss:"3A"},{e:"a3",d:"3×5-6",ss:"3B"},{e:"b3",d:"2×8-10",ss:"4A"},{e:"a4",d:"3×15",ss:"4B"},{e:"a6",d:"2×20” per lato",ss:"5"},{e:"a7",d:"2×4",ss:"5"},{e:"b6",d:"1×30",ss:"6"},{e:"a9",d:"1×30",ss:"6"},{e:"a8",d:"2×10 per lato"}]}],note:"Il resto del lavoro di spinta e trazione lo recuperi con B-Home in un altro giorno libero."},
+B:{n:"Palestra B",k:"B",s:"Upper: spinta, spalle, braccia, core · 55’ · gambe a riposo",pre:1,post:1,alts:["BH"],blocks:[{h:"Riscaldamento",it:[{e:"b0"}]},{h:"Lavoro",it:[{e:"b1",ss:"1A"},{e:"b2",ss:"1B"},{e:"b3",ss:"2A"},{e:"b4",ss:"2B"},{e:"b5"},{e:"b6"},{e:"b7"},{e:"b8"},{e:"b9"}]},{h:"Defaticamento",it:[{e:"b10"}]}],note:"Solo parte alta: gambe a riposo per l’allenamento successivo."},
 BH:{n:"B-Home",k:"B",s:"Con gli elastici a casa, se non vai in palestra · 30’",blocks:[{h:"Circuito elastici",it:[{e:"bh1"},{e:"bh2"},{e:"bh3"},{e:"bh4"},{e:"bh5"},{e:"bh6"}]}]},
 R:{n:"Reset a casa",k:"reset",s:"Reset posturale, mobilità, reattività da portiere · 20’ · RPE max 5",blocks:[{h:"Postura",it:[{e:"v1"}]},{h:"Mobilità",it:[{e:"v3"}]},{h:"Core",it:[{e:"v4"}]},{h:"Reattività",it:[{e:"v5"}]}],note:"Recupero attivo: zero fatica residua."},
 P:{n:"Primer pre-gara",k:"pre",s:"20’ · RPE max 6 · meglio 24-30 ore prima della partita: finisci elastico, non stanco",blocks:[{h:"Mobilità",it:[{e:"s1"}]},{h:"Potenza",it:[{e:"s2"}]},{h:"Velocità",it:[{e:"s4"}]},{h:"Reattività da portiere",it:[{e:"s3"}]}],note:"Il giorno prima della partita, se non c’è squadra. Pochi salti e scatti, tutti al massimo della velocità e con recupero completo: le revisioni sul priming indicano un beneficio su salto e sprint tra 6 e 48 ore dopo, con la finestra migliore il giorno prima (24-33 ore). L’effetto è individuale: l’obiettivo è sentirsi pronto, non allenarsi."}},
@@ -119,6 +119,9 @@ info:[{h:"Regole per arrivare fresco",l:["Gambe pesanti solo il martedì. Mercol
 {h:"Realismo",l:["Il miglior portiere si costruisce soprattutto in campo: tecnica, lettura, reattività. La palestra dà potenza, robustezza e prevenzione degli infortuni.","Vincoli: max 2 sedute in palestra (la seconda facoltativa), 60 minuti al massimo, elastici 10-50 kg a casa, dieta invariata (cambiano solo le kcal, se servono).","Questo protocollo non sostituisce il parere di un medico o di un fisioterapista."]}],
 habits:[{id:"h1",n:"Bere 2 litri d’acqua",i:"💧"},{id:"hp",n:"Postura 5’: chin tuck al muro + dead bug",i:"🧍"},{id:"h2",n:"10 minuti di lettura",i:"📖"},{id:"h4",n:"Niente schermi 30’ prima di dormire",i:"🌙"},{id:"h5",n:"Pratica stoica del giorno",i:"🏛️"}],
 focus:null,reward:null};
+/* il modello portiere è per tutti: niente dieta, misure o abitudini di una persona */
+(p=>{Object.assign(p,{meals:null,shop:null,kcal:"",work:null,goals:[{id:"peso",n:"Peso",u:"kg",dir:0},{id:"vita",n:"Vita (ombelico)",u:"cm",dir:0,every:14}]});
+ p.info=p.info.filter(x=>x.h!="Postura da programmatore").map(x=>x.h=="Regole per arrivare fresco"?{...x,l:x.l.map(t=>t.replace("Gambe pesanti solo il martedì. Mercoledì zero gambe. ","Gambe pesanti lontano dalla partita, mai il giorno prima. "))}:x)})(GK);
 /* Piano base: per chi non ha ancora caricato il proprio piano (es. obiettivo studio). */
 const BASE={v:1,id:"base",name:"Piano base: studio e abitudini",gk:0,weeks:0,sem:0,
 w:{wo:20,m:15,hb:20,sl:15,j:10,fo:35},ex:{},sessions:{},week:{},meals:null,shop:null,kcal:"",work:null,goals:[{id:"peso",n:"Peso",u:"kg",dir:0}],tests:null,prog:null,info:[],
@@ -250,7 +253,21 @@ function build(){const p=PL();mlNorm(p);DAY={};const pr0=pfN(prof),T=pr0.sport?p
   if(REL.length)REL.forEach(id=>{const off=+S[id].md,days=MD.length?MD.map(m=>(m+off+7)%7):M1.filter(d=>base[d]==id);days.forEach(d=>{if(!EV.has(d)&&DAY[d]=="rest")DAY[d]=id})})}
  // le correzioni a mano non sostituiscono mai partite e allenamenti di squadra
  const evk=id=>{const x=(p.sessions&&p.sessions[id])||VIRT[id];return!!(x&&(x.k=="team"||x.k=="match"))};
- const OV=(prof&&prof.ov)||{};for(const d in OV){const v=OV[d];if(evk(DAY[+d]))continue;if(v&&(v=="rest"||(p.sessions&&p.sessions[v])))DAY[+d]=v}}
+ const OV=(prof&&prof.ov)||{};for(const d in OV){const v=OV[d];if(evk(DAY[+d]))continue;if(v&&(v=="rest"||(p.sessions&&p.sessions[v])))DAY[+d]=v}
+ WDC={}}
+/* ---------- settimana variabile: squadra e partita possono cambiare di settimana in settimana ----------
+   st.wkx["AAAA-MM-GG" del lunedì]={t:[giorni squadra],m:[giorni partita]}; senza voce valgono i giorni del profilo */
+let WDC={};
+const wkKey=d=>iso(mon(d));
+function wkEv(d){const pr=pfN(prof),w=st.wkx&&st.wkx[wkKey(d)],T=w?w.t||[]:pr.sport?pr.team:[],M=w?w.m||[]:pr.sport?pr.mt:[],wd=d.getDay();
+ if(st.evx&&st.evx[iso(d)]=="match")return"match";return M.includes(wd)?"match":T.includes(wd)?"team":""}
+/* giorni della settimana per i piani a giornata fissa: con una settimana diversa dal solito ricalcola con quei giorni */
+function dayOf(d){const p=PL(),id=dayOf0(d),wx=st.wkx||{};
+ // il calcolo per settimana è circolare: ai bordi (domenica/lunedì) si corregge guardando i giorni veri
+ if(!(wx[wkKey(d)]||wx[wkKey(addD(d,-7))]||wx[wkKey(addD(d,7))]))return id;const S=p.sessions||{},kk=x=>((S[x]||VIRT[x]||{}).k),nx=wkEv(addD(d,1)),pv=wkEv(addD(d,-1)),me=wkEv(d);
+ if(me)return id;if(kk(id)=="pre"&&nx!="match")return"rest";if(nx=="match"&&S.P&&kk(id)!="pre")return"P";if(pv=="match"&&S.R&&kk(id)!="reset")return"R";return id}
+function dayOf0(d){const k=wkKey(d),w=st.wkx&&st.wkx[k];if(!w)return DAY[d.getDay()];if(!WDC[k]){const p0=prof,D0=DAY,c0=WDC;prof={...pfN(prof),sport:true,team:w.t||[],mt:w.m||[],match:(w.m||[])[0]??-1};let x;try{build();x={...DAY}}finally{prof=p0;DAY=D0;WDC=c0}WDC[k]=x}return WDC[k][d.getDay()]}
+
 /* minuti di attività della settimana (lun-oggi) e giorni di forza, per i piani basati sulle linee guida OMS */
 function omsW(){const t=today(),m=mon(t),r={a:0,f:0};for(let d=new Date(m);d<=t;d=addD(d,1)){const ds=iso(d),g=st.log[ds]||{},S=ses(d,ds),ex=exOf(d,ds),dn=ex.some(e=>g.e&&g.e[e.id])||!!g.rp;
  if(dn&&S.k&&S.k!="rest"){const mn=+g.mn||+S.dur||30;if(S.aer||["cardio","team","match"].includes(S.k))r.a+=mn;else if(["gym","A","B","home"].includes(S.k))r.f++}
@@ -259,7 +276,8 @@ function glDay(ds){const g=pfN(prof).gl;if(!g)return null;const n=dd(pd(ds),pd(g
 /* giorno rispetto all'evento: 0 = evento, 1 = vigilia, -1 = giorno dopo, 2-14 = scarico (volume −40/60%, stessa intensità e frequenza: Bosquet 2007, https://pubmed.ncbi.nlm.nih.gov/17762369/) */
 function glSid(p,ds,cur){const x=glDay(ds);if(!x)return null;const S=p.sessions||{},ck=id=>((S[id]||VIRT[id]||{}).k);if(ck(cur)=="team"||ck(cur)=="match")return null;
  if(x.n==0)return"match";if(x.n==1)return S.P?"P":"gpre";if(x.n==-1)return S.R?"R":"grec";return null}
-function ses(d,ds){const p=PL(),x1=st.evx&&st.evx[ds||iso(d)],gs=glSid(p,ds||iso(d),DAY[d.getDay()]),sid=x1&&((p.sessions&&p.sessions[x1])||VIRT[x1])?x1:gs||DAY[d.getDay()],base=(p.sessions&&p.sessions[sid])||VIRT[sid]||REST,g=G(ds||iso(d));
+function ses(d,ds){const p=PL(),x1=st.evx&&st.evx[ds||iso(d)],d0=dayOf(d),gs=glSid(p,ds||iso(d),d0),sid=x1&&((p.sessions&&p.sessions[x1])||VIRT[x1])?x1:gs||d0,base=(p.sessions&&p.sessions[sid])||VIRT[sid]||REST,g=G(ds||iso(d));
+
  if(base.alts&&g.alt&&p.sessions[g.alt])return{...p.sessions[g.alt],id:g.alt,base:sid,baseS:base};
  const o={...base,id:sid,base:sid,baseS:base},gx=glDay(ds||iso(d));if(gx&&gx.n>=2&&["gym","A","B","cardio","home"].includes(o.k))o.s="Scarico per «"+gx.g.n+"»: metà delle serie e dei minuti, stessa intensità · "+(o.s||"");if(sid=="team"||sid=="match"){const SP=spOf(pfN(prof).sp);if(sid=="team"&&(!base.n||base.n=="Squadra"))o.n=SP.e+" "+SP.n;if(sid=="match"&&(!base.n||base.n=="Partita"))o.n=SP.t=="s"?"Partita":"Gara"}if(gx&&gx.n==0&&sid=="match"&&!x1){o.n="🏁 "+gx.g.n;o.s="Il tuo giorno: riscaldati bene, parti con calma, goditela."}return o}
 function exOf(d,ds,all){ds=ds||iso(d);const s=ses(d,ds),E=PL().ex||{},g=G(ds),r=[];(s.blocks||[]).forEach((b,bi)=>{const bk=s.id+":"+bi;if(b.c&&!all&&!(g.bc&&g.bc[bk]))return;(b.it||[]).forEach(it=>{
@@ -277,7 +295,7 @@ const NOWT={c:"È ora di colazione",s:"È ora dello spuntino",p:"È ora di pranz
 /* ---------- orari: ogni seduta ha il suo, e i pasti lo seguono ---------- */
 // ordine: orario scelto per quella data › orario del giorno (sport/partita o settimana) › orario della seduta › orario abituale
 function sessT(d,ds){ds=ds||iso(d);const wd=d.getDay(),p=PL(),pr=pfN(prof),o=st.tto&&st.tto[ds];if(o)return tH(o);
- const sid=DAY[wd],x1=st.evx&&st.evx[ds];
+ const sid=dayOf(d),x1=st.evx&&st.evx[ds];
  if(p.gk){if((x1=="match"||sid=="match")&&pr.mtt&&pr.mtt[wd])return tH(pr.mtt[wd]);if(sid=="team"&&pr.tt&&pr.tt[wd])return tH(pr.tt[wd])}
  if(p.wkt&&p.wkt[wd])return tH(p.wkt[wd]);const s=ses(d,ds);if(s&&s.at)return tH(s.at);return tH(st.set.tt||"18:30")}
 const ttH=()=>sessT(today(),iso(today()));
@@ -507,7 +525,7 @@ function mig(s,defPlan){if(!s||typeof s!="object")return fresh(defPlan);
  const n=fresh(defPlan);
  if(s.l)for(const k in s.l){const v=parseFloat(String(s.l[k]).replace(",","."));const id=k.split("|").pop();if(v>0)(n.lg[id]=n.lg[id]||{})["0000-00-00"]=v}
  return n}
-// chiavi di salvataggio: "zf…" (Zeno Fit). Le vecchie "egk…" (Elite GK) si spostano una volta sola, senza perdere dati.
+// chiavi di salvataggio: "zf…" (Zeno Fit). Le vecchie "egk…" si spostano una volta sola, senza perdere dati.
 (()=>{try{for(const[o,n]of[["egk","zf"],["egkp","zfp"],["egkpush","zfpush"]]){const v=LST.getItem(o);if(v!=null){if(LST.getItem(n)==null)LST.setItem(n,v);LST.removeItem(o)}}}catch(e){}})();
 let st=mig((()=>{try{return JSON.parse(LST.getItem("zf"))}catch(e){return null}})(),"gk");
 let me=null;try{prof=JSON.parse(LST.getItem("zfp"))}catch(e){}

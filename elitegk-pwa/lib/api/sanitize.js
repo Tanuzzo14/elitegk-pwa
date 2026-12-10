@@ -23,7 +23,7 @@ export const HB=h=>(Array.isArray(h)?h:[]).slice(0,20).map(x=>({id:String(x.id||
 export function PRF(b){b=b||{};const nt=Math.min(6,Math.max(1,parseInt(b.nt)||2)),team=[...new Set((Array.isArray(b.team)?b.team:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7))].slice(-nt);
  const mt=[...new Set((Array.isArray(b.mt)?b.mt:Number.isInteger(b.match)&&b.match>=0?[b.match]:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7&&!team.includes(n)))].slice(0,4);
  const HM=/^\d{1,2}:\d{2}$/,tm=o=>{const r={};if(o&&typeof o=="object")for(const k in o)if(/^[0-6]$/.test(k)&&HM.test(String(o[k])))r[k]=String(o[k]);return r},ov={};if(b.ov&&typeof b.ov=="object")for(const k in b.ov)if(/^[0-6]$/.test(k)&&/^[\w-]{1,30}$/.test(String(b.ov[k])))ov[k]=String(b.ov[k]);
- const ty=["gk","sq","gara","me","rip","base"].includes(b.ty)?b.ty:"",g=b.gl&&typeof b.gl=="object"&&/^\d{4}-\d{2}-\d{2}$/.test(String(b.gl.d||""))?{n:String(b.gl.n||"Evento").replace(/[<>]/g,"").slice(0,40)||"Evento",d:String(b.gl.d)}:null;
+ const ty=["gk","gki","sq","gara","me","rip","base"].includes(b.ty)?b.ty:"",g=b.gl&&typeof b.gl=="object"&&/^\d{4}-\d{2}-\d{2}$/.test(String(b.gl.d||""))?{n:String(b.gl.n||"Evento").replace(/[<>]/g,"").slice(0,40)||"Evento",d:String(b.gl.d)}:null;
  return{sport:!!b.sport,sp:SPK.test(String(b.sp||""))?String(b.sp):"futsal",nt,team,mt,match:mt.length?mt[0]:-1,tt:tm(b.tt),mtt:tm(b.mtt),ov,ty,gl:g}}
 
 // misure corporee (cartella e scheda atletica): BIA, metro e plicometria (somma delle pliche in mm)

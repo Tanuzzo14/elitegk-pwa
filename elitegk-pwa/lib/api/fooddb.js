@@ -58,6 +58,7 @@ export async function ciqual(env,q){q=String(q||"").replace(/\s+/g," ").trim().s
  await cput(env,k,JSON.stringify(out));return out}
 
 // candidati da tutte le fonti: prima le tabelle europee (CREA in italiano, Ciqual in francese), poi USDA e Health Canada (inglese)
-export async function candidates(env,qen,qit,qfr){const [a,b,c]=await Promise.all([qfr?ciqual(env,qfr).catch(()=>[]):[],qen?usda(env,qen).catch(()=>[]):[],qen?cnf(env,qen,2).catch(()=>[]):[]]);
- return [...(qit?crea(qit,4):[]),...a.slice(0,3),...b.slice(0,4),...c]}
+// Health Canada (cnf) resta disponibile ma non entra nei candidati: la sua ricerca scorre 5.700 voci a ogni richiesta e pesa troppo sulla CPU del Worker
+export async function candidates(env,qen,qit,qfr){const [a,b]=await Promise.all([qfr?ciqual(env,qfr).catch(()=>[]):[],qen?usda(env,qen).catch(()=>[]):[]]);
+ return [...(qit?crea(qit,4):[]),...a.slice(0,3),...b.slice(0,4)]}
 export const SRC={crea:"CREA – Tabelle di composizione degli alimenti",ciqual:"ANSES – Tabella Ciqual",usda:"USDA FoodData Central",cnf:"Health Canada – Canadian Nutrient File",off:"Open Food Facts"};

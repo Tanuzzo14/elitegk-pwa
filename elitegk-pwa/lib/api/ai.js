@@ -5,6 +5,8 @@
 import {cln} from "./sanitize.js";
 import {rl} from "./db.js";
 import {candidates,SRC} from "./fooddb.js";
+// una chiamata all'IA non può bloccare tutto: oltre il tempo massimo si passa al modello successivo
+const AIT=(env,mdl,o,ms)=>Promise.race([env.AI.run(mdl,o),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const AIM=["@cf/google/gemma-4-26b-a4b-it","@cf/meta/llama-3.3-70b-instruct-fp8-fast","@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const AIP=`Sei un nutrizionista italiano esperto di tabelle CREA e di etichette dei prodotti italiani. L'utente descrive cosa ha mangiato o bevuto.
 Rispondi SOLO con JSON valido, senza altro testo:
@@ -37,7 +39,7 @@ Se più voci vanno bene, preferisci CREA (tabelle italiane), poi Ciqual (Francia
 Se nessuna voce corrisponde in modo affidabile, scegli -1.
 Rispondi SOLO con JSON: {"pick":[numero o -1 per ogni cibo, nello stesso ordine]}`;
 export async function aiFood(env,text){let items=null;
- for(const mdl of AIM){try{const j=parse(await env.AI.run(mdl,{messages:[{role:"system",content:AIP},{role:"user",content:text}],max_tokens:1000,temperature:0.1}));if(j&&Array.isArray(j.items)){items=j.items;break}}catch(e){}}
+ for(const mdl of AIM){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:AIP},{role:"user",content:text}],max_tokens:1000,temperature:0.1},15000));if(j&&Array.isArray(j.items)){items=j.items;break}}catch(e){}}
  if(!items)return null;const X=[];let nOff=0;
  for(const x0 of items.slice(0,12)){if(!x0||typeof x0!="object")continue;const x={n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};
   if(!x.n)continue;if(!x.g&&x.pz&&x0.gp)x.g=nm(x.pz*x0.gp,0,5000);
@@ -48,8 +50,8 @@ export async function aiFood(env,text){let items=null;
  const todo=X.map((x,i)=>i).filter(i=>X[i].src=="ai").slice(0,6);
  if(todo.length){const C=await Promise.all(todo.map(i=>candidates(env,X[i].en,X[i].n,X[i].fr).catch(()=>[])));
   if(C.some(c=>c.length)){const list=todo.map((i,k)=>`Cibo ${k+1}: ${X[i].n} (${X[i].q||X[i].g+" g"})\n`+(C[k].length?C[k].map((c,j)=>`  ${j}) [${c.src.toUpperCase()}] ${c.d} — ${c.k100} kcal, P ${c.p100}, C ${c.c100}, G ${c.f100}`).join("\n"):"  (nessuna voce)")).join("\n");
-   let pick=null;for(const mdl of AIM){try{const j=parse(await env.AI.run(mdl,{messages:[{role:"system",content:PICKP},{role:"user",content:list}],max_tokens:200,temperature:0}));if(j&&Array.isArray(j.pick)){pick=j.pick;break}}catch(e){}}
-   todo.forEach((i,k)=>{const p=pick?+pick[k]:(C[k].length?0:-1);const c=C[k][p];if(Number.isInteger(p)&&p>=0&&c){Object.assign(X[i],{k100:c.k100,p100:c.p100,c100:c.c100,f100:c.f100,src:c.src,d:c.d,url:c.url})}})}}
+   let pick=null;for(const mdl of AIM.slice(1)){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:PICKP},{role:"user",content:list}],max_tokens:200,temperature:0},12000));if(j&&Array.isArray(j.pick)){pick=j.pick;break}}catch(e){}}
+   todo.forEach((i,k)=>{const p=pick?+pick[k]:-1;const c=C[k][p];if(Number.isInteger(p)&&p>=0&&c){Object.assign(X[i],{k100:c.k100,p100:c.p100,c100:c.c100,f100:c.f100,src:c.src,d:c.d,url:c.url})}})}}
  const out=[];
  for(const x of X){
   // coerenza solo per le stime dell'IA: se le calorie non tornano con i macro, vale il valore più alto (meglio non sottostimare)
@@ -59,5 +61,5 @@ export async function aiFood(env,text){let items=null;
 
 // ricerca manuale nell'elenco ufficiale: traduce la ricerca in inglese (le tabelle USDA e Health Canada sono in inglese) e restituisce le voci trovate
 export async function foodSearch(env,q){let en="",fr="";
- if(env.AI){for(const mdl of AIM.slice(-1)){try{const o=await env.AI.run(mdl,{messages:[{role:"system",content:'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}'},{role:"user",content:q}],max_tokens:60,temperature:0});const j=parse(o);if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}}catch(e){}}}
+ if(env.AI){for(const mdl of AIM.slice(-1)){try{const o=await AIT(env,mdl,{messages:[{role:"system",content:'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}'},{role:"user",content:q}],max_tokens:60,temperature:0},8000);const j=parse(o);if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}}catch(e){}}}
  const c=await candidates(env,en,q,fr);return cln(c.map(x=>({...x,sn:SRC[x.src]||""})))}

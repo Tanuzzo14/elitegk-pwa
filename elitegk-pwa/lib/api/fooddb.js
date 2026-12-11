@@ -1,7 +1,10 @@
 // Tabelle nutrizionali ufficiali interrogate in tempo reale, con cache in D1 (30 giorni):
 // - USDA FoodData Central (pubblico dominio, CC0): https://fdc.nal.usda.gov — chiave gratuita in env.USDA_API_KEY (altrimenti DEMO_KEY, molto limitata)
 // - Health Canada, Canadian Nutrient File (Open Government Licence – Canada): https://food-nutrition.canada.ca
+// - CREA, Tabelle di composizione degli alimenti (CC-BY 3.0): copia locale in lib/data/crea.json
+// - ANSES, tabella Ciqual (Licence Ouverte / Etalab): https://ciqual.anses.fr
 // Tutti i valori restituiti sono per 100 g di parte edibile.
+import CREA from "../data/crea.json";
 const UA={"user-agent":"ZenoFit/1.0 (https://elitegk-pwa.pages.dev)",accept:"application/json"};
 const r1=v=>Math.round((+v||0)*10)/10;
 async function T(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS fdbc(k TEXT PRIMARY KEY,data TEXT,t INTEGER)").run()}
@@ -33,6 +36,28 @@ export async function cnf(env,q,top){q=norm(q);const W=q.split(" ").filter(w=>w.
   const first=norm(d.split(",")[0]);sc.push({code:line.slice(0,i),d,s:m/W.length+(W.includes(first.split(" ")[0])?.3:0)-d.length/800})}
  sc.sort((a,b)=>b.s-a.s);const out=[];for(const x of sc.slice(0,top||2)){const o=await cnfFood(env,x.code,x.d);if(o)out.push(o)}return out}
 
-// candidati da tutte le fonti per una ricerca in inglese
-export async function candidates(env,qen){const [a,b]=await Promise.all([usda(env,qen).catch(()=>[]),cnf(env,qen,2).catch(()=>[])]);return [...a.slice(0,5),...b]}
-export const SRC={usda:"USDA FoodData Central",cnf:"Health Canada – Canadian Nutrient File",off:"Open Food Facts"};
+// CREA: ricerca locale in italiano. Righe: [codice, nome, kcal, proteine, carboidrati, grassi] per 100 g di parte edibile
+const itn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set(["di","del","della","dei","delle","al","alla","allo","ai","alle","con","e","in","a","da","il","la","lo","le","gli","un","una","uno","o","ed","per"]);
+const stem=w=>w.length>4?w.replace(/(i|e|a|o)$/,""):w;
+const CI=CREA.map(r=>({r,w:itn(r[1]).split(" ").filter(w=>!STOP.has(w)).map(stem)}));
+export function crea(q,top){const W=itn(q).split(" ").filter(w=>w&&!STOP.has(w)).map(stem);if(!W.length)return[];
+ const sc=[];for(const x of CI){let m=0;for(const w of W)if(x.w.some(v=>v==w||(w.length>3&&v.startsWith(w))||(v.length>3&&w.startsWith(v))))m++;if(!m)continue;
+  sc.push({x,s:m/W.length+(x.w[0]==W[0]?.25:0)-(x.w.length-m)*.04})}
+ sc.sort((a,b)=>b.s-a.s);return sc.slice(0,top||4).map(({x})=>{const r=x.r;return{src:"crea",id:r[0],d:r[1],k100:r1(r[2]),p100:r1(r[3]),c100:r1(r[4]),f100:r1(r[5]),url:"https://www.alimentinutrizione.it/tabelle-nutrizionali/"+r[0]}})}
+
+// Ciqual: interrogata in tempo reale (francese o inglese), con cache
+export async function ciqual(env,q){q=String(q||"").replace(/\s+/g," ").trim().slice(0,80);if(q.length<2)return[];await T(env);const k="cq:"+q.toLowerCase(),c=await cget(env,k,D30);if(c)return JSON.parse(c);
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),5000);let j=null;
+ try{const r=await fetch("https://ciqual.anses.fr/esearch/aliments/_search",{method:"POST",headers:{...UA,"content-type":"application/json"},signal:ac.signal,body:JSON.stringify({size:4,query:{multi_match:{query:q,fields:["nomFr^2","nomEng"],operator:"or"}},_source:["code","nomFr","compos.compoTeneur","compos.constNomEng"]})});if(r.ok)j=await r.json()}catch(e){}finally{clearTimeout(tm)}
+ if(!j||!j.hits)return[];
+ const num=s=>{s=String(s||"").trim();if(!s||s=="-")return null;if(/trace/i.test(s))return 0;const v=parseFloat(s.replace(/^<\s*/,"").replace(",","."));return isNaN(v)?null:v};
+ const pick=(C,re)=>{const x=(C||[]).find(k=>re.test(k.constNomEng));return x?num(x.compoTeneur):null};
+ const out=j.hits.hits.map(h=>{const a=h._source,C=a.compos,kc=pick(C,/^Energy, Regulation EU.*kcal/);if(kc==null)return null;
+  return{src:"ciqual",id:String(a.code),d:String(a.nomFr||"").slice(0,90),k100:r1(kc),p100:r1(pick(C,/^Protein \(g/)??pick(C,/^Protein, crude/)),c100:r1(pick(C,/^Carbohydrate \(g/)),f100:r1(pick(C,/^Fat \(g/)),url:"https://ciqual.anses.fr/#/aliments/"+a.code}}).filter(Boolean);
+ await cput(env,k,JSON.stringify(out));return out}
+
+// candidati da tutte le fonti: prima le tabelle europee (CREA in italiano, Ciqual in francese), poi USDA e Health Canada (inglese)
+export async function candidates(env,qen,qit,qfr){const [a,b,c]=await Promise.all([qfr?ciqual(env,qfr).catch(()=>[]):[],qen?usda(env,qen).catch(()=>[]):[],qen?cnf(env,qen,2).catch(()=>[]):[]]);
+ return [...(qit?crea(qit,4):[]),...a.slice(0,3),...b.slice(0,4),...c]}
+export const SRC={crea:"CREA – Tabelle di composizione degli alimenti",ciqual:"ANSES – Tabella Ciqual",usda:"USDA FoodData Central",cnf:"Health Canada – Canadian Nutrient File",off:"Open Food Facts"};

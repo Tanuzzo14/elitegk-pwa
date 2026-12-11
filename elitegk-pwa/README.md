@@ -55,8 +55,10 @@ Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry
 
 ## Valori nutrizionali da tabelle ufficiali
 
-«Hai mangiato altro?» e la ricerca nell'elenco dei cibi extra prendono i valori per 100 g da tabelle ufficiali interrogate in tempo reale (con cache di 30 giorni nella tabella D1 `fdbc`):
+«Hai mangiato altro?» e la ricerca nell'elenco dei cibi extra prendono, in quest'ordine di preferenza, i valori per 100 g da tabelle ufficiali interrogate in tempo reale (con cache di 30 giorni nella tabella D1 `fdbc`):
 
+- CREA, [Tabelle di composizione degli alimenti](https://www.alimentinutrizione.it), Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli (CC-BY 3.0): copia locale dei valori per 100 g in `lib/data/crea.json`, cercata in italiano;
+- ANSES, [tabella Ciqual](https://ciqual.anses.fr) (Licence Ouverte / Etalab), interrogata in tempo reale;
 - [USDA FoodData Central](https://fdc.nal.usda.gov) (pubblico dominio, CC0), Foundation, SR Legacy e FNDDS;
 - [Health Canada – Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/) (Open Government Licence – Canada);
 - [Open Food Facts](https://world.openfoodfacts.org) per i prodotti di marca (ODbL, dati tenuti separati e citati).

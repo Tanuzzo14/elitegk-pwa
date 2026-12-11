@@ -40,7 +40,7 @@ function xRes(){const q=fnorm(XF.q).trim(),W=q.split(/\s+/).filter(Boolean);let 
  const e=$("xres");if(e)e.innerHTML=h;return h}
 /* ---------- ricerca nelle tabelle ufficiali (USDA, Health Canada) dal Worker ---------- */
 const XFF=()=>XF.sel==-3?XF.of:FOOD[XF.sel];
-const OSRC={usda:"USDA",cnf:"Health Canada",off:"Open Food Facts"};
+const OSRC={crea:"CREA",ciqual:"Ciqual",usda:"USDA",cnf:"Health Canada",off:"Open Food Facts"};
 function xOff(){clearTimeout(XF.ot);const q=(XF.q||"").trim(),e=$("xoff");if(!e)return;if(q.length<3||DEMO||!me){e.innerHTML="";return}
  XF.oc=XF.oc||{};if(XF.oc[q]){xOffR(q);return}e.innerHTML=`<div class="cat">Dalle tabelle ufficiali</div><div class="sm mu" style="padding:8px 4px"><span class="spn" style="width:14px;height:14px;border-width:2px;color:var(--ac)"></span> Cerco «${esc(q)}»…</div>`;
  XF.ot=setTimeout(async()=>{const r=await api0("food/search?q="+encodeURIComponent(q)).catch(()=>null);if(!XF||!XF.oc)return;XF.oc[q]=r&&r.ok&&Array.isArray(r.d.items)?r.d.items:[];if((XF.q||"").trim()==q)xOffR(q)},550)}
@@ -111,6 +111,7 @@ function aiS(ds,mid){AF={ds,mid:mid||null,txt:"",items:null,miss:[],ai:0};afDraw
 function afMeal(){const m=AF&&AF.mid?slots(pd(AF.ds),AF.ds).find(s=>s.id==AF.mid):null;return m}
 function afTot(){const t={k:0,p:0,c:0,f:0};for(const x of AF.items||[])for(const k in t)t[k]+=x[k]*x.m;return t}
 function afNote(){const S=new Set((AF.items||[]).map(x=>x.src)),N=[];
+ if(S.has("crea"))N.push(`<a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/ricerca-per-alimento" target="_blank" rel="noopener">CREA, Tabelle di composizione degli alimenti, Aggiornamento 2019 (a cura di L. Marletta e E. Camilli)</a>`);if(S.has("ciqual"))N.push(`<a href="https://ciqual.anses.fr" target="_blank" rel="noopener">ANSES, tabella Ciqual</a>`);
  if(S.has("usda"))N.push(`<a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a>`);if(S.has("cnf"))N.push(`<a href="https://food-nutrition.canada.ca/cnf-fce/" target="_blank" rel="noopener">Health Canada – Canadian Nutrient File</a>`);if(S.has("off"))N.push(`etichette da <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (dati aperti ODbL)`);
  return (N.length?"Valori per 100 g dalle tabelle ufficiali: "+N.join(", ")+", moltiplicati per la quantità che hai scritto."+(S.has("ai")?" «Stima»: nessuna voce ufficiale adatta, valore stimato dall’IA.":""):AF.ai?"Valori stimati dall’IA sul formato e sulla quantità che hai scritto.":"Valori indicativi da tabelle nutrizionali standard.")+" Servono a farti un’idea, non sono una pesata."}
 function afDraw(){if(!AF)return;const m=afMeal(),r1=v=>Math.round(v*10)/10;let h;

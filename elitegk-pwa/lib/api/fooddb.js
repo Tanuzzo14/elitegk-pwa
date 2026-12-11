@@ -41,7 +41,9 @@ const itn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036
 const STOP=new Set(["di","del","della","dei","delle","al","alla","allo","ai","alle","con","e","in","a","da","il","la","lo","le","gli","un","una","uno","o","ed","per"]);
 const stem=w=>w.length>4?w.replace(/(i|e|a|o)$/,""):w;
 const CI=CREA.map(r=>({r,w:itn(r[1]).split(" ").filter(w=>!STOP.has(w)).map(stem)}));
-export function crea(q,top){const W=itn(q).split(" ").filter(w=>w&&!STOP.has(w)).map(stem);if(!W.length)return[];
+// nomi comuni che nel CREA hanno un altro nome
+const CRAL=[[/\bfiocchi di latte\b/,"fiocchi di formaggio magro"],[/\bfrutta di stagione\b/,"mele fresche con buccia"],[/\bolio evo\b|\bolio extravergine\b/,"olio di oliva extra vergine"],[/\bpetto di pollo\b/,"pollo petto"],[/\balbumi\b/,"uova di gallina albume"],[/\blegumi\b/,"fagioli borlotti in scatola scolati"],[/\bgrana\b(?! padano)/,"grana padano"]];
+export function crea(q,top){q=itn(q);for(const [re,v] of CRAL)q=q.replace(re,v);const W=itn(q).split(" ").filter(w=>w&&!STOP.has(w)).map(stem);if(!W.length)return[];
  const sc=[];for(const x of CI){let m=0;for(const w of W)if(x.w.some(v=>v==w||(w.length>3&&v.startsWith(w))||(v.length>3&&w.startsWith(v))))m++;if(!m)continue;
   sc.push({x,s:m/W.length+(x.w[0]==W[0]?.25:0)-(x.w.length-m)*.04})}
  sc.sort((a,b)=>b.s-a.s);return sc.slice(0,top||4).map(({x})=>{const r=x.r;return{src:"crea",id:r[0],d:r[1],k100:r1(r[2]),p100:r1(r[3]),c100:r1(r[4]),f100:r1(r[5]),url:"https://www.alimentinutrizione.it/tabelle-nutrizionali/"+r[0]}})}

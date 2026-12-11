@@ -192,21 +192,21 @@ function rkRows(){const p=PE.plan,R=[],add=(path,label,o)=>{const t=String(o&&o.
  return R}
 function peRk(){return `<div id="rkbox">${peRk0()}</div>`}
 function peRk0(){const S=PE.rk;let h=`<section class="card"><div class="ch"><h3>Ricalcola calorie e macro</h3><span>tabelle ufficiali</span></div>
-<p class="sm mu">Leggo il testo di ogni pasto, variante e swap e ricalcolo calorie e macro con le tabelle ufficiali (CREA, Ciqual, USDA, Health Canada; etichette Open Food Facts per i prodotti di marca). Ti propongo i nuovi valori: scegli tu quali applicare, poi salva il piano.</p>`;
+<p class="sm mu">Leggo il testo di ogni pasto, variante e swap e ricalcolo calorie e macro con le tabelle ufficiali (CREA, Ciqual, USDA, Health Canada; etichette Open Food Facts per i prodotti di marca). Ti propongo i nuovi valori: scegli tu quali applicare, poi salva il piano. Le voci con una «stima» o con una differenza oltre il 50% non sono spuntate: controllale prima.</p>`;
  if(!S){const n=rkRows().length;h+=n?`<button class="btn" onclick="rkGo()">Calcola ${n} ${n==1?"voce":"voci"}</button>`:`<div class="empty sm">Non ci sono pasti con un testo da calcolare.</div>`;return h+`</section>`}
  const R=S.rows,dn=R.filter(r=>r.res||r.err).length,sel=R.filter(r=>r.on&&r.res).length;
  h+=S.run?`<div class="sm b" style="margin:6px 0">Calcolo ${dn} di ${R.length}…</div><div class="rkbar"><i style="width:${Math.round(dn/R.length*100)}%"></i></div>`:`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" ${sel?"":"disabled"} onclick="rkApply()">Applica ${sel} ${sel==1?"valore":"valori"}</button>${R.some(r=>r.err)?`<button class="btn g sm" onclick="rkGo(1)">Riprova quelli non riusciti</button>`:""}<button class="btn g sm" onclick="PE.rk=null;peDraw()">Ricomincia</button></div>`;
  h+=`</section><section class="card">`+R.map((r,i)=>{const x=r.res,d=x&&r.k0?Math.round((x.k-r.k0)/r.k0*100):null,S2=x?[...new Map(x.it.filter(y=>y.src&&OSRC[y.src]).map(y=>[y.src,y])).values()]:[];
   return `<div class="rkr"><label class="rkc">${x?`<input type="checkbox" ${r.on?"checked":""} onchange="PE.rk.rows[${i}].on=this.checked;peDraw()">`:""}<span class="f1"><b>${esc(r.label)}</b><small>${esc(r.txt)}</small>
 ${x?`<small>${S2.map(y=>`<a class="afo afu" href="${esc(y.url||"#")}" target="_blank" rel="noopener">${esc(OSRC[y.src])}</a>`).join(" ")}${x.it.some(y=>y.src=="ai")?` <span class="afo afs">stima</span>`:""} ${x.it.map(y=>esc(y.n+" "+(y.q||""))).join(" · ")}</small>`:""}</span></label>
-<span class="rkv">${r.err?`<em class="mu">${esc(r.err)}</em>`:x?`<s class="mu">${r.k0||"—"}</s> → <b>${Math.round(x.k)} kcal</b>${d!=null?` <small class="${Math.abs(d)>=10?"rkd":"mu"}">${d>0?"+":""}${d}%</small>`:""}<small>P ${Math.round(x.p)} · C ${Math.round(x.c)} · G ${Math.round(x.f)}</small>`:S.run?`<span class="mu">…</span>`:""}</span></div>`}).join("")+`</section>`;
+<span class="rkv">${r.err?`<em class="mu">${esc(r.err)}</em>`:x?`<s class="mu">${r.k0||"—"}</s> → <b>${Math.round(x.k)} kcal</b>${d!=null?` <small class="${Math.abs(d)>=10?"rkd":"mu"}">${d>0?"+":""}${d}%</small>`:""}${r.warn?`<small class="rkd">⚠️ differenza grande: controlla</small>`:""}<small>P ${Math.round(x.p)} · C ${Math.round(x.c)} · G ${Math.round(x.f)}</small>`:S.run?`<span class="mu">…</span>`:""}</span></div>`}).join("")+`</section>`;
  return h}
 async function rkGo(again){if(DEMO){toast("Nella demo il ricalcolo non è attivo");return}
  if(!again||!PE.rk)PE.rk={rows:rkRows()};const S=PE.rk;S.run=1;S.stop=0;const todo=S.rows.filter(r=>!r.res);todo.forEach(r=>r.err="");peDraw();
  const C=new Map(),one=txt=>Promise.race([api0("ai/food","POST",{text:txt,pro:1}),new Promise(ok=>setTimeout(()=>ok({ok:false,s:-1,d:{}}),70000))]).catch(()=>({ok:false,s:0,d:{}}));
  const calc=async r=>{let v=C.get(r.txt);if(!v){v=one(r.txt).then(q=>{if(q.ok&&Array.isArray(q.d.items)&&q.d.items.length){const it=q.d.items,sum=f=>it.reduce((a,y)=>a+(+y[f]||0),0);return{it,k:sum("k"),p:sum("p"),c:sum("c"),f:sum("f")}}
    return{e:q.s==429?"Limite di oggi raggiunto":q.s==0?"Connessione assente":q.s==-1?"Troppo lento, riprova":"Non riconosciuto"}});C.set(r.txt,v)}
-  v=await v;if(PE.rk!==S)return;if(v.it){r.res=v;r.on=!r.k0||Math.abs(v.k-r.k0)/r.k0>=.05}else{r.err=v.e;if(/Limite/.test(v.e))S.stop=1}if(PE.msel=="rk"||!PED())rkPaint()};
+  v=await v;if(PE.rk!==S)return;if(v.it){r.res=v;const dd=r.k0?Math.abs(v.k-r.k0)/r.k0:0;r.warn=!!r.k0&&dd>.5;r.on=!r.k0||(dd>=.05&&!r.warn&&!v.it.some(y=>y.src=="ai"))}else{r.err=v.e;if(/Limite/.test(v.e))S.stop=1}if(PE.msel=="rk"||!PED())rkPaint()};
  // tre richieste alla volta
  let i=0;await Promise.all([0,1,2].map(async()=>{while(i<todo.length&&!S.stop&&PE.rk===S)await calc(todo[i++])}));
  if(PE.rk===S){S.run=0;peDraw()}}

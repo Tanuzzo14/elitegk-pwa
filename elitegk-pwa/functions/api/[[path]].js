@@ -17,7 +17,7 @@ import {league,wipeLeague} from "../../lib/api/league.js";
 import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
 import {dayT,putDays,getDays,migLog,fullState,isoAgo} from "../../lib/api/days.js";
-import {aiFood} from "../../lib/api/ai.js";
+import {aiFood,foodSearch} from "../../lib/api/ai.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
@@ -105,6 +105,8 @@ export async function onRequest({request:req,env}){
   if(p=="push/key"){if(!env.VAPID_PRIVATE_KEY)return J({e:"off"},404);const k=JSON.parse(env.VAPID_PRIVATE_KEY),u8=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),raw=new Uint8Array([4,...u8(k.x),...u8(k.y)]);return J({key:b64(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})}
   if(p=="push/sub"&&m=="POST"){const e=String(body.endpoint||""),k=body.keys||{};if(!PUSHH.test(e)||e.length>800||!k.p256dh||!k.auth||String(k.p256dh).length>200||String(k.auth).length>100)return J({e:"bad"},400);await env.DB.prepare("INSERT INTO push_subs(endpoint,uid,p256dh,auth,created) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth").bind(e,me.id,String(k.p256dh),String(k.auth),Date.now()).run();return J({ok:1})}
   if(p=="push/unsub"&&m=="POST"){await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=? AND uid=?").bind(String(body.endpoint||""),me.id).run();return J({ok:1})}
+  if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
+   return J({items:await foodSearch(env,q)})}
   if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
    const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
    const it=await aiFood(env,text);return it?J({ok:1,items:it}):J({e:"Non sono riuscito a capire: prova a scriverlo in modo più semplice"},502)}

@@ -52,3 +52,15 @@ Token comuni (`--e-in`, `--e-std`, `--d-s`, `--d-m`, `--d-l`) in `css/app.css` e
 
 ## IA per "Hai mangiato altro?" (facoltativa)
 Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry deployment. Senza binding l'app riconosce i cibi sul telefono con l'elenco interno.
+
+## Valori nutrizionali da tabelle ufficiali
+
+«Hai mangiato altro?» e la ricerca nell'elenco dei cibi extra prendono i valori per 100 g da tabelle ufficiali interrogate in tempo reale (con cache di 30 giorni nella tabella D1 `fdbc`):
+
+- [USDA FoodData Central](https://fdc.nal.usda.gov) (pubblico dominio, CC0), Foundation, SR Legacy e FNDDS;
+- [Health Canada – Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/) (Open Government Licence – Canada);
+- [Open Food Facts](https://world.openfoodfacts.org) per i prodotti di marca (ODbL, dati tenuti separati e citati).
+
+L'IA (Workers AI) capisce il testo, lo traduce in una ricerca e sceglie la voce giusta tra quelle trovate; non inventa i valori. Se nessuna voce va bene, il cibo è mostrato come «stima».
+
+Configurazione: chiave gratuita da https://api.data.gov/signup/ salvata come secret Cloudflare `USDA_API_KEY` (Pages → Impostazioni → Variabili e secret, Production). Senza chiave si usa `DEMO_KEY`, limitata a poche richieste l'ora.

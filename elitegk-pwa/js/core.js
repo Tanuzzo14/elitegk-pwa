@@ -532,14 +532,49 @@ let me=null;try{prof=JSON.parse(LST.getItem("zfp"))}catch(e){}
 const G=ds=>st.log[ds]||{};
 const L=ds=>st.log[ds]||(st.log[ds]={});
 let pt;
-function sv(){prune();gSync();ckGoal();xwSync();try{st.rm=remCalc()}catch(e){}try{LST.setItem("zf",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(()=>api("state","PUT",st).then(planSync),700)}
+function sv(){prune();gSync();ckGoal();xwSync();try{st.rm=remCalc()}catch(e){}stamp();if(me)st._u=me.username;try{LST.setItem("zf",JSON.stringify(st))}catch(e){}clearTimeout(pt);if(me)pt=setTimeout(flush,700)}
+/* ---------- salvataggio sul server: ogni giorno del diario è una riga a sé; si inviano solo i giorni cambiati.
+   Le modifiche non ancora salvate restano in coda (anche offline o chiudendo l'app) e partono appena possibile. ---------- */
+const PLK=["plan","planRev","planBy","planAt","planHb"];
+const dj=o=>{if(!o)return"";const c={...o};delete c._t;return JSON.stringify(c)};
+const metaJ=o=>{const c={...o};delete c.log;delete c._t;delete c._u;return JSON.stringify(c)};
+let LOC=null,SYN=null,FL=0,FLA=0,RT0=0,SYE=0,SYT=0;
+function stamp(){const now=Date.now();if(!LOC){LOC={d:{},m:metaJ(st)};for(const k in st.log)LOC.d[k]=dj(st.log[k]);return}
+ for(const k in st.log){const j=dj(st.log[k]);if(LOC.d[k]!==j){LOC.d[k]=j;st.log[k]._t=now}}const m=metaJ(st);if(LOC.m!==m){LOC.m=m;st._t=now}}
+function synLoad(){try{SYN=JSON.parse(LST.getItem("zfsyn"))}catch(e){SYN=null}if(!SYN||!me||SYN.u!==me.username)SYN={u:me&&me.username,d:{},m:""}}
+function synSave(){try{LST.setItem("zfsyn",JSON.stringify(SYN))}catch(e){}}
+function pending(){if(!me||!SYN)return 0;let n=0;for(const k in st.log)if(SYN.d[k]!==JSON.stringify(st.log[k]))n++;for(const k in SYN.d)if(!(k in st.log))n++;if(SYN.m!==metaJ(st)+"|"+(st._t||0))n++;if(PRD)n++;return n}
+async function flush(ka){if(!me||DEMO)return true;if(FL){FLA=1;return false}FL=1;clearTimeout(RT0);let ok=true;
+ try{do{FLA=0;const logd={},snap={};for(const k in st.log){const j=JSON.stringify(st.log[k]);if(SYN.d[k]!==j){logd[k]=st.log[k];snap[k]=j}}for(const k in SYN.d)if(!(k in st.log))logd[k]=null;
+  const mk=metaJ(st)+"|"+(st._t||0);
+  if(PRD){const r=await api0("profile","PUT",prof).catch(()=>({ok:false,s:0,d:{}}));if(r.ok){PRD=0;try{LST.removeItem("zfprd")}catch(e){}}else{ok=false;break}}
+  if(!Object.keys(logd).length&&SYN.m===mk)break;
+  const body={...st,logd};delete body.log;delete body._u;const js=JSON.stringify(body);
+  let r;if(ka&&js.length<60000){try{fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json"},body:js,credentials:"same-origin",keepalive:true}).catch(()=>{})}catch(e){}ok=false;break}
+  r=await api0("state","PUT",body).catch(()=>({ok:false,s:0,d:{}}));
+  if(!r.ok){ok=false;if(r.s==401){me=null;break}if(r.s&&r.s!=0&&r.s<500&&!SYE){SYE=1;toast("Non riesco a salvare sul server: riprovo da solo")}break}
+  SYE=0;for(const k in logd){if(logd[k]===null)delete SYN.d[k];else SYN.d[k]=snap[k]}SYN.m=mk;SYT=Date.now();synSave();planSync(r)}while(FLA)}
+ finally{FL=0}
+ if(!ok&&me)RT0=setTimeout(flush,navigator.onLine===false?60000:15000);return ok}
+addEventListener("online",()=>flush());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush(true);else if(me&&pending())flush()});
+addEventListener("pagehide",()=>flush(true));
+let PRD=(()=>{try{return LST.getItem("zfprd")=="1"?1:0}catch(e){return 0}})();
+// unisce allo stato del server ciò che sul dispositivo è più recente (giorni e impostazioni)
+function syTxt(){const n=pending();return n?`<span class="syd w"></span><span class="f1">${n} modifiche in attesa di salvataggio${navigator.onLine===false?" (sei offline)":""}</span><button class="lk" onclick="syNow()">Salva ora</button>`:`<span class="syd"></span><span class="f1">Tutto salvato sul tuo account${SYT?" · "+new Date(SYT).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):""}</span>`}
+async function syNow(){const ok=await flush();const e=$("syb");if(e)e.innerHTML=syTxt();toast(ok?"Tutto salvato ✓":"Non riesco a raggiungere il server: riprovo da solo")}
+stamp();
+function mergeLocal(loc){if(!loc||!me||loc._u!==me.username)return;
+ for(const k in loc.log||{}){const a=loc.log[k],b=st.log[k];if(!b||(+a._t||0)>(+b._t||0))st.log[k]=a}
+ if((+loc._t||0)>(+st._t||0))for(const k in loc){if(k=="log"||PLK.includes(k))continue;st[k]=loc[k]}}
+
 function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("zf",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
 function prune(){const t=today();const run=(keep,jk)=>{const a=iso(addD(t,-keep)),b=iso(addD(t,-jk));
   for(const d in st.log){const o=st.log[d];if(d<a&&!o.z){const z=zOf(d),j=o.j;st.log[d]=j?{z,j}:{z}}if(st.log[d].j&&d<b)delete st.log[d].j}};
- run(45,120);
- for(const id in st.lg){const ks=Object.keys(st.lg[id]).sort();ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete st.lg[id][k])}
+ /* il diario non viene più compresso: ogni giorno resta completo sul server (tabella days) */
+ for(const id in st.lg){const ks=Object.keys(st.lg[id]).sort();ks.slice(0,Math.max(0,ks.length-1000)).forEach(k=>delete st.lg[id][k])}
  const s3=iso(addD(t,-21));for(const k in st.sp)if(k<s3)delete st.sp[k];
- if(JSON.stringify(st).length>180000)run(20,45)}
+}
 
 /* ---------- lavoro: micro-reset posturali ---------- */
 function workInfo(ds){const W=PL().work;if(!W)return null;const d=pd(ds);if(!(st.set.wd||[]).includes(d.getDay()))return null;
@@ -551,7 +586,7 @@ function dstat(ds){const o=st.log[ds];
  const p=PL(),Wt=p.w||GK.w,d=pd(ds),g=o||{},ex=exOf(d,ds),sl=slots(d,ds);
  const wo=ex.length?Math.round(100*ex.filter(e=>g.e&&g.e[e.id]).length/ex.length):-1;
  const mm=sl.filter(s=>g.m&&g.m[s.id]);
- const kc=mm.reduce((a,s)=>a+s.k,0)+(g.x||[]).reduce((a,x)=>a+(+x[1]||0),0);
+ const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3]));const kc=mm.reduce((a,s)=>a+(RP.has(s.id)?0:s.k),0)+(g.x||[]).reduce((a,x)=>a+(+x[1]||0),0);
  const kt=st.set.kt>0?+st.set.kt:sl.reduce((a,s)=>a+s.k,0);
  const mp=sl.length?mm.length/sl.length:-1;
  const wi=workInfo(ds);const nh=st.hb.length+(wi?1:0);

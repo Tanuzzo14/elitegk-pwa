@@ -631,7 +631,7 @@ main>:nth-child(2){animation-delay:.03s}main>:nth-child(3){animation-delay:.06s}
 @media (prefers-reduced-motion:reduce){.atbars i{animation:none}}
 .cltn{border-left:4px solid #1F9D55}.clsh{margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:var(--c2)}
 /* ---------- gioco: fiamma, obiettivo, traguardi, classifica, nuove animazioni di Zeno ---------- */
-.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:0}.fl svg{display:block;overflow:visible}
+span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:0;margin:0}span.fl svg{display:block;overflow:visible}
 .fl .fo{fill:#C9C4BA}.fl .fi{fill:#E9E5DD}
 .fl.f1 .fo{fill:#F07B2A}.fl.f1 .fi{fill:#FFC36B}
 .fl.f2 .fo{fill:#EA5A0C}.fl.f2 .fi{fill:#FFD27A}.fl.f2 svg{filter:drop-shadow(0 0 3px rgba(240,123,42,.45))}
@@ -656,3 +656,15 @@ main>:nth-child(2){animation-delay:.03s}main>:nth-child(3){animation-delay:.06s}
 .zA-sway{animation:zsway 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes zsway{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.fl svg,.zA-jump,.zA-sway,.msf{animation:none!important}}
+
+/* hai mangiato altro? e stato del salvataggio */
+.afb{display:block;margin-top:6px;font-size:13px;color:var(--mu);text-align:left;padding:2px 0}.afb:hover{color:var(--ac)}
+.mxl{margin-top:8px;border-left:3px solid var(--ac);padding:2px 0 2px 10px}.mxh{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}.mxr{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}.mxr b{white-space:nowrap}.mxr button{border:0;background:none;color:var(--mu);font-size:18px;cursor:pointer;padding:0 4px}
+.ml.rpd .f1>p,.ml.rpd .f1>.k,.ml.rpd .mvn{text-decoration:line-through;opacity:.5}
+.xbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.xbt .btn{margin:0;font-size:14px;padding:12px 8px}
+.afz{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.afz .aubb{position:relative;background:var(--c2);border-radius:16px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.35}
+.afex{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 6px}.afex .chip{font-size:13px}
+.afr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}.afr b{display:block;font-size:15px}.afr small{color:var(--mu)}.afr em{font-style:normal;font-weight:800;color:var(--ac);white-space:nowrap;min-width:64px;text-align:right}
+.afq{display:flex;gap:4px}.afq button{width:30px;height:30px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;cursor:pointer}.afx{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer;padding:0 2px}
+.syb{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--c2);border-radius:12px;padding:10px 12px;margin:6px 0 10px}.syd{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:0 0 auto}.syd.w{background:#E3A008}
+.syb{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--c2);border-radius:12px;padding:10px 12px;margin:6px 0 10px}.syd{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:0 0 auto}.syd.w{background:#E3A008}

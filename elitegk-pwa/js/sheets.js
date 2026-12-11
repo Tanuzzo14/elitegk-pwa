@@ -1,6 +1,6 @@
 /* Zeno Fit · Fogli e finestre: sonno, diario, misure, cibi extra, impostazioni, sport, modalità focus */
 /* ---------- fogli ---------- */
-function sheet(h){$("shc").classList.remove("pe","nw","xf");$("sh").classList.remove("pefull");$("shc").innerHTML=h;$("sh").classList.add("on");document.body.classList.add("lock");const f=$("shc").querySelector("input:not([type=file]):not([type=checkbox]),textarea");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus()}
+function sheet(h){$("shc").classList.remove("pe","nw","xf","af");$("sh").classList.remove("pefull");$("shc").innerHTML=h;$("sh").classList.add("on");document.body.classList.add("lock");const f=$("shc").querySelector("input:not([type=file]):not([type=checkbox]),textarea");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus()}
 function closeS(){$("sh").classList.remove("on");if(!$("fo").classList.contains("on"))document.body.classList.remove("lock")}
 $("sh").onclick=e=>{if(e.target.id=="sh")closeS()};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("sh").classList.contains("on"))closeS();else if($("fo").classList.contains("on"))fq()}});
@@ -26,7 +26,7 @@ const FOOD=[["Cornetto vuoto",0,410,7,45,22,[["1 cornetto",50]]],["Cornetto alla
 const FCI=["☕","🛒","🍫","🍎","🥜","🥦","🍞","🍝","🍕","🍗","🐟","🥛","🧀","🥓","🫒","🥤","🍷","🧊","🍋","🌮","🍲","💪"];
 const fnorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ");
 let XF=null;
-function xS(ds){XF={ds,q:"",cat:-1,sel:-1,pi:0,qty:1,gr:""};xDraw()}
+function xS(ds,mid){XF={ds,mid:mid||null,q:"",cat:-1,sel:-1,pi:0,qty:1,gr:""};xDraw()}
 const fu=f=>f[1]==15||f[1]==16||/shake|yogurt proteico da bere/i.test(f[0])||/latte|bevanda|kefir|spremuta|succo|cappuccino|caff|cioccolata calda|frullato|granita/i.test(f[0])&&!/cioccolato al latte/i.test(f[0])?"ml":"g";
 function fKc(f,g){return Math.round(f[2]*g/100)}
 function fRow(i){const f=FOOD[i],p=f[6][0];return `<button class="xfr" onclick="XF.sel=${i};XF.pi=0;XF.qty=1;XF.gr='';xDraw()"><span class="xfi">${FCI[f[1]]}</span><span class="f1"><b>${esc(f[0])}</b><small>${esc(p[0])} · ${p[1]} ${fu(f)}</small></span><em>${fKc(f,p[1])} kcal</em></button>`}
@@ -52,10 +52,74 @@ ${XF.gr===""?`<div class="xqt"><button onclick="XF.qty=Math.max(.5,XF.qty-.5);xD
  if($("sh").classList.contains("on")&&$("shc").classList.contains("xf")){$("shc").innerHTML=h;$("shc").scrollTop=0}else{sheet(h);$("shc").classList.add("xf")}
  if(XF.sel>=0)xPv()}
 function xAddF(){const f=FOOD[XF.sel],g=xGr(),k=fKc(f,g),m=x=>Math.round(f[x]*g/10)/10,p=f[6][XF.pi],q0=String(XF.qty).replace(".",","),lbl=XF.gr!==""?`${Math.round(g)} ${fu(f)}`:XF.qty==1?p[0]:/^1 /.test(p[0])?q0+p[0].slice(1):`${q0} × ${p[0]}`;
- const gg=L(XF.ds);(gg.x=gg.x||[]).push([(f[0]+" · "+lbl).slice(0,60),k,{p:m(3),c:m(4),f:m(5)}]);st.xr=[XF.sel,...(st.xr||[]).filter(i=>i!=XF.sel)].slice(0,12);
+ const gg=L(XF.ds);(gg.x=gg.x||[]).push([(f[0]+" · "+lbl).slice(0,60),k,{p:m(3),c:m(4),f:m(5)},...(XF.mid?[XF.mid]:[])]);st.xr=[XF.sel,...(st.xr||[]).filter(i=>i!=XF.sel)].slice(0,12);
  const n=f[0];XF=null;sv();closeS();rd();toast(`${n}: ${k} kcal aggiunte`)}
 
 function xSave(ds){const n=$("xn").value.trim(),k=parseInt($("xk").value);if(!n||!(k>0)){toast("Inserisci nome e kcal");return}const g=L(ds);(g.x=g.x||[]).push([n.slice(0,40),k]);sv();closeS();rd()}
+/* ---------- "Hai mangiato altro?": scrivi a parole, calcoliamo calorie e macro ---------- */
+const AFSTOP=new Set("di del della dello dei degli delle al alla allo ai agli alle a da in con e ed il lo la i gli le un uno una per su tra fra senza circa tipo mio mia ho mangiato bevuto preso anche poi solo ancora po".split(" "));
+const AFNUM={un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,mezzo:.5,mezza:.5,meta:.5,doppio:2,doppia:2,paio:2};
+const afSt=w=>w.length>3?w.replace(/[ieao]$/,""):w;
+const afW=s=>fnorm(s).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!AFSTOP.has(w)&&!/^\d/.test(w)&&!(w in AFNUM)).map(afSt);
+let AFI=null;const AFPOP=new Set(["Cappuccino","Cornetto vuoto","Pizza margherita","Birra chiara","Gelato alla crema","Patatine in busta","Banana","Mela","Pasta al pomodoro","Pane bianco","Vino rosso","Cola","Petto di pollo","Uova","Insalata mista","Riso bianco cotto","Tiramisù","Arancina al ragù","Caffè espresso","Acqua","Yogurt bianco intero","Mozzarella","Patatine fritte","Riso (crudo)","Pasta al pomodoro","Prosciutto cotto","Bistecca di manzo","Salmone","Tonno in scatola sgocciolato","Latte parzialmente scremato","Biscotti frollini","Cioccolato al latte","Succo di frutta"]);
+function afIdx(){if(!AFI)AFI=FOOD.map((f,i)=>({i,w:[...new Set(afW(f[0]))],pop:AFPOP.has(f[0])}));return AFI}
+const AFKEY={latt:"Latte parzialmente scremato",poll:"Petto di pollo",ris:"Riso (crudo)",past:"Pasta al pomodoro",pan:"Pane bianco",pizz:"Pizza margherita",birr:"Birra chiara",vin:"Vino rosso",caff:"Caffè espresso",gelat:"Gelato alla crema",yogurt:"Yogurt bianco intero",uov:"Uova",biscott:"Biscotti frollini",cornett:"Cornetto vuoto",panin:"Panino al prosciutto crudo",insalat:"Insalata mista",tonn:"Tonno in scatola sgocciolato",salmon:"Salmone",carn:"Manzo magro",bistecc:"Bistecca di manzo",formaggi:"Mozzarella",frutt:"Frutta fresca mista",verdur:"Verdure saltate in padella",patat:"Patate lesse",patatin:"Patatine fritte",cioccolat:"Cioccolato al latte",succ:"Succo di frutta",te:"Tè con zucchero",acqu:"Acqua",dolc:"Torta margherita",tort:"Torta margherita",legum:"Legumi in scatola (ceci, fagioli)",pesc:"Merluzzo / nasello",hamburger:"Hamburger nel panino",kebab:"Kebab nel pane",sushi:"Sushi (nigiri o uramaki)",piadin:"Piadina cotto e formaggio",tost:"Toast prosciutto e formaggio",toast:"Toast prosciutto e formaggio",tramezzin:"Tramezzino tonno e pomodoro",spremut:"Spremuta d'arancia",merendin:"Merendina al cioccolato",barrett:"Barretta di cereali",protein:"Proteine in polvere (whey)"};
+function afMatch(ws,un){if(!ws.length)return null;if(ws.length==1&&AFKEY[ws[0]]){const i=FOOD.findIndex(f=>f[0]==AFKEY[ws[0]]);if(i>=0)return{i,sc:9,cov:1,use:1}}const S=new Set(ws);let best=null;
+ for(const x of afIdx()){if(!x.w.length)continue;let m=0;for(const w of x.w)if(S.has(w))m++;if(!m)continue;const cov=m/x.w.length,use=m/ws.length;if(cov<.5)continue;
+  const sc=cov*2+use+(x.w[0]==ws[0]?.3:0)+(x.pop?.35:0)+(un&&FOOD[x.i][6].some(q=>afW(q[0]).includes(un))?.6:0)-(x.w.length-m)*.15;if(!best||sc>best.sc||sc==best.sc&&FOOD[x.i][0].length<FOOD[best.i][0].length)best={i:x.i,sc,cov,use}}
+ return best}
+const AFSYN=[[/\bcoca ?cola\b|\bcoca\b|\bcoke\b/g,"cola"],[/\bnutella\b/g,"crema spalmabile nocciole"],[/\bred ?bull\b|\bmonster\b/g,"bevanda energetica"],[/\bgatorade\b|\bpowerade\b/g,"bevanda sportiva isotonica"],[/\bbig mac\b|\bmc ?donald\w*\b/g,"big burger con salse"],[/\bfanta\b/g,"aranciata"],[/\bsprite\b|\bseven up\b/g,"limonata"],[/\bestathe\b|\bthe freddo\b/g,"te freddo"],[/\bcaffe latte\b/g,"latte macchiato"],[/\bbrioche\b/g,"cornetto"],[/\bcroissant\b/g,"cornetto"],[/\bpatatine del mc\b/g,"patatine fast food"]];
+const AFU=/\b(fett[ae]|pezz[oi]|porzion[ei]|piatt[oi]|bicchier[ei]|bicchierin[oi]|tazz[ae]|tazzin[ae]|bottigli[ae]|bottigliett[ae]|lattin[ae]|cucchia[io]|cucchiain[oi]|manciat[ae]|vasett[oi]|confezion[ei]|pacchett[oi]|bust[ae]|scatolett[ae]|ciotol[ae]|quadrett[oi]|coppett[ae]|tranc[ie]|spicch[io]|calic[ei])\s+(?:di|d)\b/;
+const afNorm=t=>{let s=" "+fnorm(t).replace(/[’']/g," ")+" ";for(const[a,b]of AFSYN)s=s.replace(a,b);return s};
+function afSeg(t){let s=afNorm(t),un="";const mu=AFU.exec(s);if(mu){un=afSt(mu[1]);s=s.replace(mu[0]," ")}
+ let g=0,ml=0,n=1,mod=1,ml2="";const mg=/(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammi|grammo|ml|cl|l|litri|litro)\b/.exec(s);
+ if(mg){const v=parseFloat(mg[1].replace(",",".")),u=mg[2];g=u=="kg"?v*1000:u=="cl"?v*10:u[0]=="l"?v*1000:v}
+ else{const mn=/(?:^|\s)(\d+(?:[.,]\d+)?)(?=\s)/.exec(s);if(mn)n=parseFloat(mn[1].replace(",","."));else for(const w of s.split(/\s+/))if(w in AFNUM){n=AFNUM[w];break}}
+ if(/\b(abbondante|abbondanti|grande|grandi|tanto|tanta|tanti|tante|bella|bel)\b/.test(s)){mod=1.3;ml2="abbondante"}
+ else if(/\b(piccolo|piccola|piccoli|piccole|poco|poca|pochi|poche|assaggio|mini)\b/.test(s)||/\bun po\b/.test(s)){mod=.6;ml2="piccola porzione"}
+ return{g,n,mod,ml2,un,ws:afW(s)}}
+function afItem(i,q,g,src){const f=FOOD[i];return{fi:i,n:f[0],q,g,k:f[2]*g/100,p:f[3]*g/100,c:f[4]*g/100,f:f[5]*g/100,src,m:1}}
+function afLocal(text){const parts=String(text).split(/\s*(?:,|;|\n|\+|\be poi\b|\bpoi\b|\bpiù\b|\bpiu\b|\bed\b|\be\b|\banche\b)\s*/i).map(x=>x.trim()).filter(Boolean),out=[],miss=[];
+ for(let i=0;i<parts.length;i++){let seg=parts[i];
+  if(i+1<parts.length){const j=seg+" e "+parts[i+1],a=afMatch(afSeg(j).ws);if(a&&a.cov==1&&a.use==1&&/ e /i.test(FOOD[a.i][0])){seg=j;i++}}
+  let P=afSeg(seg),M=afMatch(P.ws,P.un);
+  if(M&&M.use<1&&/ con /i.test(seg)){const hs=seg.split(/ con /i).filter(Boolean);if(hs.length>1){const R=hs.map(h=>{const Q=afSeg(h);return afMatch(Q.ws,Q.un)});if(R.every(r=>r&&r.cov>=.5)){parts.splice(i+1,0,...hs.slice(1));seg=hs[0];P=afSeg(seg);M=afMatch(P.ws,P.un)}}}if(!M||P.ws.length&&M.use<.34&&M.cov<1){if(P.ws.length)miss.push(seg);continue}
+  const f=FOOD[M.i],por=(P.un&&f[6].find(x=>afW(x[0]).includes(P.un)))||f[6][0];let g,q;
+  if(P.g){g=P.g;q=Math.round(g)+" "+fu(f)}else{g=por[1]*P.n*P.mod;const q0=String(P.n).replace(".",",");q=(P.n==1?por[0]:q0+" × "+por[0].replace(/^1 /,""))+(P.ml2?" · "+P.ml2:"")}
+  out.push(afItem(M.i,q,g,"db"))}
+ return{items:out,miss}}
+function afFromAI(L0){return L0.map(x=>{const M=afMatch(afW(afNorm(x.n))),g=+x.g||0;
+  if(M&&M.cov==1&&M.use>=.5&&g>0)return afItem(M.i,x.q||Math.round(g)+" g",g,"db");
+  return{fi:-1,n:x.n,q:x.q||(g?Math.round(g)+" g":""),g,k:+x.k||0,p:+x.p||0,c:+x.c||0,f:+x.f||0,src:"ai",m:1}}).filter(x=>x.k>0||x.g>0)}
+let AF=null,AIOFF=0;
+const AFEX=["cappuccino e cornetto alla crema","pizza margherita e una birra","pasta al tonno abbondante","2 fette di pane con prosciutto","un gelato e una cola","insalata con pollo e 1 mela"];
+function aiS(ds,mid){AF={ds,mid:mid||null,txt:"",items:null,miss:[],ai:0};afDraw()}
+function afMeal(){const m=AF&&AF.mid?slots(pd(AF.ds),AF.ds).find(s=>s.id==AF.mid):null;return m}
+function afTot(){const t={k:0,p:0,c:0,f:0};for(const x of AF.items||[])for(const k in t)t[k]+=x[k]*x.m;return t}
+function afDraw(){if(!AF)return;const m=afMeal(),r1=v=>Math.round(v*10)/10;let h;
+ if(!AF.items){h=`<h2>${m?esc(m.ic)+" "+esc(m.n)+": altro o diverso?":"Cosa hai mangiato?"}</h2>
+<div class="afz zint">${zeno("happy",64,"coach")}<div class="aubb">Scrivilo come lo diresti a un amico. Calorie e macro le calcolo io.</div></div>
+<label class="fl"><span>Cosa hai mangiato o bevuto</span><textarea id="aft" rows="3" maxlength="300" placeholder="es. pasta al tonno un po’ più abbondante e una birra piccola" oninput="AF.txt=this.value">${esc(AF.txt)}</textarea></label>
+<div class="afex">${AFEX.map(e=>`<button class="chip" onclick="AF.txt='${e}';$('aft').value=AF.txt;$('aft').focus()">${esc(e)}</button>`).join("")}</div>
+<button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
+ else{const T=afTot();h=`<button class="lk" onclick="AF.items=null;afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Ecco cosa ho capito</h2>`+
+  (AF.items.length?AF.items.map((x,i)=>`<div class="afr"><span class="xfi">${x.fi>=0?FCI[FOOD[x.fi][1]]:"🍽️"}</span><span class="f1"><b>${esc(x.n)}</b><small>${esc(x.q)}${x.m!=1?" · × "+String(x.m).replace(".",","):""}</small></span><span class="afq"><button onclick="afM(${i},-.5)" aria-label="Meno">−</button><button onclick="afM(${i},.5)" aria-label="Più">+</button></span><em>${Math.round(x.k*x.m)} kcal</em><button class="afx" onclick="afM(${i},0)" aria-label="Togli">×</button></div>`).join(""):`<div class="empty sm">Non ho riconosciuto nessun cibo. Prova a scriverli separati da una virgola, oppure cercali nell’elenco.</div>`)+
+  (AF.miss.length?`<div class="sem" style="background:var(--c2);margin-top:10px"><span>🤔</span><span class="sm">Non ho capito: ${AF.miss.map(x=>"«"+esc(x)+"»").join(", ")}. <button class="lk" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Cercalo nell’elenco</button></span></div>`:"")+
+  (AF.items.length?`<div class="xpv"><div class="xkc">${Math.round(T.k)}<small> kcal</small></div><div class="xmc"><span>P <b>${r1(T.p)}</b> g</span><span>C <b>${r1(T.c)}</b> g</span><span>G <b>${r1(T.f)}</b> g</span></div></div>`+
+  (m?`<button class="btn" onclick="afSave(1)">L’ho mangiato al posto del pasto</button><button class="btn g" onclick="afSave(0)">L’ho mangiato in più</button>`:`<button class="btn" onclick="afSave(0)">Aggiungi a oggi</button>`):"")+
+  `<p class="xs mu" style="margin-top:8px">Valori indicativi da tabelle nutrizionali standard${AF.ai?", con riconoscimento automatico del testo":""}: servono a farti un’idea, non sono una pesata.</p>`}
+ if($("sh").classList.contains("on")&&$("shc").classList.contains("af")){$("shc").innerHTML=h;$("shc").scrollTop=0}else{sheet(h);$("shc").classList.add("af")}}
+function afM(i,d){const x=AF.items[i];if(!d)AF.items.splice(i,1);else x.m=Math.min(10,Math.max(.5,x.m+d));afDraw()}
+async function afRun(){const t=(AF.txt||"").trim();if(t.length<2){toast("Scrivi cosa hai mangiato");return}let items=null;AF.ai=0;AF.miss=[];
+ if(!AIOFF&&!DEMO){const r=await api("ai/food","POST",{text:t});if(r.ok&&Array.isArray(r.d.items)&&r.d.items.length){items=afFromAI(r.d.items);AF.ai=1}else if(r.s==404)AIOFF=1}
+ if(!items||!items.length){const R=afLocal(t);items=R.items;AF.miss=R.miss;AF.ai=0}
+ AF.items=items;afDraw()}
+function afSave(rp){const g=L(AF.ds),r1=v=>Math.round(v*10)/10;g.x=g.x||[];
+ for(const x of AF.items){const mm=x.m,e=[(x.n+(x.q?" · "+x.q:"")+(mm!=1?" × "+String(mm).replace(".",","):"")).slice(0,70),Math.round(x.k*mm),{p:r1(x.p*mm),c:r1(x.c*mm),f:r1(x.f*mm)}];if(AF.mid){e.push(AF.mid);if(rp)e.push(1)}g.x.push(e);if(x.fi>=0)st.xr=[x.fi,...(st.xr||[]).filter(i=>i!=x.fi)].slice(0,12)}
+ if(AF.mid&&rp){g.m=g.m||{};g.m[AF.mid]=1}
+ const k=Math.round(afTot().k);AF=null;sv();closeS();rd();toast(rp?`Pasto aggiornato: ${k} kcal ✓`:`${k} kcal aggiunte ✓`)}
+function mxBox(ds,g,x0){const L0=(g.x||[]).map((x,i)=>[x,i]).filter(([x])=>x[3]==x0.id);if(!L0.length)return"";const rp=L0.some(([x])=>x[4]);
+ return `<div class="mxl">${rp?`<div class="mxh">Al posto del piano hai mangiato</div>`:`<div class="mxh">In più</div>`}${L0.map(([x,i])=>`<div class="mxr"><span class="f1">${esc(x[0])}</span><b>${fmtK(+x[1]||0)} kcal</b><button onclick="xDel('${ds}',${i})" aria-label="Rimuovi">×</button></div>`).join("")}</div>`}
 function wtS(){const ds=iso(today()),lw=Object.keys(st.wt).sort().pop();sheet(`<h2>⚖️ Peso</h2><p class="sm mu">Al mattino a digiuno, dopo il bagno. Conta la media dei 7 giorni.</p><label class="fl"><span>Peso di oggi (kg)</span><input id="wk" type="number" inputmode="decimal" step="0.1" value="${st.wt[ds]??""}" placeholder="${lw?st.wt[lw]:"kg"}"></label><button class="btn" onclick="wSave()">Salva</button>`)}
 function wSave(){const v=parseFloat($("wk").value.replace(",","."));const ds=iso(today());if(v>20&&v<300)st.wt[ds]=Math.round(v*10)/10;else delete st.wt[ds];sv();closeS();rd()}
 function msS(){const p=PL(),ds=iso(today()),cur=st.ms[ds]||{},gl=(p.goals||[]).filter(x=>x.id!="peso");
@@ -83,7 +147,7 @@ ${p.focus?`<h4>Obiettivo principale</h4><div class="two"><label class="fl"><span
 ${p.meals&&ADM()?`<h4>Calorie</h4><label class="fl"><span>Obiettivo giornaliero (0 = automatico dal piano)</span><input type="number" inputmode="numeric" value="${st.set.kt||0}" onchange="st.set.kt=Math.max(0,parseInt(this.value)||0);sv();draw(1)"></label>`:""}
 ${ntBox()}${teamBox()}
 <h4>Aspetto</h4><div class="chips">${[["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([k,l])=>`<button class="chip ${th==k?"on":""}" onclick="st.set.th='${k}';theme();sv();setS()">${l}</button>`).join("")}</div>
-${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4><button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
+${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4>${me?`<div class="syb" id="syb">${syTxt()}</div>`:""}<button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
 <button class="btn" onclick="closeS()">Fatto</button>`);
  if(sec){const e=$("s-"+sec);e&&setTimeout(()=>e.scrollIntoView({block:"start"}),50)}}
 const ADM=()=>!!(me&&me.admin);
@@ -116,7 +180,7 @@ function plImp(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new Fil
  st.plan=p;if(Array.isArray(p.habits)&&p.habits.length)st.hb=clone(p.habits);if(p.weeks)st.set.ps=iso(mon(today()));build();sv();closeS();toast("Piano importato: "+p.name);go("t")}catch(e){toast("File non valido: serve un piano .json")}};r.readAsText(f)}
 function theme(){const t=st.set.th;if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 const lp=()=>{try{LST.setItem("zfp",JSON.stringify(prof))}catch(e){}};
-function pv2(){lp();build();if(me)api("profile","PUT",prof);setS("pl");draw(1)}
+function pv2(){lp();build();if(me){PRD=1;try{LST.setItem("zfprd","1")}catch(e){}flush()}setS("pl");draw(1)}
 /* ---------- sport e calendario (cliente e professionista) ---------- */
 const spCur=t=>t=="pe"?PE.pf:t=="nw"?NW.pf:pfN(prof);
 function spU(t,fn){if(t=="nw"){fn(NW.pf);nwDraw();return}if(t=="pe"){fn(PE.pf);PE.pfCh=1;PE.dirty=1;peDraw();return}prof=pfN(prof);fn(prof);pv2()}

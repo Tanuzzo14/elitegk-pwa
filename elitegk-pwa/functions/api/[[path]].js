@@ -16,22 +16,25 @@ import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
 import {league,wipeLeague} from "../../lib/api/league.js";
 import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
+import {dayT,putDays,getDays,migLog,fullState,isoAgo} from "../../lib/api/days.js";
+import {aiFood} from "../../lib/api/ai.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
  if(m!="GET"&&req.headers.get("sec-fetch-site")=="cross-site")return J({e:"origin"},403);
  // upload degli allegati e link in sola lettura per l’équipe: gestiti prima della lettura JSON
  if(p=="pro/file/up"||p=="share"||p=="share/file"){try{const r=await clinicEarly(env,req,url,p,m,req.headers.get("cf-connecting-ip")||"x");if(r)return r}catch(e){return J({e:"Errore del server"},500)}}
- if(+(req.headers.get("content-length")||0)>400000)return J({e:"big"},413);
+ if(+(req.headers.get("content-length")||0)>(p=="state"?1500000:400000))return J({e:"big"},413);
  const ip=req.headers.get("cf-connecting-ip")||"x";
  try{
-  let body=m=="GET"?{}:await readJson(req,400000);if(body===null)return J({e:"big"},413);
+  let body=m=="GET"?{}:await readJson(req,p=="state"?1500000:400000);if(body===null)return J({e:"big"},413);
   // le password restano come le ha scritte la persona (non passano dalla pulizia del testo)
   {const raw={p:body.p,n:body.n};body=cln(body)||{};for(const k in raw)if(raw[k]!==undefined)body[k]=typeof raw[k]=="string"?raw[k].slice(0,200):""}
   if(p=="cron"){if(!env.CRON_KEY||!eq(String(req.headers.get("x-cron")||""),env.CRON_KEY))return J({e:"no"},403);await tables(env);
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS rem_sent(uid INTEGER NOT NULL,id TEXT NOT NULL,at INTEGER,PRIMARY KEY(uid,id))").run();
    const now=Date.now(),rows=(await env.DB.prepare("SELECT uid,data FROM state WHERE uid IN (SELECT DISTINCT uid FROM push_subs)").all()).results||[];let n=0,due=0;
-   for(const r of rows){let o;try{o=JSON.parse(r.data)}catch(e){continue}
+   await dayT(env);const DL=await getDays(env,rows.map(r=>r.uid),isoAgo(2));
+   for(const r of rows){let o;try{o=JSON.parse(r.data)}catch(e){continue}o.log={...(o.log||{}),...(DL[r.uid]||{})};
     for(const x of(Array.isArray(o.rm)?o.rm:[])){if(!x||!(x.at<=now&&x.at>now-20*60000))continue;const g=(o.log||{})[x.ds]||{};
      if(x.k=="wo"&&(g.ws||(g.e&&Object.values(g.e).some(Boolean))))continue;if(x.k=="jd"&&g.jd)continue;if(x.k=="m"&&g.m&&g.m[x.s])continue;if(x.k=="su"&&g.su&&g.su[x.s])continue;if(x.k=="rt"&&g.rt&&g.rt[x.s])continue;
      const ins=await env.DB.prepare("INSERT OR IGNORE INTO rem_sent(uid,id,at) VALUES(?,?,?)").bind(r.uid,String(x.id),now).run();if(!ins.meta||!ins.meta.changes)continue;
@@ -80,9 +83,9 @@ export async function onRequest({request:req,env}){
   await tables(env);
   {const r=await clinic(env,p,m,body,me,url);if(r)return r}
   {const r=await league(env,p,m,body,me);if(r)return r}
-  if(p=="me"){const s=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first(),pr=await proOf(env,me.id);
+  if(p=="me"){const s=await fullState(env,me.id),pr=await proOf(env,me.id);
    const pros=(await env.DB.prepare("SELECT l.pro,l.scope,l.status,l.sub,p.name,p.roles,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='p2c' AND n.seen=0) un FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>l.client").bind(me.id).all()).results||[];
-   return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s?JSON.parse(s.data):{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
+   return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s||{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
   // ---- sicurezza dell'account: cambio password, esci da tutti i dispositivi, elimina l'account
   if(p=="account/password"&&m=="POST"){if(!await rl(env,"pw:"+me.id,10,36e5))return J({e:"Troppi tentativi: riprova tra un'ora"},429);
    if(isAdm)return J({e:"La password dell’amministratore si cambia dalle impostazioni di Cloudflare (ADMIN_PASSWORD)"},403);
@@ -96,12 +99,15 @@ export async function onRequest({request:req,env}){
    if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
    await tables(env);const id=me.id;await wipeUser(env,id);await wipeLeague(env,id);
    for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
-   for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();
+   for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();await dayT(env);await env.DB.prepare("DELETE FROM days WHERE uid=?").bind(id).run();
    await aud(env,id,"account/delete","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   // ---- notifiche push
   if(p=="push/key"){if(!env.VAPID_PRIVATE_KEY)return J({e:"off"},404);const k=JSON.parse(env.VAPID_PRIVATE_KEY),u8=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),raw=new Uint8Array([4,...u8(k.x),...u8(k.y)]);return J({key:b64(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")})}
   if(p=="push/sub"&&m=="POST"){const e=String(body.endpoint||""),k=body.keys||{};if(!PUSHH.test(e)||e.length>800||!k.p256dh||!k.auth||String(k.p256dh).length>200||String(k.auth).length>100)return J({e:"bad"},400);await env.DB.prepare("INSERT INTO push_subs(endpoint,uid,p256dh,auth,created) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth").bind(e,me.id,String(k.p256dh),String(k.auth),Date.now()).run();return J({ok:1})}
   if(p=="push/unsub"&&m=="POST"){await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=? AND uid=?").bind(String(body.endpoint||""),me.id).run();return J({ok:1})}
+  if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
+   const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
+   const it=await aiFood(env,text);return it?J({ok:1,items:it}):J({e:"Non sono riuscito a capire: prova a scriverlo in modo più semplice"},502)}
   if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta
   if(p=="invite/accept"&&m=="POST"){await aud(env,me.id,"invite/accept",body.code);const i=await env.DB.prepare("SELECT * FROM invites WHERE code=?").bind(String(body.code||"")).first();if(!i||i.used_by)return J({e:"Invito non valido o già usato"},404);if(i.pro==me.id)return J({e:"Non puoi accettare un tuo invito"},400);
@@ -129,8 +135,9 @@ export async function onRequest({request:req,env}){
   if(p=="pro"||p.startsWith("pro/")){const pr=await proOf(env,me.id);if(!pr)return J({e:"nf"},404);
    if(p=="pro"&&m=="GET"){const cl=(await env.DB.prepare("SELECT l.client id,l.scope,l.status,l.pause_by pb,l.sub,l.info,l.created,(SELECT group_concat(p2.name||'|'||l2.scope,';') FROM links l2 JOIN pros p2 ON p2.uid=l2.pro WHERE l2.client=l.client AND l2.pro<>l.pro AND l2.status='on') team,u.username,u.profile,s.data,s.updated,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0) un,(SELECT kind FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0 ORDER BY created DESC LIMIT 1) uk FROM links l JOIN users u ON u.id=l.client LEFT JOIN state s ON s.uid=l.client WHERE l.pro=? ORDER BY l.created").bind(me.id).all()).results||[];
     const inv=(await env.DB.prepare("SELECT code,scope,label,created,data FROM invites WHERE pro=? AND used_by IS NULL ORDER BY created DESC").bind(me.id).all()).results||[];
+    await dayT(env);const DL=await getDays(env,cl.map(c=>c.id),isoAgo(180));
     const CS=await consMap(env,me.id),XS=await crossFor(env,me.id,cl.filter(c=>c.status=="on").map(c=>({id:c.id,scope:c.scope}))),dp=await env.DB.prepare("SELECT dpa FROM pros WHERE uid=?").bind(me.id).first();
-    return J({pro:{name:pr.name,roles:pr.roles,dpa:dp&&dp.dpa?dp.dpa.split("|")[0]:null,dver:DVER},clients:cl.map(c=>({id:c.id,cs:CS[c.id]||{},xs:XS[c.id]||null,username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope)})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
+    return J({pro:{name:pr.name,roles:pr.roles,dpa:dp&&dp.dpa?dp.dpa.split("|")[0]:null,dver:DVER},clients:cl.map(c=>({id:c.id,cs:CS[c.id]||{},xs:XS[c.id]||null,username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope,DL[c.id])})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
    const IDT=b=>{if(!b||typeof b!="object")return null;const d={user:String(b.user||"").toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,32),info:stripHealth(INF(b.info)),sub:b.sub?SUB(b.sub):null,profile:b.profile?PRF(b.profile):null,habits:b.habits?HB(b.habits):null,plan:b.plan&&typeof b.plan=="object"&&typeof b.plan.name=="string"?b.plan:null};return JSON.stringify(d).length<160000?d:false};
    if(p=="pro/invite"&&m=="POST"){const d=IDT(body.data);if(d===false)return J({e:"Piano troppo grande"},413);if(d&&d.user&&await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(d.user).first())d.user="";
     const c=code();await env.DB.prepare("INSERT INTO invites(code,pro,scope,label,created,data) VALUES(?,?,?,?,?,?)").bind(c,me.id,SC(body.scope),String(body.label||(d&&d.info.name)||"").trim().slice(0,40),Date.now(),d?JSON.stringify(d):null).run();return J({ok:1,code:c,user:d&&d.user})}
@@ -166,10 +173,16 @@ export async function onRequest({request:req,env}){
     const cl=await clash(env,cid,me.id,lk.scope);if(cl.length)return J({e:"Nel frattempo "+cl.map(c=>c.name).join(", ")+" segue questo cliente per "+[...new Set(cl.flatMap(c=>c.areas))].map(k=>ARN[k]).join(" e ")+"."},409);
     await env.DB.prepare("UPDATE links SET status='on',pause_by=NULL WHERE pro=? AND client=?").bind(me.id,cid).run();return J({ok:1})}
    return J({e:"nf"},404)}
-  if(p=="state"&&m=="PUT"){let back=null;const ex=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first();
+  if(p=="state"&&m=="PUT"){let back=null;await dayT(env);const ex=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(me.id).first();
+   // il diario arriva a giorni (logd: solo quelli cambiati); i client vecchi mandano ancora tutto in log
+   let logd=body.logd&&typeof body.logd=="object"?body.logd:null;if(body.log&&typeof body.log=="object")logd={...body.log,...(logd||{})};delete body.logd;delete body.log;
+   let o0=null;if(ex){try{o0=JSON.parse(ex.data)||{}}catch(e){o0={}}o0=await migLog(env,me.id,o0)}
+   const nd=logd?await putDays(env,me.id,logd):0;
+   // impostazioni, abitudini, pesi, piano…: un dispositivo con dati più vecchi non sovrascrive quelli più nuovi
+   if(o0&&(+o0._t||0)>(+body._t||0))return J({ok:1,days:nd,stale:1});
    // se il professionista ha aggiornato il piano dopo l'ultima lettura del cliente, il piano del server vince
-   if(ex){let o={};try{o=JSON.parse(ex.data)}catch(e){}if((o.planRev||0)>(body.planRev||0)){body.plan=o.plan;body.planRev=o.planRev;body.planBy=o.planBy;body.planAt=o.planAt;if(o.planHb){body.hb=o.hb;body.planHb=o.planHb}back={plan:o.plan,planRev:o.planRev,planBy:o.planBy,planAt:o.planAt,hb:o.planHb?o.hb:null}}}
-   const d=JSON.stringify(body);if(d.length>200000)return J({e:"big"},413);await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(me.id,d,Date.now()).run();return J({ok:1,...(back||{})})}
+   if(o0){const o=o0;if((o.planRev||0)>(body.planRev||0)){body.plan=o.plan;body.planRev=o.planRev;body.planBy=o.planBy;body.planAt=o.planAt;if(o.planHb){body.hb=o.hb;body.planHb=o.planHb}back={plan:o.plan,planRev:o.planRev,planBy:o.planBy,planAt:o.planAt,hb:o.planHb?o.hb:null}}}
+   const d=JSON.stringify(body);if(d.length>900000)return J({e:"big"},413);await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(me.id,d,Date.now()).run();return J({ok:1,days:nd,...(back||{})})}
   if(p=="profile"&&m=="PUT"){const pr=PRF(body);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(pr),me.id).run();return J({ok:1})}
   if(p=="logout"&&m=="POST"){const t=sidOf(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE th=?").bind(await sha(t)).run();const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   return J({e:"nf"},404);

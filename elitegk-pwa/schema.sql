@@ -9,3 +9,4 @@ CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,uid INTEGER NOT N
 -- cabina di regia dell'amministratore (/hq); le tabelle si creano anche da sole al primo uso
 CREATE TABLE IF NOT EXISTS hq_kv(k TEXT PRIMARY KEY,v TEXT,updated INTEGER);
 CREATE TABLE IF NOT EXISTS hq_iv(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,updated INTEGER,data TEXT);
+CREATE TABLE IF NOT EXISTS days(uid INTEGER NOT NULL,day TEXT NOT NULL,data TEXT NOT NULL,t INTEGER NOT NULL DEFAULT 0,updated INTEGER NOT NULL,PRIMARY KEY(uid,day));

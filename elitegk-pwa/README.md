@@ -44,3 +44,11 @@ Tutti gli endpoint `hq/*` rispondono 404 a chi non è amministratore.
 ## Motion
 
 Token comuni (`--e-in`, `--e-std`, `--d-s`, `--d-m`, `--d-l`) in `css/app.css` e `css/hq.css`, ispirati a Material Design 3; durate tra 150 e 450 ms. Le animazioni di ingresso partono solo quando si apre una vista, non nei ridisegni, e si spengono con `prefers-reduced-motion`.
+
+## Salvataggio dei dati
+- Il diario di ogni giorno è una riga a sé nella tabella `days` (creata da sola al primo uso). Lo stato generale (piano, impostazioni, pesi…) resta in `state`.
+- L'app invia solo i giorni cambiati; le modifiche non salvate restano in coda (offline, app chiusa) e partono appena possibile. Tra più dispositivi vince la modifica più recente (`_t`).
+- I diari salvati nel vecchio formato si spostano nella tabella `days` al primo accesso di ogni utente.
+
+## IA per "Hai mangiato altro?" (facoltativa)
+Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry deployment. Senza binding l'app riconosce i cibi sul telefono con l'elenco interno.

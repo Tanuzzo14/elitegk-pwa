@@ -107,8 +107,11 @@ export async function onRequest({request:req,env}){
   if(p=="push/unsub"&&m=="POST"){await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=? AND uid=?").bind(String(body.endpoint||""),me.id).run();return J({ok:1})}
   if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
    return J({items:await foodSearch(env,q)})}
-  if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
-   const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
+  if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);
+   // i professionisti ricalcolano interi piani: limite più alto e testi più lunghi
+   const isPro=!!body.pro&&!!(await env.DB.prepare("SELECT 1 FROM pros WHERE uid=?").bind(me.id).first());
+   if(!await rl(env,(isPro?"aip:":"ai:")+me.id,isPro?400:60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
+   const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,isPro?600:300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
    const it=await aiFood(env,text);return it?J({ok:1,items:it}):J({e:"Non sono riuscito a capire: prova a scriverlo in modo più semplice"},502)}
   if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta

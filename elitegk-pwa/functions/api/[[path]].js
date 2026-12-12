@@ -108,11 +108,12 @@ export async function onRequest({request:req,env}){
   if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
    return J({items:await foodSearch(env,q)})}
   if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);
-   // i professionisti ricalcolano interi piani: limite più alto e testi più lunghi
-   const isPro=!!body.pro&&!!(await env.DB.prepare("SELECT 1 FROM pros WHERE uid=?").bind(me.id).first());
-   if(!await rl(env,(isPro?"aip:":"ai:")+me.id,isPro?400:60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
-   const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,isPro?600:300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
-   const it=await aiFood(env,text);if(it&&it.quota)return J({e:"quota"},503);return it?J({ok:1,items:it}):J({e:"Non sono riuscito a capire: prova a scriverlo in modo più semplice"},502)}
+   if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
+   const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
+   const it=await aiFood(env,text);
+   // se nessun modello ha risposto, il motivo tecnico (d) torna al client per capire cosa succede
+   if(it&&it.fail){console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",d:it.err},it.quota?503:502)}
+   return J({ok:1,items:it})}
   if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta
   if(p=="invite/accept"&&m=="POST"){await aud(env,me.id,"invite/accept",body.code);const i=await env.DB.prepare("SELECT * FROM invites WHERE code=?").bind(String(body.code||"")).first();if(!i||i.used_by)return J({e:"Invito non valido o già usato"},404);if(i.pro==me.id)return J({e:"Non puoi accettare un tuo invito"},400);

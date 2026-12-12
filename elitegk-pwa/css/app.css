@@ -672,10 +672,6 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .afo.afu{background:var(--ac)}.afo.afs{background:var(--mu,#888)}a.afo{text-decoration:none}
 .afo{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--ok);color:#fff;border-radius:6px;padding:1px 5px;vertical-align:1px}
 
-.rkbar{height:6px;border-radius:6px;background:var(--trk);overflow:hidden;margin-bottom:4px}.rkbar i{display:block;height:100%;background:var(--ac);transition:width .3s}
-.rkr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}.rkr:last-child{border-bottom:0}
-.rkc{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0}.rkc input{margin-top:3px;width:18px;height:18px;flex:none}.rkc small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
-.rkv{text-align:right;flex:none;max-width:42%;font-size:14px}.rkv small{display:block;font-size:12px;color:var(--mu)}.rkv small.rkd{display:inline;color:var(--ac);font-weight:700}.rkv s{font-size:12px}
 
 .afqb{border:1px solid var(--bd);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}.afqb .row{align-items:center;margin-bottom:8px}.afqb .chips{gap:6px}.afqb .chip small{color:var(--mu);font-weight:600;margin-left:2px}.afqb .chip.on small{color:inherit;opacity:.85}
 .afqk{font-weight:800;color:var(--ac);white-space:nowrap}

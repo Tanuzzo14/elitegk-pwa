@@ -36,7 +36,7 @@ const S={
  trzO:{t:"ABC Trainerize, pagina prezzi ufficiale",u:"https://www.trainerize.com/pricing/",d:"testo letto il 30/11/2026"},
  tcO:{t:"TrueCoach, pagina prezzi ufficiale",u:"https://truecoach.co/pricing/",d:"testo letto il 30/11/2026"},
  efO:{t:"Everfit, pagina prezzi ufficiale",u:"https://everfit.io/pricing/",d:"testo letto il 30/11/2026"},
- apO:{t:"App Palestre, pagina Prezzi ufficiale (testo fornito da Tano)",u:"",d:"30/11/2026"},
+ apO:{t:"App Palestre, pagina Prezzi ufficiale (testo fornito dall’amministratore)",u:"",d:"30/11/2026"},
  fnob13:{t:"FNOB, Svolta storica per i biologi nutrizionisti",u:"https://www.fnob.it/2026/06/13/svolta-storica-per-i-biologi-nutrizionisti-tutele-poct-e-inserimento-nel-ssn-allorizzonte/",d:"13 giugno 2026"},
  fnob13b:{t:"FNOB, Biologi nutrizionisti e novità del settore",u:"https://www.fnob.it/2025/12/05/biologi-nutrizionisti-e-novita-del-settore/",d:"5 dicembre 2025"},
  istatP:{t:"ISTAT, Fattori di rischio per la salute: peso, sedentarietà, fumo e alcol – Anno 2025",u:"https://www.istat.it/comunicato-stampa/fattori-di-rischio-per-la-salute-peso-sedentarieta-fumo-e-alcol-anno-2025/",d:"1 aprile 2026"},
@@ -47,7 +47,7 @@ const S={
  tuir:{t:"TUIR (DPR 917/1986), art. 15: detrazione del 19% per le spese sanitarie",u:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1986-12-22;917",d:"in vigore"},
  conasm:{t:"Università di Bari, CoNaSM – Stati generali delle Scienze motorie e sportive",u:"https://www.uniba.it/it/corsi/scienze-e-tecniche-dello-sport/bacheca/notizie/conasm-stati-generali-delle-scienze-motorie-e-sportive",d:"consultato nov 2026"},
  unioncam:{t:"Unioncamere-Infocamere, imprese sportive 2014-2019",u:"https://www.unioncamere.gov.it/sites/default/files/articoli/2020-10/06092019_com_impresesportive_2014-2019.pdf",d:"6 settembre 2019"},
- tanoR:{t:"Report di ricerca fornito da Tano (sintesi scritta da un’AI, da verificare fonte per fonte)",u:"",d:"30/11/2026"},
+ tanoR:{t:"Report di ricerca interno (sintesi scritta da un’AI, da verificare fonte per fonte)",u:"",d:"30/11/2026"},
  trz:{t:"Trainerize blog, costi dei software di coaching 2026",u:"https://www.trainerize.com/blog/coaching-management-software-costs/",d:"2026"}
 };
 export const MARKET={

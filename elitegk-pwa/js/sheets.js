@@ -165,7 +165,7 @@ function afOpts(x){if(x.fi>=0){const P=FOOD[x.fi][6].map(p=>[p[0],p[1]]);if(P.le
 function afPer(x){if(x.k100==null&&x.fi>=0){const f=FOOD[x.fi];x.k100=f[2];x.p100=f[3];x.c100=f[4];x.f100=f[5]}if(x.g0==null){x.g0=x.g;x.q0=x.q}}
 function afQK(x){const g=+x.qg>0?+x.qg:x.sel>=0?afOpts(x)[x.sel][1]:x.g0;return Math.round((x.k100||0)*g/100)}
 // avviso quando l'analisi completa non era disponibile e cosa non è stato riconosciuto
-function afWhy(){return AF.why?`<div class="sem afw"><span>⚠️</span><span class="sm">Analisi completa non disponibile: ${esc(AF.why)}. Ho usato l’elenco rapido, quindi può mancare qualcosa. ${/offline|risponde|leggere/.test(AF.why)?`<button class="lk" onclick="afRun()">Riprova</button>`:""}</span></div>`:""}
+function afWhy(){return AF.why?`<div class="sem afw"><span>⚠️</span><span class="sm">Analisi completa non disponibile: ${esc(AF.why)}. Ho usato l’elenco rapido, quindi può mancare qualcosa. ${AF.whyd?`<details class="xs mu"><summary>Dettaglio tecnico</summary>${esc(AF.whyd)}</details>`:""}${/offline|risponde|leggere/.test(AF.why)?`<button class="lk" onclick="afRun()">Riprova</button>`:""}</span></div>`:""}
 function afMissBox(){return AF.miss&&AF.miss.length?`<div class="sem" style="background:var(--c2);margin-top:10px"><span>🤔</span><span class="sm">Non ho capito: ${AF.miss.map(x=>"«"+esc(x)+"»").join(", ")}. <button class="lk" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Cercalo nell’elenco</button></span></div>`:""}
 function afQDraw(){const L0=AF.items.map((x,i)=>[x,i]).filter(([x])=>x.ask);L0.forEach(([x])=>afPer(x));
  return `<button class="lk" onclick="AF.items=null;AF.step='';afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Quanto ne hai mangiato?</h2>
@@ -184,7 +184,7 @@ function afQOk(){for(const x of AF.items){if(!x.ask)continue;afPer(x);let g=x.g0
 function afM(i,d){const x=AF.items[i];if(!d)AF.items.splice(i,1);else x.m=Math.min(10,Math.max(.5,x.m+d));afDraw()}
 async function afRun(){const t=(AF.txt||"").trim();if(t.length<2){toast("Scrivi cosa hai mangiato");return}let items=null;AF.ai=0;AF.miss=[];
  AF.why="";if(!AIOFF&&!DEMO){const r=await api("ai/food","POST",{text:t});if(r.ok&&Array.isArray(r.d.items)&&r.d.items.length){items=afFromAI(r.d.items,t);AF.ai=1}else{if(r.s==404)AIOFF=1;
-  AF.why=r.s==429?"hai usato tutte le analisi di oggi":r.s==503&&r.d&&r.d.e=="quota"?"l’analisi ha raggiunto il limite di oggi, si riattiva in nottata":r.s==0?"sei offline":r.s==502?"non sono riuscito a leggere il testo":"il servizio non risponde"}}
+  AF.whyd=r.d&&r.d.d||"";AF.why=r.s==429?"hai usato tutte le analisi di oggi":r.s==503&&r.d&&r.d.e=="quota"?"l’analisi ha raggiunto il limite di oggi, si riattiva in nottata":r.s==0?"sei offline":r.s==502?"non sono riuscito a leggere il testo":"il servizio non risponde"}}
  if(!items||!items.length){const R=afLocal(t);items=R.items;AF.miss=R.miss;AF.ai=0}
  AF.items=items;AF.step=items.some(x=>x.ask)?"q":"";afDraw()}
 function afSave(rp){const g=L(AF.ds),r1=v=>Math.round(v*10)/10;g.x=g.x||[];

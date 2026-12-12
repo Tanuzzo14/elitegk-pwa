@@ -66,3 +66,17 @@ Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry
 L'IA (Workers AI) capisce il testo, lo traduce in una ricerca e sceglie la voce giusta tra quelle trovate; non inventa i valori. Se nessuna voce va bene, il cibo è mostrato come «stima».
 
 Configurazione: chiave gratuita da https://api.data.gov/signup/ salvata come secret Cloudflare `USDA_API_KEY` (Pages → Impostazioni → Variabili e secret, Production). Senza chiave si usa `DEMO_KEY`, limitata a poche richieste l'ora.
+
+## IA: Workers AI e riserve gratuite
+
+"Hai mangiato altro?" usa Workers AI (binding `AI`): Gemma per capire il testo, Llama 3.1 8B per i compiti semplici. Il piano gratuito di Cloudflare dà 10.000 Neurons al giorno; superati, le chiamate falliscono fino all'azzeramento delle 00:00 UTC.
+
+Se Workers AI non risponde, il server prova in ordine le riserve gratuite configurate come secret su Cloudflare Pages (Production). Senza chiave una riserva viene semplicemente saltata:
+
+- `MISTRAL_API_KEY` (modello `mistral-small-latest`, cambiabile con `MISTRAL_MODEL`) — https://console.mistral.ai
+- `GROQ_API_KEY` (modello `llama-3.3-70b-versatile`, cambiabile con `GROQ_MODEL`) — https://console.groq.com
+- `GEMINI_API_KEY` (modello `gemini-2.5-flash-lite`, cambiabile con `GEMINI_MODEL`) — https://aistudio.google.com
+
+Attenzione ai termini dei piani gratuiti: Mistral può usare le richieste per l'addestramento (si può disattivare nel pannello), Google usa i contenuti del piano gratuito Gemini per migliorare i suoi prodotti. Il testo inviato è solo la descrizione del cibo, senza dati dell'utente.
+
+Se nessun modello risponde, l'app usa l'elenco rapido e mostra il motivo («Dettaglio tecnico»).

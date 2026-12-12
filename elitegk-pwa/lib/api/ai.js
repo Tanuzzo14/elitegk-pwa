@@ -7,7 +7,22 @@ import {rl} from "./db.js";
 import {candidates,SRC,offLocal,offSearch} from "./fooddb.js";
 // una chiamata all'IA non può bloccare tutto: oltre il tempo massimo si passa al modello successivo
 const AIT=(env,mdl,o,ms)=>Promise.race([env.AI.run(mdl,o),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
-const AIM=["@cf/google/gemma-4-26b-a4b-it","@cf/meta/llama-3.3-70b-instruct-fp8-fast","@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
+// Modelli Workers AI: Gemma per capire il testo, Llama 8B (molto economico) per i compiti semplici.
+// Llama 70B non si usa più: da solo consumava gran parte dei 10.000 Neurons gratuiti al giorno.
+const CFBIG="@cf/google/gemma-4-26b-a4b-it",CFSMALL="@cf/meta/llama-3.1-8b-instruct-fp8-fast",AIM=[CFBIG,CFSMALL];
+// Riserve gratuite, usate solo se Workers AI non risponde e solo se la chiave è salvata come secret su Cloudflare.
+// Tutte usano il formato "chat completions" compatibile OpenAI. Il modello si può cambiare con un secret *_MODEL.
+const EXT=[{k:"MISTRAL_API_KEY",n:"Mistral",u:"https://api.mistral.ai/v1/chat/completions",m:e=>e.MISTRAL_MODEL||"mistral-small-latest"},
+ {k:"GROQ_API_KEY",n:"Groq",u:"https://api.groq.com/openai/v1/chat/completions",m:e=>e.GROQ_MODEL||"llama-3.3-70b-versatile"},
+ {k:"GEMINI_API_KEY",n:"Gemini",u:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",m:e=>e.GEMINI_MODEL||"gemini-2.5-flash-lite"}];
+async function ext(env,p,msgs,max,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+ try{const r=await fetch(p.u,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+env[p.k]},body:JSON.stringify({model:p.m(env),messages:msgs,max_tokens:max,temperature:0.1})});
+  if(!r.ok)throw new Error(p.n+" "+r.status+(r.status==429?" (limite)":""));return await r.json()}finally{clearTimeout(tm)}}
+// Chiede a un modello dopo l'altro finché la risposta è valida (ok). In err restano i motivi dei fallimenti.
+async function ask(env,sys,user,{max=800,ms=15000,small=false,ok=j=>!!j}={},err=[]){const msgs=[{role:"system",content:sys},{role:"user",content:user}];
+ if(env.AI)for(const mdl of small?[CFSMALL]:AIM){try{const j=parse(await AIT(env,mdl,{messages:msgs,max_tokens:max,temperature:0.1},ms));if(ok(j))return j;err.push(mdl.split("/").pop()+": risposta non valida")}catch(e){err.push(mdl.split("/").pop()+": "+String(e&&e.message||e).slice(0,160))}}
+ for(const p of EXT){if(!env[p.k])continue;try{const j=parse(await ext(env,p,msgs,max,ms));if(ok(j))return j;err.push(p.n+": risposta non valida")}catch(e){err.push(String(e&&e.message||e).slice(0,120))}}
+ return null}
 const AIP=`Sei un nutrizionista italiano esperto di tabelle CREA e di etichette dei prodotti italiani. L'utente descrive cosa ha mangiato o bevuto.
 Rispondi SOLO con JSON valido, senza altro testo:
 {"items":[{"n":"nome del cibo in italiano, preciso (formato, tipo, condimento)","en":"lo stesso cibo in inglese, come si cercherebbe in una tabella nutrizionale americana (es. pizza cheese, greek yogurt vanilla nonfat, croissant, beer regular)","fr":"lo stesso cibo in francese, come nella tabella Ciqual (es. pizza margherita, yaourt à la grecque, croissant au beurre)","b":"marca o prodotto confezionato se l'utente lo nomina, altrimenti stringa vuota","pz":numero di pezzi o null,"gp":grammi di un pezzo o di una porzione,"g":grammi o millilitri totali mangiati,"q":"quantità a parole","qd":true se l'utente ha scritto lui la quantità (grammi, millilitri, numero di pezzi o una misura come cucchiaio, fetta, vasetto, lattina, bicchiere), false se l'hai stimata tu,"mis":"tipo di misura più adatta per chiedere la quantità: olio (oli e grassi liquidi), polvere (zucchero, sale, cacao, farina, proteine in polvere, spezie), crema (miele, marmellata, creme spalmabili, burro, maionese), liquido (bevande, latte, caffè), denso (yogurt, ricotta, sughi, salse, legumi, minestre), piatto (primi, secondi e contorni serviti nel piatto), pezzi (cose che si contano: frutta intera, fette di pane, biscotti, uova, cornetti, pizzette, panini), porzione (tutto il resto)","un":"se mis è pezzi, il nome di un singolo pezzo (fetta, biscotto, uovo, pezzo), altrimenti stringa vuota","k100":kcal per 100 g,"p100":proteine per 100 g,"c100":carboidrati per 100 g,"f100":grassi per 100 g}]}
@@ -49,8 +64,8 @@ Se più voci vanno bene, preferisci CREA (tabelle italiane), poi Ciqual (Francia
 Se nessuna voce corrisponde in modo affidabile, scegli -1.
 Rispondi SOLO con JSON: {"pick":[numero o -1 per ogni cibo, nello stesso ordine]}`;
 export async function aiFood(env,text){let items=null,quota=0;
- for(const mdl of AIM){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:AIP},{role:"user",content:text}],max_tokens:1000,temperature:0.1},15000));if(j&&Array.isArray(j.items)){items=j.items;break}}catch(e){if(/neuron|allocation|quota|4006|daily/i.test(String(e&&e.message||e)))quota=1}}
- if(!items)return quota?{quota:1}:null;const X=[];let nOff=0;
+ const err=[],j0=await ask(env,AIP,text,{max:1000,ok:j=>j&&Array.isArray(j.items)},err);if(j0)items=j0.items;else quota=err.some(e=>/3036|neuron|allocation|daily/i.test(e))?1:0;
+ if(!items)return{fail:1,quota,err:err.join(" | ").slice(0,400)};const X=[];let nOff=0;
  for(const x0 of items.slice(0,12)){if(!x0||typeof x0!="object")continue;const MIS=["olio","polvere","crema","liquido","denso","piatto","pezzi","porzione"];
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};
   if(!x.n)continue;if(!x.g&&x.pz&&x0.gp)x.g=nm(x.pz*x0.gp,0,5000);
@@ -64,7 +79,7 @@ export async function aiFood(env,text){let items=null,quota=0;
  const todo=X.map((x,i)=>i).filter(i=>X[i].src=="ai").slice(0,6);
  if(todo.length){const C=await Promise.all(todo.map(i=>candidates(env,X[i].en,X[i].n,X[i].fr).catch(()=>[])));
   if(C.some(c=>c.length)){const list=todo.map((i,k)=>`Cibo ${k+1}: ${X[i].n} (${X[i].q||X[i].g+" g"})\n`+(C[k].length?C[k].map((c,j)=>`  ${j}) [${c.src.toUpperCase()}] ${c.d} — ${c.k100} kcal, P ${c.p100}, C ${c.c100}, G ${c.f100}`).join("\n"):"  (nessuna voce)")).join("\n");
-   let pick=null;for(const mdl of AIM.slice(1)){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:PICKP},{role:"user",content:list}],max_tokens:200,temperature:0},12000));if(j&&Array.isArray(j.pick)){pick=j.pick;break}}catch(e){}}
+   const jp=await ask(env,PICKP,list,{max:200,ms:12000,small:true,ok:j=>j&&Array.isArray(j.pick)}),pick=jp?jp.pick:null;
    todo.forEach((i,k)=>{const p=pick?+pick[k]:-1;const c=C[k][p];if(Number.isInteger(p)&&p>=0&&c){Object.assign(X[i],{k100:c.k100,p100:c.p100,c100:c.c100,f100:c.f100,src:c.src,d:c.d,url:c.url})}})}}
  const out=[];
  for(const x of X){
@@ -75,5 +90,5 @@ export async function aiFood(env,text){let items=null,quota=0;
 
 // ricerca manuale nell'elenco ufficiale: traduce la ricerca in inglese (le tabelle USDA e Health Canada sono in inglese) e restituisce le voci trovate
 export async function foodSearch(env,q){let en="",fr="";
- if(env.AI){for(const mdl of AIM.slice(-1)){try{const o=await AIT(env,mdl,{messages:[{role:"system",content:'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}'},{role:"user",content:q}],max_tokens:60,temperature:0},8000);const j=parse(o);if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}}catch(e){}}}
+ const j=await ask(env,'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}',q,{max:60,ms:8000,small:true,ok:j=>j&&(j.en||j.fr)});if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}
  const c=[...offSearch(q,3),...await candidates(env,en,q,fr)];return cln(c.map(x=>({...x,sn:SRC[x.src]||""})))}

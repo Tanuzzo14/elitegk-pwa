@@ -147,7 +147,7 @@ const ROAD=[
   {id:"land",t:"Landing /pro con questionario e lista d’attesa",w:"Il primo canale per trovare persone da intervistare.",pre:1,g:"leads"},
   {id:"hq",t:"Cabina di regia per guidare la crescita",w:"Un solo posto per decidere con i dati, non a memoria.",pre:1},
   {id:"svfix",t:"Sondaggio: invio anche da dominio personalizzato",w:"Prima il form mostrava il grazie senza salvare le risposte su domini diversi da quello di prova.",pre:1,g:"leads"},
-  {id:"ov",t:"Togliere le correzioni fisse (ov) dal profilo di Gaetano e usare MD-1 e MD+1",w:"Ora il calendario segue la partita da solo: le correzioni manuali non servono più e possono confondere.",g:"pros"}]},
+  {id:"ov",t:"Togliere le correzioni fisse (ov) dal profilo dell’amministratore e usare MD-1 e MD+1",w:"Ora il calendario segue la partita da solo: le correzioni manuali non servono più e possono confondere.",g:"pros"}]},
  {id:"f1",t:"Ricerca desk",goal:"Capire il mercato con le fonti, prima di parlare con le persone",steps:[
   {id:"facts",t:"Dati di domanda, offerta, professionisti, regole e trend con fonte",w:"È il grandangolo delle fonti per capire il cliente (Pini).",pre:1,g:"mkt",c:"src"},
   {id:"comp",t:"Mappa dei concorrenti e dei prezzi",w:"La concorrenza che conta è quella percepita: lo status quo è il primo rivale (Cellini).",pre:1,g:"mkt",c:"val"},

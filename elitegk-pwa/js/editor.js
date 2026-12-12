@@ -61,7 +61,7 @@ const WHEN=[["","Tutti i giorni scelti"],["wo","Solo nei giorni di allenamento"]
 const atLbl=a=>!a?"":a.rel=="pre"?(+a.min||0)+"’ prima dell’allenamento":a.rel=="post"?(+a.min?a.min+"’ ":"")+"dopo l’allenamento":a.t||"";
 function peMlInit(){const p=PE.plan;mlNorm(p);if(!Array.isArray(p.ml))p.ml=[];if(!p.meals)p.meals={fix:{},day:{}};p.ml.forEach(m=>{if(!m.dv||Array.isArray(m.dv))m.dv=Object.assign({},m.dv||{});if(!m.at)m.at={t:"12:00"}})}
 function peMNav(){const p=PE.plan,L=p.ml||[],it=(k,ic,l,sm)=>`<button class="${PE.msel==k?"on":""}" onclick="PE.msel='${k}';peDraw()"><span class="mni">${ic}</span><span class="f1">${l}${sm?`<small class="pels">${sm}</small>`:""}</span></button>`;
- return `<div class="pelh">Pasti</div>`+L.map((m,i)=>it("m"+i,esc(m.ic||"🍽️"),esc(m.n||"Pasto"),esc(atLbl(m.at)))).join("")+`<button class="peln" onclick="peMlAdd()">${ik("plus",17)} Nuovo pasto</button><div class="pelh">Altro</div>`+it("mac","⚖️","Macro e obiettivi")+it("sw","🔁","Swap anti-craving",(p.sw||[]).length||"")+it("sup","💊","Integratori",(p.sup||[]).length||"")+it("rt","⏱️","Routine a orario",(p.rt||[]).length||"")+it("shop","🛒","Lista della spesa")+it("rk","🧮","Ricalcola calorie","tabelle ufficiali")}
+ return `<div class="pelh">Pasti</div>`+L.map((m,i)=>it("m"+i,esc(m.ic||"🍽️"),esc(m.n||"Pasto"),esc(atLbl(m.at)))).join("")+`<button class="peln" onclick="peMlAdd()">${ik("plus",17)} Nuovo pasto</button><div class="pelh">Altro</div>`+it("mac","⚖️","Macro e obiettivi")+it("sw","🔁","Swap anti-craving",(p.sw||[]).length||"")+it("sup","💊","Integratori",(p.sup||[]).length||"")+it("rt","⏱️","Routine a orario",(p.rt||[]).length||"")+it("shop","🛒","Lista della spesa")}
 function peMlAdd(){const p=PE.plan;peMlInit();p.ml.push({id:rid("m"),n:"Nuovo pasto",ic:"🍽️",at:{t:"12:00"},txt:"",k:0,dv:{}});PE.msel="m"+(p.ml.length-1);PE.dirty=1;peDraw()}
 function peMlDel(i){if(!confirm("Eliminare questo pasto?"))return;PE.plan.ml.splice(i,1);PE.msel="m0";PE.dirty=1;peDraw()}
 function peMlMv(i,d){const a=PE.plan.ml,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];PE.msel="m"+j;PE.dirty=1;peDraw()}
@@ -85,8 +85,8 @@ function peRt(){const p=PE.plan,L=p.rt||(p.rt=[]);return `<section class="card">
 function peMs(){const p=PE.plan,S=p.shop||(p.shop={fix:[],day:{}});S.fix=S.fix||[];S.day=S.day&&!Array.isArray(S.day)?S.day:{};S.pre=S.pre||[];S.post=S.post||[];
  return `<section class="card"><h3 style="margin:0 0 4px">Lista della spesa</h3><p class="xs mu" style="margin:0 0 10px">Quantità al giorno: l’app le somma sulla settimana e stima le confezioni. Gli ingredienti messi nei pasti seguono la variante scelta.</p><details class="ped" open><summary>Ogni giorno</summary>${peShop("shop.fix",S.fix)}</details><details class="ped" ${S.pre.length?"open":""}><summary>Nei giorni con il pre-allenamento</summary>${peShop("shop.pre",S.pre)}</details><details class="ped" ${S.post.length?"open":""}><summary>Nei giorni con il post-allenamento</summary>${peShop("shop.post",S.post)}</details>`+[1,2,3,4,5,6,0].map(d=>`<details class="ped" ${(S.day[d]||[]).length?"":""}><summary>Solo ${GN[d].toLowerCase()} ${(S.day[d]||[]).length?`<span class="dkst ok">${S.day[d].length}</span>`:""}</summary>${peShop("shop.day."+d,S.day[d]||(S.day[d]=[]))}</details>`).join("")+`</section>`}
 function peM(){const p=PE.plan;peMlInit();if(!p.ml.length&&!PE.mlStart)return `<div class="empty zint">${zeno("ok",110,"think")}<div>Questo piano non ha ancora un’alimentazione.</div></div><button class="btn" onclick="PE.mlStart=1;peMlInit();PE.plan.ml=[{id:'c',n:'Colazione',ic:'☕',at:{t:'07:30'},txt:'',k:0,dv:{}},{id:'p',n:'Pranzo',ic:'🍝',at:{t:'13:00'},txt:'',k:0,dv:{}},{id:'cn',n:'Cena',ic:'🍽️',at:{t:'20:00'},txt:'',k:0,dv:{}}];PE.msel='m0';PE.dirty=1;peDraw()">Crea il piano alimentare</button>`;
- if(PED()){const k=PE.msel||"m0";return k=="rk"?peRk():k=="mac"?peMac():k=="sw"?peSw():k=="sup"?peSup():k=="rt"?peRt():k=="shop"?peMs():peML(+k.slice(1)||0)}
- return p.ml.map((m,i)=>`<details class="card pes" ${PE.open["m"+i]?"open":""} ontoggle="PE.open['m${i}']=this.open"><summary class="pesh"><b>${esc(m.ic||"")} ${esc(m.n||"Pasto")}</b><small>${esc(atLbl(m.at))}</small></summary>${PE.open["m"+i]?peML(i):""}</details>`).join("")+`<button class="btn g sm" onclick="PE.open['m'+PE.plan.ml.length]=1;peMlAdd()">＋ Nuovo pasto</button>`+peMac()+peSw()+peSup()+peRt()+peMs()+peRk()}
+ if(PED()){const k=PE.msel||"m0";return k=="mac"?peMac():k=="sw"?peSw():k=="sup"?peSup():k=="rt"?peRt():k=="shop"?peMs():peML(+k.slice(1)||0)}
+ return p.ml.map((m,i)=>`<details class="card pes" ${PE.open["m"+i]?"open":""} ontoggle="PE.open['m${i}']=this.open"><summary class="pesh"><b>${esc(m.ic||"")} ${esc(m.n||"Pasto")}</b><small>${esc(atLbl(m.at))}</small></summary>${PE.open["m"+i]?peML(i):""}</details>`).join("")+`<button class="btn g sm" onclick="PE.open['m'+PE.plan.ml.length]=1;peMlAdd()">＋ Nuovo pasto</button>`+peMac()+peSw()+peSup()+peRt()+peMs()}
 /* ---------- incolla il piano: caricamento in blocco da testo ---------- */
 const IMPEX=`PIANO: Ricomposizione 3 giorni
 
@@ -182,35 +182,3 @@ async function peSave(){const p=peClean(clone(PE.plan)),hb=PE.hbCh?PE.hb.filter(
  const r=await api("pro/plan","POST",{client:PE.c.id,plan:p,habits:hb});if(!r.ok){toast(r.d.e||"Errore");return}
  const id=PE.c.id,self=PE.c.username==me.username;PE=null;if(self)sv();toast("Piano inviato ✓");await proLoad();draw(1);pcS(id)}
 
-/* ---------- Ricalcolo di kcal e macro dei pasti con le tabelle ufficiali (CREA, Ciqual, USDA, Health Canada, Open Food Facts) ----------
-   Propone i nuovi valori: il professionista sceglie quali applicare e poi salva il piano come sempre. */
-function rkRows(){const p=PE.plan,R=[],add=(path,label,o)=>{const t=String(o&&o.txt||"").trim();if(t.length>1)R.push({path,label,txt:t,k0:+o.k||0,res:null,on:false,err:""})};
- (p.ml||[]).forEach((m,i)=>{const n=m.n||"Pasto",b="ml."+i;add(b,n+((m.alt||[]).length?" · "+(m.altn||"Piano A"):""),m);
-  for(const d of [1,2,3,4,5,6,0])if(m.dv&&m.dv[d])add(`${b}.dv.${d}`,n+" · "+GN[d],m.dv[d]);
-  (m.alt||[]).forEach((a,ai)=>{const an=a.n||"Variante "+(ai+2);add(`${b}.alt.${ai}`,n+" · "+an,a);for(const d of [1,2,3,4,5,6,0])if(a.dv&&a.dv[d])add(`${b}.alt.${ai}.dv.${d}`,n+" · "+an+" · "+GN[d],a.dv[d])})});
- (p.sw||[]).forEach((w,i)=>{if(String(w.txt||"").trim().length>1)add("sw."+i,"Swap: "+(w.n||""),w);else if(String(w.n||"").trim().length>1)R.push({path:"sw."+i,label:"Swap: "+w.n,txt:w.n,k0:+w.k||0,res:null,on:false,err:""})});
- return R}
-function peRk(){return `<div id="rkbox">${peRk0()}</div>`}
-function peRk0(){const S=PE.rk;let h=`<section class="card"><div class="ch"><h3>Ricalcola calorie e macro</h3><span>tabelle ufficiali</span></div>
-<p class="sm mu">Leggo il testo di ogni pasto, variante e swap e ricalcolo calorie e macro con le tabelle ufficiali (CREA, Ciqual, USDA, Health Canada; etichette Open Food Facts per i prodotti di marca). Ti propongo i nuovi valori: scegli tu quali applicare, poi salva il piano. Le voci con una «stima» o con una differenza oltre il 50% non sono spuntate: controllale prima.</p>`;
- if(!S){const n=rkRows().length;h+=n?`<button class="btn" onclick="rkGo()">Calcola ${n} ${n==1?"voce":"voci"}</button>`:`<div class="empty sm">Non ci sono pasti con un testo da calcolare.</div>`;return h+`</section>`}
- const R=S.rows,dn=R.filter(r=>r.res||r.err).length,sel=R.filter(r=>r.on&&r.res).length;
- h+=S.run?`<div class="sm b" style="margin:6px 0">Calcolo ${dn} di ${R.length}…</div><div class="rkbar"><i style="width:${Math.round(dn/R.length*100)}%"></i></div>`:`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" ${sel?"":"disabled"} onclick="rkApply()">Applica ${sel} ${sel==1?"valore":"valori"}</button>${R.some(r=>r.err)?`<button class="btn g sm" onclick="rkGo(1)">Riprova quelli non riusciti</button>`:""}<button class="btn g sm" onclick="PE.rk=null;peDraw()">Ricomincia</button></div>`;
- h+=`</section><section class="card">`+R.map((r,i)=>{const x=r.res,d=x&&r.k0?Math.round((x.k-r.k0)/r.k0*100):null,S2=x?[...new Map(x.it.filter(y=>y.src&&OSRC[y.src]).map(y=>[y.src,y])).values()]:[];
-  return `<div class="rkr"><label class="rkc">${x?`<input type="checkbox" ${r.on?"checked":""} onchange="PE.rk.rows[${i}].on=this.checked;peDraw()">`:""}<span class="f1"><b>${esc(r.label)}</b><small>${esc(r.txt)}</small>
-${x?`<small>${S2.map(y=>`<a class="afo afu" href="${esc(y.url||"#")}" target="_blank" rel="noopener">${esc(OSRC[y.src])}</a>`).join(" ")}${x.it.some(y=>y.src=="ai")?` <span class="afo afs">stima</span>`:""} ${x.it.map(y=>esc(y.n+" "+(y.q||""))).join(" · ")}</small>`:""}</span></label>
-<span class="rkv">${r.err?`<em class="mu">${esc(r.err)}</em>`:x?`<s class="mu">${r.k0||"—"}</s> → <b>${Math.round(x.k)} kcal</b>${d!=null?` <small class="${Math.abs(d)>=10?"rkd":"mu"}">${d>0?"+":""}${d}%</small>`:""}${r.warn?`<small class="rkd">⚠️ differenza grande: controlla</small>`:""}<small>P ${Math.round(x.p)} · C ${Math.round(x.c)} · G ${Math.round(x.f)}</small>`:S.run?`<span class="mu">…</span>`:""}</span></div>`}).join("")+(R.some(r=>r.res&&r.res.it.some(y=>y.src=="off"))?`<p class="xs mu" style="margin-top:8px">Prodotti di marca: ${OFFA}.</p>`:"")+`</section>`;
- return h}
-async function rkGo(again){if(DEMO){toast("Nella demo il ricalcolo non è attivo");return}
- if(!again||!PE.rk)PE.rk={rows:rkRows()};const S=PE.rk;S.run=1;S.stop=0;const todo=S.rows.filter(r=>!r.res);todo.forEach(r=>r.err="");peDraw();
- const C=new Map(),one=txt=>Promise.race([api0("ai/food","POST",{text:txt,pro:1}),new Promise(ok=>setTimeout(()=>ok({ok:false,s:-1,d:{}}),70000))]).catch(()=>({ok:false,s:0,d:{}}));
- const calc=async r=>{let v=C.get(r.txt);if(!v){v=one(r.txt).then(q=>{if(q.ok&&Array.isArray(q.d.items)&&q.d.items.length){const it=q.d.items,sum=f=>it.reduce((a,y)=>a+(+y[f]||0),0);return{it,k:sum("k"),p:sum("p"),c:sum("c"),f:sum("f")}}
-   return{e:q.s==429?"Limite di oggi raggiunto":q.s==0?"Connessione assente":q.s==-1?"Troppo lento, riprova":"Non riconosciuto"}});C.set(r.txt,v)}
-  v=await v;if(PE.rk!==S)return;if(v.it){r.res=v;const dd=r.k0?Math.abs(v.k-r.k0)/r.k0:0;r.warn=!!r.k0&&dd>.5;r.on=!r.k0||(dd>=.05&&!r.warn&&!v.it.some(y=>y.src=="ai"))}else{r.err=v.e;if(/Limite/.test(v.e))S.stop=1}if(PE.msel=="rk"||!PED())rkPaint()};
- // tre richieste alla volta
- let i=0;await Promise.all([0,1,2].map(async()=>{while(i<todo.length&&!S.stop&&PE.rk===S)await calc(todo[i++])}));
- if(PE.rk===S){S.run=0;peDraw()}}
-// aggiorna solo la sezione del ricalcolo, senza ridisegnare tutto l'editor (non perde lo scroll)
-function rkPaint(){const e=document.getElementById("rkbox");if(e){const t=document.createElement("div");t.innerHTML=peRk();e.replaceWith(t.firstElementChild)}else peDraw()}
-function rkApply(){let n=0;for(const r of PE.rk.rows){if(!r.on||!r.res)continue;const o=peGet(r.path);if(!o)continue;o.k=Math.round(r.res.k);o.mac={p:Math.round(r.res.p),c:Math.round(r.res.c),f:Math.round(r.res.f)};n++}
- PE.rk=null;PE.dirty=1;peDraw();toast(`${n} ${n==1?"valore aggiornato":"valori aggiornati"}: ricordati di salvare il piano`)}

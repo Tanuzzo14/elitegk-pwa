@@ -35,10 +35,12 @@ function parse(o){let s=o&&(o.response??(o.choices&&o.choices[0]&&o.choices[0].m
 // valori per 100 g da Open Food Facts per un prodotto di marca (cache 30 giorni, al massimo 8 ricerche al minuto per tutto il sito)
 async function off(env,q){q=String(q||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,80);if(q.length<3)return null;
  try{await env.DB.prepare("CREATE TABLE IF NOT EXISTS offc(q TEXT PRIMARY KEY,data TEXT,t INTEGER)").run();const c=await env.DB.prepare("SELECT data,t FROM offc WHERE q=?").bind(q).first();
-  if(c&&Date.now()-c.t<30*864e5)return c.data?JSON.parse(c.data):null;if(!await rl(env,"off:g",8,6e4))return null;
+  // trovato: valido 30 giorni; non trovato: si riprova dopo un giorno
+  if(c&&Date.now()-c.t<(c.data?30:1)*864e5)return c.data?JSON.parse(c.data):null;if(!await rl(env,"off:g",8,6e4))return null;
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
   const r=await fetch("https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=6&sort_by=unique_scans_n&fields=product_name,product_name_it,brands,nutriments,serving_quantity&search_terms="+encodeURIComponent(q),{headers:{"user-agent":"ZenoFit/1.0 (https://elitegk-pwa.pages.dev)",accept:"application/json"},signal:ac.signal});clearTimeout(tm);
-  let best=null;if(r.ok){const j=await r.json();for(const p of j.products||[]){const n=p.nutriments||{},k=+n["energy-kcal_100g"]||(+n["energy_100g"]||0)/4.184;if(k>0){best={n:String(p.product_name_it||p.product_name||"").slice(0,60),b:String(p.brands||"").split(",")[0].slice(0,40),k100:nm(k,0,950),p100:nm(n.proteins_100g,0,100),c100:nm(n.carbohydrates_100g,0,100),f100:nm(n.fat_100g,0,100),sv:nm(p.serving_quantity,0,2000)};break}}}
+  // risposta di errore (limite di richieste, server occupato): niente cache, si riprova la volta dopo
+  if(!r.ok)return null;let best=null;{const j=await r.json();for(const p of j.products||[]){const n=p.nutriments||{},k=+n["energy-kcal_100g"]||(+n["energy_100g"]||0)/4.184;if(k>0){best={n:String(p.product_name_it||p.product_name||"").slice(0,60),b:String(p.brands||"").split(",")[0].slice(0,40),k100:nm(k,0,950),p100:nm(n.proteins_100g,0,100),c100:nm(n.carbohydrates_100g,0,100),f100:nm(n.fat_100g,0,100),sv:nm(p.serving_quantity,0,2000)};break}}}
   await env.DB.prepare("INSERT INTO offc(q,data,t) VALUES(?,?,?) ON CONFLICT(q) DO UPDATE SET data=excluded.data,t=excluded.t").bind(q,best?JSON.stringify(best):"",Date.now()).run();return best}catch(e){return null}}
 const PICKP=`Sei un nutrizionista. Per ogni cibo mangiato dall'utente ti do un elenco numerato di voci di tabelle nutrizionali ufficiali (valori per 100 g).
 Scegli per ogni cibo la voce che corrisponde davvero: stesso alimento, stessa preparazione (crudo/cotto, fritto, condito), stesso tipo (intero/magro, dolce/salato). Un formato piccolo (mignon) va bene se l'alimento è lo stesso.
@@ -53,7 +55,9 @@ export async function aiFood(env,text){let items=null;
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};
   if(!x.n)continue;if(!x.g&&x.pz&&x0.gp)x.g=nm(x.pz*x0.gp,0,5000);
   // 1) prodotti di marca: etichetta da Open Food Facts
-  if(x.b&&nOff<3){nOff++;const o=await off(env,x.b+(x.b.toLowerCase().includes(x.n.toLowerCase())?"":" "+x.n));if(o){Object.assign(x,{k100:o.k100,p100:o.p100,c100:o.c100,f100:o.f100,src:"off",d:(o.n+(o.b?" ("+o.b+")":"")).slice(0,90),url:"https://world.openfoodfacts.org"})}}
+  if(x.b&&nOff<3){nOff++;const o=await off(env,x.b+(x.b.toLowerCase().includes(x.n.toLowerCase())?"":" "+x.n));if(o){Object.assign(x,{k100:o.k100,p100:o.p100,c100:o.c100,f100:o.f100,src:"off",d:(o.n+(o.b?" ("+o.b+")":"")).slice(0,90),url:"https://world.openfoodfacts.org"});
+   // pezzi contati dall'utente (es. "3 Ferrero Rocher"): peso del pezzo dall'etichetta, se c'è e non è una confezione intera
+   if(x.pz&&o.sv>0&&o.sv<=60&&x.g&&Math.abs(x.g/x.pz-o.sv)/o.sv>.15){x.gp=o.sv;x.g=nm(x.pz*o.sv,0,5000)}}}
   X.push(x)}
  // 2) tutti gli altri: tabelle ufficiali (USDA, Health Canada), l'IA sceglie solo la voce giusta
  const todo=X.map((x,i)=>i).filter(i=>X[i].src=="ai").slice(0,6);

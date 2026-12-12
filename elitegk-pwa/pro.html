@@ -459,7 +459,7 @@ const OPTS={clients:["1-10","11-30","31-60","Più di 60"],tools:["WhatsApp","Exc
  pain:["Clienti che mollano il piano dopo qualche settimana","Tempo perso a scrivere e aggiornare i piani","Rincorrere i clienti su WhatsApp","Non sapere chi lo sta seguendo e chi no","Fare rinnovare i clienti"],
  hours:["Meno di 2 ore","2-5 ore","5-10 ore","Più di 10 ore"],model:["Fisso al mese","Per cliente attivo","Non saprei"],
  pilot:["Sì","Forse, voglio vederlo prima","No"],interview:["Sì, volentieri","No, grazie"]};
-document.querySelectorAll("[data-name]").forEach(el=>{const n=el.dataset.name,multi=el.dataset.multi;el.innerHTML=OPTS[n].map(o=>`<label class="opt"><input type="${multi?"checkbox":"radio"}" name="${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")});
+document.querySelectorAll("[data-name]").forEach(el=>{const n=el.dataset.name,multi=el.dataset.multi;if(!Object.hasOwn(OPTS,n))return;el.innerHTML=OPTS[n].map(o=>`<label class="opt"><input type="${multi?"checkbox":"radio"}" name="${esc(n)}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")});
 document.querySelectorAll("[data-max]").forEach(el=>el.addEventListener("change",()=>{const mx=+el.dataset.max,bx=[...el.querySelectorAll("input")],n=bx.filter(x=>x.checked).length;bx.forEach(x=>{const off=!x.checked&&n>=mx;x.disabled=off;x.parentNode.classList.toggle("dis",off)})}));
 const pIn=$("#wl [name=price]"),pNs=$("#wl [name=pns]");
 pNs.addEventListener("change",()=>{pIn.disabled=pNs.checked;if(pNs.checked)pIn.value=""});

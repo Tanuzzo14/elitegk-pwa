@@ -112,7 +112,7 @@ export async function onRequest({request:req,env}){
    const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
    const it=await aiFood(env,text);
    // se nessun modello ha risposto, il motivo tecnico (d) torna al client per capire cosa succede
-   if(it&&it.fail){console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",d:it.err},it.quota?503:502)}
+   if(it&&it.fail){console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",...(isAdm?{d:it.err}:{})},it.quota?503:502)}
    return J({ok:1,items:it})}
   if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta

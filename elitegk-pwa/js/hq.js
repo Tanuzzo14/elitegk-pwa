@@ -52,7 +52,7 @@ function shell(){const ivN=D.iv.length,wlN=D.wl.length,R=roadAll(),cur=R.cur;
 function go(s){location.hash=s}
 function route(){const h=(location.hash||"#home").slice(1),[s,arg]=h.split("/");const sec=SECS.some(x=>x[0]==s)?s:"home";
  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.s==sec));
- const V={home:vHome,road:vRoad,pros:vPros,leads:vLeads,iv:vIv,hyp:vHyp,mkt:vMkt,num:vNum,study:vStudy}[sec],same=route.last==h;route.last=h;const y=scrollY;
+ const VW={home:vHome,road:vRoad,pros:vPros,leads:vLeads,iv:vIv,hyp:vHyp,mkt:vMkt,num:vNum,study:vStudy},V=Object.hasOwn(VW,sec)?VW[sec]:vHome,same=route.last==h;route.last=h;const y=scrollY;
  CURSEC=sec;$("v").innerHTML=V(arg);if(sec=="num")numCalc();if(sec=="mkt")setTimeout(mSpy,0);
  if(same)window.scrollTo(0,y);else{window.scrollTo(0,0);motion($("v"))}}
 // motion: ingresso a cascata, barre che crescono, numeri che contano. Solo quando cambi sezione.

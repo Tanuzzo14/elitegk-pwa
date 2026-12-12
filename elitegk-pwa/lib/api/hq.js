@@ -16,7 +16,9 @@ async function hqTables(env){if(hqReady)return;await tables(env);for(const q of[
 const KV={hyp:60000,ue:8000,leads:60000,todo:30000,notes:60000,goal:2000,road:30000,mkt:120000};
 // password provvisoria leggibile (niente caratteri ambigui), mostrata una sola volta
 const ALPHA="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const tmpPw=()=>{const r=crypto.getRandomValues(new Uint8Array(14));let s="";for(const b of r)s+=ALPHA[b%ALPHA.length];return s.slice(0,4)+"-"+s.slice(4,9)+"-"+s.slice(9)};
+// carattere casuale uniforme: scarta i byte che sbilancerebbero il modulo
+const rndFrom=(A,n)=>{let s="";const lim=256-256%A.length;while(s.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n*2)))if(b<lim&&s.length<n)s+=A[b%A.length]}return s};
+const tmpPw=()=>{const s=rndFrom(ALPHA,14);return s.slice(0,4)+"-"+s.slice(4,9)+"-"+s.slice(9)};
 const roles=b=>(Array.isArray(b.roles)?b.roles:[]).filter(r=>r=="pt"||r=="nu").join(",")||"pt";
 const uname=v=>String(v||"").toLowerCase().trim();
 export async function hq(env,p,m,body,me,isAdm){

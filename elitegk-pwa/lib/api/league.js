@@ -4,6 +4,8 @@ import {J} from "./http.js";
 import {rl,aud} from "./db.js";
 
 const ALPH="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // senza lettere e cifre che si confondono (O/0, I/1, L)
+// carattere casuale uniforme: scarta i byte che sbilancerebbero il modulo
+const rndFrom=(A,n)=>{let s="";const lim=256-256%A.length;while(s.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n*2)))if(b<lim&&s.length<n)s+=A[b%A.length]}return s};
 const MAXG=10,MAXM=50,XPMAX=700;          // gruppi per persona, persone per gruppo, punti massimi in una settimana (7 × 100)
 let ready=false;
 async function lt(env){if(ready)return;
@@ -24,7 +26,7 @@ export async function league(env,p,m,body,me){if(p!="league"&&!p.startsWith("lea
  if(p=="league/new"){const name=nameOk(body.name),nick=nickOk(body.nick);if(!name)return J({e:"Scrivi un nome per il gruppo"},400);if(!nick)return J({e:"Scegli un soprannome di almeno 2 lettere"},400);
   if(!await rl(env,"lgn:"+me.id,10,864e5))return J({e:"Troppi gruppi creati oggi"},429);
   const n=await env.DB.prepare("SELECT COUNT(*) n FROM lg_m WHERE uid=?").bind(me.id).first();if(n.n>=MAXG)return J({e:"Puoi stare al massimo in "+MAXG+" gruppi"},400);
-  let code="";for(let t=0;t<8;t++){const b=crypto.getRandomValues(new Uint8Array(6));code=[...b].map(x=>ALPH[x%ALPH.length]).join("");if(!await env.DB.prepare("SELECT 1 FROM lg WHERE code=?").bind(code).first())break}
+  let code="";for(let t=0;t<8;t++){code=rndFrom(ALPH,6);if(!await env.DB.prepare("SELECT 1 FROM lg WHERE code=?").bind(code).first())break}
   await env.DB.prepare("INSERT INTO lg(code,name,owner,created) VALUES(?,?,?,?)").bind(code,name,me.id,Date.now()).run();
   await env.DB.prepare("INSERT INTO lg_m(code,uid,nick,joined) VALUES(?,?,?,?)").bind(code,me.id,nick,Date.now()).run();await aud(env,me.id,"league/new",code);return J({ok:1,code})}
  if(p=="league/join"){const code=String(body.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8),nick=nickOk(body.nick);if(!nick)return J({e:"Scegli un soprannome di almeno 2 lettere"},400);

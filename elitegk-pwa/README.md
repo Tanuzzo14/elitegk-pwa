@@ -74,7 +74,7 @@ Configurazione: chiave gratuita da https://api.data.gov/signup/ salvata come sec
 Se Workers AI non risponde, il server prova in ordine le riserve gratuite configurate come secret su Cloudflare Pages (Production). Senza chiave una riserva viene semplicemente saltata:
 
 - `MISTRAL_API_KEY` (modello `mistral-small-latest`, cambiabile con `MISTRAL_MODEL`) — https://console.mistral.ai
-- `GROQ_API_KEY` (modello `llama-3.3-70b-versatile`, cambiabile con `GROQ_MODEL`) — https://console.groq.com
+- `GROQ_API_KEY` (modello `openai/gpt-oss-120b`, cambiabile con `GROQ_MODEL`; i modelli Llama sono stati spenti da Groq il 16/08/2026) — https://console.groq.com
 - `GEMINI_API_KEY` (modello `gemini-2.5-flash-lite`, cambiabile con `GEMINI_MODEL`) — https://aistudio.google.com
 
 Attenzione ai termini dei piani gratuiti: Mistral può usare le richieste per l'addestramento (si può disattivare nel pannello), Google usa i contenuti del piano gratuito Gemini per migliorare i suoi prodotti. Il testo inviato è solo la descrizione del cibo, senza dati dell'utente.

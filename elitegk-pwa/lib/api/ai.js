@@ -13,13 +13,14 @@ const CFBIG="@cf/google/gemma-4-26b-a4b-it",CFSMALL="@cf/meta/llama-3.1-8b-instr
 // Riserve gratuite, usate solo se Workers AI non risponde e solo se la chiave è salvata come secret su Cloudflare.
 // Tutte usano il formato "chat completions" compatibile OpenAI. Il modello si può cambiare con un secret *_MODEL.
 const EXT=[{k:"MISTRAL_API_KEY",n:"Mistral",u:"https://api.mistral.ai/v1/chat/completions",m:e=>e.MISTRAL_MODEL||"mistral-small-latest"},
- {k:"GROQ_API_KEY",n:"Groq",u:"https://api.groq.com/openai/v1/chat/completions",m:e=>e.GROQ_MODEL||"llama-3.3-70b-versatile"},
+ // Groq ha spento i modelli Llama il 16/08/2026: GPT-OSS ragiona prima di rispondere, quindi ragionamento breve e più spazio per la risposta
+ {k:"GROQ_API_KEY",n:"Groq",u:"https://api.groq.com/openai/v1/chat/completions",m:e=>e.GROQ_MODEL||"openai/gpt-oss-120b",x:{reasoning_effort:"low"},mt:600},
  {k:"GEMINI_API_KEY",n:"Gemini",u:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",m:e=>e.GEMINI_MODEL||"gemini-2.5-flash-lite"}];
 // motivi dei fallimenti: solo testi fissi, mai il testo originale dell'errore (non deve arrivare al browser)
 const ST={401:"chiave non valida",402:"piano non attivo",403:"accesso negato",404:"modello non trovato",429:"limite raggiunto"};
 const whyErr=e=>{const t=String(e&&e.message||e);return /4006|3036|daily|allocation/i.test(t)?"limite giornaliero":/timeout|abort/i.test(t)?"tempo scaduto":/5035|403/.test(t)?"modello non disponibile":"errore"};
 async function ext(env,p,msgs,max,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
- try{const r=await fetch(p.u,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+env[p.k]},body:JSON.stringify({model:p.m(env),messages:msgs,max_tokens:max,temperature:0.1})});
+ try{const r=await fetch(p.u,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+env[p.k]},body:JSON.stringify({model:p.m(env),messages:msgs,max_tokens:max+(p.mt||0),temperature:0.1,...(p.x||{})})});
   if(!r.ok)return{fail:ST[r.status]||(r.status>=500?"servizio non disponibile":"errore")};return await r.json()}
  catch(e){return{fail:whyErr(e)}}finally{clearTimeout(tm)}}
 // Chiede a un modello dopo l'altro finché la risposta è valida (ok). In err restano i motivi dei fallimenti.

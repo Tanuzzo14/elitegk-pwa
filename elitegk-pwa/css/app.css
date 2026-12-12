@@ -676,3 +676,8 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .rkr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}.rkr:last-child{border-bottom:0}
 .rkc{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0}.rkc input{margin-top:3px;width:18px;height:18px;flex:none}.rkc small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 .rkv{text-align:right;flex:none;max-width:42%;font-size:14px}.rkv small{display:block;font-size:12px;color:var(--mu)}.rkv small.rkd{display:inline;color:var(--ac);font-weight:700}.rkv s{font-size:12px}
+
+.afqb{border:1px solid var(--bd);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}.afqb .row{align-items:center;margin-bottom:8px}.afqb .chips{gap:6px}.afqb .chip small{color:var(--mu);font-weight:600;margin-left:2px}.afqb .chip.on small{color:inherit;opacity:.85}
+.afqk{font-weight:800;color:var(--ac);white-space:nowrap}
+.afqg{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;color:var(--mu)}.afqg input{width:96px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;font:inherit;color:var(--tx);background:var(--c2)}
+.afqc{display:block;font-size:12px;padding:2px 0;margin:1px 0}

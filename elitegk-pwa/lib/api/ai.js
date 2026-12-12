@@ -48,9 +48,9 @@ Attenzione ai nomi italiani: "fiocchi di latte" è un formaggio fresco (va bene 
 Se più voci vanno bene, preferisci CREA (tabelle italiane), poi Ciqual (Francia), poi le altre.
 Se nessuna voce corrisponde in modo affidabile, scegli -1.
 Rispondi SOLO con JSON: {"pick":[numero o -1 per ogni cibo, nello stesso ordine]}`;
-export async function aiFood(env,text){let items=null;
- for(const mdl of AIM){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:AIP},{role:"user",content:text}],max_tokens:1000,temperature:0.1},15000));if(j&&Array.isArray(j.items)){items=j.items;break}}catch(e){}}
- if(!items)return null;const X=[];let nOff=0;
+export async function aiFood(env,text){let items=null,quota=0;
+ for(const mdl of AIM){try{const j=parse(await AIT(env,mdl,{messages:[{role:"system",content:AIP},{role:"user",content:text}],max_tokens:1000,temperature:0.1},15000));if(j&&Array.isArray(j.items)){items=j.items;break}}catch(e){if(/neuron|allocation|quota|4006|daily/i.test(String(e&&e.message||e)))quota=1}}
+ if(!items)return quota?{quota:1}:null;const X=[];let nOff=0;
  for(const x0 of items.slice(0,12)){if(!x0||typeof x0!="object")continue;const MIS=["olio","polvere","crema","liquido","denso","piatto","pezzi","porzione"];
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};
   if(!x.n)continue;if(!x.g&&x.pz&&x0.gp)x.g=nm(x.pz*x0.gp,0,5000);

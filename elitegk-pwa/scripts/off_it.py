@@ -72,7 +72,8 @@ else:
         subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", tmp, REMOTE[1]], check=True)
         rows = run(tmp)
 
-data = [[c, n.strip(), b[:40], int(k), p, cc, f, sv] for c, n, b, k, p, cc, f, sv in rows]
+r1 = lambda v: round(float(v), 1)
+data = [[c, n.strip(), b[:40], int(k), r1(p), r1(cc), r1(f), r1(sv)] for c, n, b, k, p, cc, f, sv in rows]
 print("Prodotti trovati:", len(data))
 if len(data) < MIN_ROWS:
     sys.exit(f"Troppo pochi prodotti ({len(data)} < {MIN_ROWS}): file non aggiornato")

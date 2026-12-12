@@ -110,7 +110,7 @@ function afLocal(text){const STR=new Set(),parts=String(text).split(/\s*(?:,|;|\
   if(M.use<1){const used=new Set((afIdx().find(x=>x.i==M.i)||{w:[]}).w),rest=seg.split(/\s+/).filter(w=>{const z=afSeg(w).ws;return !AFQW.test(w)&&z.length&&!z.some(v=>used.has(v))}).join(" ").trim();if(rest&&afSeg(rest).ws.length){STR.add(rest);parts.splice(i+1,0,rest)}}
   const f=FOOD[M.i],por=(P.un&&f[6].find(x=>afW(x[0]).includes(P.un)))||f[6][0];let g,q;
   if(P.g){g=P.g;q=Math.round(g)+" "+fu(f)}else{g=por[1]*P.n*P.mod;const q0=String(P.n).replace(".",",");q=(P.n==1?por[0]:q0+" × "+por[0].replace(/^1 /,""))+(P.ml2?" · "+P.ml2:"")}
-  const it=afItem(M.i,q,g,M.i>=FB0?"off":"db");if(M.i>=FB0)it.url="https://world.openfoodfacts.org";if(!P.ex)it.ask=1;out.push(it)}
+  const it=afItem(M.i,q,g,M.i>=FB0?"off":"db");if(M.i>=FB0)it.url="https://world.openfoodfacts.org";it.us=!!P.ex;if(!P.ex)it.ask=1;out.push(it)}
  return{items:out,miss}}
 // grammi scritti dall'utente vicino al nome del cibo: valgono sempre più della stima
 function afGr(text,n){const W=afW(n);if(!W.length)return 0;for(const seg of String(text).split(/\s*(?:,|;|\n|\+|\be\b|\bed\b|\bpiù\b|\bpiu\b|\bcon\b)\s*/i)){const P=afSeg(seg);if(P.g&&P.ws.some(w=>W.includes(w)))return P.g}return 0}
@@ -118,7 +118,7 @@ function afFromAI(L0,text){return L0.map(x=>{let g=+x.g||0;const ug=afGr(text,x.
   const it={fi:-1,n:x.n,q:sc!=1?Math.round(ug)+" g":(x.q||(g?Math.round(g)+" g":"")),g:g*sc,k:(+x.k||0)*sc,p:(+x.p||0)*sc,c:(+x.c||0)*sc,f:(+x.f||0)*sc,src:"ai",m:1};
   if(x.src&&x.src!="ai")Object.assign(it,{src:x.src,sn:x.sn||"",d:x.d||"",url:x.url||""});
   const g1=it.g||0;it.k100=+x.k100||(g1?it.k/g1*100:0);it.p100=x.p100!=null?+x.p100:(g1?it.p/g1*100:0);it.c100=x.c100!=null?+x.c100:(g1?it.c/g1*100:0);it.f100=x.f100!=null?+x.f100:(g1?it.f/g1*100:0);
-  it.mis=x.mis||"porzione";it.un=x.un||"";it.gp=+x.gp||0;if(!x.qd&&!ug&&g1>0)it.ask=1;
+  it.mis=x.mis||"porzione";it.un=x.un||"";it.gp=+x.gp||0;it.us=!!(x.qd||ug);if(!x.qd&&!ug&&g1>0)it.ask=1;
   const ic=afMatch(afW(afNorm(x.n)));if(ic)it.fi0=ic.i;return it}).filter(x=>x.k>0||x.g>0)}
 let AF=null,AIOFF=0;
 const AFEX=["cappuccino e cornetto alla crema","pizza margherita e una birra","pasta al tonno abbondante","2 fette di pane con prosciutto","un gelato e una cola","insalata con pollo e 1 mela"];
@@ -187,7 +187,10 @@ async function afRun(){const t=(AF.txt||"").trim();if(t.length<2){toast("Scrivi 
   AF.whyd=r.d&&r.d.d||"";AF.why=r.s==429?"hai usato tutte le analisi di oggi":r.s==503&&r.d&&r.d.e=="quota"?"l’analisi ha raggiunto il limite di oggi, si riattiva in nottata":r.s==0?"sei offline":r.s==502?"non sono riuscito a leggere il testo":"il servizio non risponde"}}
  if(!items||!items.length){const R=afLocal(t);items=R.items;AF.miss=R.miss;AF.ai=0}
  AF.items=items;AF.step=items.some(x=>x.ask)?"q":"";afDraw()}
-function afSave(rp){const g=L(AF.ds),r1=v=>Math.round(v*10)/10;g.x=g.x||[];
+// contatori anonimi: solo quantità scritte o scelte dall'utente (mai le stime) e cibi non capiti; niente se l'utente si è escluso
+function afStats(){if(DEMO||!me||st.set.nst||!navigator.onLine)return;const p=AF.items.filter(x=>(x.us||x.qa)&&x.g>0).map(x=>({k:x.n,g:Math.round(x.g*(x.m||1))})),m=(AF.miss||[]).slice(0,6);
+ if(p.length||m.length)api0("stats/food","POST",{p,m}).catch(()=>{})}
+function afSave(rp){afStats();const g=L(AF.ds),r1=v=>Math.round(v*10)/10;g.x=g.x||[];
  for(const x of AF.items){const mm=x.m,e=[(x.n+(x.q?" · "+x.q:"")+(mm!=1?" × "+String(mm).replace(".",","):"")).slice(0,70),Math.round(x.k*mm),{p:r1(x.p*mm),c:r1(x.c*mm),f:r1(x.f*mm)}];if(AF.mid){e.push(AF.mid);if(rp)e.push(1)}g.x.push(e);if(x.fi>=0)st.xr=[x.fi,...(st.xr||[]).filter(i=>i!=x.fi)].slice(0,12)}
  if(AF.mid&&rp){g.m=g.m||{};g.m[AF.mid]=1}
  const k=Math.round(afTot().k);AF=null;sv();closeS();rd();toast(rp?`Pasto aggiornato: ${k} kcal ✓`:`${k} kcal aggiunte ✓`)}
@@ -220,7 +223,7 @@ ${p.focus?`<h4>Obiettivo principale</h4><div class="two"><label class="fl"><span
 ${p.meals&&ADM()?`<h4>Calorie</h4><label class="fl"><span>Obiettivo giornaliero (0 = automatico dal piano)</span><input type="number" inputmode="numeric" value="${st.set.kt||0}" onchange="st.set.kt=Math.max(0,parseInt(this.value)||0);sv();draw(1)"></label>`:""}
 ${ntBox()}${teamBox()}
 <h4>Aspetto</h4><div class="chips">${[["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([k,l])=>`<button class="chip ${th==k?"on":""}" onclick="st.set.th='${k}';theme();sv();setS()">${l}</button>`).join("")}</div>
-${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4>${me?`<div class="syb" id="syb">${syTxt()}</div>`:""}<button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
+${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}<h4>Dati</h4>${me?`<div class="syb" id="syb">${syTxt()}</div>`:""}${me&&!DEMO?`<label class="sto"><input type="checkbox" ${st.set.nst?"":"checked"} onchange="st.set.nst=this.checked?0:1;sv()"><span><b>Aiuta a migliorare le porzioni</b><small>Quando scrivi o scegli quanto hai mangiato, l’app conta in forma anonima la quantità per quel cibo (es. «pizza margherita: 330 g»), senza sapere chi sei. Servirà a proporre porzioni più giuste a tutti.</small></span></label>`:""}<button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
 <button class="btn" onclick="closeS()">Fatto</button>`);
  if(sec){const e=$("s-"+sec);e&&setTimeout(()=>e.scrollIntoView({block:"start"}),50)}}
 const ADM=()=>!!(me&&me.admin);
@@ -277,7 +280,6 @@ ${pr.team.length||pr.mt.length?`<p class="sm mu" style="margin:14px 0 6px">Orari
 function calFix(t){if(t=="nw")return"";const pr=spCur(t),plan=t=="pe"?PE.plan:PL();if(!plan.gk)return"";const auto=withSt({v:3,plan},{...pr,ov:{}},()=>({...DAY}))||{},S=plan.sessions||{},nm=id=>id=="rest"?"Riposo":(S[id]&&S[id].n)||KL[id]&&KL[id][0]||id,opts=["rest",...Object.keys(S).filter(k=>k!="team"&&k!="match")];
  return `<details class="ped" ${Object.keys(pr.ov||{}).length?"open":""}><summary>Correggi il calendario a mano ${Object.keys(pr.ov||{}).length?`<span class="dkst hot">${Object.keys(pr.ov).length} modific${Object.keys(pr.ov).length==1?"a":"he"}</span>`:""}</summary><p class="xs mu">Il calendario automatico resta acceso (sport, partite extra, promemoria). Qui sostituisci solo i giorni che vuoi.</p>${[1,2,3,4,5,6,0].map(d=>{const a=auto[d],fix=a=="team"||a=="match",cur=(pr.ov||{})[d]||"";return `<div class="cfx"><span class="cfd">${GD[d]}</span><span class="cfa">${esc(nm(a))}</span>${fix?`<span class="xs mu">dal calendario sport</span>`:`<select onchange="spU('${t}',x=>{x.ov=x.ov||{};if(this.value)x.ov[${d}]=this.value;else delete x.ov[${d}]})"><option value="">Automatico</option>${opts.map(o=>`<option value="${o}" ${cur==o?"selected":""}>${esc(nm(o))}</option>`).join("")}</select>`}</div>`}).join("")}${Object.keys(pr.ov||{}).length?`<button class="lk" onclick="spU('${t}',x=>x.ov={})">Ripristina tutto automatico</button>`:""}</details>`}
 function pp(v){prof=pfN(prof);prof.sport=v;pv2()}
-function pt2(d){prof=pfN(prof);const t=prof.team,i=t.indexOf(d);if(i>=0)t.splice(i,1);else{t.push(d);if(t.length>2)t.shift()}if(prof.match==d)prof.match=-1;pv2()}
 function pm(d){prof=pfN(prof);prof.match=d;prof.team=prof.team.filter(x=>x!=d);pv2()}
 
 /* ---------- modalità focus allenamento ---------- */

@@ -1,0 +1,56 @@
+# Zeno Fit — guida per chi lavora sul codice
+
+PWA di fitness e alimentazione con una parte "Pro" per personal trainer e nutrizionisti.
+Hosting: **Cloudflare Pages** (file statici) + **Pages Functions** (= Worker: tutto ciò che sta in `functions/` e `lib/api/` gira sul server) + **D1** (SQLite).
+L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nomi di persone, dati di clienti o dell'amministratore.
+
+**Prima di toccare il codice leggi `elitegk-pwa/docs/GRAFO.md`**: elenca file, funzioni con riga e chi le usa, endpoint, tabelle D1, secret, servizi esterni, chiavi localStorage. È generato: dopo ogni modifica rilancia `python elitegk-pwa/scripts/grafo.py` e committa anche `docs/`.
+
+## Mappa in breve
+
+| Dove | Cosa |
+|---|---|
+| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `pro-clinic` → `consent` → `game` → `app` |
+| `js/core.js` | Motore: utilità (`$`, `esc`, `cln`), calendario, pasti, punteggio, stato `st`, sincronizzazione (`sv`, `stamp`, `flush`, `mergeLocal`), `api`/`api0` |
+| `js/views.js` | Viste cliente: Oggi, Allenamento, Dieta, Spesa, Percorso |
+| `js/sheets.js` | Finestre: impostazioni (`setS`), elenco cibi `FOOD` (+ `FOODB` marchi), "Hai mangiato altro?" (`aiS`, `afRun`, `afLocal`, `afFromAI`, domanda quantità `afQDraw`, `afSave`, contatori `afStats`), ricerca cibi (`xS`, `xOff`) |
+| `js/editor.js` | Editor del piano (Pro): `PE`, `peDraw`, `peGet`/`peSet` |
+| `js/pro*.js`, `consent.js` | Pannello Pro, scrivania desktop, dashboard cliente, cartella clinica, consensi |
+| `js/hq*.js`, `hq.html`, `css/hq.css`, `lib/hq/` | Cabina di regia dell'admin. Il middleware la serve **solo** alla sessione admin |
+| `pro.html`, `share.html` | Landing Pro con lista d'attesa; vista in sola lettura per l'équipe (link condiviso) |
+| `sw.js` | Service worker: `const C="zf-vNN"` va **incrementato a ogni modifica di file statici** |
+| `functions/_middleware.js` | Nasconde `lib/ scripts/ docs/ cron-worker/ .github/ schema.sql README.md`; HQ solo admin |
+| `functions/api/[[path]].js` | Router API: controlli origine e dimensione, endpoint pubblici (login, register, invite, waitlist, share, cron) poi `who()` → endpoint con login |
+| `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` |
+| `lib/data/` | `crea.json` (CREA, CC-BY 3.0) e `off-it.json` (Open Food Facts Italia, ODbL, rigenerato ogni mese) |
+| `scripts/` | `off_it.py` (elenco OFF), `grafo.py` (questo grafo) |
+| `.github/workflows/` | `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
+| `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
+
+## Flussi principali
+
+- **Salvataggio**: stato locale in `localStorage` (`zf`, `zfp`, `zfsyn`, `zfprd`); `stamp()` segna `_t` per giorno, `flush()` invia solo i giorni cambiati (`state` PUT con `logd`), coda offline con nuovi tentativi; server: tabella `days` con upsert `WHERE excluded.t>=days.t`; più dispositivi uniti con il `_t` più recente.
+- **"Hai mangiato altro?"** (`ai/food`, 60/giorno per utente):
+  1. IA estrae cibi, grammi, `qd` (quantità detta dall'utente), `mis` (tipo di misura). Modelli: Workers AI Gemma → Llama 8B → riserve Mistral → Groq (`openai/gpt-oss-120b`) → Gemini, ciascuna solo se c'è la chiave (`ask()` in `ai.js`).
+  2. Marchi: prima `off-it.json` locale (`offLocal`), poi ricerca Open Food Facts online (max 8/min, cache `offc`).
+  3. Altri cibi: candidati da CREA (locale, italiano) → Ciqual (online, francese) → USDA (online, inglese); l'IA sceglie l'indice o -1 (resta «stima»).
+  4. Valori sempre per 100 g × grammi; per le stime, kcal ricalcolate dai macro se incoerenti (mai al rialzo).
+  5. Client: se mancano quantità → schermata "Quanto ne hai mangiato?" (misure di casa `AFMIS`, porzioni relative `AFREL`, pezzi, grammi); se l'IA non risponde → elenco rapido `afLocal` con avviso e motivo (dettaglio tecnico solo all'admin, solo testi fissi).
+- **Contatori anonimi** (`stats/food`): solo quantità scritte o scelte dall'utente e cibi non capiti; tabelle `st_por`, `st_food` (utenti distinti via hash mensile in `st_seen`, cancellato dopo 40 giorni), `st_miss`; esclusione con `st.set.nst`. **Da usare solo sopra una soglia minima di utenti distinti.**
+- **Pro**: inviti con codice, collegamenti (`links`) con ambito (allenamento/alimentazione), il server verifica sempre `links.pro=me.id`.
+
+## Regole (non negoziabili)
+
+- **Segreti** solo nei secret di Cloudflare (`ADMIN_USER`, `ADMIN_PASSWORD`, `CRON_KEY`, `VAPID_PRIVATE_KEY`, `USDA_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, …). Mai nel codice, nei commit o in chat.
+- **Privacy**: nessun dato di clienti o pazienti nel repo o in chat; i dati sanitari si caricano solo dentro la piattaforma. L'amministratore non deve comparire pubblicamente (niente nome utente nel codice, commit con email noreply).
+- **Sicurezza**: testo utente sempre con `esc()` nell'HTML e `cln()` sul server; query D1 sempre con `?`; ogni endpoint nuovo con login (dopo `who()`), controllo di proprietà e `rl()`; nessun testo d'errore originale verso il browser; nuove pagine riservate → aggiungerle al middleware.
+- **Licenze dati**: CREA con citazione «Tabelle di composizione degli alimenti, Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli»; Open Food Facts con «© Open Food Facts contributors, ODbL» e dati tenuti separati; Ciqual e USDA citati. Vietati: NEVO, API CoFID (non commerciali), scraping di Google.
+- **IA**: risparmiare Neurons (10.000/giorno gratis su Workers AI): niente modelli grandi per compiti semplici, niente funzioni di ricalcolo di massa.
+- **Niente metriche inventate** nei testi dell'app o nei materiali.
+- Testi dell'interfaccia in italiano, tono semplice.
+
+## Come si lavora
+
+- Prima di modificare: `git pull --rebase` (il bot di `off-it.yml` fa commit ogni mese).
+- Dopo una modifica: `node --check` sui JS, test (server con D1 simulato su `node:sqlite`, browser con Playwright sulle schermate toccate), incrementa `sw.js`, rilancia `scripts/grafo.py`, controlla CodeQL dopo il push (GitHub → Security → Code scanning).
+- Pubblicazione: push su `main` → Cloudflare Pages ripubblica da solo. I secret nuovi valgono dal deploy successivo ("Retry deployment").

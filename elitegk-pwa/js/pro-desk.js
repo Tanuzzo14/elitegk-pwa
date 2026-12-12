@@ -2,8 +2,6 @@
 /* ---------- Pannello Pro: versione desktop (cockpit) ---------- */
 const DESK=()=>matchMedia("(min-width:1024px)").matches;let DKF="all",DKQ="";
 const avg=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
-function dkSpark(v,w=120,h=34,col="var(--ac)"){const p=v.map((y,i)=>y==null?null:[i*(w/(v.length-1)),h-3-(Math.min(100,y)/100)*(h-6)]).filter(Boolean);if(p.length<2)return`<svg width="${w}" height="${h}"></svg>`;
- const d="M"+p.map(q=>q.map(n=>n.toFixed(1)).join(" ")).join(" L");return`<svg class="dksp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d} L${p[p.length-1][0]} ${h} L${p[0][0]} ${h}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="dkln"/></svg>`}
 function dkChart(days,vals){const W=640,H=200,L=34,B=24,T=10,w=W-L-30,h=H-B-T,X=i=>L+i*(w/(vals.length-1)),Y=v=>T+h-(v/100)*h;
  const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]),seg=[];let cur=[];pts.forEach(p=>{if(p)cur.push(p);else if(cur.length){seg.push(cur);cur=[]}});if(cur.length)seg.push(cur);
  const line=seg.map(sg=>"M"+sg.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")).join(" ");

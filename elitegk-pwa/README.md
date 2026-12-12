@@ -1,4 +1,6 @@
 # Zeno Fit - PWA (Cloudflare Pages + D1)
+
+> Mappa completa del progetto: `CLAUDE.md` (panoramica e regole) e `docs/GRAFO.md` (generato da `scripts/grafo.py`).
 Struttura: index.html, sw.js, manifest.webmanifest, icon-192/512.png, schema.sql, functions/api/[[path]].js
 
 ## Deploy senza codice in locale
@@ -6,7 +8,7 @@ Struttura: index.html, sw.js, manifest.webmanifest, icon-192/512.png, schema.sql
 2. Cloudflare > Workers & Pages > Create > Pages > Connect to Git > scegli il repo. Build command: vuoto. Output directory: `/`. Deploy.
 3. Cloudflare > Storage & Databases > D1 > Create database `elitegk` > Console > incolla `schema.sql` > Execute.
 4. Pages project > Settings > Bindings > Add > D1 database: variable `DB` = elitegk (Production e Preview).
-5. Pages project > Settings > Variables and secrets: `ADMIN_USER` = gaetano (testo) e `ADMIN_PASSWORD` = la tua password (tipo Secret). Opzionale: `REGISTRATION` = closed per chiudere le registrazioni.
+5. Pages project > Settings > Variables and secrets: `ADMIN_USER` = il nome utente dell’amministratore (testo, non scriverlo da nessuna parte nel repo) e `ADMIN_PASSWORD` = la tua password (tipo Secret). Opzionale: `REGISTRATION` = closed per chiudere le registrazioni.
 6. Deployments > Retry deployment. Apri l'URL, accedi, poi Chrome > menu > Installa app.
 La password admin non e' nel repo: per cambiarla modifica il secret e rifai il deploy.
 
@@ -37,7 +39,7 @@ Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, 
 - **Ipotesi**: Lean Startup, con evidenze raccolte dalle interviste.
 - **Mercato**: report visivo in otto capitoli (sintesi, domanda, professionisti, concorrenti, dimensione, regole, conclusioni, fonti) con indice laterale, grafici animati e stampa in PDF. Dati in `lib/hq/market.js`: ogni numero ha fonte, data e affidabilità (A, B, C).
 - **Numeri**: trial e take rate, CLTV, CAC e payback con le formule del corso. Calcola solo con i dati inseriti.
-- **Ripasso master**: i concetti del Polimi GSOM usati nella pagina.
+- **Ripasso**: i concetti di marketing e strategia usati nella pagina.
 
 Tutti gli endpoint `hq/*` rispondono 404 a chi non è amministratore.
 
@@ -60,7 +62,6 @@ Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry
 - CREA, [Tabelle di composizione degli alimenti](https://www.alimentinutrizione.it), Aggiornamento 2019 – Website a cura di L. Marletta e E. Camilli (CC-BY 3.0): copia locale dei valori per 100 g in `lib/data/crea.json`, cercata in italiano;
 - ANSES, [tabella Ciqual](https://ciqual.anses.fr) (Licence Ouverte / Etalab), interrogata in tempo reale;
 - [USDA FoodData Central](https://fdc.nal.usda.gov) (pubblico dominio, CC0), Foundation, SR Legacy e FNDDS;
-- [Health Canada – Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/) (Open Government Licence – Canada);
 - [Open Food Facts](https://world.openfoodfacts.org) per i prodotti di marca (licenza ODbL). Regole che rispettiamo: attribuzione «© Open Food Facts contributors» con link in ogni schermata che mostra quei valori; User-Agent dell'app su ogni chiamata; massimo 8 ricerche al minuto (il limite di Open Food Facts è 10 al minuto per indirizzo IP); i dati restano separati dalle altre tabelle (cache `offc` solo con dati Open Food Facts) e non vengono uniti in un nuovo database. Sul server c'è una copia dei prodotti di marca più scansionati venduti in Italia (`lib/data/off-it.json`, licenza ODbL, vedi `lib/data/off-it.LEGGIMI.md`): la rigenera ogni mese la GitHub Action `.github/workflows/off-it.yml` dall'esportazione ufficiale su Hugging Face, e si usa prima della ricerca online. Nell'elenco offline ci sono 12 prodotti di marca (`FOODB` in `js/sheets.js`) con i valori dell'etichetta presi da Open Food Facts, sempre mostrati con la stessa attribuzione.
 
 L'IA (Workers AI) capisce il testo, lo traduce in una ricerca e sceglie la voce giusta tra quelle trovate; non inventa i valori. Se nessuna voce va bene, il cibo è mostrato come «stima».

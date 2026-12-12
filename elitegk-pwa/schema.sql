@@ -13,3 +13,9 @@ CREATE TABLE IF NOT EXISTS days(uid INTEGER NOT NULL,day TEXT NOT NULL,data TEXT
 
 -- cache delle tabelle nutrizionali ufficiali (USDA FoodData Central, Health Canada CNF); creata anche in automatico
 CREATE TABLE IF NOT EXISTS fdbc(k TEXT PRIMARY KEY,data TEXT,t INTEGER);
+
+-- contatori anonimi (lib/api/stats.js): porzioni scelte dagli utenti e cibi non capiti; create anche in automatico
+CREATE TABLE IF NOT EXISTS st_por(k TEXT NOT NULL,b INTEGER NOT NULL,n INTEGER NOT NULL,PRIMARY KEY(k,b));
+CREATE TABLE IF NOT EXISTS st_food(k TEXT PRIMARY KEY,n INTEGER NOT NULL,u INTEGER NOT NULL,t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS st_seen(h TEXT PRIMARY KEY,t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS st_miss(k TEXT PRIMARY KEY,n INTEGER NOT NULL,t INTEGER NOT NULL);

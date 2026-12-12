@@ -1,0 +1,46 @@
+# Ogni mese aggiorna l'elenco dei prodotti di marca venduti in Italia (Open Food Facts, licenza ODbL).
+# Se l'elenco cambia, fa un commit: Cloudflare Pages ripubblica l'app da solo.
+# Si può lanciare anche a mano: GitHub → Actions → "Aggiorna prodotti Open Food Facts" → Run workflow.
+name: Aggiorna prodotti Open Food Facts
+
+on:
+  schedule:
+    - cron: "17 2 1 * *" # il primo del mese alle 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: off-it
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa DuckDB
+        run: pip install "duckdb==2.0.1"
+
+      - name: Genera l'elenco
+        run: python elitegk-pwa/scripts/off_it.py elitegk-pwa/lib/data/off-it.json 5000
+
+      - name: Salva se è cambiato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add elitegk-pwa/lib/data/off-it.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica"
+          else
+            git commit -m "Prodotti Open Food Facts (Italia): aggiornamento mensile"
+            git pull --rebase
+            git push
+          fi

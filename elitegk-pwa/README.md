@@ -61,7 +61,7 @@ Pages project > Settings > Bindings > Add > Workers AI, variable `AI`, poi Retry
 - ANSES, [tabella Ciqual](https://ciqual.anses.fr) (Licence Ouverte / Etalab), interrogata in tempo reale;
 - [USDA FoodData Central](https://fdc.nal.usda.gov) (pubblico dominio, CC0), Foundation, SR Legacy e FNDDS;
 - [Health Canada – Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/) (Open Government Licence – Canada);
-- [Open Food Facts](https://world.openfoodfacts.org) per i prodotti di marca (ODbL, dati tenuti separati e citati).
+- [Open Food Facts](https://world.openfoodfacts.org) per i prodotti di marca (licenza ODbL). Regole che rispettiamo: attribuzione «© Open Food Facts contributors» con link in ogni schermata che mostra quei valori; User-Agent dell'app su ogni chiamata; massimo 8 ricerche al minuto (il limite di Open Food Facts è 10 al minuto per indirizzo IP); i dati restano separati dalle altre tabelle (cache `offc` solo con dati Open Food Facts) e non vengono uniti in un nuovo database. Sul server c'è una copia dei prodotti di marca più scansionati venduti in Italia (`lib/data/off-it.json`, licenza ODbL, vedi `lib/data/off-it.LEGGIMI.md`): la rigenera ogni mese la GitHub Action `.github/workflows/off-it.yml` dall'esportazione ufficiale su Hugging Face, e si usa prima della ricerca online. Nell'elenco offline ci sono 12 prodotti di marca (`FOODB` in `js/sheets.js`) con i valori dell'etichetta presi da Open Food Facts, sempre mostrati con la stessa attribuzione.
 
 L'IA (Workers AI) capisce il testo, lo traduce in una ricerca e sceglie la voce giusta tra quelle trovate; non inventa i valori. Se nessuna voce va bene, il cibo è mostrato come «stima».
 

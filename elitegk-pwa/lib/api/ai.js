@@ -4,7 +4,7 @@
 // Se il binding AI manca l'endpoint risponde "off" e l'app usa il riconoscimento sul telefono.
 import {cln} from "./sanitize.js";
 import {rl} from "./db.js";
-import {candidates,SRC} from "./fooddb.js";
+import {candidates,SRC,offLocal,offSearch} from "./fooddb.js";
 // una chiamata all'IA non può bloccare tutto: oltre il tempo massimo si passa al modello successivo
 const AIT=(env,mdl,o,ms)=>Promise.race([env.AI.run(mdl,o),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const AIM=["@cf/google/gemma-4-26b-a4b-it","@cf/meta/llama-3.3-70b-instruct-fp8-fast","@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
@@ -55,7 +55,8 @@ export async function aiFood(env,text){let items=null;
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};
   if(!x.n)continue;if(!x.g&&x.pz&&x0.gp)x.g=nm(x.pz*x0.gp,0,5000);
   // 1) prodotti di marca: etichetta da Open Food Facts
-  if(x.b&&nOff<3){nOff++;const o=await off(env,x.b+(x.b.toLowerCase().includes(x.n.toLowerCase())?"":" "+x.n));if(o){Object.assign(x,{k100:o.k100,p100:o.p100,c100:o.c100,f100:o.f100,src:"off",d:(o.n+(o.b?" ("+o.b+")":"")).slice(0,90),url:"https://world.openfoodfacts.org"});
+  // prima l'elenco locale dei prodotti venduti in Italia, poi (al massimo 3 volte) la ricerca online
+  if(x.b){let o=offLocal(x.b,x.n);if(!o&&nOff<3){nOff++;o=await off(env,x.b+(x.b.toLowerCase().includes(x.n.toLowerCase())?"":" "+x.n))}if(o){Object.assign(x,{k100:o.k100,p100:o.p100,c100:o.c100,f100:o.f100,src:"off",d:(o.n+(o.b?" ("+o.b+")":"")).slice(0,90),url:o.url||"https://world.openfoodfacts.org"});
    // pezzi contati dall'utente (es. "3 Ferrero Rocher"): peso del pezzo dall'etichetta, se c'è e non è una confezione intera
    if(x.pz&&o.sv>0&&o.sv<=60&&x.g&&Math.abs(x.g/x.pz-o.sv)/o.sv>.15){x.gp=o.sv;x.g=nm(x.pz*o.sv,0,5000)}}}
   X.push(x)}
@@ -75,4 +76,4 @@ export async function aiFood(env,text){let items=null;
 // ricerca manuale nell'elenco ufficiale: traduce la ricerca in inglese (le tabelle USDA e Health Canada sono in inglese) e restituisce le voci trovate
 export async function foodSearch(env,q){let en="",fr="";
  if(env.AI){for(const mdl of AIM.slice(-1)){try{const o=await AIT(env,mdl,{messages:[{role:"system",content:'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}'},{role:"user",content:q}],max_tokens:60,temperature:0},8000);const j=parse(o);if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}}catch(e){}}}
- const c=await candidates(env,en,q,fr);return cln(c.map(x=>({...x,sn:SRC[x.src]||""})))}
+ const c=[...offSearch(q,3),...await candidates(env,en,q,fr)];return cln(c.map(x=>({...x,sn:SRC[x.src]||""})))}

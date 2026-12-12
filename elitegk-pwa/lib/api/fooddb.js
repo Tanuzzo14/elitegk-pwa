@@ -5,6 +5,7 @@
 // - ANSES, tabella Ciqual (Licence Ouverte / Etalab): https://ciqual.anses.fr
 // Tutti i valori restituiti sono per 100 g di parte edibile.
 import CREA from "../data/crea.json";
+import OFFIT from "../data/off-it.json";
 const UA={"user-agent":"ZenoFit/1.0 (https://elitegk-pwa.pages.dev)",accept:"application/json"};
 const r1=v=>Math.round((+v||0)*10)/10;
 async function T(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS fdbc(k TEXT PRIMARY KEY,data TEXT,t INTEGER)").run()}
@@ -47,6 +48,18 @@ export function crea(q,top){q=itn(q);for(const [re,v] of CRAL)q=q.replace(re,v);
  const sc=[];for(const x of CI){let m=0;for(const w of W)if(x.w.some(v=>v==w||(w.length>3&&v.startsWith(w))||(v.length>3&&w.startsWith(v))))m++;if(!m)continue;
   sc.push({x,s:m/W.length+(x.w[0]==W[0]?.25:0)-(x.w.length-m)*.04})}
  sc.sort((a,b)=>b.s-a.s);return sc.slice(0,top||4).map(({x})=>{const r=x.r;return{src:"crea",id:r[0],d:r[1],k100:r1(r[2]),p100:r1(r[3]),c100:r1(r[4]),f100:r1(r[5]),url:"https://www.alimentinutrizione.it/tabelle-nutrizionali/"+r[0]}})}
+
+// Prodotti di marca venduti in Italia, copia locale di Open Food Facts aggiornata ogni mese (lib/data/off-it.json, licenza ODbL).
+// Righe: [codice, nome, marca, kcal, proteine, carboidrati, grassi, peso porzione]. L'indice si costruisce alla prima ricerca.
+let OI=null;
+const tok=s=>[...new Set(itn(s).split(" ").filter(w=>w&&!STOP.has(w)).map(stem))];
+const hit=(V,w)=>V.some(v=>v==w||(w.length>3&&v.startsWith(w))||(v.length>3&&w.startsWith(v)));
+function offRows(brand,name,top,min){if(!OFFIT.length)return[];if(!OI)OI=OFFIT.map(r=>({r,w:tok(r[1]+" "+r[2]),b:tok(r[2])}));
+ const B=tok(brand),W=[...new Set([...B,...tok(name)])];if(!W.length)return[];const R=[];
+ for(const x of OI){if(B.length&&!B.some(w=>hit(x.b,w)||hit(x.w,w)))continue;let m=0;for(const w of W)if(hit(x.w,w))m++;const sc=m/W.length;if(sc>=min)R.push({x,sc:sc-(x.w.length-m)*.02})}
+ R.sort((a,b)=>b.sc-a.sc);return R.slice(0,top).map(({x})=>{const r=x.r;return{src:"off",id:r[0],d:(r[1]+(r[2]?" ("+r[2]+")":"")).slice(0,90),n:r[1],b:r[2],k100:r1(r[3]),p100:r1(r[4]),c100:r1(r[5]),f100:r1(r[6]),sv:r[7]||0,url:"https://world.openfoodfacts.org/product/"+r[0]}})}
+export const offLocal=(brand,name)=>offRows(brand,name,1,.67)[0]||null;
+export const offSearch=(q,top)=>offRows("",q,top||3,.99);
 
 // Ciqual: interrogata in tempo reale (francese o inglese), con cache
 export async function ciqual(env,q){q=String(q||"").replace(/\s+/g," ").trim().slice(0,80);if(q.length<2)return[];await T(env);const k="cq:"+q.toLowerCase(),c=await cget(env,k,D30);if(c)return JSON.parse(c);

@@ -15,13 +15,17 @@ const CFBIG="@cf/google/gemma-4-26b-a4b-it",CFSMALL="@cf/meta/llama-3.1-8b-instr
 const EXT=[{k:"MISTRAL_API_KEY",n:"Mistral",u:"https://api.mistral.ai/v1/chat/completions",m:e=>e.MISTRAL_MODEL||"mistral-small-latest"},
  {k:"GROQ_API_KEY",n:"Groq",u:"https://api.groq.com/openai/v1/chat/completions",m:e=>e.GROQ_MODEL||"llama-3.3-70b-versatile"},
  {k:"GEMINI_API_KEY",n:"Gemini",u:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",m:e=>e.GEMINI_MODEL||"gemini-2.5-flash-lite"}];
+// motivi dei fallimenti: solo testi fissi, mai il testo originale dell'errore (non deve arrivare al browser)
+const ST={401:"chiave non valida",402:"piano non attivo",403:"accesso negato",404:"modello non trovato",429:"limite raggiunto"};
+const whyErr=e=>{const t=String(e&&e.message||e);return /4006|3036|daily|allocation/i.test(t)?"limite giornaliero":/timeout|abort/i.test(t)?"tempo scaduto":/5035|403/.test(t)?"modello non disponibile":"errore"};
 async function ext(env,p,msgs,max,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
  try{const r=await fetch(p.u,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+env[p.k]},body:JSON.stringify({model:p.m(env),messages:msgs,max_tokens:max,temperature:0.1})});
-  if(!r.ok)throw new Error(p.n+" "+r.status+(r.status==429?" (limite)":""));return await r.json()}finally{clearTimeout(tm)}}
+  if(!r.ok)return{fail:ST[r.status]||(r.status>=500?"servizio non disponibile":"errore")};return await r.json()}
+ catch(e){return{fail:whyErr(e)}}finally{clearTimeout(tm)}}
 // Chiede a un modello dopo l'altro finché la risposta è valida (ok). In err restano i motivi dei fallimenti.
 async function ask(env,sys,user,{max=800,ms=15000,small=false,ok=j=>!!j}={},err=[]){const msgs=[{role:"system",content:sys},{role:"user",content:user}];
- if(env.AI)for(const mdl of small?[CFSMALL]:AIM){try{const j=parse(await AIT(env,mdl,{messages:msgs,max_tokens:max,temperature:0.1},ms));if(ok(j))return j;err.push(mdl.split("/").pop()+": risposta non valida")}catch(e){err.push(mdl.split("/").pop()+": "+String(e&&e.message||e).slice(0,160))}}
- for(const p of EXT){if(!env[p.k])continue;try{const j=parse(await ext(env,p,msgs,max,ms));if(ok(j))return j;err.push(p.n+": risposta non valida")}catch(e){err.push(String(e&&e.message||e).slice(0,120))}}
+ if(env.AI)for(const mdl of small?[CFSMALL]:AIM){try{const j=parse(await AIT(env,mdl,{messages:msgs,max_tokens:max,temperature:0.1},ms));if(ok(j))return j;err.push(mdl.split("/").pop()+": risposta non valida")}catch(e){err.push(mdl.split("/").pop()+": "+whyErr(e))}}
+ for(const p of EXT){if(!env[p.k])continue;const o=await ext(env,p,msgs,max,ms);if(o&&o.fail){err.push(p.n+": "+o.fail);continue}const j=parse(o);if(ok(j))return j;err.push(p.n+": risposta non valida")}
  return null}
 const AIP=`Sei un nutrizionista italiano esperto di tabelle CREA e di etichette dei prodotti italiani. L'utente descrive cosa ha mangiato o bevuto.
 Rispondi SOLO con JSON valido, senza altro testo:
@@ -64,7 +68,7 @@ Se più voci vanno bene, preferisci CREA (tabelle italiane), poi Ciqual (Francia
 Se nessuna voce corrisponde in modo affidabile, scegli -1.
 Rispondi SOLO con JSON: {"pick":[numero o -1 per ogni cibo, nello stesso ordine]}`;
 export async function aiFood(env,text){let items=null,quota=0;
- const err=[],j0=await ask(env,AIP,text,{max:1000,ok:j=>j&&Array.isArray(j.items)},err);if(j0)items=j0.items;else quota=err.some(e=>/3036|neuron|allocation|daily/i.test(e))?1:0;
+ const err=[],j0=await ask(env,AIP,text,{max:1000,ok:j=>j&&Array.isArray(j.items)},err);if(j0)items=j0.items;else quota=err.some(e=>/limite giornaliero/.test(e))?1:0;
  if(!items)return{fail:1,quota,err:err.join(" | ").slice(0,400)};const X=[];let nOff=0;
  for(const x0 of items.slice(0,12)){if(!x0||typeof x0!="object")continue;const MIS=["olio","polvere","crema","liquido","denso","piatto","pezzi","porzione"];
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:""};

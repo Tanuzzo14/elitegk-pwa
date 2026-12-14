@@ -42,27 +42,31 @@ function apIcs(id){const a=(AG&&(AG.me.find(x=>x.id==id)||(AG.pro||[]).find(x=>x
  const u=URL.createObjectURL(new Blob([L.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="appuntamento.ics";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Apri il file per aggiungerlo al calendario")}
 
 /* ---- lato professionista ---- */
-function agBox(desk){const A=agNeed();const P=A&&A.pro?A.pro:[],now=Date.now(),lim=now+7*864e5;
- const mv=P.filter(a=>a.st=="mv"&&a.at>now),up=P.filter(a=>["set","ok"].includes(a.st)&&a.at+a.dur*60000>now&&a.at<lim).sort((a,b)=>a.at-b.at);
- let days="",last="";for(const a of up){const d=agDay(a.at);if(d!=last){days+=`<p class="agdh">${esc(d)}</p>`;last=d}days+=agRow(a)}
- return `<section class="card${desk?" dkc":""}" id="${desk?"dk-ag":"agp"}"><div class="ch"><h3>${ik("cal",18)} Agenda · prossimi 7 giorni</h3><button class="lk" onclick="agEd(0)">+ Nuovo</button></div>
-${!A?`<div class="sm mu">Un momento…</div>`:`${mv.length?`<p class="agdh" style="color:var(--ac)">Da spostare</p>`+mv.map(a=>agRow(a,1)).join(""):""}${days||`<div class="sm mu" style="padding:6px 0">Nessun appuntamento nei prossimi 7 giorni.</div>`}<button class="lk" style="margin-top:8px" onclick="agAllP()">Apri il calendario ›</button>`}</section>`}
+// pannello Pro: il calendario sta direttamente nella pagina (come in Teams). Nello studio, per titolare e segreteria, è quello di tutti.
+function agCfg(){return{k:"pro",t:"La tua agenda",h:innerWidth<700?520:640,
+ ev:()=>(AG&&AG.pro||[]).filter(a=>AGLIVE.includes(a.st)).map(a=>({id:a.id,at:a.at,dur:a.dur,st:a.st,col:AG.col||CALP[0],t:(AGK[a.kind]||"Appuntamento")+" di "+agNm(agCl(a.client))})),
+ onOpen:id=>agEd(id),reload:()=>agLoad(1),
+ onMove:(id,at,p,force)=>{const a=AG.pro.find(x=>x.id==id);if(!a)return null;return api0("appt/save","POST",{id,client:a.client,at,dur:a.dur,kind:a.kind,place:a.place,note:a.note,force})},
+ quick:{clients:()=>(PD?PD.clients:[]).filter(c=>c.status=="on").map(c=>({id:c.id,name:agNm(c)})),save:o=>api0("appt/save","POST",{client:o.client,at:o.at,dur:o.dur,kind:o.kind,place:o.place,force:o.force}),more:o=>{AGPRE={d:o.d,t:o.t,dur:o.dur,kind:o.kind,place:o.place};agEd(0,o.client)}}}}
+function agBox(desk){const A=agNeed();if(typeof stNeed=="function")stNeed();if(stStaff()&&typeof stInline=="function")return stInline(desk);const now=Date.now(),mv=A&&A.pro?A.pro.filter(a=>a.st=="mv"&&a.at>now):[];
+ return `<section class="card${desk?" dkc":""} calcard" id="${desk?"dk-ag":"agp"}"><div class="ch"><h3>${ik("cal",18)} Agenda</h3>${mv.length?`<span class="agb" style="--c:#C2410C">${mv.length} da spostare</span>`:""}</div>
+${mv.length?`<div class="calmv">${mv.map(a=>`<button onclick="agEd(${a.id})"><b>${esc(agNm(agCl(a.client)))}</b> chiede di spostare ${esc(agDay(a.at).toLowerCase())} alle ${agHm(a.at)} ›</button>`).join("")}</div>`:""}
+${!A?`<div class="sm mu">Un momento…</div>`:calInline(agCfg())}</section>`}
 function agRow(a,wd){const c=agCl(a.client);return `<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agNm(c))}</b><small>${wd?esc(agDay(a.at))+" · ":""}${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min${a.place?" · "+esc(a.place):""}</small></span>${agBd(a.st)}</button>`}
 // professionista: la sua agenda nel calendario (settimana o giorno)
-function agAllP(){if(!AG||!AG.pro)return;calOpen({k:"pro",t:"La tua agenda",ev:()=>AG.pro.filter(a=>AGLIVE.includes(a.st)).map(a=>({id:a.id,at:a.at,dur:a.dur,st:a.st,col:AG.col||CALP[0],t:(AGK[a.kind]||"Appuntamento")+" di "+agNm(agCl(a.client))})),
- onNew:(d,t)=>{AGPRE={d,t};agEd(0)},onOpen:id=>agEd(id)})}
+function agAllP(){if(!AG||!AG.pro)return;calOpen({...agCfg(),h:0})}
 function agCx(cid){const A=agNeed(),P=A&&A.pro?A.pro.filter(a=>a.client==cid&&AGLIVE.includes(a.st)&&a.at+a.dur*60000>Date.now()).sort((a,b)=>a.at-b.at):[];
  return `<section class="card" style="margin-bottom:14px"><div class="ch"><h3>${ik("cal",18)} Appuntamenti</h3><button class="lk" onclick="agEd(0,${Number(cid)})">+ Fissa</button></div>${P.length?P.map(a=>`<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agDay(a.at))}</b><small>${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min</small></span>${agBd(a.st)}</button>`).join(""):`<div class="sm mu">Nessun appuntamento fissato. Il cliente riceve una notifica quando lo fissi, e un promemoria il giorno prima e un’ora prima.</div>`}</section>`}
-function agClose(){const b=AGB,c=AGC;AGB=null;AGC=0;if(b)pcS(b.id,b.tab);else if(c&&CAL)calDraw();else closeS()}
-function agEd(id,cid){AGC=CAL&&$("sh").classList.contains("on")&&$("shc").querySelector(".calw")?1:0;if(typeof CX!="undefined"&&CX&&CX.c&&$("sh").classList.contains("on")&&$("shc").querySelector(".cxw"))AGB={id:CX.c.id,tab:CX.tab};const a=id&&AG&&AG.pro?AG.pro.find(x=>x.id==id):null,C=(PD?PD.clients:[]).filter(c=>c.status=="on"||(a&&c.id==a.client));
+function agClose(){const b=AGB,c=AGC;AGB=null;AGC=0;if(b)pcS(b.id,b.tab);else if(c)calBack(c);else{closeS();if(CALS.pro)calDraw("pro")}}
+function agEd(id,cid){calQClose();const cw=$("sh").classList.contains("on")&&$("shc").querySelector(".calw");AGC=cw?cw.dataset.k:0;if(typeof CX!="undefined"&&CX&&CX.c&&$("sh").classList.contains("on")&&$("shc").querySelector(".cxw"))AGB={id:CX.c.id,tab:CX.tab};const a=id&&AG&&AG.pro?AG.pro.find(x=>x.id==id):null,C=(PD?PD.clients:[]).filter(c=>c.status=="on"||(a&&c.id==a.client));
  if(!C.length){toast("Prima collega almeno un cliente");return}
  const pre=AGPRE;AGPRE=null;const d0=a?agD(a.at):pre?new Date(pre.d+"T"+pre.t):(()=>{const x=addD(today(),1);x.setHours(10,0,0,0);return x})(),pad=n=>String(n).padStart(2,"0");
  const sel=a?a.client:cid||C[0].id,opt=(v,l,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(l)}</option>`;
  sheet(`<h2>${a?"Modifica appuntamento":"Nuovo appuntamento"}</h2>
 <label class="fl"><span>Cliente</span><select id="agc"${a?" disabled":""}>${C.map(c=>opt(c.id,agNm(c),c.id==sel)).join("")}</select></label>
 <div class="two"><label class="fl"><span>Giorno</span><input type="date" id="agd" value="${iso(d0)}" min="${iso(addD(today(),a?-7:0))}"></label><label class="fl"><span>Ora</span><input type="time" id="agt" value="${pad(d0.getHours())}:${pad(d0.getMinutes())}" step="300"></label></div>
-<div class="two"><label class="fl"><span>Tipo</span><select id="agk">${Object.entries(AGK).map(([k,l])=>opt(k,l,(a?a.kind:"vis")==k)).join("")}</select></label><label class="fl"><span>Durata</span><select id="agu">${[15,30,45,60,90,120].map(n=>opt(n,n+" minuti",(a?a.dur:60)==n)).join("")}</select></label></div>
-<label class="fl"><span>Dove (indirizzo o link della videochiamata)</span><input id="agw" maxlength="200" value="${esc(a?a.place:"")}" placeholder="es. Studio, via Roma 10 · oppure https://meet.google.com/…"></label>
+<div class="two"><label class="fl"><span>Tipo</span><select id="agk">${Object.entries(AGK).map(([k,l])=>opt(k,l,(a?a.kind:pre&&pre.kind||"vis")==k)).join("")}</select></label><label class="fl"><span>Durata</span><select id="agu">${[15,30,45,60,90,120].map(n=>opt(n,n+" minuti",(a?a.dur:pre&&pre.dur||60)==n)).join("")}</select></label></div>
+<label class="fl"><span>Dove (indirizzo o link della videochiamata)</span><input id="agw" maxlength="200" value="${esc(a?a.place:pre&&pre.place||"")}" placeholder="es. Studio, via Roma 10 · oppure https://meet.google.com/…"></label>
 <label class="fl"><span>Nota per il cliente (facoltativa)</span><textarea id="agn" rows="2" maxlength="300" placeholder="es. Porta gli ultimi esami del sangue">${esc(a?a.note:"")}</textarea></label>
 <p class="xs mu" style="margin:-4px 0 12px">La nota la vede il cliente. Non scrivere dati sanitari: per quelli c’è la cartella. La notifica dice solo giorno, ora e il tuo nome.</p>
 ${a&&a.st=="mv"?`<p class="sm" style="color:var(--ac);margin:0 0 10px">Il cliente chiede di spostarlo: scegli un nuovo orario e salva.</p>`:""}

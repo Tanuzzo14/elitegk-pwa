@@ -31,7 +31,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v72",
+  "versione_cache": "zf-v73",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -155,8 +155,8 @@
    ]
   },
   "elitegk-pwa/js/agenda.js": {
-   "righe": 88,
-   "byte": 15018,
+   "righe": 92,
+   "byte": 15605,
    "simboli": [
     {
      "nome": "AG",
@@ -173,6 +173,7 @@
      "riga": 7,
      "tipo": "val",
      "usato_da": [
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/studio.js"
      ]
     },
@@ -293,8 +294,14 @@
      "usato_da": []
     },
     {
+     "nome": "agCfg",
+     "riga": 46,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "agBox",
-     "riga": 45,
+     "riga": 51,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-desk.js",
@@ -303,19 +310,19 @@
     },
     {
      "nome": "agRow",
-     "riga": 50,
+     "riga": 55,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agAllP",
-     "riga": 52,
+     "riga": 57,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agCx",
-     "riga": 54,
+     "riga": 58,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -323,13 +330,13 @@
     },
     {
      "nome": "agClose",
-     "riga": 56,
+     "riga": 60,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agEd",
-     "riga": 57,
+     "riga": 61,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-clinic.js"
@@ -337,19 +344,19 @@
     },
     {
      "nome": "agSave",
-     "riga": 71,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "agDel",
      "riga": 75,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "agDel",
+     "riga": 79,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "agDapi",
-     "riga": 78,
+     "riga": 82,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/demo.js"
@@ -475,6 +482,7 @@
       "elitegk-pwa/functions/_middleware.js",
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/demo.js",
@@ -672,12 +680,12 @@
    ]
   },
   "elitegk-pwa/js/cal.js": {
-   "righe": 40,
-   "byte": 6284,
+   "righe": 102,
+   "byte": 15079,
    "simboli": [
     {
      "nome": "CALP",
-     "riga": 7,
+     "riga": 11,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -686,7 +694,7 @@
     },
     {
      "nome": "calCol",
-     "riga": 8,
+     "riga": 12,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -695,13 +703,13 @@
     },
     {
      "nome": "CALH",
-     "riga": 9,
+     "riga": 13,
      "tipo": "val",
      "usato_da": []
     },
     {
-     "nome": "CAL",
-     "riga": 10,
+     "nome": "CALS",
+     "riga": 14,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -709,8 +717,40 @@
      ]
     },
     {
+     "nome": "calReg",
+     "riga": 15,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calInline",
+     "riga": 16,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/studio.js"
+     ]
+    },
+    {
      "nome": "calOpen",
-     "riga": 11,
+     "riga": 17,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/studio.js"
+     ]
+    },
+    {
+     "nome": "calDraw",
+     "riga": 18,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/agenda.js"
+     ]
+    },
+    {
+     "nome": "calBack",
+     "riga": 20,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -719,40 +759,129 @@
     },
     {
      "nome": "calGo",
-     "riga": 12,
+     "riga": 21,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "calSet",
-     "riga": 13,
+     "riga": 22,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "calHide",
-     "riga": 14,
+     "riga": 23,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calScroll",
+     "riga": 24,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "calLanes",
-     "riga": 16,
+     "riga": 26,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "calDraw",
-     "riga": 18,
+     "nome": "calJ",
+     "riga": 28,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calHTML",
+     "riga": 29,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "CALD",
+     "riga": 49,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "calSnap",
+     "riga": 50,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calHM",
+     "riga": 51,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calGhost",
+     "riga": 66,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calGhostOff",
+     "riga": 67,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calMove",
+     "riga": 68,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQClose",
+     "riga": 74,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/js/agenda.js",
-      "elitegk-pwa/js/studio.js"
+      "elitegk-pwa/js/agenda.js"
      ]
     },
     {
-     "nome": "calClick",
-     "riga": 38,
+     "nome": "calPlace",
+     "riga": 75,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calAsk",
+     "riga": 77,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQuick",
+     "riga": 79,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQCl",
+     "riga": 92,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQData",
+     "riga": 93,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQSave",
+     "riga": 94,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "calQMore",
+     "riga": 99,
      "tipo": "fn",
      "usato_da": []
     }
@@ -1148,6 +1277,7 @@
      "riga": 29,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/pro-client.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -1957,6 +2087,7 @@
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/game.js",
@@ -3255,6 +3386,7 @@
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/demo.js",
@@ -3287,6 +3419,7 @@
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/demo.js",
@@ -4204,6 +4337,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/editor.js",
       "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/studio.js",
@@ -5267,7 +5401,7 @@
   },
   "elitegk-pwa/js/pro-desk.js": {
    "righe": 50,
-   "byte": 14687,
+   "byte": 14603,
    "simboli": [
     {
      "nome": "DESK",
@@ -5560,7 +5694,7 @@
   },
   "elitegk-pwa/js/pro.js": {
    "righe": 113,
-   "byte": 24521,
+   "byte": 24511,
    "simboli": [
     {
      "nome": "PROS",
@@ -6808,8 +6942,8 @@
    ]
   },
   "elitegk-pwa/js/studio.js": {
-   "righe": 93,
-   "byte": 15707,
+   "righe": 102,
+   "byte": 17127,
    "simboli": [
     {
      "nome": "STU",
@@ -6827,7 +6961,9 @@
      "nome": "stNeed",
      "riga": 11,
      "tipo": "fn",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/js/agenda.js"
+     ]
     },
     {
      "nome": "stRole",
@@ -6840,7 +6976,7 @@
      "riga": 13,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/js/pro-desk.js"
+      "elitegk-pwa/js/agenda.js"
      ]
     },
     {
@@ -6930,8 +7066,6 @@
      "riga": 48,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/js/pro-desk.js",
-      "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/views.js"
      ]
     },
@@ -6954,38 +7088,58 @@
      "usato_da": []
     },
     {
-     "nome": "stAg",
+     "nome": "stCfg",
      "riga": 58,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "stAg",
+     "riga": 65,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "STAL",
+     "riga": 66,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "stInline",
+     "riga": 68,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/agenda.js"
+     ]
+    },
+    {
      "nome": "stEd",
-     "riga": 63,
+     "riga": 72,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stCl",
-     "riga": 74,
+     "riga": 83,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stSave",
-     "riga": 75,
+     "riga": 84,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stDel",
-     "riga": 79,
+     "riga": 88,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stDapi",
-     "riga": 82,
+     "riga": 91,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/demo.js"
@@ -7019,6 +7173,7 @@
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/hq.js",
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-client.js",
@@ -7292,6 +7447,7 @@
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/demo.js",
@@ -8148,6 +8304,7 @@
       "elitegk-pwa/hq.html",
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/hq.js",
@@ -9249,6 +9406,7 @@
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/index.html",
+      "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/core.js",
@@ -9422,6 +9580,7 @@
       "elitegk-pwa/hq.html",
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/agenda.js",
+      "elitegk-pwa/js/cal.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/hq.js",
@@ -11173,5 +11332,16 @@
    "elitegk-pwa/js/core.js"
   ]
  },
- "candidati_codice_morto": []
+ "candidati_codice_morto": [
+  {
+   "file": "elitegk-pwa/js/agenda.js",
+   "nome": "agRow",
+   "riga": 55
+  },
+  {
+   "file": "elitegk-pwa/js/agenda.js",
+   "nome": "agAllP",
+   "riga": 57
+  }
+ ]
 }

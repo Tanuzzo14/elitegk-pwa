@@ -55,28 +55,37 @@ async function stAgLoad(){const r=await api0("studio/agenda");if(!r.ok){toast(r.
 // agenda dello studio nel calendario: un colore per professionista, nella vista Giorno una colonna a testa
 const stPeople=()=>(STA?STA.members:[]).map(m=>({k:m.uid,n:m.name,col:calCol(m.uid,m.col)}));
 let STPRE=null;
-async function stAg(){if(!await stAgLoad())return;const nm=id=>(STA.members.find(m=>m.uid==id)||{name:"?"}).name,cl=id=>(STA.clients.find(c=>c.id==id)||{name:"cliente"}).name;
- calOpen({k:"st",t:STU&&STU.studio?STU.studio.name:"Agenda dello studio",people:stPeople,
+function stCfg(){const nm=id=>(STA.members.find(m=>m.uid==id)||{name:"?"}).name,cl=id=>(STA.clients.find(c=>c.id==id)||{name:"cliente"}).name;
+ return{k:"st",t:STU&&STU.studio?STU.studio.name:"Agenda dello studio",people:stPeople,h:innerWidth<700?520:680,
   ev:()=>STA.appts.filter(a=>["set","ok","mv"].includes(a.st)).map(a=>{const m=STA.members.find(x=>x.uid==a.pro)||{};return{id:a.id,at:a.at,dur:a.dur,st:a.st,p:a.pro,col:calCol(a.pro,m.col),t:(AGK[a.kind]||"Appuntamento")+" di "+cl(a.client)+" con "+nm(a.pro)}}),
-  onNew:(d,t,p)=>{STPRE={d,t};stEd(0,p!=null?p:(STA.members[0]||{}).uid)},onOpen:id=>stEd(id),
-  foot:()=>`<p class="xs mu" style="margin:10px 0 0">Tocca un orario libero per fissare, un appuntamento per spostarlo. Professionista e cliente ricevono la notifica.${STU&&STU.me.adm?` I colori li scegli in <button class="lk" onclick="stMg()">Gestisci lo studio</button>.`:""}</p>`})}
+  onOpen:id=>stEd(id),reload:()=>stAgLoad(),
+  onMove:(id,at,p,force)=>{const a=STA.appts.find(x=>x.id==id);if(!a)return null;if(p!=null&&p!=a.pro){toast("Per affidarlo a un altro professionista annulla e fissane uno nuovo");return null}return api0("appt/save","POST",{id,pro:a.pro,client:a.client,at,dur:a.dur,kind:a.kind,place:a.place,note:a.note,force})},
+  quick:{people:true,clients:p=>STA.clients.filter(c=>c.pro==p).map(c=>({id:c.id,name:c.name})),save:o=>api0("appt/save","POST",{pro:o.p,client:o.client,at:o.at,dur:o.dur,kind:o.kind,place:o.place,force:o.force}),more:o=>{STPRE={d:o.d,t:o.t,dur:o.dur,kind:o.kind,place:o.place,client:o.client};stEd(0,o.p)}},
+  foot:()=>STU&&STU.me.adm?`<p class="xs mu" style="margin:6px 0 0">I colori dei professionisti li scegli in <button class="lk" onclick="stMg()">Gestisci lo studio</button>.</p>`:""}}
+async function stAg(){if(!await stAgLoad())return;calOpen({...stCfg(),h:0})}
+let STAL=0;
+// nel pannello, per titolare e segreteria: il calendario di tutto lo studio al posto della sola agenda personale
+function stInline(desk){const S=STU;if(!STA&&!STAL){STAL=1;stAgLoad().then(()=>{STAL=0;rd()})}tutMaybe("s");
+ const mv=STA?STA.appts.filter(a=>a.st=="mv"&&a.at>Date.now()):[];
+ return`<section class="card${desk?" dkc":""} calcard" id="${desk?"dk-ag":"agp"}"><div class="ch" id="${desk?"dk-st":"stp"}"><h3>${ik("users",18)} ${esc(S.studio.name)} · agenda di tutti</h3><span class="row" style="gap:12px">${mv.length?`<span class="agb" style="--c:#C2410C">${mv.length} da spostare</span>`:""}${S.me.adm?`<button class="lk" id="stinv" onclick="stMg()">Gestisci lo studio</button>`:""}</span></div>
+${STA?calInline(stCfg()):`<div class="sm mu">Un momento…</div>`}</section>`}
 function stEd(id,pro){const A=STA,a=id?A.appts.find(x=>x.id==id):null,P=a?a.pro:pro!=null?pro:(A.members[0]||{}).uid,pre=STPRE,d0=a?new Date(a.at):pre?new Date(pre.d+"T"+pre.t):(()=>{const x=addD(today(),1);x.setHours(10,0,0,0);return x})(),pad=n=>String(n).padStart(2,"0"),opt=(v,l,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(l)}</option>`;
  STF=0;STPRE=null;sheet(`<h2>${a?"Modifica appuntamento":"Nuovo appuntamento"}</h2>
 <label class="fl"><span>Professionista</span><select id="stp2" ${a?"disabled":""} onchange="stCl()">${A.members.map(m=>opt(m.uid,m.name,m.uid==P)).join("")}</select></label>
 <label class="fl"><span>Cliente</span><select id="agc" ${a?"disabled":""}></select></label>
 <div class="two"><label class="fl"><span>Giorno</span><input type="date" id="agd" value="${iso(d0)}"></label><label class="fl"><span>Ora</span><input type="time" id="agt" value="${pad(d0.getHours())}:${pad(d0.getMinutes())}" step="300"></label></div>
-<div class="two"><label class="fl"><span>Tipo</span><select id="agk">${Object.entries(AGK).map(([k,l])=>opt(k,l,(a?a.kind:"vis")==k)).join("")}</select></label><label class="fl"><span>Durata</span><select id="agu">${[15,30,45,60,90,120].map(n=>opt(n,n+" minuti",(a?a.dur:60)==n)).join("")}</select></label></div>
-<label class="fl"><span>Dove (indirizzo o link della videochiamata)</span><input id="agw" maxlength="200" value="${esc(a?a.place:"")}"></label>
+<div class="two"><label class="fl"><span>Tipo</span><select id="agk">${Object.entries(AGK).map(([k,l])=>opt(k,l,(a?a.kind:pre&&pre.kind||"vis")==k)).join("")}</select></label><label class="fl"><span>Durata</span><select id="agu">${[15,30,45,60,90,120].map(n=>opt(n,n+" minuti",(a?a.dur:pre&&pre.dur||60)==n)).join("")}</select></label></div>
+<label class="fl"><span>Dove (indirizzo o link della videochiamata)</span><input id="agw" maxlength="200" value="${esc(a?a.place:pre&&pre.place||"")}"></label>
 <label class="fl"><span>Nota per il cliente (facoltativa)</span><textarea id="agn" rows="2" maxlength="300">${esc(a?a.note:"")}</textarea></label>
 <p class="xs mu" style="margin:-4px 0 12px">La nota la vede il cliente: niente dati sanitari.</p>
-<div class="two"><button class="btn" id="stsv" onclick="stSave(${a?a.id:0})">${a?"Salva e avvisa":"Fissa e avvisa"}</button><button class="btn g" onclick="calDraw()">Indietro</button></div>
-${a?`<button class="lk" style="color:var(--ac);margin-top:12px" onclick="stDel(${a.id},this)">Annulla appuntamento</button>`:""}`);stCl(a?a.client:0)}
+<div class="two"><button class="btn" id="stsv" onclick="stSave(${a?a.id:0})">${a?"Salva e avvisa":"Fissa e avvisa"}</button><button class="btn g" onclick="calBack('st')">Indietro</button></div>
+${a?`<button class="lk" style="color:var(--ac);margin-top:12px" onclick="stDel(${a.id},this)">Annulla appuntamento</button>`:""}`);stCl(a?a.client:pre&&pre.client||0)}
 function stCl(sel){const p=+$("stp2").value,L=STA.clients.filter(c=>c.pro==p);$("agc").innerHTML=L.length?L.map(c=>`<option value="${c.id}"${c.id==sel?" selected":""}>${esc(c.name)}</option>`).join(""):`<option value="">Nessun cliente attivo</option>`}
 async function stSave(id){const c=+$("agc").value,d=$("agd").value,t=$("agt").value;if(!c){toast("Scegli il cliente");return}if(!d||!t){toast("Scegli giorno e ora");return}
  const body={id:id||undefined,pro:+$("stp2").value,client:c,at:new Date(d+"T"+t).getTime(),dur:+$("agu").value,kind:$("agk").value,place:$("agw").value.trim(),note:$("agn").value.trim(),force:STF?1:undefined};
  const r=await api("appt/save","POST",body);if(r.s==409&&r.d.clash){STF=1;const b=$("stsv");if(b){b.textContent="Sovrapposto: salva lo stesso";b.classList.remove("okd")}toast(r.d.e);return}
- if(!r.ok){toast(r.d.e||"Non riuscito");return}STF=0;toast("Fatto: professionista e cliente avvisati");if(CAL)CAL.d=d;await stAgLoad();calDraw();fbAsk("st")}
-async function stDel(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tocca di nuovo per annullarlo";return}const r=await api("appt/act","POST",{id,a:"x"});if(!r.ok){toast(r.d.e||"Non riuscito");return}toast("Annullato: avvisati professionista e cliente");await stAgLoad();calDraw()}
+ if(!r.ok){toast(r.d.e||"Non riuscito");return}STF=0;toast("Fatto: professionista e cliente avvisati");if(CALS.st)CALS.st.d=d;await stAgLoad();calBack("st");fbAsk("st")}
+async function stDel(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tocca di nuovo per annullarlo";return}const r=await api("appt/act","POST",{id,a:"x"});if(!r.ok){toast(r.d.e||"Non riuscito");return}toast("Annullato: avvisati professionista e cliente");await stAgLoad();calBack("st")}
 
 /* ---- demo: uno studio inventato, solo in memoria ---- */
 function stDapi(pp,b,D,ok,ko){const now=Date.now(),me0=0;

@@ -756,3 +756,12 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .cale.mv{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--card)) 0 8px,var(--card) 8px 14px);color:var(--tx);border-left:4px solid var(--c)}
 .calsw{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}.calsw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.calsw button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card) inset}
 @media (max-width:700px){.calg{max-height:calc(100vh - 260px)}.calcol{flex-basis:120px}.calt h2{font-size:19px;width:100%}}
+.calcard .calt{margin-top:2px}.calin{margin-top:4px}
+.calmv{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.calmv button{text-align:left;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));background:color-mix(in srgb,var(--ac) 7%,var(--card));color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}
+.calhint{margin:8px 0 0}
+.calc{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cale{user-select:none;touch-action:pan-y}.cale.drag{opacity:.35}
+.calgh{position:absolute;left:2px;right:2px;z-index:2;border-radius:8px;background:color-mix(in srgb,var(--ac) 22%,transparent);border:2px dashed var(--ac);font-size:12px;font-weight:700;color:var(--tx);padding:2px 6px;pointer-events:none}
+.calgh.mv{background:color-mix(in srgb,#2F6FDB 18%,transparent);border-color:#2F6FDB}
+.calq{position:fixed;z-index:90;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:14px 16px 16px;box-shadow:0 24px 70px rgba(11,31,58,.28)}
+.calq .fl{margin-bottom:8px}.calq .fl input,.calq .fl select{padding:9px 11px;font-size:15px}

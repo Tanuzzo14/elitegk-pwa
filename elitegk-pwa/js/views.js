@@ -14,7 +14,7 @@ ${typeof consCard=="function"?consCard():""}<section class="card welcome zint" s
 <section class="card welcome"><b>🧭</b><h3 style="font-size:20px;margin:6px 0">Carica il tuo piano</h3><p class="sm mu">Ogni persona ha il suo piano: allenamento, alimentazione, abitudini, obiettivo principale e premio. Se ne hai uno in file (.json), importalo. Altrimenti parti dal piano base e lo personalizzi.</p>
 <label class="btn" style="cursor:pointer">📥 Importa il mio piano<input type="file" accept=".json,application/json" style="display:none" onchange="plImp(this)"></label>
 <h4 style="margin:14px 0 6px">Oppure: cosa fai?</h4>${tyList()}</section>`}
-function vToday(){if(!hasPlan())return vWelcome();if(ezOn())return vEasy();
+function vToday(){if(!hasPlan())return vWelcome();tutMaybe("c");if(ezOn())return vEasy();
  const p=PL(),t=today(),ds=iso(t),wd=t.getDay(),g=G(ds),s=dstat(ds),N=nowItems(),h=N.hero,S=streaks(),lv=level(S.full),pw=pweek();
  const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera";
  const nm=me?cap(me.username):"";
@@ -53,7 +53,7 @@ ${N.later.length?`<section class="card"><div class="ch"><h3>Più tardi</h3></div
 /* ---------- vista essenziale di Oggi: solo nutrizione, allenamento, abitudini e parametri, testo grande ----------
    Si accende da Impostazioni › Aspetto (st.set.ez) oppure dal professionista nel piano (plan.ez); la scelta del cliente vince. */
 function ezOn(){const v=st.set&&st.set.ez;return v!=null?!!v:!!(typeof st.plan=="object"&&st.plan&&st.plan.ez)}
-function ezSet(v){st.set.ez=v?1:0;sv();rd();toast(v?"Vista essenziale attiva":"Vista completa attiva")}
+function ezSet(v){st.set.ez=v?1:0;sv();rd();toast(v?"Vista essenziale attiva":"Vista completa attiva");if(v)fbAsk("ez")}
 function vEasy(){const p=PL(),t=today(),ds=iso(t),g=G(ds),S=ses(t,ds),ex=exOf(t,ds),exd=ex.filter(e=>g.e&&g.e[e.id]).length,sl=slots(t,ds),h=nowH();
  const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera",nm=me?cap(me.username):"";
  const dn=sl.filter(x=>g.m&&g.m[x.id]).length,nx=sl.find(x=>!(g.m&&g.m[x.id])&&x.h[1]>h)||sl.find(x=>!(g.m&&g.m[x.id]));

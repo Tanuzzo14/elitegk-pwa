@@ -67,7 +67,7 @@ ${a?`<div class="two" style="margin-top:10px"><button class="btn g" onclick="apI
 async function agSave(id){const d=$("agd").value,t=$("agt").value;if(!d||!t){toast("Scegli giorno e ora");return}const at=new Date(d+"T"+t).getTime();if(!Number.isFinite(at)){toast("Data non valida");return}
  if(!id&&at<Date.now()-5*60000){toast("L’orario è già passato");return}
  const r=await api("appt/save","POST",{id:id||undefined,client:Number($("agc").value),at,dur:Number($("agu").value),kind:$("agk").value,place:$("agw").value.trim(),note:$("agn").value.trim()});
- if(!r.ok){toast(r.d.e||"Non riuscito");return}toast(id?"Aggiornato: il cliente è stato avvisato":"Fissato: il cliente è stato avvisato");await agLoad(1);agClose();rd()}
+ if(!r.ok){toast(r.d.e||"Non riuscito");return}toast(id?"Aggiornato: il cliente è stato avvisato":"Fissato: il cliente è stato avvisato");await agLoad(1);agClose();rd();fbAsk("ap")}
 async function agDel(id,b){if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tocca di nuovo per annullarlo";return}const r=await api("appt/act","POST",{id,a:"x"});if(!r.ok){toast(r.d.e||"Non riuscito");return}toast("Annullato: il cliente è stato avvisato");await agLoad(1);agClose();rd()}
 
 /* ---- demo: appuntamenti inventati, solo in memoria ---- */

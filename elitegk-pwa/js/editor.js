@@ -179,5 +179,5 @@ async function peSave(){const p=peClean(clone(PE.plan)),hb=PE.hbCh?PE.hb.filter(
  if(PE.inv){const d={...PE.dat,plan:p,habits:hb||PE.dat.habits,profile:PE.pf};const r=await api("pro/invite/data","POST",{code:PE.inv,data:d});if(!r.ok){toast(r.d.e||"Errore");return}PE=null;toast("Piano pronto ✓ Lo riceve quando accetta");await proLoad();draw(1);closeS();return}
  if(PE.pfCh){const q=await api("pro/profile","POST",{client:PE.c.id,...PE.pf});if(!q.ok){toast(q.d.e||"Errore");return}if(PE.c.username==me.username){prof=PE.pf;lp();build()}}
  const r=await api("pro/plan","POST",{client:PE.c.id,plan:p,habits:hb});if(!r.ok){toast(r.d.e||"Errore");return}
- const id=PE.c.id,self=PE.c.username==me.username;PE=null;if(self)sv();toast("Piano inviato ✓");await proLoad();draw(1);pcS(id)}
+ const id=PE.c.id,self=PE.c.username==me.username;PE=null;if(self)sv();toast("Piano inviato ✓");await proLoad();draw(1);pcS(id);fbAsk("pl")}
 

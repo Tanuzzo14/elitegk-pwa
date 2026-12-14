@@ -55,3 +55,19 @@ test("eliminazione account cancella anche gli appuntamenti", async () => {
   assert.equal(r.s, 200, JSON.stringify(r.d));
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM appt WHERE client=?").get(cli.id).n, 0);
 });
+
+test("feedback ed errori arrivano all'HQ, solo l'admin li legge", async () => {
+  const env = makeEnv(), a = await user(env, "pilota1");
+  assert.equal((await call(env, "fb", {method: "POST", body: {k: "af", mood: -1, text: "non trovo il tasto"}, cookie: a.cookie})).s, 200);
+  assert.equal((await call(env, "fb", {method: "POST", body: {k: "af"}, cookie: a.cookie})).s, 400);
+  assert.equal((await call(env, "fb", {method: "POST", body: {k: "af", mood: 1}})).s, 401);
+  for (let i = 0; i < 3; i++) await call(env, "err", {method: "POST", body: {m: "TypeError: x is undefined (mario.rossi@example.com 3331234567)", src: "/js/app.js:10"}, ip: "7.7.7.7"});
+  const adm = await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, ip: "9.9.9.8"});
+  const h = await call(env, "hq", {cookie: adm.cookie});
+  assert.equal(h.s, 200);
+  assert.ok(h.d.fb.some(f => f.text == "non trovo il tasto" && f.username == "pilota1"));
+  const e = h.d.errs.find(x => x.src == "/js/app.js:10");
+  assert.equal(e.n, 3);
+  assert.doesNotMatch(e.m, /example\.com|3331234567/);
+  assert.equal((await call(env, "hq", {cookie: a.cookie})).s, 404);
+});

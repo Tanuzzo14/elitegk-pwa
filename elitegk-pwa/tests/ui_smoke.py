@@ -2,7 +2,7 @@
 Avvio:  python tests/ui_smoke.py   (dalla cartella elitegk-pwa; serve `pip install playwright` e `playwright install chromium`)
 Fallisce se una schermata va in errore JavaScript o se manca un elemento atteso.
 Le schermate finiscono in tests/out/ (nel workflow di GitHub si scaricano dagli artifact)."""
-import asyncio, functools, http.server, os, sys, threading
+import asyncio, functools, http.server, os, re, sys, threading
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -126,7 +126,7 @@ async def landing(b, base, w, h):
         await r.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": 1, "area": "ath", "secs": ["inj", "tests", "files"],
             "who": {"name": "Luca Prova", "pro": "PT Prova", "role": "fisio", "to": "Dott. Fisio", "exp": 1799999999999},
             "ath": {"inj": [{"z": "coscia_post", "side": "dx", "tp": "muscolare", "st": "rit", "d": "2026-12-01", "stop": 10}], "tests": [{"d": "2026-12-01", "k": "cmj", "v": 38.5}], "ct": [], "files": [], "ind": []}}))
-    await pg.route("**/api/share**", route)
+    await pg.route(re.compile(r"/api/share"), route)
     await pg.goto(base + "/share.html#t=" + "a" * 40)
     await pg.wait_for_timeout(600)
     check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: scheda atletica con infortuni" % w)
@@ -154,7 +154,7 @@ async def hq(b, base):
         u = r.request.url.split("/api/")[1].split("?")[0]
         body = {"me": {"user": {"username": "admin", "admin": True}}, "hq": data, "hq/market": json.loads(mk)}.get(u, {})
         await r.fulfill(status=200, content_type="application/json", body=json.dumps(body))
-    await pg.route("**/api/**", route)
+    await pg.route(re.compile(r"/api/"), route)
     await pg.goto(base + "/hq.html")
     await pg.wait_for_timeout(1200)
     keys = await pg.evaluate("SECS.map(x=>x[0])")

@@ -120,7 +120,7 @@ async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>(
   default:return ko("Le notifiche e gli inviti reali non sono attivi nella demo")}}
 function dmExit(){try{sessionStorage.removeItem("demo")}catch(e){}location.href="/pro"}
 function dmBar(){if(!DEMO)return"";const R=[["pt","Personal trainer"],["nu","Nutrizionista"],["both","Entrambi"]];
- return `<div class="dmb"><span class="dmt">${ik("spark",16)} <b>Demo</b><span class="hide-s"> · dati di prova, nulla viene salvato</span></span><span class="dmr">${R.map(([k,l])=>`<a class="${DEMO==k?"on":""}" href="/?demo=${k}">${l}</a>`).join("")}</span><a class="dmx" href="/pro#lista">Voglio l’accesso</a><button class="dmq" onclick="dmExit()" aria-label="Esci dalla demo">${ik("x",16)}</button></div>`}
+ return `<div class="dmb"><span class="dmt">${ik("spark",16)} <b>Demo</b><span class="hide-s"> · dati di prova, nulla viene salvato</span></span><span class="dmr">${R.map(([k,l])=>`<a class="${DEMO==k?"on":""}" href="/?demo=${k}">${l}</a>`).join("")}</span><button class="dmg" onclick="tutStart('d')">${ik("play",14)} Giro guidato</button><a class="dmx" href="/pro#lista">Voglio l’accesso</a><button class="dmq" onclick="dmExit()" aria-label="Esci dalla demo">${ik("x",16)}</button></div>`}
 
 // classifica demo: soprannomi e punti inventati per mostrare la funzione
 function dmLeague(){const S=streaks(),me0=Math.min(700,S.xpW);return{groups:[{code:"PRT7K2",name:"Portieri del venerdì",rank:[{nick:"Marti",xp:Math.max(me0+38,412),cur:23},{nick:"Demo",me:true,xp:me0,cur:S.cur},{nick:"Ale GK",xp:Math.max(me0-41,286),cur:9},{nick:"Fede",xp:Math.max(me0-97,198),cur:4},{nick:"Simo",xp:Math.max(me0-180,95),cur:0}].sort((a,b)=>b.xp-a.xp)}]}}

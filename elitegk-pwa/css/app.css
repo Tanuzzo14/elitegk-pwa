@@ -765,3 +765,5 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .calgh.mv{background:color-mix(in srgb,#2F6FDB 18%,transparent);border-color:#2F6FDB}
 .calq{position:fixed;z-index:90;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:14px 16px 16px;box-shadow:0 24px 70px rgba(11,31,58,.28)}
 .calq .fl{margin-bottom:8px}.calq .fl input,.calq .fl select{padding:9px 11px;font-size:15px}
+.dmg{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+@media (max-width:600px){.tub{left:8px;right:8px;padding:14px}.tub p{font-size:15px}.tub .zn{width:44px;height:44px}}

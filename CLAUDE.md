@@ -17,7 +17,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 | `js/editor.js` | Editor del piano (Pro): `PE`, `peDraw`, `peGet`/`peSet` |
 | `js/cal.js` | Calendario stile Teams/Google, direttamente nel pannello Pro (`calInline`) o in finestra (`calOpen`), stato per chiave in `CALS` (pro, st, cli): settimana o giorno con le ore, colori per professionista (`CALP`, `calCol`), colonne per professionista nella vista giorno dello studio; trascini su uno spazio libero → finestrella `calQuick` (Salva o «Altri dettagli»); trascini un appuntamento → `calMove` (avviso se si sovrappone) |
 | `js/agenda.js` | Agenda: card cliente `apCard`/`apAll`, file `.ics` (`apIcs`), riquadro Pro `agBox` con il calendario (`agCfg`; per titolare e segreteria quello dello studio, `stInline`), scheda `agEd`, blocco nella scheda cliente `agCx`, dati demo `agDapi` |
-| `js/pilot.js` | Pilota: feedback (`fbAsk` dopo il primo uso, `fbS`, `fbWeek` per i Pro), guida di Zeno (`tutStart`/`tutMaybe`: c cliente, p Pro, s studio) |
+| `js/pilot.js` | Pilota: feedback (`fbAsk` dopo il primo uso, `fbS`, `fbWeek` per i Pro), guida di Zeno (`tutStart`/`tutMaybe`: c cliente, p Pro, s studio, d giro guidato della demo `TUD` che apre davvero le schermate; pulsante «Giro guidato» nella barra della demo) |
 | `js/studio.js` | Studio: Impostazioni (`stSet`), riquadro (`stBox`), agenda di tutti (`stAg`, `stEd`), gestione (`stMg`), invito `?studio=CODICE` (`stJoinAsk`), demo `stDapi` |
 | `js/ath-defs.js` | Voci della scheda atletica (test, zone, tipi, stati), usate da `pro-clinic.js` e `share.html` |
 | `js/pro*.js`, `consent.js` | Pannello Pro, scrivania desktop, dashboard cliente, cartella clinica, consensi |

@@ -30,7 +30,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v69",
+  "versione_cache": "zf-v70",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -129,12 +129,20 @@
    ]
   },
   "elitegk-pwa/functions/api/[[path]].js": {
-   "righe": 213,
-   "byte": 33019,
+   "righe": 216,
+   "byte": 33369,
    "simboli": [
     {
-     "nome": "onRequest",
+     "nome": "PREV",
      "riga": 31,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/tests/api.test.mjs"
+     ]
+    },
+    {
+     "nome": "onRequest",
+     "riga": 32,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/_middleware.js",
@@ -344,8 +352,8 @@
    ]
   },
   "elitegk-pwa/js/app.js": {
-   "righe": 54,
-   "byte": 15315,
+   "righe": 59,
+   "byte": 16619,
    "simboli": [
     {
      "nome": "TABS",
@@ -600,6 +608,18 @@
     {
      "nome": "delDo",
      "riga": 51,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "PREVIEW",
+     "riga": 54,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "prevUI",
+     "riga": 55,
      "tipo": "fn",
      "usato_da": []
     }
@@ -9161,8 +9181,8 @@
    ]
   },
   "elitegk-pwa/tests/api.test.mjs": {
-   "righe": 166,
-   "byte": 12161,
+   "righe": 178,
+   "byte": 13030,
    "simboli": []
   },
   "elitegk-pwa/tests/d1.mjs": {
@@ -9201,7 +9221,7 @@
   },
   "elitegk-pwa/tests/helpers.mjs": {
    "righe": 33,
-   "byte": 2049,
+   "byte": 2072,
    "simboli": [
     {
      "nome": "DB",
@@ -9336,7 +9356,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:109"
+    "elitegk-pwa/functions/api/[[path]].js:112"
    ],
    "login": true,
    "chiamato_da": [
@@ -9348,7 +9368,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:108"
+    "elitegk-pwa/functions/api/[[path]].js:111"
    ],
    "login": true,
    "chiamato_da": [
@@ -9360,7 +9380,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:102"
+    "elitegk-pwa/functions/api/[[path]].js:105"
    ],
    "login": true,
    "chiamato_da": [
@@ -9372,7 +9392,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:126"
+    "elitegk-pwa/functions/api/[[path]].js:129"
    ],
    "login": true,
    "chiamato_da": [
@@ -9382,7 +9402,7 @@
   "appt/*": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:123"
+    "elitegk-pwa/functions/api/[[path]].js:126"
    ],
    "login": null,
    "chiamato_da": []
@@ -9444,7 +9464,7 @@
   "cron": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:43"
+    "elitegk-pwa/functions/api/[[path]].js:44"
    ],
    "login": false,
    "chiamato_da": [
@@ -9456,7 +9476,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:87"
+    "elitegk-pwa/functions/api/[[path]].js:90"
    ],
    "login": false,
    "chiamato_da": [
@@ -9468,7 +9488,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:121"
+    "elitegk-pwa/functions/api/[[path]].js:124"
    ],
    "login": true,
    "chiamato_da": [
@@ -9480,7 +9500,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:124"
+    "elitegk-pwa/functions/api/[[path]].js:127"
    ],
    "login": true,
    "chiamato_da": [
@@ -9492,7 +9512,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:91",
+    "elitegk-pwa/functions/api/[[path]].js:94",
     "elitegk-pwa/lib/api/hq.js:29"
    ],
    "login": true,
@@ -9503,7 +9523,7 @@
   "hq/*": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:91"
+    "elitegk-pwa/functions/api/[[path]].js:94"
    ],
    "login": null,
    "chiamato_da": []
@@ -9621,7 +9641,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:68"
+    "elitegk-pwa/functions/api/[[path]].js:71"
    ],
    "login": false,
    "chiamato_da": [
@@ -9634,7 +9654,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:135"
+    "elitegk-pwa/functions/api/[[path]].js:138"
    ],
    "login": true,
    "chiamato_da": [
@@ -9696,7 +9716,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:152"
+    "elitegk-pwa/functions/api/[[path]].js:155"
    ],
    "login": true,
    "chiamato_da": [
@@ -9708,7 +9728,8 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:55"
+    "elitegk-pwa/functions/api/[[path]].js:57",
+    "elitegk-pwa/functions/api/[[path]].js:58"
    ],
    "login": false,
    "chiamato_da": [
@@ -9720,7 +9741,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:209"
+    "elitegk-pwa/functions/api/[[path]].js:212"
    ],
    "login": true,
    "chiamato_da": [
@@ -9730,7 +9751,7 @@
   "me": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:98"
+    "elitegk-pwa/functions/api/[[path]].js:101"
    ],
    "login": true,
    "chiamato_da": [
@@ -9744,7 +9765,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:148"
+    "elitegk-pwa/functions/api/[[path]].js:151"
    ],
    "login": true,
    "chiamato_da": [
@@ -9757,7 +9778,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:147"
+    "elitegk-pwa/functions/api/[[path]].js:150"
    ],
    "login": true,
    "chiamato_da": [
@@ -9770,8 +9791,8 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:157",
-    "elitegk-pwa/functions/api/[[path]].js:158"
+    "elitegk-pwa/functions/api/[[path]].js:160",
+    "elitegk-pwa/functions/api/[[path]].js:161"
    ],
    "login": true,
    "chiamato_da": [
@@ -9781,7 +9802,7 @@
   "pro/*": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:157"
+    "elitegk-pwa/functions/api/[[path]].js:160"
    ],
    "login": null,
    "chiamato_da": []
@@ -9791,7 +9812,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:154"
+    "elitegk-pwa/functions/api/[[path]].js:157"
    ],
    "login": true,
    "chiamato_da": [
@@ -9803,7 +9824,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:173"
+    "elitegk-pwa/functions/api/[[path]].js:176"
    ],
    "login": true,
    "chiamato_da": [
@@ -9880,7 +9901,7 @@
     "PUT"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:36",
+    "elitegk-pwa/functions/api/[[path]].js:37",
     "elitegk-pwa/lib/api/clinic.js:99"
    ],
    "login": false,
@@ -9905,7 +9926,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:168"
+    "elitegk-pwa/functions/api/[[path]].js:171"
    ],
    "login": true,
    "chiamato_da": [
@@ -9943,7 +9964,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:192"
+    "elitegk-pwa/functions/api/[[path]].js:195"
    ],
    "login": true,
    "chiamato_da": [
@@ -9955,7 +9976,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:164"
+    "elitegk-pwa/functions/api/[[path]].js:167"
    ],
    "login": true,
    "chiamato_da": [
@@ -9968,7 +9989,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:166"
+    "elitegk-pwa/functions/api/[[path]].js:169"
    ],
    "login": true,
    "chiamato_da": [
@@ -9980,7 +10001,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:167"
+    "elitegk-pwa/functions/api/[[path]].js:170"
    ],
    "login": true,
    "chiamato_da": [
@@ -9992,7 +10013,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:193"
+    "elitegk-pwa/functions/api/[[path]].js:196"
    ],
    "login": true,
    "chiamato_da": [
@@ -10004,7 +10025,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:179"
+    "elitegk-pwa/functions/api/[[path]].js:182"
    ],
    "login": true,
    "chiamato_da": [
@@ -10016,7 +10037,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:178"
+    "elitegk-pwa/functions/api/[[path]].js:181"
    ],
    "login": true,
    "chiamato_da": [
@@ -10028,7 +10049,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:181"
+    "elitegk-pwa/functions/api/[[path]].js:184"
    ],
    "login": true,
    "chiamato_da": [
@@ -10040,7 +10061,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:189"
+    "elitegk-pwa/functions/api/[[path]].js:192"
    ],
    "login": true,
    "chiamato_da": [
@@ -10052,7 +10073,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:172"
+    "elitegk-pwa/functions/api/[[path]].js:175"
    ],
    "login": true,
    "chiamato_da": [
@@ -10096,7 +10117,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:190"
+    "elitegk-pwa/functions/api/[[path]].js:193"
    ],
    "login": true,
    "chiamato_da": [
@@ -10108,7 +10129,7 @@
     "PUT"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:208"
+    "elitegk-pwa/functions/api/[[path]].js:211"
    ],
    "login": true,
    "chiamato_da": [
@@ -10119,7 +10140,7 @@
   "push/key": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:117"
+    "elitegk-pwa/functions/api/[[path]].js:120"
    ],
    "login": true,
    "chiamato_da": [
@@ -10131,7 +10152,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:118"
+    "elitegk-pwa/functions/api/[[path]].js:121"
    ],
    "login": true,
    "chiamato_da": [
@@ -10143,7 +10164,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:133"
+    "elitegk-pwa/functions/api/[[path]].js:136"
    ],
    "login": true,
    "chiamato_da": [
@@ -10155,7 +10176,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:119"
+    "elitegk-pwa/functions/api/[[path]].js:122"
    ],
    "login": true,
    "chiamato_da": [
@@ -10167,7 +10188,8 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:69"
+    "elitegk-pwa/functions/api/[[path]].js:57",
+    "elitegk-pwa/functions/api/[[path]].js:72"
    ],
    "login": false,
    "chiamato_da": []
@@ -10177,7 +10199,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:36",
+    "elitegk-pwa/functions/api/[[path]].js:37",
     "elitegk-pwa/lib/api/clinic.js:114"
    ],
    "login": false,
@@ -10203,7 +10225,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:36",
+    "elitegk-pwa/functions/api/[[path]].js:37",
     "elitegk-pwa/lib/api/clinic.js:127"
    ],
    "login": false,
@@ -10216,7 +10238,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:88"
+    "elitegk-pwa/functions/api/[[path]].js:91"
    ],
    "login": false,
    "chiamato_da": [
@@ -10228,9 +10250,9 @@
     "PUT"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:198",
-    "elitegk-pwa/functions/api/[[path]].js:37",
-    "elitegk-pwa/functions/api/[[path]].js:40"
+    "elitegk-pwa/functions/api/[[path]].js:201",
+    "elitegk-pwa/functions/api/[[path]].js:38",
+    "elitegk-pwa/functions/api/[[path]].js:41"
    ],
    "login": true,
    "chiamato_da": [
@@ -10242,7 +10264,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:120"
+    "elitegk-pwa/functions/api/[[path]].js:123"
    ],
    "login": true,
    "chiamato_da": [
@@ -10254,7 +10276,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:122",
+    "elitegk-pwa/functions/api/[[path]].js:125",
     "elitegk-pwa/lib/api/studio.js:45"
    ],
    "login": true,
@@ -10265,7 +10287,7 @@
   "studio/*": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:122"
+    "elitegk-pwa/functions/api/[[path]].js:125"
    ],
    "login": null,
    "chiamato_da": []
@@ -10396,8 +10418,8 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:77",
-    "elitegk-pwa/functions/api/[[path]].js:92"
+    "elitegk-pwa/functions/api/[[path]].js:80",
+    "elitegk-pwa/functions/api/[[path]].js:95"
    ],
    "login": true,
    "chiamato_da": [
@@ -10540,7 +10562,7 @@
   },
   "login_fail": {
    "creata": [
-    "elitegk-pwa/functions/api/[[path]].js:56"
+    "elitegk-pwa/functions/api/[[path]].js:59"
    ],
    "usata_da": [
     "elitegk-pwa/functions/api/[[path]].js"
@@ -10592,7 +10614,7 @@
   },
   "rem_sent": {
    "creata": [
-    "elitegk-pwa/functions/api/[[path]].js:44"
+    "elitegk-pwa/functions/api/[[path]].js:45"
    ],
    "usata_da": [
     "elitegk-pwa/functions/api/[[path]].js"
@@ -10727,7 +10749,7 @@
   },
   "waitlist": {
    "creata": [
-    "elitegk-pwa/functions/api/[[path]].js:82",
+    "elitegk-pwa/functions/api/[[path]].js:85",
     "elitegk-pwa/lib/api/hq.js:14"
    ],
    "usata_da": [
@@ -10823,7 +10845,6 @@
    "elitegk-pwa/lib/api/fooddb.js"
   ],
   "app.test": [
-   "elitegk-pwa/tests/helpers.mjs",
    "elitegk-pwa/tests/middleware.test.mjs"
   ],
   "brocardi.it": [

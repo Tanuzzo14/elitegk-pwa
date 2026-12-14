@@ -163,3 +163,15 @@ test("studio: titolare, segreteria, professionisti e agenda di tutti", async () 
   assert.equal((await post(tit, "studio/del", {})).s, 200);
   assert.equal((await call(env, "studio", {cookie: pt.cookie})).d.studio, null);
 });
+
+test("ambiente di prova: niente accesso né registrazione", async () => {
+  const {PREV} = await import("../functions/api/[[path]].js");
+  assert.equal(PREV("dev.elitegk-pwa.pages.dev"), true);
+  assert.equal(PREV("d50e2f0b.elitegk-pwa.pages.dev"), true);
+  assert.equal(PREV("elitegk-pwa.pages.dev"), false, "il sito vero resta aperto");
+  assert.equal(PREV("zenofit.it"), false);
+  const env = makeEnv();
+  assert.equal((await call(env, "register", {method: "POST", body: {u: "provaprev", p: PW}, host: "dev.elitegk-pwa.pages.dev"})).s, 403);
+  assert.equal((await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, host: "dev.elitegk-pwa.pages.dev"})).s, 403);
+  assert.equal((await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, host: "elitegk-pwa.pages.dev", ip: "9.9.9.1"})).s, 200);
+});

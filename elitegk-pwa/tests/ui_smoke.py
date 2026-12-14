@@ -111,6 +111,35 @@ async def login_screen(b, base):
     await pg.close()
 
 
+async def preview(b):
+    """Anteprima di un ramo (dev.elitegk-pwa.pages.dev): schermata «ambiente di prova» con la demo, nessuna chiamata di accesso."""
+    import mimetypes
+    pg = await page(b, 390, 844)
+    calls = []
+    async def route(r):
+        path = r.request.url.split(".pages.dev", 1)[1].split("?")[0].split("#")[0] or "/"
+        if path.startswith("/api/"):
+            calls.append(path)
+            return await r.fulfill(status=500, body="{}")
+        f = os.path.join(ROOT, (path.strip("/") or "index.html"))
+        if os.path.isdir(f):
+            f = os.path.join(f, "index.html")
+        if not os.path.exists(f):
+            return await r.fulfill(status=404, body="")
+        await r.fulfill(status=200, body=open(f, "rb").read(), content_type=mimetypes.guess_type(f)[0] or "text/html")
+    await pg.route(re.compile(r"https://dev\.elitegk-pwa\.pages\.dev/"), route)
+    await pg.goto("https://dev.elitegk-pwa.pages.dev/")
+    await pg.wait_for_timeout(1500)
+    check(await pg.evaluate("document.getElementById('au').innerText.includes('Ambiente di prova')"), "anteprima: accesso disattivato, solo demo")
+    check("/api/login" not in calls and "/api/me" not in calls, "anteprima: nessuna chiamata di accesso %s" % calls)
+    await pg.screenshot(path=os.path.join(OUT, "anteprima.png"))
+    await pg.goto("https://dev.elitegk-pwa.pages.dev/?demo=nu")
+    await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("!document.getElementById('au').classList.contains('on')&&document.getElementById('v').innerHTML.length>500"), "anteprima: la demo funziona")
+    check(not [e for e in pg.errs if "500" not in e and "fetching the script" not in e], "anteprima: nessun errore JavaScript " + "; ".join(pg.errs[:3]))
+    await pg.close()
+
+
 async def landing(b, base, w, h):
     pg = await page(b, w, h)
     await pg.goto(base + "/pro.html")
@@ -196,6 +225,7 @@ async def main():
             await landing(b, base, w, h)
         await hq(b, base)
         await login_screen(b, base)
+        await preview(b)
         await b.close()
     print("\n%d controlli falliti" % len(FAIL) if FAIL else "\nTutto ok")
     sys.exit(1 if FAIL else 0)

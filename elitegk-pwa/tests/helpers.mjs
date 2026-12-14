@@ -4,11 +4,11 @@ const {onRequest} = await import("../functions/api/[[path]].js");
 // un solo database per processo: il server tiene in memoria quali tabelle ha già creato (come in produzione)
 const DB = makeDB();
 export function makeEnv(extra = {}) { return {DB, ADMIN_USER: "admin-test", ADMIN_PASSWORD: "Admin-Test-Password-1", TEST_LOG: process.env.TEST_LOG, ...extra}; }
-export async function call(env, path, {method = "GET", body, cookie, ip = "1.2.3.4", headers = {}} = {}) {
+export async function call(env, path, {method = "GET", body, cookie, ip = "1.2.3.4", headers = {}, host = "app.test"} = {}) {
   const h = {"cf-connecting-ip": ip, ...headers};
   if (body !== undefined) h["content-type"] = "application/json";
   if (cookie) h.cookie = cookie;
-  const req = new Request("https://app.test/api/" + path, {method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined});
+  const req = new Request("https://" + host + "/api/" + path, {method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined});
   const r = await onRequest({request: req, env, params: {}});
   let d = {};
   try { d = await r.clone().json(); } catch (e) {}

@@ -28,6 +28,7 @@ import {statsFood,statsClean} from "../../lib/api/stats.js";
 import {appt,apptCron,apptWipe} from "../../lib/api/appt.js";
 import {fbSave,errSave,pilotClean,pilotWipe} from "../../lib/api/pilot.js";
 import {studio,studioWipe} from "../../lib/api/studio.js";
+export const PREV=h=>/\.pages\.dev$/i.test(h)&&String(h).split(".").length>3;
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
@@ -52,6 +53,8 @@ export async function onRequest({request:req,env}){
    n+=await apptCron(env,env.APP_HOST||url.host);await pilotClean(env);await statsClean(env);await env.DB.prepare("DELETE FROM rem_sent WHERE at<?").bind(now-3*864e5).run();await env.DB.prepare("DELETE FROM sessions WHERE exp<?").bind(now).run();try{await env.DB.prepare("DELETE FROM rl WHERE t<?").bind(now-864e5).run();await env.DB.prepare("DELETE FROM audit WHERE at<?").bind(now-365*864e5).run()}catch(e){}return J({ok:1,users:rows.length,due,sent:n})}
   const u=String(body.u||"").toLowerCase().trim(),pw=String(body.p||"");
   const adm=env.ADMIN_USER&&env.ADMIN_PASSWORD&&u===env.ADMIN_USER.toLowerCase();
+  // ambiente di prova (anteprime di Cloudflare: <ramo>.<progetto>.pages.dev): niente accesso né registrazione, si usa solo la demo
+  if((p=="login"||p=="register")&&PREV(url.hostname))return J({e:"Nell’ambiente di prova l’accesso è disattivato: usa la demo"},403);
   if(p=="login"&&m=="POST"){
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_fail(k TEXT PRIMARY KEY,n INTEGER NOT NULL,until INTEGER NOT NULL)").run();
    const ip=req.headers.get("cf-connecting-ip")||"?",keys=["u:"+u,"ip:"+ip],now=Date.now();

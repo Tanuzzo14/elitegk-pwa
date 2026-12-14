@@ -10,7 +10,7 @@
 - `elitegk-pwa/pro.html` → (nessuno script esterno)
 - `elitegk-pwa/share.html` → `/js/ath-defs.js`
 
-Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
+Service worker: cache `zf-v70` con 22 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
 
 ## Endpoint API (`/api/<nome>`)
 
@@ -18,21 +18,21 @@ Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-
 
 | endpoint | metodi | login | dove | chiamato da |
 |---|---|---|---|---|
-| `account/delete` | POST | sì | elitegk-pwa/functions/api/[[path]].js:109 | elitegk-pwa/js/app.js |
-| `account/logout-all` | POST | sì | elitegk-pwa/functions/api/[[path]].js:108 | elitegk-pwa/js/app.js |
-| `account/password` | POST | sì | elitegk-pwa/functions/api/[[path]].js:102 | elitegk-pwa/js/app.js |
-| `ai/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:126 | elitegk-pwa/js/sheets.js |
-| `appt/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:123 | - |
+| `account/delete` | POST | sì | elitegk-pwa/functions/api/[[path]].js:112 | elitegk-pwa/js/app.js |
+| `account/logout-all` | POST | sì | elitegk-pwa/functions/api/[[path]].js:111 | elitegk-pwa/js/app.js |
+| `account/password` | POST | sì | elitegk-pwa/functions/api/[[path]].js:105 | elitegk-pwa/js/app.js |
+| `ai/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:129 | elitegk-pwa/js/sheets.js |
+| `appt/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:126 | - |
 | `appt/act` | POST | sì | elitegk-pwa/lib/api/appt.js:93 | elitegk-pwa/js/agenda.js, elitegk-pwa/js/studio.js |
 | `appt/list` | GET | sì | elitegk-pwa/lib/api/appt.js:48 | elitegk-pwa/js/agenda.js |
 | `appt/save` | POST | sì | elitegk-pwa/lib/api/appt.js:54 | elitegk-pwa/js/agenda.js, elitegk-pwa/js/studio.js |
 | `consent` | GET,POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:149<br>elitegk-pwa/lib/api/clinic.js:150 | elitegk-pwa/js/consent.js, elitegk-pwa/js/sheets.js |
-| `cron` | - | no | elitegk-pwa/functions/api/[[path]].js:43 | elitegk-pwa/cron-worker/worker.js |
-| `err` | POST | no | elitegk-pwa/functions/api/[[path]].js:87 | elitegk-pwa/js/core.js |
-| `fb` | POST | sì | elitegk-pwa/functions/api/[[path]].js:121 | elitegk-pwa/js/pilot.js |
-| `food/search` | GET | sì | elitegk-pwa/functions/api/[[path]].js:124 | elitegk-pwa/js/sheets.js |
-| `hq` | GET | sì | elitegk-pwa/functions/api/[[path]].js:91<br>elitegk-pwa/lib/api/hq.js:29 | elitegk-pwa/js/hq.js |
-| `hq/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:91 | - |
+| `cron` | - | no | elitegk-pwa/functions/api/[[path]].js:44 | elitegk-pwa/cron-worker/worker.js |
+| `err` | POST | no | elitegk-pwa/functions/api/[[path]].js:90 | elitegk-pwa/js/core.js |
+| `fb` | POST | sì | elitegk-pwa/functions/api/[[path]].js:124 | elitegk-pwa/js/pilot.js |
+| `food/search` | GET | sì | elitegk-pwa/functions/api/[[path]].js:127 | elitegk-pwa/js/sheets.js |
+| `hq` | GET | sì | elitegk-pwa/functions/api/[[path]].js:94<br>elitegk-pwa/lib/api/hq.js:29 | elitegk-pwa/js/hq.js |
+| `hq/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:94 | - |
 | `hq/iv` | POST | sì | elitegk-pwa/lib/api/hq.js:42 | elitegk-pwa/js/hq.js |
 | `hq/iv/del` | POST | sì | elitegk-pwa/lib/api/hq.js:45 | elitegk-pwa/js/hq.js |
 | `hq/kv` | POST | sì | elitegk-pwa/lib/api/hq.js:40 | elitegk-pwa/js/hq.js |
@@ -42,62 +42,62 @@ Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-
 | `hq/pro/reset` | POST | sì | elitegk-pwa/lib/api/hq.js:64 | elitegk-pwa/js/hq.js |
 | `hq/pro/set` | POST | sì | elitegk-pwa/lib/api/hq.js:54 | elitegk-pwa/js/hq.js |
 | `hq/wl/del` | POST | sì | elitegk-pwa/lib/api/hq.js:46 | elitegk-pwa/js/hq.js |
-| `invite` | GET | no | elitegk-pwa/functions/api/[[path]].js:68 | elitegk-pwa/js/app.js, elitegk-pwa/js/pro.js |
-| `invite/accept` | POST | sì | elitegk-pwa/functions/api/[[path]].js:135 | elitegk-pwa/js/pro.js |
+| `invite` | GET | no | elitegk-pwa/functions/api/[[path]].js:71 | elitegk-pwa/js/app.js, elitegk-pwa/js/pro.js |
+| `invite/accept` | POST | sì | elitegk-pwa/functions/api/[[path]].js:138 | elitegk-pwa/js/pro.js |
 | `league` | GET | sì | elitegk-pwa/lib/api/league.js:23 | elitegk-pwa/js/game.js |
 | `league/*` | - | ? | elitegk-pwa/lib/api/league.js:22 | - |
 | `league/join` | - | sì | elitegk-pwa/lib/api/league.js:32 | elitegk-pwa/js/game.js |
 | `league/leave` | - | sì | elitegk-pwa/lib/api/league.js:38 | elitegk-pwa/js/game.js |
 | `league/new` | - | sì | elitegk-pwa/lib/api/league.js:26 | elitegk-pwa/js/game.js |
-| `link/stop` | POST | sì | elitegk-pwa/functions/api/[[path]].js:152 | elitegk-pwa/js/pro.js |
-| `login` | POST | no | elitegk-pwa/functions/api/[[path]].js:55 | elitegk-pwa/js/hq.js |
-| `logout` | POST | sì | elitegk-pwa/functions/api/[[path]].js:209 | elitegk-pwa/js/app.js |
-| `me` | - | sì | elitegk-pwa/functions/api/[[path]].js:98 | elitegk-pwa/js/app.js, elitegk-pwa/js/hq.js, elitegk-pwa/js/pro.js |
-| `note` | POST | sì | elitegk-pwa/functions/api/[[path]].js:148 | elitegk-pwa/js/consent.js, elitegk-pwa/js/pro.js |
-| `notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:147 | elitegk-pwa/js/pro.js, elitegk-pwa/js/sheets.js |
-| `pro` | GET | sì | elitegk-pwa/functions/api/[[path]].js:157<br>elitegk-pwa/functions/api/[[path]].js:158 | elitegk-pwa/js/pro.js |
-| `pro/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:157 | - |
-| `pro/activate` | POST | sì | elitegk-pwa/functions/api/[[path]].js:154 | elitegk-pwa/js/pro.js |
-| `pro/add` | POST | sì | elitegk-pwa/functions/api/[[path]].js:173 | elitegk-pwa/js/pro.js |
+| `link/stop` | POST | sì | elitegk-pwa/functions/api/[[path]].js:155 | elitegk-pwa/js/pro.js |
+| `login` | POST | no | elitegk-pwa/functions/api/[[path]].js:57<br>elitegk-pwa/functions/api/[[path]].js:58 | elitegk-pwa/js/hq.js |
+| `logout` | POST | sì | elitegk-pwa/functions/api/[[path]].js:212 | elitegk-pwa/js/app.js |
+| `me` | - | sì | elitegk-pwa/functions/api/[[path]].js:101 | elitegk-pwa/js/app.js, elitegk-pwa/js/hq.js, elitegk-pwa/js/pro.js |
+| `note` | POST | sì | elitegk-pwa/functions/api/[[path]].js:151 | elitegk-pwa/js/consent.js, elitegk-pwa/js/pro.js |
+| `notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:150 | elitegk-pwa/js/pro.js, elitegk-pwa/js/sheets.js |
+| `pro` | GET | sì | elitegk-pwa/functions/api/[[path]].js:160<br>elitegk-pwa/functions/api/[[path]].js:161 | elitegk-pwa/js/pro.js |
+| `pro/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:160 | - |
+| `pro/activate` | POST | sì | elitegk-pwa/functions/api/[[path]].js:157 | elitegk-pwa/js/pro.js |
+| `pro/add` | POST | sì | elitegk-pwa/functions/api/[[path]].js:176 | elitegk-pwa/js/pro.js |
 | `pro/consent*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
 | `pro/consent/ask` | POST | sì | elitegk-pwa/lib/api/clinic.js:164 | elitegk-pwa/js/pro-clinic.js |
 | `pro/dpa` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:162 | elitegk-pwa/js/consent.js |
 | `pro/file` | GET | sì | elitegk-pwa/lib/api/clinic.js:179 | elitegk-pwa/js/pro-clinic.js |
 | `pro/file*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
 | `pro/file/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:180 | elitegk-pwa/js/pro-clinic.js |
-| `pro/file/up` | PUT | no | elitegk-pwa/functions/api/[[path]].js:36<br>elitegk-pwa/lib/api/clinic.js:99 | elitegk-pwa/js/pro-clinic.js |
+| `pro/file/up` | PUT | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:99 | elitegk-pwa/js/pro-clinic.js |
 | `pro/files` | GET | sì | elitegk-pwa/lib/api/clinic.js:174 | elitegk-pwa/js/pro-clinic.js |
-| `pro/grant` | POST | sì | elitegk-pwa/functions/api/[[path]].js:168 | elitegk-pwa/js/pro.js |
+| `pro/grant` | POST | sì | elitegk-pwa/functions/api/[[path]].js:171 | elitegk-pwa/js/pro.js |
 | `pro/health/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:169 | elitegk-pwa/js/pro-clinic.js |
 | `pro/ind/seen` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:178 | elitegk-pwa/js/pro-clinic.js |
-| `pro/info` | POST | sì | elitegk-pwa/functions/api/[[path]].js:192 | elitegk-pwa/js/pro-client.js |
-| `pro/invite` | POST | sì | elitegk-pwa/functions/api/[[path]].js:164 | elitegk-pwa/js/pro-tools.js, elitegk-pwa/js/pro.js |
-| `pro/invite/data` | POST | sì | elitegk-pwa/functions/api/[[path]].js:166 | elitegk-pwa/js/editor.js |
-| `pro/invite/del` | POST | sì | elitegk-pwa/functions/api/[[path]].js:167 | elitegk-pwa/js/pro.js |
-| `pro/link` | POST | sì | elitegk-pwa/functions/api/[[path]].js:193 | elitegk-pwa/js/pro.js |
-| `pro/msg` | POST | sì | elitegk-pwa/functions/api/[[path]].js:179 | elitegk-pwa/js/pro.js |
-| `pro/notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:178 | elitegk-pwa/js/pro-client.js |
-| `pro/plan` | POST | sì | elitegk-pwa/functions/api/[[path]].js:181 | elitegk-pwa/js/editor.js |
-| `pro/profile` | POST | sì | elitegk-pwa/functions/api/[[path]].js:189 | elitegk-pwa/js/editor.js |
-| `pro/self` | POST | sì | elitegk-pwa/functions/api/[[path]].js:172 | elitegk-pwa/js/pro.js |
+| `pro/info` | POST | sì | elitegk-pwa/functions/api/[[path]].js:195 | elitegk-pwa/js/pro-client.js |
+| `pro/invite` | POST | sì | elitegk-pwa/functions/api/[[path]].js:167 | elitegk-pwa/js/pro-tools.js, elitegk-pwa/js/pro.js |
+| `pro/invite/data` | POST | sì | elitegk-pwa/functions/api/[[path]].js:169 | elitegk-pwa/js/editor.js |
+| `pro/invite/del` | POST | sì | elitegk-pwa/functions/api/[[path]].js:170 | elitegk-pwa/js/pro.js |
+| `pro/link` | POST | sì | elitegk-pwa/functions/api/[[path]].js:196 | elitegk-pwa/js/pro.js |
+| `pro/msg` | POST | sì | elitegk-pwa/functions/api/[[path]].js:182 | elitegk-pwa/js/pro.js |
+| `pro/notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:181 | elitegk-pwa/js/pro-client.js |
+| `pro/plan` | POST | sì | elitegk-pwa/functions/api/[[path]].js:184 | elitegk-pwa/js/editor.js |
+| `pro/profile` | POST | sì | elitegk-pwa/functions/api/[[path]].js:192 | elitegk-pwa/js/editor.js |
+| `pro/self` | POST | sì | elitegk-pwa/functions/api/[[path]].js:175 | elitegk-pwa/js/pro.js |
 | `pro/share` | POST | sì | elitegk-pwa/lib/api/clinic.js:181 | elitegk-pwa/js/pro-clinic.js |
 | `pro/share*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
 | `pro/share/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:189 | elitegk-pwa/js/pro-clinic.js |
-| `pro/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:190 | elitegk-pwa/js/pro-tools.js |
-| `profile` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:208 | elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js |
-| `push/key` | - | sì | elitegk-pwa/functions/api/[[path]].js:117 | elitegk-pwa/js/pro.js |
-| `push/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:118 | elitegk-pwa/js/pro.js |
-| `push/test` | POST | sì | elitegk-pwa/functions/api/[[path]].js:133 | elitegk-pwa/js/pro.js |
-| `push/unsub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:119 | elitegk-pwa/js/pro.js |
-| `register` | POST | no | elitegk-pwa/functions/api/[[path]].js:69 | - |
-| `share` | GET | no | elitegk-pwa/functions/api/[[path]].js:36<br>elitegk-pwa/lib/api/clinic.js:114 | elitegk-pwa/share.html |
+| `pro/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:193 | elitegk-pwa/js/pro-tools.js |
+| `profile` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:211 | elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js |
+| `push/key` | - | sì | elitegk-pwa/functions/api/[[path]].js:120 | elitegk-pwa/js/pro.js |
+| `push/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:121 | elitegk-pwa/js/pro.js |
+| `push/test` | POST | sì | elitegk-pwa/functions/api/[[path]].js:136 | elitegk-pwa/js/pro.js |
+| `push/unsub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:122 | elitegk-pwa/js/pro.js |
+| `register` | POST | no | elitegk-pwa/functions/api/[[path]].js:57<br>elitegk-pwa/functions/api/[[path]].js:72 | - |
+| `share` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:114 | elitegk-pwa/share.html |
 | `share/answer` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:156 | elitegk-pwa/js/consent.js |
-| `share/file` | GET | no | elitegk-pwa/functions/api/[[path]].js:36<br>elitegk-pwa/lib/api/clinic.js:127 | elitegk-pwa/share.html |
-| `share/ind` | POST | no | elitegk-pwa/functions/api/[[path]].js:88 | elitegk-pwa/share.html |
-| `state` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:198<br>elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/functions/api/[[path]].js:40 | elitegk-pwa/js/core.js |
-| `stats/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:120 | elitegk-pwa/js/sheets.js |
-| `studio` | GET | sì | elitegk-pwa/functions/api/[[path]].js:122<br>elitegk-pwa/lib/api/studio.js:45 | elitegk-pwa/js/studio.js |
-| `studio/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:122 | - |
+| `share/file` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:127 | elitegk-pwa/share.html |
+| `share/ind` | POST | no | elitegk-pwa/functions/api/[[path]].js:91 | elitegk-pwa/share.html |
+| `state` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:201<br>elitegk-pwa/functions/api/[[path]].js:38<br>elitegk-pwa/functions/api/[[path]].js:41 | elitegk-pwa/js/core.js |
+| `stats/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:123 | elitegk-pwa/js/sheets.js |
+| `studio` | GET | sì | elitegk-pwa/functions/api/[[path]].js:125<br>elitegk-pwa/lib/api/studio.js:45 | elitegk-pwa/js/studio.js |
+| `studio/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:125 | - |
 | `studio/agenda` | GET | sì | elitegk-pwa/lib/api/studio.js:84 | elitegk-pwa/js/studio.js |
 | `studio/create` | POST | sì | elitegk-pwa/lib/api/studio.js:52 | elitegk-pwa/js/studio.js |
 | `studio/del` | POST | sì | elitegk-pwa/lib/api/studio.js:128 | elitegk-pwa/js/studio.js |
@@ -108,7 +108,7 @@ Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-
 | `studio/name` | POST | sì | elitegk-pwa/lib/api/studio.js:122 | elitegk-pwa/js/studio.js |
 | `studio/remove` | POST | sì | elitegk-pwa/lib/api/studio.js:115 | elitegk-pwa/js/studio.js |
 | `studio/role` | POST | sì | elitegk-pwa/lib/api/studio.js:106 | elitegk-pwa/js/studio.js |
-| `waitlist` | GET,POST | sì | elitegk-pwa/functions/api/[[path]].js:77<br>elitegk-pwa/functions/api/[[path]].js:92 | elitegk-pwa/js/hq.js, elitegk-pwa/js/sheets.js, elitegk-pwa/pro.html |
+| `waitlist` | GET,POST | sì | elitegk-pwa/functions/api/[[path]].js:80<br>elitegk-pwa/functions/api/[[path]].js:95 | elitegk-pwa/js/hq.js, elitegk-pwa/js/sheets.js, elitegk-pwa/pro.html |
 
 ## Tabelle D1
 
@@ -128,12 +128,12 @@ Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-
 | `lg` | elitegk-pwa/lib/api/league.js:12 | elitegk-pwa/lib/api/league.js |
 | `lg_m` | elitegk-pwa/lib/api/league.js:13 | elitegk-pwa/lib/api/league.js |
 | `links` | elitegk-pwa/lib/api/db.js:10<br>elitegk-pwa/schema.sql:5 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/appt.js, elitegk-pwa/lib/api/clinic.js, elitegk-pwa/lib/api/db.js, elitegk-pwa/lib/api/hq.js, elitegk-pwa/lib/api/links.js, elitegk-pwa/lib/api/studio.js |
-| `login_fail` | elitegk-pwa/functions/api/[[path]].js:56 | elitegk-pwa/functions/api/[[path]].js |
+| `login_fail` | elitegk-pwa/functions/api/[[path]].js:59 | elitegk-pwa/functions/api/[[path]].js |
 | `notes` | elitegk-pwa/lib/api/db.js:12<br>elitegk-pwa/schema.sql:7 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/hq.js |
 | `offc` | elitegk-pwa/lib/api/ai.js:59 | elitegk-pwa/lib/api/ai.js |
 | `pros` | elitegk-pwa/lib/api/db.js:9<br>elitegk-pwa/schema.sql:4 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/appt.js, elitegk-pwa/lib/api/clinic.js, elitegk-pwa/lib/api/db.js, elitegk-pwa/lib/api/hq.js, elitegk-pwa/lib/api/links.js, elitegk-pwa/lib/api/pilot.js, elitegk-pwa/lib/api/studio.js |
 | `push_subs` | elitegk-pwa/lib/api/db.js:13<br>elitegk-pwa/schema.sql:8 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/push.js |
-| `rem_sent` | elitegk-pwa/functions/api/[[path]].js:44 | elitegk-pwa/functions/api/[[path]].js |
+| `rem_sent` | elitegk-pwa/functions/api/[[path]].js:45 | elitegk-pwa/functions/api/[[path]].js |
 | `rl` | elitegk-pwa/lib/api/db.js:4 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/db.js |
 | `sessions` | elitegk-pwa/schema.sql:2 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/auth.js, elitegk-pwa/lib/api/hq.js |
 | `share_ind` | elitegk-pwa/lib/api/clinic.js:42 | elitegk-pwa/lib/api/clinic.js |
@@ -148,7 +148,7 @@ Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-
 | `studio_inv` | elitegk-pwa/lib/api/studio.js:19 | elitegk-pwa/lib/api/studio.js |
 | `studio_m` | elitegk-pwa/lib/api/studio.js:18 | elitegk-pwa/lib/api/studio.js |
 | `users` | elitegk-pwa/schema.sql:1 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/auth.js, elitegk-pwa/lib/api/clinic.js, elitegk-pwa/lib/api/hq.js, elitegk-pwa/lib/api/pilot.js, elitegk-pwa/lib/api/studio.js |
-| `waitlist` | elitegk-pwa/functions/api/[[path]].js:82<br>elitegk-pwa/lib/api/hq.js:14 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/hq.js |
+| `waitlist` | elitegk-pwa/functions/api/[[path]].js:85<br>elitegk-pwa/lib/api/hq.js:14 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/hq.js |
 
 ## Secret e variabili d'ambiente (`env.X`)
 
@@ -176,7 +176,7 @@ Valori solo nei secret di Cloudflare, mai nel repo.
 - `api.groq.com` — elitegk-pwa/lib/api/ai.js
 - `api.mistral.ai` — elitegk-pwa/lib/api/ai.js
 - `api.nal.usda.gov` — elitegk-pwa/lib/api/fooddb.js
-- `app.test` — elitegk-pwa/tests/helpers.mjs, elitegk-pwa/tests/middleware.test.mjs
+- `app.test` — elitegk-pwa/tests/middleware.test.mjs
 - `brocardi.it` — elitegk-pwa/lib/hq/market.js
 - `centrofiscale.com` — elitegk-pwa/lib/hq/market.js
 - `ciqual.anses.fr` — elitegk-pwa/js/sheets.js, elitegk-pwa/lib/api/fooddb.js
@@ -251,14 +251,14 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/functions/_middleware.js` (17 righe, 0 KB)
 `HIDE:3`; `ADM:5` ← sheets.js, views.js; `NF:6`; `onRequest:7` ← [[path]].js, helpers.mjs, middleware.test.mjs
 
-### `elitegk-pwa/functions/api/[[path]].js` (213 righe, 32 KB)
-`onRequest:31` ← _middleware.js, helpers.mjs, middleware.test.mjs
+### `elitegk-pwa/functions/api/[[path]].js` (216 righe, 32 KB)
+`PREV:31` ← api.test.mjs; `onRequest:32` ← _middleware.js, helpers.mjs, middleware.test.mjs
 
 ### `elitegk-pwa/js/agenda.js` (84 righe, 13 KB)
 `AG:6` ← app.js, pro-desk.js, pro.html; `AGK:7` ← studio.js; `AGS:8` ← studio.js; `AGLIVE:9`; `agLoad:10` ← app.js; `agNeed:11`; `agD:12`; `agDay:13` ← studio.js; `agWhen:14`; `agNm:15`; `agCl:16`; `agPl:17`; `agBd:18`; `apNext:21`; `apCard:22` ← views.js; `apAll:28` ← app.js; `apNo:31`; `apAct:32`; `apIcs:34`; `agBox:42` ← pro-desk.js, pro.js; `agRow:47`; `agAllP:48`; `agCx:50` ← pro-client.js; `agClose:52`; `agEd:53` ← pro-clinic.js; `agSave:67`; `agDel:71`; `agDapi:74` ← demo.js
 
-### `elitegk-pwa/js/app.js` (54 righe, 14 KB)
-`TABS:3`; `modeSw:4`; `nav:5` ← index.html, hq.js, pilot.js, pro-tools.js, views.js, pro.html; `draw:6` ← core.js, editor.js, game.js, hq-data.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `lastDay:8`; `ERRT:14`; `errTxt:15`; `api0:16` ← agenda.js, core.js, pilot.js, pro-clinic.js, sheets.js, studio.js; `DONEW:19`; `OKI:20`; `LB:21` ← pro.html; `bWord:22`; `bRest:25`; `api:26` ← worker.js, _middleware.js, [[path]].js, agenda.js, consent.js, core.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, sheets.js, studio.js, ai.js, fooddb.js, market.js, pro.html, share.html, sw.js, api.test.mjs, food.test.mjs, helpers.mjs, middleware.test.mjs; `start:33` ← [[path]].js, core.js, demo.js, hq-study.js, hq.js, pilot.js, pro-desk.js, pro-tools.js, sheets.js, sanitize.js, pro.html, share.html; `boot:34` ← hq.js; `afterLogin:39`; `PAL:40` ← pro.js; `IVI:42`; `authUI:43`; `doAuth:44`; `out:45` ← [[path]].js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, ai.js, clinic.js, days.js, fooddb.js, league.js, links.js, pro.html, d1.mjs; `pwS:47` ← sheets.js; `pwSave:48`; `outAll:49` ← sheets.js; `delS:50` ← sheets.js; `delDo:51`
+### `elitegk-pwa/js/app.js` (59 righe, 16 KB)
+`TABS:3`; `modeSw:4`; `nav:5` ← index.html, hq.js, pilot.js, pro-tools.js, views.js, pro.html; `draw:6` ← core.js, editor.js, game.js, hq-data.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `lastDay:8`; `ERRT:14`; `errTxt:15`; `api0:16` ← agenda.js, core.js, pilot.js, pro-clinic.js, sheets.js, studio.js; `DONEW:19`; `OKI:20`; `LB:21` ← pro.html; `bWord:22`; `bRest:25`; `api:26` ← worker.js, _middleware.js, [[path]].js, agenda.js, consent.js, core.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, sheets.js, studio.js, ai.js, fooddb.js, market.js, pro.html, share.html, sw.js, api.test.mjs, food.test.mjs, helpers.mjs, middleware.test.mjs; `start:33` ← [[path]].js, core.js, demo.js, hq-study.js, hq.js, pilot.js, pro-desk.js, pro-tools.js, sheets.js, sanitize.js, pro.html, share.html; `boot:34` ← hq.js; `afterLogin:39`; `PAL:40` ← pro.js; `IVI:42`; `authUI:43`; `doAuth:44`; `out:45` ← [[path]].js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, ai.js, clinic.js, days.js, fooddb.js, league.js, links.js, pro.html, d1.mjs; `pwS:47` ← sheets.js; `pwSave:48`; `outAll:49` ← sheets.js; `delS:50` ← sheets.js; `delDo:51`; `PREVIEW:54`; `prevUI:55`
 
 ### `elitegk-pwa/js/ath-defs.js` (6 righe, 1 KB)
 `ATT:2`; `ATZ:3` ← pro-clinic.js, share.html; `ATP:4` ← pro-clinic.js, share.html; `ATS:5` ← hq-study.js, pro-clinic.js, share.html
@@ -368,7 +368,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/lib/hq/market.js` (115 righe, 21 KB)
 `S:7`; `MARKET:53` ← hq.js
 
-### `elitegk-pwa/tests/api.test.mjs` (166 righe, 11 KB)
+### `elitegk-pwa/tests/api.test.mjs` (178 righe, 12 KB)
 (nessun simbolo globale)
 
 ### `elitegk-pwa/tests/d1.mjs` (19 righe, 0 KB)

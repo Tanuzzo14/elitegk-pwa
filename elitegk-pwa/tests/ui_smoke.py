@@ -1,0 +1,134 @@
+"""Prova delle schermate nel browser (Playwright), senza server: usa la demo dell'app.
+Avvio:  python tests/ui_smoke.py   (dalla cartella elitegk-pwa; serve `pip install playwright` e `playwright install chromium`)
+Fallisce se una schermata va in errore JavaScript o se manca un elemento atteso.
+Le schermate finiscono in tests/out/ (nel workflow di GitHub si scaricano dagli artifact)."""
+import asyncio, functools, http.server, os, sys, threading
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "tests", "out")
+os.makedirs(OUT, exist_ok=True)
+FAIL = []
+
+
+def serve():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    h = functools.partial(Q, directory=ROOT)
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return "http://127.0.0.1:%d" % s.server_address[1]
+
+
+def check(ok, what):
+    print(("ok   " if ok else "FAIL ") + what)
+    if not ok:
+        FAIL.append(what)
+
+
+async def page(b, w, h):
+    pg = await b.new_page(viewport={"width": w, "height": h})
+    pg.errs = []
+    pg.on("pageerror", lambda e: pg.errs.append(str(e)))
+    pg.on("console", lambda m: m.type == "error" and "favicon" not in m.text and pg.errs.append(m.text))
+    return pg
+
+
+async def app_demo(b, base, role, w, h):
+    tag = "%s_%d" % (role, w)
+    pg = await page(b, w, h)
+    await pg.goto(base + "/?demo=" + role)
+    await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("document.getElementById('v').innerHTML.length>500"), tag + ": pannello Pro disegnato")
+    if w >= 1000:
+        check(await pg.evaluate("!!document.querySelector('.dk')"), tag + ": scrivania desktop")
+    check(await pg.evaluate("!!document.querySelector('#dk-ag,#agp')"), tag + ": riquadro agenda")
+    await pg.screenshot(path=os.path.join(OUT, tag + "_pro.png"))
+    ids = await pg.evaluate("PD.clients.map(c=>c.id)")
+    check(len(ids) > 0, tag + ": clienti demo")
+    cid = ids[0]
+    tabs = await pg.evaluate("(()=>{const c=PD.clients.find(x=>x.id==%d);return cxTabs(c).map(t=>t[0])})()" % cid)
+    await pg.evaluate("pcS(%d)" % cid)
+    await pg.wait_for_timeout(700)
+    for t in tabs:
+        await pg.evaluate("cxTab('%s')" % t)
+        await pg.wait_for_timeout(350)
+        check(await pg.evaluate("!!document.querySelector('#shc .cxw')"), tag + ": scheda cliente, tab " + t)
+    await pg.screenshot(path=os.path.join(OUT, tag + "_cliente.png"))
+    await pg.evaluate("agEd(0,%d)" % cid)
+    await pg.wait_for_timeout(300)
+    check(await pg.evaluate("!!document.getElementById('agc')"), tag + ": scheda appuntamento")
+    await pg.evaluate("agClose()")
+    await pg.wait_for_timeout(300)
+    await pg.evaluate("closeS()")
+    await pg.evaluate("peOpen(%d)" % cid)
+    await pg.wait_for_timeout(800)
+    check(await pg.evaluate("!!document.querySelector('.pef')"), tag + ": editor del piano")
+    await pg.evaluate("PE.dirty=0;PE=null;closeS()")
+    # lato cliente con il piano di un cliente demo
+    await pg.evaluate("""(()=>{const c=dmInit().clients.find(c=>c.state&&c.state.plan);if(c){st.plan=clone(c.state.plan);if(c.state.hb)st.hb=clone(c.state.hb);build()}})()""")
+    for t in ["t", "w", "m", "p", "j"]:
+        await pg.evaluate("go('%s')" % t)
+        await pg.wait_for_timeout(350)
+        check(await pg.evaluate("document.getElementById('v').innerHTML.length>200"), tag + ": vista " + t)
+    await pg.evaluate("st.set.ez=1;go('t')")
+    await pg.wait_for_timeout(300)
+    check(await pg.evaluate("!!document.querySelector('.card.ez')"), tag + ": vista essenziale")
+    await pg.screenshot(path=os.path.join(OUT, tag + "_essenziale.png"), full_page=True)
+    await pg.evaluate("st.set.ez=0;go('t')")
+    await pg.wait_for_timeout(300)
+    check(await pg.evaluate("!!document.querySelector('.sum')"), tag + ": vista completa di Oggi")
+    await pg.evaluate("setS()")
+    await pg.wait_for_timeout(300)
+    check(await pg.evaluate("document.getElementById('sh').classList.contains('on')"), tag + ": impostazioni")
+    await extra(pg, tag)
+    check(not pg.errs, tag + ": nessun errore JavaScript " + "; ".join(pg.errs[:3]))
+    await pg.close()
+
+
+async def extra(pg, tag):
+    """Controlli aggiunti dalle funzioni nuove (tutorial, feedback, studio…): definiti in ui_extra.py se c'è."""
+    try:
+        import ui_extra
+    except ImportError:
+        return
+    await ui_extra.run(pg, tag, check, OUT)
+
+
+async def landing(b, base, w, h):
+    pg = await page(b, w, h)
+    await pg.goto(base + "/pro.html")
+    await pg.wait_for_timeout(800)
+    for r in ["pt", "nu", "both", "gym"]:
+        await pg.click('[data-r="%s"]' % r)
+        await pg.wait_for_timeout(250)
+        check(await pg.evaluate("document.querySelectorAll('#psteps .step').length>=4"), "landing %d %s: passi" % (w, r))
+    await pg.click('[data-r="nu"]')
+    check(await pg.evaluate("document.querySelector('[data-w]').textContent=='pazienti'"), "landing %d: pazienti per il nutrizionista" % w)
+    check(await pg.evaluate("!!document.getElementById('cartella')"), "landing %d: sezione cartella" % w)
+    await pg.screenshot(path=os.path.join(OUT, "landing_%d.png" % w), full_page=True)
+    check(not pg.errs, "landing %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
+    await pg.close()
+    pg = await page(b, w, h)
+    await pg.goto(base + "/share.html")
+    await pg.wait_for_timeout(600)
+    check(not pg.errs, "share %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
+    await pg.close()
+
+
+async def main():
+    base = serve()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for w, h in [(390, 844), (1280, 900)]:
+            for role in ["pt", "nu", "both"]:
+                await app_demo(b, base, role, w, h)
+            await landing(b, base, w, h)
+        await b.close()
+    print("\n%d controlli falliti" % len(FAIL) if FAIL else "\nTutto ok")
+    sys.exit(1 if FAIL else 0)
+
+
+asyncio.run(main())

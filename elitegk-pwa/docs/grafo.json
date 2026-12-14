@@ -4812,8 +4812,8 @@
    ]
   },
   "elitegk-pwa/js/pro-clinic.js": {
-   "righe": 372,
-   "byte": 73904,
+   "righe": 371,
+   "byte": 73803,
    "simboli": [
     {
      "nome": "CLR",
@@ -5112,68 +5112,62 @@
      "usato_da": []
     },
     {
-     "nome": "clRefSt",
+     "nome": "clEdVis",
      "riga": 175,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "clEdVis",
-     "riga": 176,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
      "nome": "clEdBia",
-     "riga": 178,
+     "riga": 177,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clEdLab",
-     "riga": 181,
+     "riga": 180,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clEdAn",
-     "riga": 184,
+     "riga": 183,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clEdMed",
-     "riga": 186,
+     "riga": 185,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clMedDel",
-     "riga": 188,
+     "riga": 187,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clEdGoal",
-     "riga": 189,
+     "riga": 188,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clDel",
-     "riga": 191,
+     "riga": 190,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clPrint",
-     "riga": 194,
+     "riga": 193,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clPulse",
-     "riga": 208,
+     "riga": 207,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -5181,31 +5175,31 @@
     },
     {
      "nome": "atOf",
-     "riga": 217,
+     "riga": 216,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atDefs",
-     "riga": 218,
+     "riga": 217,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atSave",
-     "riga": 219,
+     "riga": 218,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atLoad",
-     "riga": 221,
+     "riga": 220,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "cxAt",
-     "riga": 227,
+     "riga": 226,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -5213,67 +5207,67 @@
     },
     {
      "nome": "ATSEC",
-     "riga": 242,
+     "riga": 241,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "ATR",
-     "riga": 243,
+     "riga": 242,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "atFlLoad",
-     "riga": 244,
+     "riga": 243,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atDemo",
-     "riga": 246,
+     "riga": 245,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atIndAlert",
-     "riga": 248,
+     "riga": 247,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atTeamBox",
-     "riga": 249,
+     "riga": 248,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atUp",
-     "riga": 257,
+     "riga": 256,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atFDel",
-     "riga": 264,
+     "riga": 263,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atShDel",
-     "riga": 265,
+     "riga": 264,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atShareEd",
-     "riga": 266,
+     "riga": 265,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "peInd",
-     "riga": 276,
+     "riga": 275,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/editor.js"
@@ -5281,19 +5275,19 @@
     },
     {
      "nome": "shPwBox",
-     "riga": 280,
+     "riga": 279,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atLoadCard",
-     "riga": 283,
+     "riga": 282,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "n2",
-     "riga": 289,
+     "riga": 288,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/hq-data.js"
@@ -5301,121 +5295,121 @@
     },
     {
      "nome": "atTests",
-     "riga": 290,
+     "riga": 289,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atInj",
-     "riga": 294,
+     "riga": 293,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atEdTest",
-     "riga": 296,
+     "riga": 295,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atEdCt",
-     "riga": 299,
+     "riga": 298,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atEdInj",
-     "riga": 301,
+     "riga": 300,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atInjDel",
-     "riga": 304,
+     "riga": 303,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "atEdNote",
-     "riga": 305,
+     "riga": 304,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "SHSEC",
-     "riga": 309,
+     "riga": 308,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "MED",
-     "riga": 310,
+     "riga": 309,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "shDef",
-     "riga": 311,
+     "riga": 310,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "fSize",
-     "riga": 312,
+     "riga": 311,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clFilesLoad",
-     "riga": 313,
+     "riga": 312,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clFilesBox",
-     "riga": 314,
+     "riga": 313,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clImg",
-     "riga": 322,
+     "riga": 321,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clUp",
-     "riga": 324,
+     "riga": 323,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clOpen",
-     "riga": 331,
+     "riga": 330,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clFDel",
-     "riga": 332,
+     "riga": 331,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clShDel",
-     "riga": 333,
+     "riga": 332,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "clEdShare",
-     "riga": 334,
+     "riga": 333,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "others",
-     "riga": 346,
+     "riga": 345,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/hq.js"
@@ -5423,49 +5417,49 @@
     },
     {
      "nome": "csLine",
-     "riga": 347,
+     "riga": 346,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "measCtl",
-     "riga": 349,
+     "riga": 348,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tnCard",
-     "riga": 351,
+     "riga": 350,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tnEd",
-     "riga": 356,
+     "riga": 355,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tnFrom",
-     "riga": 359,
+     "riga": 358,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "pnCard",
-     "riga": 362,
+     "riga": 361,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "pnEd",
-     "riga": 367,
+     "riga": 366,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "pnFrom",
-     "riga": 369,
+     "riga": 368,
      "tipo": "fn",
      "usato_da": []
     }
@@ -11496,11 +11490,5 @@
    "elitegk-pwa/js/core.js"
   ]
  },
- "candidati_codice_morto": [
-  {
-   "file": "elitegk-pwa/js/pro-clinic.js",
-   "nome": "clRefSt",
-   "riga": 175
-  }
- ]
+ "candidati_codice_morto": []
 }

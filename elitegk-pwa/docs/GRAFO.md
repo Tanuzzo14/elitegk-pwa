@@ -10,7 +10,7 @@
 - `elitegk-pwa/pro.html` → (nessuno script esterno)
 - `elitegk-pwa/share.html` → `/js/ath-defs.js`
 
-Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
+Service worker: cache `zf-v75` con 23 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
 
 ## Endpoint API (`/api/<nome>`)
 
@@ -18,21 +18,21 @@ Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-
 
 | endpoint | metodi | login | dove | chiamato da |
 |---|---|---|---|---|
-| `account/delete` | POST | sì | elitegk-pwa/functions/api/[[path]].js:112 | elitegk-pwa/js/app.js |
-| `account/logout-all` | POST | sì | elitegk-pwa/functions/api/[[path]].js:111 | elitegk-pwa/js/app.js |
-| `account/password` | POST | sì | elitegk-pwa/functions/api/[[path]].js:105 | elitegk-pwa/js/app.js |
-| `ai/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:129 | elitegk-pwa/js/sheets.js |
-| `appt/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:126 | - |
+| `account/delete` | POST | sì | elitegk-pwa/functions/api/[[path]].js:113 | elitegk-pwa/js/app.js |
+| `account/logout-all` | POST | sì | elitegk-pwa/functions/api/[[path]].js:112 | elitegk-pwa/js/app.js |
+| `account/password` | POST | sì | elitegk-pwa/functions/api/[[path]].js:106 | elitegk-pwa/js/app.js |
+| `ai/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:130 | elitegk-pwa/js/sheets.js |
+| `appt/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:127 | - |
 | `appt/act` | POST | sì | elitegk-pwa/lib/api/appt.js:95 | elitegk-pwa/js/agenda.js, elitegk-pwa/js/studio.js |
 | `appt/list` | GET | sì | elitegk-pwa/lib/api/appt.js:48 | elitegk-pwa/js/agenda.js |
 | `appt/save` | POST | sì | elitegk-pwa/lib/api/appt.js:56 | elitegk-pwa/js/agenda.js, elitegk-pwa/js/studio.js |
-| `consent` | GET,POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:149<br>elitegk-pwa/lib/api/clinic.js:150 | elitegk-pwa/js/consent.js, elitegk-pwa/js/sheets.js |
+| `consent` | GET,POST | sì | elitegk-pwa/lib/api/clinic.js:177<br>elitegk-pwa/lib/api/clinic.js:179<br>elitegk-pwa/lib/api/clinic.js:180 | elitegk-pwa/js/consent.js, elitegk-pwa/js/sheets.js |
 | `cron` | - | no | elitegk-pwa/functions/api/[[path]].js:44 | elitegk-pwa/cron-worker/worker.js |
 | `err` | POST | no | elitegk-pwa/functions/api/[[path]].js:90 | elitegk-pwa/js/core.js |
-| `fb` | POST | sì | elitegk-pwa/functions/api/[[path]].js:124 | elitegk-pwa/js/pilot.js |
-| `food/search` | GET | sì | elitegk-pwa/functions/api/[[path]].js:127 | elitegk-pwa/js/sheets.js |
-| `hq` | GET | sì | elitegk-pwa/functions/api/[[path]].js:94<br>elitegk-pwa/lib/api/hq.js:29 | elitegk-pwa/js/hq.js |
-| `hq/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:94 | - |
+| `fb` | POST | sì | elitegk-pwa/functions/api/[[path]].js:125 | elitegk-pwa/js/pilot.js |
+| `food/search` | GET | sì | elitegk-pwa/functions/api/[[path]].js:128 | elitegk-pwa/js/sheets.js |
+| `hq` | GET | sì | elitegk-pwa/functions/api/[[path]].js:95<br>elitegk-pwa/lib/api/hq.js:29 | elitegk-pwa/js/hq.js |
+| `hq/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:95 | - |
 | `hq/iv` | POST | sì | elitegk-pwa/lib/api/hq.js:42 | elitegk-pwa/js/hq.js |
 | `hq/iv/del` | POST | sì | elitegk-pwa/lib/api/hq.js:45 | elitegk-pwa/js/hq.js |
 | `hq/kv` | POST | sì | elitegk-pwa/lib/api/hq.js:40 | elitegk-pwa/js/hq.js |
@@ -43,61 +43,62 @@ Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-
 | `hq/pro/set` | POST | sì | elitegk-pwa/lib/api/hq.js:54 | elitegk-pwa/js/hq.js |
 | `hq/wl/del` | POST | sì | elitegk-pwa/lib/api/hq.js:46 | elitegk-pwa/js/hq.js |
 | `invite` | GET | no | elitegk-pwa/functions/api/[[path]].js:71 | elitegk-pwa/js/app.js, elitegk-pwa/js/pro.js |
-| `invite/accept` | POST | sì | elitegk-pwa/functions/api/[[path]].js:138 | elitegk-pwa/js/pro.js |
+| `invite/accept` | POST | sì | elitegk-pwa/functions/api/[[path]].js:139 | elitegk-pwa/js/pro.js |
 | `league` | GET | sì | elitegk-pwa/lib/api/league.js:23 | elitegk-pwa/js/game.js |
 | `league/*` | - | ? | elitegk-pwa/lib/api/league.js:22 | - |
 | `league/join` | - | sì | elitegk-pwa/lib/api/league.js:32 | elitegk-pwa/js/game.js |
 | `league/leave` | - | sì | elitegk-pwa/lib/api/league.js:38 | elitegk-pwa/js/game.js |
 | `league/new` | - | sì | elitegk-pwa/lib/api/league.js:26 | elitegk-pwa/js/game.js |
-| `link/stop` | POST | sì | elitegk-pwa/functions/api/[[path]].js:155 | elitegk-pwa/js/pro.js |
+| `link/stop` | POST | sì | elitegk-pwa/functions/api/[[path]].js:156 | elitegk-pwa/js/pro.js |
 | `login` | POST | no | elitegk-pwa/functions/api/[[path]].js:57<br>elitegk-pwa/functions/api/[[path]].js:58 | elitegk-pwa/js/hq.js |
-| `logout` | POST | sì | elitegk-pwa/functions/api/[[path]].js:212 | elitegk-pwa/js/app.js |
-| `me` | - | sì | elitegk-pwa/functions/api/[[path]].js:101 | elitegk-pwa/js/app.js, elitegk-pwa/js/hq.js, elitegk-pwa/js/pro.js |
-| `note` | POST | sì | elitegk-pwa/functions/api/[[path]].js:151 | elitegk-pwa/js/consent.js, elitegk-pwa/js/pro.js |
-| `notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:150 | elitegk-pwa/js/pro.js, elitegk-pwa/js/sheets.js |
-| `pro` | GET | sì | elitegk-pwa/functions/api/[[path]].js:160<br>elitegk-pwa/functions/api/[[path]].js:161 | elitegk-pwa/js/pro.js |
-| `pro/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:160 | - |
-| `pro/activate` | POST | sì | elitegk-pwa/functions/api/[[path]].js:157 | elitegk-pwa/js/pro.js |
-| `pro/add` | POST | sì | elitegk-pwa/functions/api/[[path]].js:176 | elitegk-pwa/js/pro.js |
-| `pro/consent*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
-| `pro/consent/ask` | POST | sì | elitegk-pwa/lib/api/clinic.js:164 | elitegk-pwa/js/pro-clinic.js |
-| `pro/dpa` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:162 | elitegk-pwa/js/consent.js |
-| `pro/file` | GET | sì | elitegk-pwa/lib/api/clinic.js:179 | elitegk-pwa/js/pro-clinic.js |
-| `pro/file*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
-| `pro/file/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:180 | elitegk-pwa/js/pro-clinic.js |
-| `pro/file/up` | PUT | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:99 | elitegk-pwa/js/pro-clinic.js |
-| `pro/files` | GET | sì | elitegk-pwa/lib/api/clinic.js:174 | elitegk-pwa/js/pro-clinic.js |
-| `pro/grant` | POST | sì | elitegk-pwa/functions/api/[[path]].js:171 | elitegk-pwa/js/pro.js |
-| `pro/health/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:169 | elitegk-pwa/js/pro-clinic.js |
-| `pro/ind/seen` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:178 | elitegk-pwa/js/pro-clinic.js |
-| `pro/info` | POST | sì | elitegk-pwa/functions/api/[[path]].js:195 | elitegk-pwa/js/pro-client.js |
-| `pro/invite` | POST | sì | elitegk-pwa/functions/api/[[path]].js:167 | elitegk-pwa/js/pro-tools.js, elitegk-pwa/js/pro.js |
-| `pro/invite/data` | POST | sì | elitegk-pwa/functions/api/[[path]].js:169 | elitegk-pwa/js/editor.js |
-| `pro/invite/del` | POST | sì | elitegk-pwa/functions/api/[[path]].js:170 | elitegk-pwa/js/pro.js |
-| `pro/link` | POST | sì | elitegk-pwa/functions/api/[[path]].js:196 | elitegk-pwa/js/pro.js |
-| `pro/msg` | POST | sì | elitegk-pwa/functions/api/[[path]].js:182 | elitegk-pwa/js/pro.js |
-| `pro/notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:181 | elitegk-pwa/js/pro-client.js |
-| `pro/plan` | POST | sì | elitegk-pwa/functions/api/[[path]].js:184 | elitegk-pwa/js/editor.js |
-| `pro/profile` | POST | sì | elitegk-pwa/functions/api/[[path]].js:192 | elitegk-pwa/js/editor.js |
-| `pro/self` | POST | sì | elitegk-pwa/functions/api/[[path]].js:175 | elitegk-pwa/js/pro.js |
-| `pro/share` | POST | sì | elitegk-pwa/lib/api/clinic.js:181 | elitegk-pwa/js/pro-clinic.js |
-| `pro/share*` | - | ? | elitegk-pwa/lib/api/clinic.js:147 | - |
-| `pro/share/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:189 | elitegk-pwa/js/pro-clinic.js |
-| `pro/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:193 | elitegk-pwa/js/pro-tools.js |
-| `profile` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:211 | elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js |
-| `push/key` | - | sì | elitegk-pwa/functions/api/[[path]].js:120 | elitegk-pwa/js/pro.js |
-| `push/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:121 | elitegk-pwa/js/pro.js |
-| `push/test` | POST | sì | elitegk-pwa/functions/api/[[path]].js:136 | elitegk-pwa/js/pro.js |
-| `push/unsub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:122 | elitegk-pwa/js/pro.js |
+| `logout` | POST | sì | elitegk-pwa/functions/api/[[path]].js:213 | elitegk-pwa/js/app.js |
+| `me` | - | sì | elitegk-pwa/functions/api/[[path]].js:102 | elitegk-pwa/js/app.js, elitegk-pwa/js/hq.js, elitegk-pwa/js/pro.js |
+| `note` | POST | sì | elitegk-pwa/functions/api/[[path]].js:152 | elitegk-pwa/js/consent.js, elitegk-pwa/js/pro.js |
+| `notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:151 | elitegk-pwa/js/pro.js, elitegk-pwa/js/sheets.js |
+| `pro` | GET | sì | elitegk-pwa/functions/api/[[path]].js:161<br>elitegk-pwa/functions/api/[[path]].js:162 | elitegk-pwa/js/pro.js |
+| `pro/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:161 | - |
+| `pro/activate` | POST | sì | elitegk-pwa/functions/api/[[path]].js:158 | elitegk-pwa/js/pro.js |
+| `pro/add` | POST | sì | elitegk-pwa/functions/api/[[path]].js:177 | elitegk-pwa/js/pro.js |
+| `pro/consent*` | - | ? | elitegk-pwa/lib/api/clinic.js:177 | - |
+| `pro/consent/ask` | POST | sì | elitegk-pwa/lib/api/clinic.js:194 | elitegk-pwa/js/pro-clinic.js |
+| `pro/dpa` | POST | sì | elitegk-pwa/lib/api/clinic.js:177<br>elitegk-pwa/lib/api/clinic.js:192 | elitegk-pwa/js/consent.js |
+| `pro/file` | GET | sì | elitegk-pwa/lib/api/clinic.js:209 | elitegk-pwa/js/pro-clinic.js |
+| `pro/file*` | - | ? | elitegk-pwa/lib/api/clinic.js:177 | - |
+| `pro/file/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:210 | elitegk-pwa/js/pro-clinic.js |
+| `pro/file/up` | PUT | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:104 | elitegk-pwa/js/pro-clinic.js |
+| `pro/files` | GET | sì | elitegk-pwa/lib/api/clinic.js:204 | elitegk-pwa/js/pro-clinic.js |
+| `pro/grant` | POST | sì | elitegk-pwa/functions/api/[[path]].js:172 | elitegk-pwa/js/pro.js |
+| `pro/health/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:177<br>elitegk-pwa/lib/api/clinic.js:199 | elitegk-pwa/js/pro-clinic.js |
+| `pro/ind/seen` | POST | sì | elitegk-pwa/lib/api/clinic.js:177<br>elitegk-pwa/lib/api/clinic.js:208 | elitegk-pwa/js/pro-clinic.js |
+| `pro/info` | POST | sì | elitegk-pwa/functions/api/[[path]].js:196 | elitegk-pwa/js/pro-client.js |
+| `pro/invite` | POST | sì | elitegk-pwa/functions/api/[[path]].js:168 | elitegk-pwa/js/pro-tools.js, elitegk-pwa/js/pro.js |
+| `pro/invite/data` | POST | sì | elitegk-pwa/functions/api/[[path]].js:170 | elitegk-pwa/js/editor.js |
+| `pro/invite/del` | POST | sì | elitegk-pwa/functions/api/[[path]].js:171 | elitegk-pwa/js/pro.js |
+| `pro/link` | POST | sì | elitegk-pwa/functions/api/[[path]].js:197 | elitegk-pwa/js/pro.js |
+| `pro/msg` | POST | sì | elitegk-pwa/functions/api/[[path]].js:183 | elitegk-pwa/js/pro.js |
+| `pro/notes` | GET | sì | elitegk-pwa/functions/api/[[path]].js:182 | elitegk-pwa/js/pro-client.js |
+| `pro/plan` | POST | sì | elitegk-pwa/functions/api/[[path]].js:185 | elitegk-pwa/js/editor.js |
+| `pro/profile` | POST | sì | elitegk-pwa/functions/api/[[path]].js:193 | elitegk-pwa/js/editor.js |
+| `pro/self` | POST | sì | elitegk-pwa/functions/api/[[path]].js:176 | elitegk-pwa/js/pro.js |
+| `pro/share` | POST | sì | elitegk-pwa/lib/api/clinic.js:211 | elitegk-pwa/js/pro-clinic.js |
+| `pro/share*` | - | ? | elitegk-pwa/lib/api/clinic.js:177 | - |
+| `pro/share/del` | POST | sì | elitegk-pwa/lib/api/clinic.js:220 | elitegk-pwa/js/pro-clinic.js |
+| `pro/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:194 | elitegk-pwa/js/pro-tools.js |
+| `profile` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:212 | elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js |
+| `push/key` | - | sì | elitegk-pwa/functions/api/[[path]].js:121 | elitegk-pwa/js/pro.js |
+| `push/sub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:122 | elitegk-pwa/js/pro.js |
+| `push/test` | POST | sì | elitegk-pwa/functions/api/[[path]].js:137 | elitegk-pwa/js/pro.js |
+| `push/unsub` | POST | sì | elitegk-pwa/functions/api/[[path]].js:123 | elitegk-pwa/js/pro.js |
 | `register` | POST | no | elitegk-pwa/functions/api/[[path]].js:57<br>elitegk-pwa/functions/api/[[path]].js:72 | - |
-| `share` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:114 | elitegk-pwa/share.html |
-| `share/answer` | POST | sì | elitegk-pwa/lib/api/clinic.js:147<br>elitegk-pwa/lib/api/clinic.js:156 | elitegk-pwa/js/consent.js |
-| `share/file` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:127 | elitegk-pwa/share.html |
-| `share/ind` | POST | no | elitegk-pwa/functions/api/[[path]].js:91 | elitegk-pwa/share.html |
-| `state` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:201<br>elitegk-pwa/functions/api/[[path]].js:38<br>elitegk-pwa/functions/api/[[path]].js:41 | elitegk-pwa/js/core.js |
-| `stats/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:123 | elitegk-pwa/js/sheets.js |
-| `studio` | GET | sì | elitegk-pwa/functions/api/[[path]].js:125<br>elitegk-pwa/lib/api/studio.js:48 | elitegk-pwa/js/studio.js |
-| `studio/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:125 | - |
+| `share` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:119 | elitegk-pwa/share.html |
+| `share/answer` | POST | sì | elitegk-pwa/lib/api/clinic.js:177<br>elitegk-pwa/lib/api/clinic.js:186 | elitegk-pwa/js/consent.js |
+| `share/file` | GET | no | elitegk-pwa/functions/api/[[path]].js:37<br>elitegk-pwa/lib/api/clinic.js:124 | elitegk-pwa/share.html |
+| `share/ind` | POST | no | elitegk-pwa/functions/api/[[path]].js:92 | elitegk-pwa/share.html |
+| `share/open` | POST | no | elitegk-pwa/functions/api/[[path]].js:91 | elitegk-pwa/share.html |
+| `state` | PUT | sì | elitegk-pwa/functions/api/[[path]].js:202<br>elitegk-pwa/functions/api/[[path]].js:38<br>elitegk-pwa/functions/api/[[path]].js:41 | elitegk-pwa/js/core.js |
+| `stats/food` | POST | sì | elitegk-pwa/functions/api/[[path]].js:124 | elitegk-pwa/js/sheets.js |
+| `studio` | GET | sì | elitegk-pwa/functions/api/[[path]].js:126<br>elitegk-pwa/lib/api/studio.js:48 | elitegk-pwa/js/studio.js |
+| `studio/*` | - | ? | elitegk-pwa/functions/api/[[path]].js:126 | - |
 | `studio/agenda` | GET | sì | elitegk-pwa/lib/api/studio.js:87 | elitegk-pwa/js/studio.js |
 | `studio/color` | POST | sì | elitegk-pwa/lib/api/studio.js:118 | elitegk-pwa/js/studio.js |
 | `studio/create` | POST | sì | elitegk-pwa/lib/api/studio.js:55 | elitegk-pwa/js/studio.js |
@@ -109,7 +110,7 @@ Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-
 | `studio/name` | POST | sì | elitegk-pwa/lib/api/studio.js:130 | elitegk-pwa/js/studio.js |
 | `studio/remove` | POST | sì | elitegk-pwa/lib/api/studio.js:123 | elitegk-pwa/js/studio.js |
 | `studio/role` | POST | sì | elitegk-pwa/lib/api/studio.js:109 | elitegk-pwa/js/studio.js |
-| `waitlist` | GET,POST | sì | elitegk-pwa/functions/api/[[path]].js:80<br>elitegk-pwa/functions/api/[[path]].js:95 | elitegk-pwa/js/hq.js, elitegk-pwa/js/sheets.js, elitegk-pwa/pro.html |
+| `waitlist` | GET,POST | sì | elitegk-pwa/functions/api/[[path]].js:80<br>elitegk-pwa/functions/api/[[path]].js:96 | elitegk-pwa/js/hq.js, elitegk-pwa/js/sheets.js, elitegk-pwa/pro.html |
 
 ## Tabelle D1
 
@@ -117,12 +118,12 @@ Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-
 |---|---|---|
 | `appt` | elitegk-pwa/lib/api/appt.js:22<br>elitegk-pwa/schema.sql:23 | elitegk-pwa/lib/api/appt.js, elitegk-pwa/lib/api/studio.js |
 | `audit` | elitegk-pwa/lib/api/db.js:7 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/db.js |
-| `consent_log` | elitegk-pwa/lib/api/clinic.js:37 | elitegk-pwa/lib/api/clinic.js |
+| `consent_log` | elitegk-pwa/lib/api/clinic.js:40 | elitegk-pwa/lib/api/clinic.js |
 | `days` | elitegk-pwa/lib/api/days.js:4<br>elitegk-pwa/schema.sql:12 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/days.js |
 | `errlog` | elitegk-pwa/lib/api/pilot.js:14 | elitegk-pwa/lib/api/pilot.js |
 | `fb` | elitegk-pwa/lib/api/pilot.js:12 | elitegk-pwa/lib/api/pilot.js |
 | `fdbc` | elitegk-pwa/lib/api/fooddb.js:10<br>elitegk-pwa/schema.sql:15 | elitegk-pwa/lib/api/fooddb.js |
-| `files` | elitegk-pwa/lib/api/clinic.js:39 | elitegk-pwa/lib/api/clinic.js |
+| `files` | elitegk-pwa/lib/api/clinic.js:42 | elitegk-pwa/lib/api/clinic.js |
 | `hq_iv` | elitegk-pwa/lib/api/hq.js:13<br>elitegk-pwa/schema.sql:11 | elitegk-pwa/lib/api/hq.js |
 | `hq_kv` | elitegk-pwa/lib/api/hq.js:12<br>elitegk-pwa/schema.sql:10 | elitegk-pwa/lib/api/hq.js |
 | `invites` | elitegk-pwa/lib/api/db.js:11<br>elitegk-pwa/schema.sql:6 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/db.js, elitegk-pwa/lib/api/hq.js |
@@ -137,9 +138,11 @@ Service worker: cache `zf-v74` con 23 file. Workflow GitHub: `codeql.yml`, `off-
 | `rem_sent` | elitegk-pwa/functions/api/[[path]].js:45 | elitegk-pwa/functions/api/[[path]].js |
 | `rl` | elitegk-pwa/lib/api/db.js:4 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/db.js |
 | `sessions` | elitegk-pwa/schema.sql:2 | elitegk-pwa/functions/api/[[path]].js, elitegk-pwa/lib/api/auth.js, elitegk-pwa/lib/api/hq.js |
-| `share_ind` | elitegk-pwa/lib/api/clinic.js:42 | elitegk-pwa/lib/api/clinic.js |
-| `share_log` | elitegk-pwa/lib/api/clinic.js:41 | elitegk-pwa/lib/api/clinic.js |
-| `shares` | elitegk-pwa/lib/api/clinic.js:40 | elitegk-pwa/lib/api/clinic.js |
+| `share_fail` | elitegk-pwa/lib/api/clinic.js:47 | elitegk-pwa/lib/api/clinic.js |
+| `share_ind` | elitegk-pwa/lib/api/clinic.js:45 | elitegk-pwa/lib/api/clinic.js |
+| `share_log` | elitegk-pwa/lib/api/clinic.js:44 | elitegk-pwa/lib/api/clinic.js |
+| `share_view` | elitegk-pwa/lib/api/clinic.js:46 | elitegk-pwa/lib/api/clinic.js |
+| `shares` | elitegk-pwa/lib/api/clinic.js:43 | elitegk-pwa/lib/api/clinic.js |
 | `st_food` | elitegk-pwa/lib/api/stats.js:16<br>elitegk-pwa/schema.sql:19 | elitegk-pwa/lib/api/stats.js |
 | `st_miss` | elitegk-pwa/lib/api/stats.js:18<br>elitegk-pwa/schema.sql:21 | elitegk-pwa/lib/api/stats.js |
 | `st_por` | elitegk-pwa/lib/api/stats.js:15<br>elitegk-pwa/schema.sql:18 | elitegk-pwa/lib/api/stats.js |
@@ -197,7 +200,7 @@ Valori solo nei secret di Cloudflare, mai nel repo.
 - `pmc.ncbi.nlm.nih.gov` — elitegk-pwa/js/core.js
 - `pubmed.ncbi.nlm.nih.gov` — elitegk-pwa/js/core.js
 - `truecoach.co` — elitegk-pwa/lib/hq/market.js
-- `wa.me` — elitegk-pwa/js/pro.js, elitegk-pwa/pro.html
+- `wa.me` — elitegk-pwa/js/pro-clinic.js, elitegk-pwa/js/pro.js, elitegk-pwa/pro.html
 - `wbox.it` — elitegk-pwa/lib/hq/market.js
 - `world.openfoodfacts.org` — elitegk-pwa/js/sheets.js, elitegk-pwa/lib/api/ai.js, elitegk-pwa/lib/api/fooddb.js
 - `www.agi.it` — elitegk-pwa/lib/hq/market.js
@@ -233,6 +236,7 @@ Valori solo nei secret di Cloudflare, mai nel repo.
 - `stc` — elitegk-pwa/js/app.js, elitegk-pwa/js/studio.js
 - `tut` — elitegk-pwa/js/pilot.js
 - `zf` — elitegk-pwa/js/app.js, elitegk-pwa/js/core.js
+- `zfcpv` — elitegk-pwa/js/pro-clinic.js
 - `zfp` — elitegk-pwa/js/app.js, elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js
 - `zfprd` — elitegk-pwa/js/core.js, elitegk-pwa/js/sheets.js
 - `zfpush` — elitegk-pwa/js/pro.js
@@ -252,7 +256,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/functions/_middleware.js` (17 righe, 0 KB)
 `HIDE:3`; `ADM:5` ← sheets.js, views.js; `NF:6`; `onRequest:7` ← [[path]].js, helpers.mjs, middleware.test.mjs
 
-### `elitegk-pwa/functions/api/[[path]].js` (216 righe, 32 KB)
+### `elitegk-pwa/functions/api/[[path]].js` (217 righe, 32 KB)
 `PREV:31` ← api.test.mjs; `onRequest:32` ← _middleware.js, helpers.mjs, middleware.test.mjs
 
 ### `elitegk-pwa/js/agenda.js` (89 righe, 14 KB)
@@ -271,13 +275,13 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 `CONS:5`; `KNM:6`; `KT:7` ← pro-clinic.js; `SECN:8`; `ROLN:9`; `infoTxt:10` ← pro-clinic.js; `DPA_TXT:19` ← pro-clinic.js; `dpaOk:22` ← pro-clinic.js, clinic.js; `consSync:25` ← app.js, pro.js; `consLoad:26`; `consPend:27` ← app.js; `consCard:29` ← views.js; `consSheet:33` ← app.js; `consSet:35`; `shareSheet:38` ← app.js; `shareAns:43`; `consBox:45` ← pro.js; `copyReq:49`; `infoX:53`
 
 ### `elitegk-pwa/js/core.js` (679 righe, 105 KB)
-`DEMO:8` ← app.js, demo.js, game.js, pilot.js, pro-clinic.js, pro-desk.js, pro.js, sheets.js, studio.js; `LST:9` ← app.js, pro.js, sheets.js; `$:12`; `KEY:14` ← [[path]].js, ai.js, appt.js, clinic.js, days.js, db.js, fooddb.js, hq.js, league.js, pilot.js, sanitize.js, stats.js, studio.js; `cln:15` ← [[path]].js, app.js, hq.js, pro-clinic.js, pro.js, ai.js, appt.js, pilot.js, sanitize.js, studio.js; `okCode:18` ← app.js, pro.js; `esc:19` ← agenda.js, app.js, cal.js, consent.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, pro.html; `GD:20` ← editor.js, pro-client.js, pro-desk.js, sheets.js, views.js; `MN:21` ← cal.js, pro-client.js, pro-desk.js, sheets.js, views.js; `ORD:22` ← views.js; `pad:23` ← agenda.js, demo.js, editor.js, pilot.js, pro-clinic.js, studio.js, views.js, share.html; `iso:24` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js; `pd:25` ← cal.js, consent.js, demo.js, hq.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `addD:26` ← agenda.js, cal.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, studio.js, views.js; `today:27` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js; `mon:28` ← cal.js, game.js, pro-clinic.js, sheets.js, views.js; `dd:29` ← cal.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `nowH:30` ← views.js; `hm:31` ← views.js, appt.js; `tH:32` ← pro-client.js; `cap:33` ← pro.js, views.js; `n1:34` ← hq-data.js, pro-client.js, pro-clinic.js, pro-desk.js, pro.js, sheets.js, views.js; `fmtK:35` ← pro-client.js, sheets.js, views.js; `clone:36` ← agenda.js, demo.js, editor.js, pro-tools.js, pro.js, sheets.js; `IC:37` ← app.js, hq.js, views.js; `X:50`; `OL:51`; `P:52`; `GK:53` ← demo.js, hq-study.js, views.js; `BASE:131` ← demo.js, editor.js, pro-tools.js; `SQ:136` ← hq.js; `FIT:156` ← pro-desk.js; `RIP:182`; `TPL:199` ← editor.js, pro-tools.js, sheets.js; `TYS:201` ← editor.js, sheets.js; `PL:202` ← demo.js, pro-client.js, pro-tools.js, pro.js, sheets.js, views.js; `hasPlan:203` ← app.js, pro-client.js, pro-tools.js, pro.js, views.js; `KL:206` ← editor.js, sheets.js, views.js; `kc:207` ← demo.js, pro-client.js, views.js, fooddb.js; `REST:208`; `SPORTS:209` ← sheets.js; `PFD:210`; `pfN:211` ← demo.js, editor.js, pro-tools.js, sheets.js, views.js; `glN:215` ← sheets.js; `spOf:216` ← sheets.js, views.js; `DAY:217` ← sheets.js, views.js; `avOf:220` ← sheets.js; `cdist:221`; `spread:222`; `VIRT:224` ← sheets.js; `build:226` ← app.js, editor.js, pro.js, sheets.js, views.js; `WDC:265`; `wkKey:266` ← views.js; `wkEv:267`; `dayOf:270`; `dayOf0:274`; `omsW:277` ← views.js; `glDay:280`; `glSid:282`; `ses:284` ← pro-client.js, pro-tools.js, sheets.js, views.js; `exOf:288` ← demo.js, game.js, pro-client.js, pro-tools.js, sheets.js, views.js; `condBlocks:290` ← views.js; `ttoS:291` ← views.js; `bcT:292` ← views.js; `eaS:293` ← views.js; `isPre:294`; `pweek:295` ← views.js; `MI:298` ← pro.html; `NOWT:299`; `sessT:302` ← pro-tools.js; `ttH:306`; `sessHM:307` ← views.js; `MLI:311`; `mlConv:312`; `mlNorm:318` ← editor.js; `hasML:319` ← pro-tools.js; `mlOn:320`; `mlTime:323`; `sesDur:324`; `mlPick:326`; `slots:331` ← demo.js, pro-client.js, pro-tools.js, sheets.js, views.js; `MACK:336` ← views.js; `macT:337` ← views.js; `macSum:339` ← views.js; `supOf:343` ← pro-tools.js, views.js; `rtOf:344` ← pro-tools.js; `hasIng:345` ← views.js; `cycDate:346`; `FD:348`; `agg:350` ← views.js; `PK:352`; `PKNO:358`; `pkOf:359`; `pkTxt:360` ← views.js; `fqty:361` ← views.js; `ZC:366` ← pro.html; `zeno:367` ← app.js, editor.js, game.js, pilot.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, pro.html; `znMsg:400`; `znCard:407` ← views.js; `pSc:409` ← app.js; `pG:411` ← app.js; `zkOf:413`; `ZKT:414`; `ZK:415`; `zKind:416`; `zReact:417`; `zHide:428`; `zPk:429`; `zPet:432`; `cheer:441` ← pro-tools.js, sheets.js, pro.html; `ckGoal:442`; `QS:446` ← pro-tools.js, views.js; `LS:487` ← sheets.js, views.js; `BASICS:518` ← sheets.js; `fresh:524` ← app.js, demo.js; `mig:526` ← app.js, pro.js; `st:535` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, ai.js, appt.js, clinic.js, league.js, sanitize.js, stats.js, studio.js, pro.html, api.test.mjs, food.test.mjs; `me:536` ← _middleware.js, [[path]].js, agenda.js, app.js, consent.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, appt.js, clinic.js, hq.js, league.js, pilot.js, sanitize.js, stats.js, studio.js, api.test.mjs; `G:537`; `L:538`; `sv:540` ← editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-desk.js, pro-tools.js, sheets.js, views.js, ai.js, fooddb.js; `PLK:543`; `dj:544`; `metaJ:545` ← app.js; `LOC:546` ← app.js; `stamp:547` ← app.js; `synLoad:549` ← app.js; `synSave:550` ← app.js; `pending:551` ← app.js; `flush:552` ← app.js, sheets.js; `PRD:567` ← app.js, sheets.js; `syTxt:569` ← sheets.js; `syNow:570`; `mergeLocal:572` ← app.js; `planSync:576`; `prune:577`; `workInfo:585` ← views.js; `dstat:589` ← app.js, pro-client.js, pro-tools.js, pro.js, views.js; `zOf:604`; `inR:605` ← pro-client.js, pro.js, views.js; `GOAL:607` ← game.js, pro-client.js, pro-desk.js, pro-tools.js, views.js; `streaks:608` ← demo.js, game.js, pro-client.js, pro-tools.js, pro.js, views.js; `lvT:614`; `lvXP:615` ← views.js; `LV:616` ← hq.js, views.js; `level:617` ← views.js; `scC:618` ← pro-client.js, pro-desk.js, pro.js, views.js; `heat:619` ← views.js; `SEM:622` ← hq-study.js, pro-client.js, sheets.js; `semOf:623` ← pro-client.js, sheets.js; `semBox:624` ← sheets.js, views.js; `spKey:627` ← views.js; `spGet:628` ← views.js; `spL:629` ← views.js; `spDone:630` ← views.js; `lastOf:633` ← sheets.js; `wAvg:634` ← pro-client.js, views.js; `goalCur:635` ← views.js; `lastTest:636` ← views.js; `foMin:639` ← views.js; `nowItems:642` ← views.js
+`DEMO:8` ← app.js, demo.js, game.js, pilot.js, pro-clinic.js, pro-desk.js, pro.js, sheets.js, studio.js; `LST:9` ← app.js, pro.js, sheets.js; `$:12`; `KEY:14` ← [[path]].js, ai.js, appt.js, clinic.js, days.js, db.js, fooddb.js, hq.js, league.js, pilot.js, sanitize.js, stats.js, studio.js; `cln:15` ← [[path]].js, app.js, hq.js, pro-clinic.js, pro.js, ai.js, appt.js, pilot.js, sanitize.js, studio.js; `okCode:18` ← app.js, pro.js; `esc:19` ← agenda.js, app.js, cal.js, consent.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, pro.html; `GD:20` ← editor.js, pro-client.js, pro-desk.js, sheets.js, views.js; `MN:21` ← cal.js, pro-client.js, pro-desk.js, sheets.js, views.js; `ORD:22` ← views.js; `pad:23` ← agenda.js, demo.js, editor.js, pilot.js, pro-clinic.js, studio.js, views.js, share.html; `iso:24` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js; `pd:25` ← cal.js, consent.js, demo.js, hq.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `addD:26` ← agenda.js, cal.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, studio.js, views.js; `today:27` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js; `mon:28` ← cal.js, game.js, pro-clinic.js, sheets.js, views.js; `dd:29` ← cal.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `nowH:30` ← views.js; `hm:31` ← views.js, appt.js; `tH:32` ← pro-client.js; `cap:33` ← pro.js, views.js; `n1:34` ← hq-data.js, pro-client.js, pro-clinic.js, pro-desk.js, pro.js, sheets.js, views.js; `fmtK:35` ← pro-client.js, sheets.js, views.js; `clone:36` ← agenda.js, demo.js, editor.js, pro-tools.js, pro.js, sheets.js; `IC:37` ← app.js, hq.js, views.js; `X:50`; `OL:51`; `P:52`; `GK:53` ← demo.js, hq-study.js, views.js; `BASE:131` ← demo.js, editor.js, pro-tools.js; `SQ:136` ← hq.js; `FIT:156` ← pro-desk.js; `RIP:182`; `TPL:199` ← editor.js, pro-tools.js, sheets.js; `TYS:201` ← editor.js, sheets.js; `PL:202` ← demo.js, pro-client.js, pro-tools.js, pro.js, sheets.js, views.js; `hasPlan:203` ← app.js, pro-client.js, pro-tools.js, pro.js, views.js; `KL:206` ← editor.js, sheets.js, views.js; `kc:207` ← demo.js, pro-client.js, views.js, fooddb.js; `REST:208`; `SPORTS:209` ← sheets.js; `PFD:210`; `pfN:211` ← demo.js, editor.js, pro-tools.js, sheets.js, views.js; `glN:215` ← sheets.js; `spOf:216` ← sheets.js, views.js; `DAY:217` ← sheets.js, views.js; `avOf:220` ← sheets.js; `cdist:221`; `spread:222`; `VIRT:224` ← sheets.js; `build:226` ← app.js, editor.js, pro.js, sheets.js, views.js; `WDC:265`; `wkKey:266` ← views.js; `wkEv:267`; `dayOf:270`; `dayOf0:274`; `omsW:277` ← views.js; `glDay:280`; `glSid:282`; `ses:284` ← pro-client.js, pro-tools.js, sheets.js, views.js; `exOf:288` ← demo.js, game.js, pro-client.js, pro-tools.js, sheets.js, views.js; `condBlocks:290` ← views.js; `ttoS:291` ← views.js; `bcT:292` ← views.js; `eaS:293` ← views.js; `isPre:294`; `pweek:295` ← views.js; `MI:298` ← pro.html; `NOWT:299`; `sessT:302` ← pro-tools.js; `ttH:306`; `sessHM:307` ← views.js; `MLI:311`; `mlConv:312`; `mlNorm:318` ← editor.js; `hasML:319` ← pro-tools.js; `mlOn:320`; `mlTime:323`; `sesDur:324`; `mlPick:326`; `slots:331` ← demo.js, pro-client.js, pro-tools.js, sheets.js, views.js; `MACK:336` ← views.js; `macT:337` ← views.js; `macSum:339` ← views.js; `supOf:343` ← pro-tools.js, views.js; `rtOf:344` ← pro-tools.js; `hasIng:345` ← views.js; `cycDate:346`; `FD:348`; `agg:350` ← views.js; `PK:352`; `PKNO:358`; `pkOf:359`; `pkTxt:360` ← views.js; `fqty:361` ← views.js; `ZC:366` ← pro.html; `zeno:367` ← app.js, editor.js, game.js, pilot.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, pro.html; `znMsg:400`; `znCard:407` ← views.js; `pSc:409` ← app.js; `pG:411` ← app.js; `zkOf:413`; `ZKT:414`; `ZK:415`; `zKind:416`; `zReact:417`; `zHide:428`; `zPk:429`; `zPet:432`; `cheer:441` ← pro-tools.js, sheets.js, pro.html; `ckGoal:442`; `QS:446` ← pro-tools.js, views.js; `LS:487` ← sheets.js, views.js; `BASICS:518` ← sheets.js; `fresh:524` ← app.js, demo.js; `mig:526` ← app.js, pro.js; `st:535` ← agenda.js, app.js, cal.js, consent.js, demo.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, ai.js, appt.js, clinic.js, league.js, sanitize.js, stats.js, studio.js, pro.html, api.test.mjs, food.test.mjs; `me:536` ← _middleware.js, [[path]].js, agenda.js, app.js, consent.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, studio.js, views.js, appt.js, clinic.js, hq.js, league.js, pilot.js, sanitize.js, stats.js, studio.js, api.test.mjs; `G:537`; `L:538`; `sv:540` ← editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-desk.js, pro-tools.js, sheets.js, views.js, ai.js, fooddb.js; `PLK:543`; `dj:544`; `metaJ:545` ← app.js; `LOC:546` ← app.js; `stamp:547` ← app.js; `synLoad:549` ← app.js; `synSave:550` ← app.js; `pending:551` ← app.js; `flush:552` ← app.js, sheets.js; `PRD:567` ← app.js, sheets.js; `syTxt:569` ← sheets.js; `syNow:570`; `mergeLocal:572` ← app.js; `planSync:576`; `prune:577`; `workInfo:585` ← views.js; `dstat:589` ← app.js, pro-client.js, pro-tools.js, pro.js, views.js; `zOf:604`; `inR:605` ← pro-client.js, pro.js, views.js; `GOAL:607` ← game.js, pro-client.js, pro-desk.js, pro-tools.js, views.js; `streaks:608` ← demo.js, game.js, pro-client.js, pro-tools.js, pro.js, views.js; `lvT:614`; `lvXP:615` ← views.js; `LV:616` ← hq.js, views.js; `level:617` ← views.js; `scC:618` ← pro-client.js, pro-desk.js, pro.js, views.js; `heat:619` ← views.js; `SEM:622` ← hq-study.js, pro-client.js, sheets.js; `semOf:623` ← pro-client.js, sheets.js; `semBox:624` ← sheets.js, views.js; `spKey:627` ← views.js; `spGet:628` ← views.js; `spL:629` ← views.js; `spDone:630` ← views.js; `lastOf:633` ← sheets.js; `wAvg:634` ← pro-client.js, views.js; `goalCur:635` ← views.js; `lastTest:636` ← views.js; `foMin:639` ← views.js; `nowItems:642` ← views.js
 
-### `elitegk-pwa/js/demo.js` (127 righe, 23 KB)
-`DM:3`; `dmRole:4`; `dmPlanPT:5`; `dmMeals:11`; `dmLog:15`; `dmInit:19` ← pro-clinic.js; `dapi:87` ← app.js; `dmExit:121`; `dmBar:122` ← app.js; `dmLeague:126` ← game.js
+### `elitegk-pwa/js/demo.js` (129 righe, 24 KB)
+`DM:3`; `dmRole:4`; `dmPlanPT:5`; `dmMeals:11`; `dmLog:15`; `dmInit:19` ← pro-clinic.js; `dapi:87` ← app.js; `dmExit:123`; `dmBar:124` ← app.js; `dmLeague:128` ← game.js
 
 ### `elitegk-pwa/js/editor.js` (184 righe, 40 KB)
-`PE:3` ← hq-study.js, pro-clinic.js, pro-tools.js, sheets.js; `KOPT:4`; `MFIX:5`; `CATS:6`; `rid:7` ← pro-tools.js; `blankPlan:8` ← pro-tools.js; `peOpen:9` ← pro-client.js; `peGet:12`; `peDt:13`; `peSet:14`; `pin:15`; `PED:16`; `peDraw:17` ← pro-clinic.js, pro-tools.js, sheets.js; `peWk:30`; `peTyHint:32`; `peTpl:34`; `peW:35`; `peS:42`; `peAlt:53`; `peAddS:54`; `peDelS:55`; `peAddE:56`; `peMv:57`; `peDel:58`; `WHEN:60` ← hq.js; `atLbl:61`; `peMlInit:62`; `peMNav:63`; `peMlAdd:65`; `peMlDel:66`; `peMlMv:67`; `macIn:68`; `atIn:69`; `dayChips:70`; `peDays:71`; `peML:72`; `peMac:80`; `peSw:82`; `peSup:83`; `peRt:84`; `peMs:85`; `peM:87`; `IMPEX:91`; `mlIc:127`; `DAYW:128`; `impNum:129`; `impMac:130`; `impBody:131`; `impAt:132`; `impWhen:133`; `impParse:134`; `impS:158`; `impHelp:159`; `impPrev:160`; `impApply:164`; `peShop:169`; `peH:170`; `peClean:171`; `peSave:178`
+`PE:3` ← hq-study.js, pro-clinic.js, pro-tools.js, sheets.js; `KOPT:4`; `MFIX:5`; `CATS:6`; `rid:7` ← pro-clinic.js, pro-tools.js; `blankPlan:8` ← pro-tools.js; `peOpen:9` ← pro-client.js; `peGet:12`; `peDt:13`; `peSet:14`; `pin:15`; `PED:16`; `peDraw:17` ← pro-clinic.js, pro-tools.js, sheets.js; `peWk:30`; `peTyHint:32`; `peTpl:34`; `peW:35`; `peS:42`; `peAlt:53`; `peAddS:54`; `peDelS:55`; `peAddE:56`; `peMv:57`; `peDel:58`; `WHEN:60` ← hq.js; `atLbl:61`; `peMlInit:62`; `peMNav:63`; `peMlAdd:65`; `peMlDel:66`; `peMlMv:67`; `macIn:68`; `atIn:69`; `dayChips:70`; `peDays:71`; `peML:72`; `peMac:80`; `peSw:82`; `peSup:83`; `peRt:84`; `peMs:85`; `peM:87`; `IMPEX:91`; `mlIc:127`; `DAYW:128`; `impNum:129`; `impMac:130`; `impBody:131`; `impAt:132`; `impWhen:133`; `impParse:134`; `impS:158`; `impHelp:159`; `impPrev:160`; `impApply:164`; `peShop:169`; `peH:170`; `peClean:171`; `peSave:178`
 
 ### `elitegk-pwa/js/game.js` (112 righe, 14 KB)
 `DGO:7` ← sheets.js; `gOn:8` ← core.js, sheets.js; `gSync:9` ← app.js, core.js; `dgSet:10`; `dgSheet:11` ← core.js, sheets.js; `flame:15` ← core.js, pro-client.js, pro-desk.js, pro-tools.js, views.js; `MSD:19`; `MSN:20`; `msNext:21`; `msCheck:23` ← core.js; `msParty:24`; `countUp:27`; `msGrid:28` ← views.js; `AC:32` ← hq-study.js; `snd:33` ← core.js, sheets.js; `CMB:61`; `sndK:62` ← core.js; `woDone:65`; `ZMS:67`; `ZN:70`; `zfill:93`; `zrot:95` ← pro-tools.js; `LGD:98`; `lgLoad:99`; `lgCard:100` ← views.js; `lgNew:107`; `lgJoin:108`; `lgLeave:109`; `xwSync:111` ← core.js
@@ -297,8 +301,8 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/js/pro-client.js` (247 righe, 53 KB)
 `MUS:6`; `MR:8` ← pro.html; `cxN:36`; `musOf:37`; `bitc:38`; `slH0:39`; `med:40` ← hq.js; `rdOf:42`; `rdC:45` ← pro-desk.js; `cxWell:47` ← pro.js; `cxVol:52`; `cxLoads:60`; `cxFood:62`; `cxData:70`; `FPG:77`; `FPT:78`; `FPI:107`; `kwRe:108`; `cxScan:110`; `BODY_SIL:119`; `BODY_M:120`; `cxHeat:122`; `cxBody:123`; `CX:129` ← agenda.js, consent.js, demo.js, pilot.js, pro-clinic.js; `pcS:130` ← agenda.js, editor.js, pilot.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js; `cxTabs:133` ← pilot.js; `cxDraw:134` ← consent.js, demo.js, pro-clinic.js; `cxTab:141` ← pilot.js; `cxK:142` ← pro-clinic.js; `cxSpark:143` ← pro-clinic.js; `cxWellBox:147`; `cxOv:158`; `cxTop:172`; `cxMH:173`; `cxMS:174`; `cxMP:175`; `cxTr:181`; `cxTests:197`; `cxInj:199`; `cxSaveInfo:201` ← pro-clinic.js; `cxNu:204`; `cxGuide:223`; `cxGuideL:225`; `cxFpEd:226`; `cxMg:234`; `teamPulse:243` ← pro-desk.js, pro.js; `teamPulse0:244`
 
-### `elitegk-pwa/js/pro-clinic.js` (325 righe, 64 KB)
-`CLR:12`; `CLRn:13`; `LAB:15` ← share.html; `LABm:25`; `BIAF:26`; `BIM:27`; `VIST:28`; `GLP:29` ← hq-study.js; `clNum:30`; `clOf:31`; `clSave:32`; `clDt:33`; `clTo:34`; `labLast:36`; `clStats:38`; `dpaDone:42`; `csOf:43`; `clCan:44`; `clGate:45`; `clDpa:50`; `clAsk:51`; `clInline:53`; `clPreview:54`; `clWipe:55`; `cxCl:57` ← pro-client.js; `clTeam:76`; `clNext:80`; `clBia:88`; `clLabs:101`; `clAnam:107`; `clMeds:110`; `clTimeline:112`; `clBox:118`; `clFl:121`; `clTa:122`; `clSel:123`; `clGv:124`; `clOkD:125`; `clEdTeam:126`; `clTeamDel:129`; `clEdRef:130`; `clRefSt:132`; `clEdVis:133`; `clEdBia:135`; `clEdLab:138`; `clEdAn:141`; `clEdMed:143`; `clMedDel:145`; `clEdGoal:146`; `clDel:148`; `clPrint:151`; `clPulse:165` ← pro-client.js; `atOf:174`; `atDefs:175`; `atSave:176`; `atLoad:178`; `cxAt:184` ← pro-client.js; `ATSEC:199`; `ATR:200`; `atFlLoad:201`; `atDemo:203`; `atIndAlert:205`; `atTeamBox:206`; `atUp:214`; `atFDel:221`; `atShDel:222`; `atShareEd:223`; `peInd:233` ← editor.js; `atLoadCard:236`; `n2:242` ← hq-data.js; `atTests:243`; `atInj:247`; `atEdTest:249`; `atEdCt:252`; `atEdInj:254`; `atInjDel:257`; `atEdNote:258`; `SHSEC:262`; `MED:263`; `shDef:264`; `fSize:265`; `clFilesLoad:266`; `clFilesBox:267`; `clImg:275`; `clUp:277`; `clOpen:284`; `clFDel:285`; `clShDel:286`; `clEdShare:287`; `others:299` ← hq.js; `csLine:300`; `measCtl:302`; `tnCard:304`; `tnEd:309`; `tnFrom:312`; `pnCard:315`; `pnEd:320`; `pnFrom:322`
+### `elitegk-pwa/js/pro-clinic.js` (371 righe, 72 KB)
+`CLR:12`; `CLRn:13` ← pro.js; `LAB:15` ← share.html; `LABm:25`; `BIAF:26`; `BIM:27`; `VIST:28`; `GLP:29` ← hq-study.js; `clNum:30`; `clOf:31`; `clSave:32`; `clDt:33`; `clTo:34`; `labLast:36`; `clStats:38`; `dpaDone:42`; `csOf:43`; `clCan:44`; `clGate:45`; `clDpa:50`; `clAsk:51`; `clInline:53`; `clPreview:54`; `clWipe:55`; `cxCl:57` ← pro-client.js; `clTeam:76`; `clNext:80`; `clBia:88`; `clLabs:101`; `clAnam:107`; `clMeds:110`; `clTimeline:112`; `clBox:118`; `clFl:121`; `clTa:122`; `clSel:123`; `clGv:124`; `clOkD:125`; `clEdTeam:126`; `clTeamDel:129`; `clEdRef:130`; `clRefDays:135`; `clRefList:136`; `clRefMsg:143`; `clRefSend:151`; `clRefUpd:160`; `clRefGo:161`; `clRefAns:169`; `clEdVis:175`; `clEdBia:177`; `clEdLab:180`; `clEdAn:183`; `clEdMed:185`; `clMedDel:187`; `clEdGoal:188`; `clDel:190`; `clPrint:193`; `clPulse:207` ← pro-client.js; `atOf:216`; `atDefs:217`; `atSave:218`; `atLoad:220`; `cxAt:226` ← pro-client.js; `ATSEC:241`; `ATR:242`; `atFlLoad:243`; `atDemo:245`; `atIndAlert:247`; `atTeamBox:248`; `atUp:256`; `atFDel:263`; `atShDel:264`; `atShareEd:265`; `peInd:275` ← editor.js; `shPwBox:279`; `atLoadCard:282`; `n2:288` ← hq-data.js; `atTests:289`; `atInj:293`; `atEdTest:295`; `atEdCt:298`; `atEdInj:300`; `atInjDel:303`; `atEdNote:304`; `SHSEC:308`; `MED:309`; `shDef:310`; `fSize:311`; `clFilesLoad:312`; `clFilesBox:313`; `clImg:321`; `clUp:323`; `clOpen:330`; `clFDel:331`; `clShDel:332`; `clEdShare:333`; `others:345` ← hq.js; `csLine:346`; `measCtl:348`; `tnCard:350`; `tnEd:355`; `tnFrom:358`; `pnCard:361`; `pnEd:366`; `pnFrom:368`
 
 ### `elitegk-pwa/js/pro-desk.js` (50 righe, 14 KB)
 `DESK:3` ← app.js; `avg:4` ← pro-client.js; `dkChart:5`; `vProDesk:14` ← app.js; `dkFil:45`; `dkGo:46`; `dkAnim:47` ← app.js; `dkW:49` ← app.js
@@ -306,8 +310,8 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/js/pro-tools.js` (128 righe, 21 KB)
 `RMD:3`; `remCalc:4` ← core.js; `rmBox:22` ← pro.js; `IK:26` ← pro-client.js, pro-clinic.js; `ik:67` ← agenda.js, app.js, demo.js, editor.js, pro-client.js, pro-clinic.js, pro-desk.js, pro.js, sheets.js, studio.js; `eur:70` ← hq.js, pro-desk.js, pro.js, market.js; `dIT:71` ← app.js, consent.js, pro-client.js, pro-clinic.js, pro.js; `durT:72`; `subTxt:73` ← pro-client.js; `subSt:74` ← demo.js, pro-desk.js, pro.js; `mrr:75` ← hq.js, pro-desk.js; `subEnd:76` ← demo.js; `subBadge:77` ← pro-client.js, pro-desk.js; `subForm:78`; `subRead:82`; `subHint:84`; `subS:85` ← pro-client.js; `subSave:88`; `NW:91` ← sheets.js; `slug:92`; `nwOpen:93` ← pro-desk.js, pro.js; `nwRd:94`; `nwGo:97`; `nwScope:99`; `nwPlan:100`; `nwDraw:104` ← sheets.js; `nwMake:123`; `peOpenInv:126` ← pro-desk.js, pro.js
 
-### `elitegk-pwa/js/pro.js` (113 righe, 23 KB)
-`PROS:3` ← app.js, sheets.js, views.js; `SCN:4` ← app.js, pro-client.js, pro-desk.js, pro-tools.js, sheets.js; `SCS:5` ← app.js; `KN:6` ← editor.js, pro-client.js, pro-desk.js; `ago:7` ← hq.js, pro-client.js, pro-clinic.js, pro-desk.js; `qp:8` ← app.js; `clrQ:9` ← app.js; `withSt:12` ← demo.js, pro-client.js, sheets.js; `cStats:13`; `needs:18` ← pro-client.js; `proLoad:27` ← editor.js, pro-tools.js, views.js; `zCoach:28`; `vPro:30` ← app.js; `avt:41` ← editor.js, pro-client.js, pro-desk.js; `proSelf:42` ← pro-desk.js; `proAddS:43` ← pro-desk.js; `proAdd:46`; `proGrS:47` ← pro-desk.js; `proGr:48`; `invS:49` ← pro-desk.js; `invMk:54`; `invUrl:55`; `invShow:56` ← pro-desk.js, pro-tools.js; `cp:59`; `invDel:60` ← pro-desk.js; `pmSend:61` ← pro-client.js; `pLink:62` ← pro-client.js; `psub:65`; `pRen:66`; `teamCard:67` ← views.js; `msgS:69` ← app.js; `noteS:71`; `noteSend:76`; `invCheck:80` ← app.js; `invAcc:83`; `pStop:86`; `proAct:89`; `isIOS:93`; `isStand:94`; `u8k:95`; `pushSub:96`; `pushOn:97` ← pilot.js; `pushOff:102`; `pushTest:103`; `pushRenew:104` ← app.js; `iosHelp:105`; `ntBox:106` ← sheets.js; `teamBox:108` ← sheets.js
+### `elitegk-pwa/js/pro.js` (116 righe, 24 KB)
+`PROS:3` ← app.js, sheets.js, views.js; `SCN:4` ← app.js, pro-client.js, pro-desk.js, pro-tools.js, sheets.js; `SCS:5` ← app.js; `KN:6` ← editor.js, pro-client.js, pro-desk.js; `ago:7` ← hq.js, pro-client.js, pro-clinic.js, pro-desk.js; `qp:8` ← app.js; `clrQ:9` ← app.js; `withSt:12` ← demo.js, pro-client.js, sheets.js; `cStats:13`; `needs:18` ← pro-client.js; `proLoad:30` ← editor.js, pro-tools.js, views.js; `zCoach:31`; `vPro:33` ← app.js; `avt:44` ← editor.js, pro-client.js, pro-desk.js; `proSelf:45` ← pro-desk.js; `proAddS:46` ← pro-desk.js; `proAdd:49`; `proGrS:50` ← pro-desk.js; `proGr:51`; `invS:52` ← pro-desk.js; `invMk:57`; `invUrl:58`; `invShow:59` ← pro-desk.js, pro-tools.js; `cp:62`; `invDel:63` ← pro-desk.js; `pmSend:64` ← pro-client.js; `pLink:65` ← pro-client.js; `psub:68`; `pRen:69`; `teamCard:70` ← views.js; `msgS:72` ← app.js; `noteS:74`; `noteSend:79`; `invCheck:83` ← app.js; `invAcc:86`; `pStop:89`; `proAct:92`; `isIOS:96`; `isStand:97`; `u8k:98`; `pushSub:99`; `pushOn:100` ← pilot.js; `pushOff:105`; `pushTest:106`; `pushRenew:107` ← app.js; `iosHelp:108`; `ntBox:109` ← sheets.js; `teamBox:111` ← sheets.js
 
 ### `elitegk-pwa/js/sheets.js` (311 righe, 126 KB)
 `sheet:3` ← index.html, agenda.js, app.js, cal.js, consent.js, core.js, editor.js, game.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, studio.js, views.js; `closeS:4` ← agenda.js, app.js, cal.js, consent.js, core.js, editor.js, game.js, pilot.js, pro-client.js, pro-tools.js, pro.js, studio.js, views.js; `inf:7` ← [[path]].js, views.js, clinic.js; `sq:9` ← core.js, demo.js, hq.js, pro-tools.js, sanitize.js, market.js; `sleepS:10` ← core.js, views.js; `slH:16`; `slp:17` ← hq.js; `slSave:18`; `jourS:20` ← app.js, core.js, views.js; `jSave:22`; `FOODC:23`; `FOODB:25`; `FOOD:26`; `FB0:27`; `OFFA:28`; `FCI:30`; `fnorm:31`; `XF:32`; `xS:33` ← views.js; `fu:34` ← core.js, views.js, clinic.js; `fKc:35`; `fRow:36`; `xRes:37`; `XFF:46`; `OSRC:47`; `xOff:48`; `xOffR:51`; `xOfSel:53`; `xGr:55`; `xPv:56`; `xDraw:57`; `xAddF:68`; `xSave:72`; `AFSTOP:74`; `AFNUM:75`; `afSt:76`; `afW:77`; `AFI:78`; `afIdx:79`; `AFKEY:80`; `afMatch:81`; `AFSYN:85`; `AFU:86`; `afNorm:87`; `afSeg:88`; `afItem:97`; `AFQW:99`; `afLocal:100`; `afGr:118`; `afFromAI:119`; `AF:130`; `AFEX:131`; `aiS:132` ← views.js; `afMeal:133`; `afTot:134`; `afNote:135`; `afDraw:139`; `AFMIS:155`; `AFREL:160`; `afPl:162`; `afNU:163`; `afOpts:164`; `afPer:174`; `afQK:175`; `afWhy:177`; `afMissBox:178`; `afQDraw:179`; `afQ:187`; `afQG:188`; `afQOk:189`; `afM:193`; `afRun:194`; `afStats:200`; `afSave:202`; `mxBox:206` ← views.js; `wtS:208` ← core.js, views.js; `wSave:209`; `msS:210` ← core.js, views.js; `msSave:212`; `tsS:213` ← core.js, views.js; `tsSave:216`; `lesS:217` ← views.js; `setS:218` ← app.js, pro.js, studio.js, views.js; `ADM:238` ← _middleware.js, views.js; `avBox:239`; `avT:241`; `wdT:242`; `hbAdd:243`; `dl:244` ← demo.js, hq.js, pro-client.js, views.js; `exp:246` ← [[path]].js, app.js, demo.js, pro-clinic.js, pro-tools.js, auth.js, clinic.js, studio.js, pushforge.js; `plExp:252`; `plEdit:254`; `tyCur:256` ← core.js; `tyList:257` ← views.js; `obSet:258`; `plSet:260`; `confirmS:261`; `plValid:262`; `plImp:263` ← views.js; `theme:266` ← hq.html, index.html, app.js; `lp:267` ← app.js, core.js, editor.js, hq.js, pro-client.js; `pv2:268`; `spCur:270`; `spU:271`; `spDay:272`; `spList:273`; `glSet:276`; `glBox:278` ← pro-tools.js; `spBox:279` ← editor.js, pro-tools.js; `calFix:289`; `pp:291` ← agenda.js, demo.js, studio.js, views.js; `pm:292` ← [[path]].js, hq-data.js, hq-study.js, pro-clinic.js; `fi:295` ← game.js; `fstart:296` ← core.js, views.js; `fq:297` ← pro-client.js; `fn:298` ← hq.js, pro.js; `fb:299` ← [[path]].js, demo.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, hq.js, pilot.js, api.test.mjs; `rt:300` ← [[path]].js, editor.js, pro-clinic.js, pro-tools.js, links.js; `recS:301`; `fs:302` ← [[path]].js, hq.js, views.js, d1.mjs, loader.mjs
@@ -322,16 +326,16 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 (nessun simbolo globale)
 
 ### `elitegk-pwa/lib/api/ai.js` (114 righe, 18 KB)
-`AIT:9`; `CFBIG:12`; `EXT:15`; `ST:20` ← hq.js; `whyErr:21`; `ext:22` ← pushforge.js; `ask:27` ← app.js, consent.js, demo.js, pro-clinic.js, sheets.js, clinic.js; `AIP:31`; `nm:54` ← demo.js, editor.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, studio.js, views.js; `parse:55` ← pushforge.js; `off:58` ← [[path]].js, app.js, cal.js, core.js, demo.js, hq.js, pro-client.js, pro-desk.js, pro.js, sheets.js, views.js, clinic.js, fooddb.js, hq.js, links.js, pro.html; `PICKP:67`; `COT:75`; `AMID:76`; `base:77` ← consent.js, core.js, demo.js, editor.js, hq-data.js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, views.js, sanitize.js, market.js, share.html; `stPick:78` ← food.test.mjs; `PRIMO:83`; `plaus:84` ← food.test.mjs; `aiFood:85` ← [[path]].js, food.test.mjs; `foodSearch:111` ← [[path]].js
+`AIT:9`; `CFBIG:12`; `EXT:15`; `ST:20` ← hq.js; `whyErr:21`; `ext:22` ← pushforge.js; `ask:27` ← app.js, consent.js, demo.js, pro-clinic.js, sheets.js, clinic.js; `AIP:31`; `nm:54` ← demo.js, editor.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, studio.js, views.js; `parse:55` ← pushforge.js; `off:58` ← [[path]].js, app.js, cal.js, core.js, demo.js, hq.js, pro-client.js, pro-desk.js, pro.js, sheets.js, views.js, clinic.js, fooddb.js, hq.js, links.js, pro.html, share.html; `PICKP:67`; `COT:75`; `AMID:76`; `base:77` ← consent.js, core.js, demo.js, editor.js, hq-data.js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, views.js, sanitize.js, market.js, share.html; `stPick:78` ← food.test.mjs; `PRIMO:83`; `plaus:84` ← food.test.mjs; `aiFood:85` ← [[path]].js, food.test.mjs; `foodSearch:111` ← [[path]].js
 
 ### `elitegk-pwa/lib/api/appt.js` (154 righe, 10 KB)
 `H:14`; `KINDS:15` ← clinic.js; `LIVE:16`; `ready:18` ← [[path]].js, hq.js, clinic.js, db.js, league.js, pilot.js, stats.js, studio.js; `T:19`; `when:32` ← core.js, hq-study.js; `up:40` ← [[path]].js, agenda.js, core.js, editor.js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, sheets.js, clinic.js; `appt:45` ← [[path]].js, agenda.js, demo.js, studio.js, studio.js, api.test.mjs; `apptCron:127` ← [[path]].js; `apptWipe:150` ← [[path]].js
 
 ### `elitegk-pwa/lib/api/auth.js` (20 righe, 3 KB)
-`E:2`; `eq:3` ← [[path]].js; `pb:4` ← [[path]].js, demo.js, hq.js, hq.js; `sha:5` ← [[path]].js, clinic.js; `mk:6` ← [[path]].js, core.js, ai.js, clinic.js, hq.js; `CK:8` ← sanitize.js; `sess:9` ← [[path]].js; `sidOf:11` ← [[path]].js; `clearCk:12` ← [[path]].js; `who:13` ← _middleware.js, [[path]].js, agenda.js, hq.js, clinic.js, links.js, helpers.mjs; `COMMON:15`; `pwBad:16` ← [[path]].js, hq.js; `DUMMY_SALT:19` ← [[path]].js
+`E:2`; `eq:3` ← [[path]].js, clinic.js; `pb:4` ← [[path]].js, demo.js, hq.js, clinic.js, hq.js; `sha:5` ← [[path]].js, clinic.js; `mk:6` ← [[path]].js, core.js, ai.js, clinic.js, hq.js; `CK:8` ← sanitize.js; `sess:9` ← [[path]].js; `sidOf:11` ← [[path]].js; `clearCk:12` ← [[path]].js; `who:13` ← _middleware.js, [[path]].js, agenda.js, hq.js, clinic.js, links.js, helpers.mjs; `COMMON:15`; `pwBad:16` ← [[path]].js, hq.js; `DUMMY_SALT:19` ← [[path]].js
 
-### `elitegk-pwa/lib/api/clinic.js` (203 righe, 26 KB)
-`CVER:15` ← consent.js, api.test.mjs; `DVER:16` ← [[path]].js, consent.js, api.test.mjs; `KINDS:20` ← appt.js; `KNAME:21`; `okScope:22`; `has:23` ← pro-clinic.js, views.js; `FMAX:24`; `ROLES:25` ← pro.html; `SECS:26` ← hq.js; `SECSA:27`; `AREA:28`; `store:30` ← _middleware.js, [[path]].js, http.js; `ready:35` ← [[path]].js, hq.js, appt.js, db.js, league.js, pilot.js, stats.js, studio.js; `ctables:36`; `lastAct:47`; `consOk:48`; `stOf:49`; `consMap:51` ← [[path]].js; `dpaOk:53` ← consent.js, pro-clinic.js; `forClient:55` ← [[path]].js; `stripHealth:62` ← [[path]].js; `healthGate:64` ← [[path]].js; `sniff:73`; `stripJpeg:77`; `stripPng:82`; `fid:86` ← hq.js; `okD:87`; `fname:88`; `FH:89`; `link:90` ← [[path]].js, hq.html, index.html, agenda.js, cal.js, consent.js, demo.js, hq.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, studio.js, market.js, pro.html, share.html, api.test.mjs, helpers.mjs; `delFiles:91`; `wipeUser:94` ← [[path]].js; `clinicEarly:98` ← [[path]].js; `shareInd:132` ← [[path]].js; `shareOf:138`; `fileOut:141`; `clinic:146` ← [[path]].js, index.html, ath-defs.js, sw.js, api.test.mjs; `crossFor:194` ← [[path]].js
+### `elitegk-pwa/lib/api/clinic.js` (234 righe, 30 KB)
+`CVER:18` ← consent.js, api.test.mjs; `DVER:19` ← [[path]].js, consent.js, api.test.mjs; `KINDS:23` ← appt.js; `KNAME:24`; `okScope:25`; `has:26` ← pro-clinic.js, views.js; `FMAX:27`; `ROLES:28` ← pro.html; `SECS:29` ← hq.js; `SECSA:30`; `AREA:31`; `store:33` ← _middleware.js, [[path]].js, http.js; `ready:38` ← [[path]].js, hq.js, appt.js, db.js, league.js, pilot.js, stats.js, studio.js; `ctables:39`; `lastAct:52`; `consOk:53`; `stOf:54`; `consMap:56` ← [[path]].js; `dpaOk:58` ← consent.js, pro-clinic.js; `forClient:60` ← [[path]].js; `stripHealth:67` ← [[path]].js; `healthGate:69` ← [[path]].js; `sniff:78`; `stripJpeg:82`; `stripPng:87`; `fid:91` ← hq.js; `okD:92`; `fname:93`; `FH:94`; `link:95` ← [[path]].js, hq.html, index.html, agenda.js, cal.js, consent.js, demo.js, hq.js, pro-clinic.js, pro-desk.js, pro-tools.js, pro.js, studio.js, market.js, pro.html, share.html, api.test.mjs, helpers.mjs; `delFiles:96`; `wipeUser:99` ← [[path]].js; `clinicEarly:103` ← [[path]].js; `PWW:129`; `rnd:130`; `sharePw:131`; `pwNorm:132`; `failN:133`; `failAdd:134`; `viewOk:135`; `shareOpen:137` ← [[path]].js; `shareData:149`; `shareInd:162` ← [[path]].js; `shareOf:168`; `fileOut:171`; `clinic:176` ← [[path]].js, index.html, ath-defs.js, sw.js, api.test.mjs; `crossFor:225` ← [[path]].js
 
 ### `elitegk-pwa/lib/api/days.js` (20 righe, 2 KB)
 `DAYK:3`; `dayT:4` ← [[path]].js; `putDays:5` ← [[path]].js; `getDays:11` ← [[path]].js; `migLog:15` ← [[path]].js; `fullState:17` ← [[path]].js; `isoAgo:19` ← [[path]].js
@@ -372,7 +376,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/lib/hq/market.js` (115 righe, 21 KB)
 `S:7`; `MARKET:53` ← hq.js
 
-### `elitegk-pwa/tests/api.test.mjs` (178 righe, 12 KB)
+### `elitegk-pwa/tests/api.test.mjs` (198 righe, 14 KB)
 (nessun simbolo globale)
 
 ### `elitegk-pwa/tests/d1.mjs` (19 righe, 0 KB)

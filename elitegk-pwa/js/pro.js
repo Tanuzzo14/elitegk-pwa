@@ -22,6 +22,9 @@ function needs(c,x){const r=[];if(c.status=="off")return r;
  if(x&&x.np)r.push({p:3,t:"Non ha ancora un piano attivo",b:"Apri"});
  if(x&&!x.np&&x.wb&&x.wb.rd!=null&&x.wb.rd<50&&!x.wb.old)r.push({p:2,t:"Recupero basso stamattina: prontezza "+x.wb.rd+(x.wb.h!=null?" · sonno "+n1(x.wb.h)+" h":""),b:"Apri"});
  {const x=subSt(c.sub);if(x&&x.exp)r.push({p:2,t:"Abbonamento scaduto il "+dIT(c.sub.end),b:"Rinnova"});else if(x&&x.soon)r.push({p:3,t:"Abbonamento in scadenza: "+(x.l==0?"oggi":x.l==1?"domani":"tra "+x.l+" giorni"),b:"Rinnova"})}
+ // consulti: inviati e senza risposta da 7 giorni (o mai inviati da 7 giorni) → sollecito
+ {const R=((c.info&&c.info.clin&&c.info.clin.ref)||[]).filter(r=>r.st!="f"&&dd(pd(r.sd||r.d),today())>=7).sort((a,b)=>(a.sd||a.d)<(b.sd||b.d)?-1:1)[0];
+  if(R){const n=dd(pd(R.sd||R.d),today()),w=R.tn||(typeof CLRn=="function"?CLRn(R.to):R.to);r.push({p:3,t:R.st=="a"?`Consulto senza risposta da ${n} giorni: ${w}`:`Consulto da inviare da ${n} giorni: ${w}`,b:R.st=="a"?"Sollecita":"Invia"})}}
  if(Date.now()-c.since<3*864e5&&!c.un)r.push({p:5,t:"Nuovo cliente: dagli il benvenuto",b:"Scrivi"});
  return r.sort((a,b)=>a.p-b.p)}
 async function proLoad(){const r=await api("pro");if(!r.ok){PD=null;return}PD=cln(r.d)||{clients:[],invites:[],pro:{name:"",roles:"pt"}};PD.clients.forEach(c=>{c.x=cStats(c);c.nd=needs(c,c.x)})}

@@ -767,3 +767,10 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .calq .fl{margin-bottom:8px}.calq .fl input,.calq .fl select{padding:9px 11px;font-size:15px}
 .dmg{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 @media (max-width:600px){.tub{left:8px;right:8px;padding:14px}.tub p{font-size:15px}.tub .zn{width:44px;height:44px}}
+
+/* consulti (pro-clinic.js) */
+.clref.late{border-left:3px solid var(--ac);padding-left:8px}
+.clrp{display:block;font-style:normal;font-size:13px;margin-top:5px;padding:6px 9px;border-left:3px solid #2F6FDB;background:color-mix(in srgb,#2F6FDB 7%,var(--card));border-radius:6px;white-space:pre-wrap;color:var(--tx)}
+.clhist{margin-top:10px}.clhist summary{cursor:pointer;color:var(--mu)}
+.clcks{display:flex;flex-wrap:wrap;gap:6px 14px}.clck{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.clsend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.clsend .btn{width:auto;flex:1 1 120px;margin:0}

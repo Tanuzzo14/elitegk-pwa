@@ -44,9 +44,11 @@ let TU=null;
 function tutOn(k){return !(st.set.tut&&st.set.tut[k])}
 const tutDemo=k=>{try{return !!sessionStorage.getItem("tut"+k)}catch(e){return false}};
 const TUM={};
-function tutMaybe(k){if(TU||TUM[k]||!tutOn(k)||(DEMO&&tutDemo(k)))return;TUM[k]=setTimeout(()=>{TUM[k]=0;
+// la guida parte solo dopo l'accesso (o nella demo), mai sopra la schermata di login
+const tutReady=()=>(DEMO||!!me)&&!document.getElementById("au").classList.contains("on");
+function tutMaybe(k){if(TU||TUM[k]||!tutOn(k)||!tutReady()||(DEMO&&tutDemo(k)))return;TUM[k]=setTimeout(()=>{TUM[k]=0;
   // parte solo se si è ancora sulla schermata giusta e non c'è una finestra aperta
-  if(TU||document.getElementById("sh").classList.contains("on")||(k=="c"&&tab!="t")||(k!="c"&&tab!="x"))return;if(DEMO){if(tutDemo(k))return;try{sessionStorage.setItem("tut"+k,1)}catch(e){}}tutStart(k)},900)}
+  if(TU||!tutReady()||document.getElementById("sh").classList.contains("on")||(k=="c"&&tab!="t")||(k!="c"&&tab!="x"))return;if(DEMO){if(tutDemo(k))return;try{sessionStorage.setItem("tut"+k,1)}catch(e){}}tutStart(k)},900)}
 function tutStart(k){closeS();TU={k,i:0};tutDraw()}
 function tutEnd(){if(!TU)return;st.set.tut=st.set.tut||{};st.set.tut[TU.k]=1;if(!DEMO)sv();TU=null;const o=document.getElementById("tuo");if(o)o.remove()}
 function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TUT[TU.k].length){tutEnd();toast("Buon lavoro! La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutDraw()}

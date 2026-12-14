@@ -96,6 +96,21 @@ async def extra(pg, tag):
     await ui_extra.run(pg, tag, check, OUT)
 
 
+async def login_screen(b, base):
+    """Schermata di accesso (server simulato che risponde «non autenticato»): niente guida né finestre sopra."""
+    pg = await page(b, 390, 844)
+    async def route(r):
+        await r.fulfill(status=401, content_type="application/json", body='{"e":"auth"}')
+    await pg.route(re.compile(r"/api/"), route)
+    await pg.goto(base + "/")
+    await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("document.getElementById('au').classList.contains('on')"), "login: schermata di accesso")
+    check(await pg.evaluate("!document.getElementById('tuo')&&!TU"), "login: nessuna guida sopra l'accesso")
+    pg.errs = [e for e in pg.errs if "401" not in e]
+    check(not pg.errs, "login: nessun errore JavaScript " + "; ".join(pg.errs[:3]))
+    await pg.close()
+
+
 async def landing(b, base, w, h):
     pg = await page(b, w, h)
     await pg.goto(base + "/pro.html")
@@ -180,6 +195,7 @@ async def main():
                 await app_demo(b, base, role, w, h)
             await landing(b, base, w, h)
         await hq(b, base)
+        await login_screen(b, base)
         await b.close()
     print("\n%d controlli falliti" % len(FAIL) if FAIL else "\nTutto ok")
     sys.exit(1 if FAIL else 0)

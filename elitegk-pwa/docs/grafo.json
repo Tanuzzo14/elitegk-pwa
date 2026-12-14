@@ -30,7 +30,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v67",
+  "versione_cache": "zf-v68",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -4052,8 +4052,8 @@
    ]
   },
   "elitegk-pwa/js/pilot.js": {
-   "righe": 62,
-   "byte": 8901,
+   "righe": 64,
+   "byte": 9103,
    "simboli": [
     {
      "nome": "FBK",
@@ -4159,8 +4159,14 @@
      "usato_da": []
     },
     {
+     "nome": "tutReady",
+     "riga": 48,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "tutMaybe",
-     "riga": 47,
+     "riga": 49,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-desk.js",
@@ -4171,7 +4177,7 @@
     },
     {
      "nome": "tutStart",
-     "riga": 50,
+     "riga": 52,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/sheets.js"
@@ -4179,19 +4185,19 @@
     },
     {
      "nome": "tutEnd",
-     "riga": 51,
+     "riga": 53,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tutGo",
-     "riga": 52,
+     "riga": 54,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tutDraw",
-     "riga": 53,
+     "riga": 55,
      "tipo": "fn",
      "usato_da": []
     }

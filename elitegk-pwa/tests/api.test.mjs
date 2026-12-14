@@ -88,16 +88,21 @@ test("scheda atletica: accesso per il fisioterapista, indicazioni, niente cartel
   const mine = cons.d.shares.find(s => s.id == sh.d.id);
   assert.equal(mine.area, "ath"); assert.deepEqual(mine.secs, ["inj", "files"]);
   assert.equal((await call(env, "share/answer", {method: "POST", body: {id: sh.d.id, ok: true}, cookie: cli.cookie})).s, 200);
-  const view = await call(env, "share?t=" + sh.d.token);
-  assert.equal(view.s, 200); assert.equal(view.d.area, "ath"); assert.ok(Array.isArray(view.d.ath.inj));
+  const pre = await call(env, "share?t=" + sh.d.token);
+  assert.equal(pre.s, 200); assert.equal(pre.d.pw, 1); assert.equal(pre.d.ath, undefined, "prima della password nessun dato");
+  assert.match(sh.d.pw, /^[A-Z]+-[A-Z]+-\d{4}$/);
+  const view = await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: sh.d.pw.toLowerCase()}, ip: "5.5.5.5"});
+  assert.equal(view.s, 200); assert.equal(view.d.area, "ath"); assert.ok(Array.isArray(view.d.ath.inj)); assert.ok(view.d.v);
   assert.equal(view.d.clin, undefined, "nessun dato della cartella nutrizionale");
-  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "Niente sprint per 2 settimane"}, ip: "5.5.5.5"})).s, 200);
-  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: "x".repeat(40), text: "prova"}, ip: "5.5.5.5"})).s, 404);
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "senza gettone"}, ip: "5.5.5.5"})).s, 404, "rispondere richiede la password");
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, v: view.d.v, text: "Niente sprint per 2 settimane"}, ip: "5.5.5.5"})).s, 200);
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: "x".repeat(40), v: view.d.v, text: "prova"}, ip: "5.5.5.5"})).s, 404);
   const f = await call(env, "pro/files?a=ath&c=" + cli.id, {cookie: pro.cookie});
   assert.equal(f.d.ind.length, 1); assert.equal(f.d.ind[0].text, "Niente sprint per 2 settimane");
   // revoca del consenso: l'accesso si chiude
   assert.equal((await call(env, "consent", {method: "POST", body: {pro: pro.id, kind: "ath", ok: false}, cookie: cli.cookie})).s, 200);
   assert.equal((await call(env, "share?t=" + sh.d.token)).s, 404);
+  assert.equal((await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: sh.d.pw}, ip: "5.5.5.9"})).s, 404);
 });
 
 test("cartella nutrizionale: accesso in sola lettura come prima", async () => {
@@ -109,9 +114,24 @@ test("cartella nutrizionale: accesso in sola lettura come prima", async () => {
   const sh = await call(env, "pro/share", {method: "POST", body: {client: cli.id, role: "mmg", name: "Medico", secs: ["an", "labs"], days: 30}, cookie: pro.cookie});
   assert.equal(sh.s, 200, JSON.stringify(sh.d));
   await call(env, "share/answer", {method: "POST", body: {id: sh.d.id, ok: true}, cookie: cli.cookie});
-  const v = await call(env, "share?t=" + sh.d.token);
+  // password sbagliata: 5 tentativi, poi blocco di un'ora (anche con quella giusta)
+  for (let i = 1; i <= 4; i++) {
+    const r = await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: "SBAGLIATA-0000"}, ip: "5.5.5.6"});
+    assert.equal(r.s, 401); assert.match(r.d.e, new RegExp("rimasti: " + (5 - i)));
+  }
+  assert.equal((await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: "SBAGLIATA-0000"}, ip: "5.5.5.6"})).s, 429);
+  assert.equal((await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: sh.d.pw}, ip: "5.5.5.7"})).s, 429, "bloccato per quell'accesso anche da un altro indirizzo");
+  env.DB.raw.prepare("DELETE FROM share_fail").run();
+  const v = await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: sh.d.pw}, ip: "5.5.5.8"});
   assert.equal(v.s, 200); assert.equal(v.d.area, "clin"); assert.ok(v.d.clin);
-  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "prova indicazione"}, ip: "5.5.5.6"})).s, 404, "le indicazioni sono solo per la scheda atletica");
+  // risposta al consulto anche dalla cartella nutrizionale
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, v: v.d.v, text: "Ridurrei la terapia dopo il prossimo controllo"}, ip: "5.5.5.8"})).s, 200);
+  const f = await call(env, "pro/files?c=" + cli.id, {cookie: pro.cookie});
+  assert.equal(f.d.ind.length, 1); assert.equal(f.d.shares[0].haspw, 1);
+  // link creato prima delle password: non vale più
+  env.DB.raw.prepare("UPDATE shares SET pwh=NULL WHERE id=?").run(sh.d.id);
+  assert.equal((await call(env, "share?t=" + sh.d.token)).s, 410);
+  assert.equal((await call(env, "share/open", {method: "POST", body: {t: sh.d.token, pw: sh.d.pw}, ip: "5.5.5.8"})).s, 410);
 });
 
 test("studio: titolare, segreteria, professionisti e agenda di tutti", async () => {

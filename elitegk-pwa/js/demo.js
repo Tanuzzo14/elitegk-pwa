@@ -101,10 +101,12 @@ async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>(
   case "pro/consent/ask":if(!c)return ko("?");c.cs=c.cs||{};c.cs[b.kind]={st:"ask",at:Date.now()};
    setTimeout(()=>{c.cs[b.kind]={st:"ok",at:Date.now()};toast("Demo: "+(c.info.name||c.username)+" ha dato il consenso");if(CX&&CX.c&&CX.c.id==c.id){CX.c.cs=c.cs;cxDraw(1)}},4000);return ok({ok:1,st:"ask"});
   case "pro/health/del":if(!c)return ko("?");delete c.info[b.kind];if(b.kind=="clin")c.files=[];return ok({ok:1,info:c.info});
-  case "pro/files":if(!c)return ok({on:true,files:[],shares:[]});return ok({on:true,files:clone(c.files||[]),shares:clone(c.shares||[])});
+  case "pro/files":{if(!c)return ok({on:true,files:[],shares:[],ind:[]});const R=((c.info&&c.info.clin&&c.info.clin.ref)||[]).filter(r=>r.st=="a"&&r.d<iso(addD(today(),-20)));
+   if(!c.ind)c.ind=R.length?[{id:1,text:"Ho visto i valori: inizierei ferro bisglicinato 30 mg al giorno per 3 mesi e ricontrollo emocromo e ferritina dopo. Nessun problema per l’allenamento.",created:Date.now()-2*864e5,seen:0,name:"Dott.ssa Anna Ricci",role:"mmg"}]:[];
+   return ok({on:true,files:clone(c.files||[]),shares:clone((c.shares||[]).map(x=>({haspw:1,...x}))),ind:clone(c.ind)})}
   case "pro/file/del":if(c)c.files=(c.files||[]).filter(f=>f.id!=b.f);return ok({ok:1});
   case "pro/share":if(!c)return ko("?");if(!b.name)return ko("Scrivi il nome della persona");if(!(b.secs||[]).length)return ko("Scegli almeno una sezione");{const id="dm"+Date.now().toString(36);c.shares=[{id,role:b.role,name:b.name,secs:b.secs,exp:Date.now()+(b.days||30)*864e5,created:Date.now(),st:"ask",revoked:null,views:0,last:null},...(c.shares||[])];
-   setTimeout(()=>{const s=(c.shares||[]).find(x=>x.id==id);if(s&&!s.revoked){s.st="ok";toast("Demo: il cliente ha approvato la condivisione")}},4000);return ok({ok:1,id,token:"DEMO-link-non-attivo"})}
+   setTimeout(()=>{const s=(c.shares||[]).find(x=>x.id==id);if(s&&!s.revoked){s.st="ok";toast("Demo: il cliente ha approvato la condivisione")}},4000);return ok({ok:1,id,token:"DEMO-link-non-attivo",pw:"DEMO-PROVA-0000"})}
   case "pro/share/del":if(c)(c.shares||[]).forEach(s=>{if(s.id==b.id)s.revoked=Date.now()});return ok({ok:1});
   case "consent":return ok({cons:[],shares:[],cver:"2026-11-1"});
   case "league":return ok(dmLeague());case "league/new":case "league/join":case "league/leave":return ok({ok:1,code:"DEMO01"});

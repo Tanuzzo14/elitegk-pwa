@@ -5,6 +5,8 @@ BENCH = json.load(open(os.path.join(os.path.dirname(__file__), "food_bench.json"
 
 
 async def run(pg, tag, check, out):
+    # il giro guidato della demo non deve partire da solo durante i controlli (lo proviamo a parte, sotto)
+    await pg.evaluate("sessionStorage.setItem('tutd',1);tutEnd()")
     if tag.endswith("_390") and tag.startswith("pt"):
         # banco di prova dell'elenco rapido: una volta sola
         for txt, lo, hi in BENCH:
@@ -71,7 +73,7 @@ async def run(pg, tag, check, out):
     await pg.evaluate("STU={studio:null};rd()")
     await pg.wait_for_timeout(300)
     check(await pg.evaluate("!!document.getElementById('cal-pro')"), tag + ": senza studio, la tua agenda nel pannello")
-    await pg.evaluate("calOpen({...agCfg(),h:0})")
+    await pg.evaluate("calOpen({...agCfg(),h:0});calSet('pro','w')")  # la settimana: gli appuntamenti demo di oggi dipendono dall'ora
     await pg.wait_for_timeout(400)
     check(await pg.evaluate("!!document.querySelector('.calw')&&document.querySelectorAll('.cale').length>0"), tag + ": la tua agenda nel calendario")
     await pg.screenshot(path=out + "/" + tag + "_calendario.png")
@@ -111,3 +113,26 @@ async def run(pg, tag, check, out):
         await pg.evaluate("tutGo(1)")
         await pg.wait_for_timeout(650)
     check(not miss and await pg.evaluate("!TU"), tag + ": giro guidato completo (passi senza evidenziazione: %s)" % miss)
+    # consulti: elenco con sollecito, messaggio pronto, risposta registrata
+    if tag.startswith("nu"):
+        cid = await pg.evaluate("(PD.clients.find(c=>c.info&&c.info.clin&&(c.info.clin.ref||[]).some(r=>r.st=='a'&&r.d<iso(addD(today(),-20))))||{}).id||0")
+        if cid:
+            check(await pg.evaluate("PD.clients.find(c=>c.id==%d).nd.some(n=>n.b=='Sollecita')" % cid), tag + ": consulto senza risposta tra le priorità")
+            await pg.evaluate("pcS(%d,'cl')" % cid)
+            await pg.wait_for_timeout(500)
+            await pg.evaluate("cxTab('cl')")
+            await pg.wait_for_timeout(1000)
+            check(await pg.evaluate("document.getElementById('clrefs').innerText.includes('Sollecita')&&document.getElementById('clrefs').innerText.includes('Risposta dal link')"), tag + ": consulto con sollecito e risposta dal link")
+            i = await pg.evaluate("clOf().ref.findIndex(r=>r.st=='a'&&r.d<iso(addD(today(),-20)))")
+            await pg.evaluate("clRefSend(%d)" % i)
+            await pg.wait_for_timeout(300)
+            m0 = await pg.evaluate("$('clmsg').value")
+            await pg.evaluate("document.querySelector('#clcks input[data-k=out]').click()")
+            m1 = await pg.evaluate("$('clmsg').value")
+            check("parere su" in m0 and "fuori dall" not in m0 and "fuori dall" in m1, tag + ": messaggio pronto, dati solo se scelti")
+            await pg.evaluate("clRefAns(%d,(CX.fl.ind[0]||{}).id)" % i)
+            await pg.wait_for_timeout(300)
+            await pg.click("#clok")
+            await pg.wait_for_timeout(1200)
+            check(await pg.evaluate("clOf().ref[%d].st=='f'&&!!clOf().ref[%d].ans" % (i, i)), tag + ": risposta registrata, consulto chiuso")
+            await pg.evaluate("closeS()")

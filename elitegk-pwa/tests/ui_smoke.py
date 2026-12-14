@@ -159,26 +159,43 @@ async def landing(b, base, w, h):
     await pg.wait_for_timeout(600)
     check(not pg.errs, "share %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
     await pg.close()
-    # pagina per il fisioterapista (scheda atletica), con le chiamate simulate
+    # pagina per l'équipe: prima la password, poi la scheda e la risposta al consulto (chiamate simulate)
     import json
     pg = await page(b, w, h)
     sent = []
     async def route(r):
-        if "/api/share/ind" in r.request.url:
+        u = r.request.url
+        if "/api/share/ind" in u:
             sent.append(r.request.post_data)
             return await r.fulfill(status=200, content_type="application/json", body='{"ok":1}')
-        await r.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": 1, "area": "ath", "secs": ["inj", "tests", "files"],
-            "who": {"name": "Luca Prova", "pro": "PT Prova", "role": "fisio", "to": "Dott. Fisio", "exp": 1799999999999},
-            "ath": {"inj": [{"z": "coscia_post", "side": "dx", "tp": "muscolare", "st": "rit", "d": "2026-12-01", "stop": 10}], "tests": [{"d": "2026-12-01", "k": "cmj", "v": 38.5}], "ct": [], "files": [], "ind": []}}))
+        if "/api/share/open" in u:
+            body = json.loads(r.request.post_data)
+            if body.get("pw") != "VERDE-LUPO-4821":
+                return await r.fulfill(status=401, content_type="application/json", body=json.dumps({"e": "Password non corretta. Tentativi rimasti: 4."}))
+            return await r.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": 1, "v": "v" * 30, "area": "ath", "secs": ["inj", "tests", "files"],
+                "who": {"name": "Luca Prova", "pro": "PT Prova", "role": "fisio", "to": "Dott. Fisio", "exp": 1799999999999},
+                "ath": {"inj": [{"z": "coscia_post", "side": "dx", "tp": "muscolare", "st": "rit", "d": "2026-12-01", "stop": 10}], "tests": [{"d": "2026-12-01", "k": "cmj", "v": 38.5}], "ct": [], "files": [{"id": "f1", "name": "Ecografia", "mime": "application/pdf", "size": 1000, "d": "2026-12-01"}], "ind": []}}))
+        await r.fulfill(status=200, content_type="application/json", body=json.dumps({"pw": 1, "to": "Dott. Fisio", "pro": "PT Prova", "exp": 1799999999999}))
     await pg.route(re.compile(r"/api/share"), route)
     await pg.goto(base + "/share.html#t=" + "a" * 40)
     await pg.wait_for_timeout(600)
-    check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: scheda atletica con infortuni" % w)
+    check(await pg.evaluate("!!document.getElementById('pw')&&!document.body.innerText.includes('Coscia')"), "share %d: prima chiede la password, senza dati" % w)
+    await pg.fill("#pw", "rosso-gatto-0000")
+    await pg.click(".pwb button")
+    await pg.wait_for_timeout(400)
+    check("rimasti" in await pg.inner_text("#pwm"), "share %d: password sbagliata segnalata" % w)
+    await pg.fill("#pw", "VERDE-LUPO-4821")
+    await pg.click(".pwb button")
+    await pg.wait_for_timeout(500)
+    check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: con la password si vede la scheda" % w)
+    check(await pg.evaluate("document.body.innerText.includes('Zeno Fit non risponde ai messaggi')&&document.body.innerText.includes('non cambia da sola')"), "share %d: avviso sulla risposta" % w)
+    check(await pg.evaluate("document.querySelector('a[href*=\"share/file\"]').href.includes('&v=')"), "share %d: i documenti usano il gettone di visione" % w)
     await pg.fill("#indt", "Niente sprint per 2 settimane")
     await pg.click("#indf button")
     await pg.wait_for_timeout(400)
-    check(len(sent) == 1 and "Niente sprint" in sent[0], "share %d: indicazione inviata" % w)
+    check(len(sent) == 1 and "Niente sprint" in sent[0] and '"v":"vvvv' in sent[0], "share %d: risposta inviata con il gettone" % w)
     await pg.screenshot(path=os.path.join(OUT, "share_ath_%d.png" % w), full_page=True)
+    pg.errs = [e for e in pg.errs if "401" not in e]  # la password sbagliata della prova
     check(not pg.errs, "share ath %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
     await pg.close()
 

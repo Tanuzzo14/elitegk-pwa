@@ -50,10 +50,10 @@ function tutMaybe(k){if(TU||TUM[k]||!tutOn(k)||(DEMO&&tutDemo(k)))return;TUM[k]=
 function tutStart(k){closeS();TU={k,i:0};tutDraw()}
 function tutEnd(){if(!TU)return;st.set.tut=st.set.tut||{};st.set.tut[TU.k]=1;if(!DEMO)sv();TU=null;const o=document.getElementById("tuo");if(o)o.remove()}
 function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TUT[TU.k].length){tutEnd();toast("Buon lavoro! La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutDraw()}
-function tutDraw(){const S=TUT[TU.k],[sel,txt,act]=S[TU.i];let el=null;if(sel)for(const q of sel.split(",")){const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break}}
+function tutDraw(){if(!TU)return;const S=TUT[TU.k],I=TU.i,[sel,txt,act]=S[I];let el=null;if(sel)for(const q of sel.split(",")){const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break}}
  if(sel&&!el&&S.length>1){TU.i++;if(TU.i>=S.length){tutEnd();return}return tutDraw()}
  let o=document.getElementById("tuo");if(!o){o=document.createElement("div");o.id="tuo";o.className="tuo";o.setAttribute("role","dialog");o.setAttribute("aria-live","polite");document.body.appendChild(o)}
- const place=()=>{const r=el?el.getBoundingClientRect():null,H=innerHeight,W=innerWidth,pad=8;
+ const place=()=>{if(!TU||TU.i!=I||!o.isConnected)return;const r=el?el.getBoundingClientRect():null,H=innerHeight,W=innerWidth,pad=8;
   o.innerHTML=`${r?`<div class="tuh" style="top:${r.top-pad}px;left:${Math.max(4,r.left-pad)}px;width:${Math.min(W-8,r.width+pad*2)}px;height:${Math.min(H*.6,r.height+pad*2)}px"></div>`:`<div class="tub0"></div>`}
 <div class="tub" style="${r?(r.top>H/2?`bottom:${H-r.top+16}px`:`top:${Math.min(H-220,r.top+Math.min(H*.6,r.height)+16)}px`):"top:50%;transform:translateY(-50%)"}"><div class="row" style="gap:12px;align-items:flex-start">${zeno(TU.i==S.length-1?"proud":"happy",56,"coach")}<p class="f1">${txt}</p></div>
 <div class="row" style="gap:10px;margin-top:10px"><span class="xs mu" style="white-space:nowrap">${TU.i+1} di ${S.length}</span><button class="lk" onclick="tutEnd()">Salta</button><span class="f1"></span>${TU.i?`<button class="btn g sm" onclick="tutGo(-1)">Indietro</button>`:""}${act=="notif"&&typeof pushOn=="function"&&me?`<button class="btn g sm" onclick="tutEnd();pushOn()">Attiva</button>`:""}<button class="btn sm" onclick="tutGo(1)">${TU.i==S.length-1?"Fatto":"Avanti"}</button></div></div>`};

@@ -51,3 +51,6 @@ async def run(pg, tag, check, out):
     await pg.wait_for_timeout(300)
     check(await pg.evaluate("!!document.getElementById('stinv')"), tag + ": gestione dello studio")
     await pg.evaluate("closeS()")
+    # errori del server tradotti in frasi (mai «server» o «nf» a schermo)
+    t = await pg.evaluate("[errTxt({e:'server'},500).e,errTxt({},502).e,errTxt({e:'Password non corretta'},401).e]")
+    check("server" not in t[0] and t[1] and t[2] == "Password non corretta", tag + ": messaggi d'errore leggibili " + str(t))

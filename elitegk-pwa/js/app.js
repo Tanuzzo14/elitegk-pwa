@@ -10,7 +10,10 @@ setInterval(()=>{if(document.hidden||$("sh").classList.contains("on")||$("fo").c
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab=="t"&&!$("sh").classList.contains("on"))rd()});
 
 /* ---------- account e sincronizzazione ---------- */
-const api0=(p,m="GET",b)=>DEMO?dapi(p,m,b):fetch("/api/"+p,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"}).then(async r=>({ok:r.ok,s:r.status,d:await r.json().catch(()=>({}))}));
+// codici brevi del server → frasi per le persone (mai «server», «nf»… a schermo)
+const ERRT={server:"Qualcosa non ha funzionato dalla nostra parte: riprova tra poco",auth:"Devi accedere di nuovo",nf:"Non trovato: ricarica la pagina e riprova",bad:"Richiesta non valida: ricarica la pagina e riprova",big:"Troppi dati da inviare in una volta",origin:"Richiesta non valida: ricarica la pagina",no:"Non sei autorizzato a farlo",off:"Questa funzione non è ancora attiva"};
+const errTxt=(d,s)=>{d=d&&typeof d=="object"?d:{};if(typeof d.e=="string"&&ERRT[d.e])d.e=ERRT[d.e];else if(!d.e&&s>=500)d.e=ERRT.server;return d};
+const api0=(p,m="GET",b)=>DEMO?dapi(p,m,b):fetch("/api/"+p,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"}).then(async r=>({ok:r.ok,s:r.status,d:r.ok?await r.json().catch(()=>({})):errTxt(await r.json().catch(()=>({})),r.status)}));
 
 /* ---------- conferma visiva su ogni CTA: caricamento, fatto ✓, errore ---------- */
 const DONEW={calcola:"Calcolato",invia:"Inviato",salva:"Salvato",aggiungi:"Aggiunto",crea:"Creato",collega:"Collegato",abilita:"Abilitato",accetta:"Accettato",elimina:"Eliminato",rimuovi:"Rimosso",conferma:"Confermato",attiva:"Attivato",disattiva:"Disattivato",genera:"Generato",copia:"Copiato",registra:"Registrato",applica:"Applicato",importa:"Importato",esporta:"Esportato",segna:"Segnato",pubblica:"Pubblicato",metti:"Fatto",riprendi:"Ripreso",sospendi:"Sospeso",rinnova:"Rinnovato",imposta:"Impostato",aggiorna:"Aggiornato",carica:"Caricato",ripristina:"Ripristinato",prova:"Inviata",annota:"Annotato",invita:"Invito pronto",cedi:"Ceduto",sostituisci:"Sostituito",usa:"Fatto",ok:"Fatto",fatto:"Fatto",entra:"Accesso",crealo:"Creato",scegli:"Fatto"};

@@ -30,7 +30,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v68",
+  "versione_cache": "zf-v69",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -130,7 +130,7 @@
   },
   "elitegk-pwa/functions/api/[[path]].js": {
    "righe": 213,
-   "byte": 32951,
+   "byte": 33019,
    "simboli": [
     {
      "nome": "onRequest",
@@ -344,8 +344,8 @@
    ]
   },
   "elitegk-pwa/js/app.js": {
-   "righe": 51,
-   "byte": 14636,
+   "righe": 54,
+   "byte": 15315,
    "simboli": [
     {
      "nome": "TABS",
@@ -396,8 +396,20 @@
      "usato_da": []
     },
     {
+     "nome": "ERRT",
+     "riga": 14,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "errTxt",
+     "riga": 15,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "api0",
-     "riga": 13,
+     "riga": 16,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -410,19 +422,19 @@
     },
     {
      "nome": "DONEW",
-     "riga": 16,
+     "riga": 19,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "OKI",
-     "riga": 17,
+     "riga": 20,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "LB",
-     "riga": 18,
+     "riga": 21,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/pro.html"
@@ -430,19 +442,19 @@
     },
     {
      "nome": "bWord",
-     "riga": 19,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "bRest",
      "riga": 22,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "bRest",
+     "riga": 25,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "api",
-     "riga": 23,
+     "riga": 26,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/cron-worker/worker.js",
@@ -476,7 +488,7 @@
     },
     {
      "nome": "start",
-     "riga": 30,
+     "riga": 33,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -495,7 +507,7 @@
     },
     {
      "nome": "boot",
-     "riga": 31,
+     "riga": 34,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/hq.js"
@@ -503,13 +515,13 @@
     },
     {
      "nome": "afterLogin",
-     "riga": 36,
+     "riga": 39,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "PAL",
-     "riga": 37,
+     "riga": 40,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro.js"
@@ -517,25 +529,25 @@
     },
     {
      "nome": "IVI",
-     "riga": 39,
+     "riga": 42,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "authUI",
-     "riga": 40,
+     "riga": 43,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "doAuth",
-     "riga": 41,
+     "riga": 44,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "out",
-     "riga": 42,
+     "riga": 45,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -557,28 +569,6 @@
     },
     {
      "nome": "pwS",
-     "riga": 44,
-     "tipo": "fn",
-     "usato_da": [
-      "elitegk-pwa/js/sheets.js"
-     ]
-    },
-    {
-     "nome": "pwSave",
-     "riga": 45,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "outAll",
-     "riga": 46,
-     "tipo": "fn",
-     "usato_da": [
-      "elitegk-pwa/js/sheets.js"
-     ]
-    },
-    {
-     "nome": "delS",
      "riga": 47,
      "tipo": "fn",
      "usato_da": [
@@ -586,8 +576,30 @@
      ]
     },
     {
-     "nome": "delDo",
+     "nome": "pwSave",
      "riga": 48,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "outAll",
+     "riga": 49,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/sheets.js"
+     ]
+    },
+    {
+     "nome": "delS",
+     "riga": 50,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/sheets.js"
+     ]
+    },
+    {
+     "nome": "delDo",
+     "riga": 51,
      "tipo": "fn",
      "usato_da": []
     }

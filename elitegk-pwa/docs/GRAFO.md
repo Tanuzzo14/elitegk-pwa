@@ -10,7 +10,7 @@
 - `elitegk-pwa/pro.html` → (nessuno script esterno)
 - `elitegk-pwa/share.html` → `/js/ath-defs.js`
 
-Service worker: cache `zf-v68` con 22 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
+Service worker: cache `zf-v69` con 22 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
 
 ## Endpoint API (`/api/<nome>`)
 
@@ -257,8 +257,8 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/js/agenda.js` (84 righe, 13 KB)
 `AG:6` ← app.js, pro-desk.js, pro.html; `AGK:7` ← studio.js; `AGS:8` ← studio.js; `AGLIVE:9`; `agLoad:10` ← app.js; `agNeed:11`; `agD:12`; `agDay:13` ← studio.js; `agWhen:14`; `agNm:15`; `agCl:16`; `agPl:17`; `agBd:18`; `apNext:21`; `apCard:22` ← views.js; `apAll:28` ← app.js; `apNo:31`; `apAct:32`; `apIcs:34`; `agBox:42` ← pro-desk.js, pro.js; `agRow:47`; `agAllP:48`; `agCx:50` ← pro-client.js; `agClose:52`; `agEd:53` ← pro-clinic.js; `agSave:67`; `agDel:71`; `agDapi:74` ← demo.js
 
-### `elitegk-pwa/js/app.js` (51 righe, 14 KB)
-`TABS:3`; `modeSw:4`; `nav:5` ← index.html, hq.js, pilot.js, pro-tools.js, views.js, pro.html; `draw:6` ← core.js, editor.js, game.js, hq-data.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `lastDay:8`; `api0:13` ← agenda.js, core.js, pilot.js, pro-clinic.js, sheets.js, studio.js; `DONEW:16`; `OKI:17`; `LB:18` ← pro.html; `bWord:19`; `bRest:22`; `api:23` ← worker.js, _middleware.js, [[path]].js, agenda.js, consent.js, core.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, sheets.js, studio.js, ai.js, fooddb.js, market.js, pro.html, share.html, sw.js, api.test.mjs, food.test.mjs, helpers.mjs, middleware.test.mjs; `start:30` ← [[path]].js, core.js, demo.js, hq-study.js, hq.js, pilot.js, pro-desk.js, pro-tools.js, sheets.js, sanitize.js, pro.html, share.html; `boot:31` ← hq.js; `afterLogin:36`; `PAL:37` ← pro.js; `IVI:39`; `authUI:40`; `doAuth:41`; `out:42` ← [[path]].js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, ai.js, clinic.js, days.js, fooddb.js, league.js, links.js, pro.html, d1.mjs; `pwS:44` ← sheets.js; `pwSave:45`; `outAll:46` ← sheets.js; `delS:47` ← sheets.js; `delDo:48`
+### `elitegk-pwa/js/app.js` (54 righe, 14 KB)
+`TABS:3`; `modeSw:4`; `nav:5` ← index.html, hq.js, pilot.js, pro-tools.js, views.js, pro.html; `draw:6` ← core.js, editor.js, game.js, hq-data.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `lastDay:8`; `ERRT:14`; `errTxt:15`; `api0:16` ← agenda.js, core.js, pilot.js, pro-clinic.js, sheets.js, studio.js; `DONEW:19`; `OKI:20`; `LB:21` ← pro.html; `bWord:22`; `bRest:25`; `api:26` ← worker.js, _middleware.js, [[path]].js, agenda.js, consent.js, core.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, sheets.js, studio.js, ai.js, fooddb.js, market.js, pro.html, share.html, sw.js, api.test.mjs, food.test.mjs, helpers.mjs, middleware.test.mjs; `start:33` ← [[path]].js, core.js, demo.js, hq-study.js, hq.js, pilot.js, pro-desk.js, pro-tools.js, sheets.js, sanitize.js, pro.html, share.html; `boot:34` ← hq.js; `afterLogin:39`; `PAL:40` ← pro.js; `IVI:42`; `authUI:43`; `doAuth:44`; `out:45` ← [[path]].js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, ai.js, clinic.js, days.js, fooddb.js, league.js, links.js, pro.html, d1.mjs; `pwS:47` ← sheets.js; `pwSave:48`; `outAll:49` ← sheets.js; `delS:50` ← sheets.js; `delDo:51`
 
 ### `elitegk-pwa/js/ath-defs.js` (6 righe, 1 KB)
 `ATT:2`; `ATZ:3` ← pro-clinic.js, share.html; `ATP:4` ← pro-clinic.js, share.html; `ATS:5` ← hq-study.js, pro-clinic.js, share.html

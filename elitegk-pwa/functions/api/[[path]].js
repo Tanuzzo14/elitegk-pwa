@@ -208,5 +208,5 @@ export async function onRequest({request:req,env}){
   if(p=="profile"&&m=="PUT"){const pr=PRF(body);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(pr),me.id).run();return J({ok:1})}
   if(p=="logout"&&m=="POST"){const t=sidOf(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE th=?").bind(await sha(t)).run();const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   return J({e:"nf"},404);
- }catch(e){if(env.TEST_LOG)console.error(e);return J({e:"server"},500)}
+ }catch(e){if(env.TEST_LOG)console.error(e);return J({e:"server",m:"Qualcosa non ha funzionato dalla nostra parte: riprova tra poco"},500)}
 }

@@ -115,6 +115,28 @@ async def landing(b, base, w, h):
     await pg.wait_for_timeout(600)
     check(not pg.errs, "share %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
     await pg.close()
+    # pagina per il fisioterapista (scheda atletica), con le chiamate simulate
+    import json
+    pg = await page(b, w, h)
+    sent = []
+    async def route(r):
+        if "/api/share/ind" in r.request.url:
+            sent.append(r.request.post_data)
+            return await r.fulfill(status=200, content_type="application/json", body='{"ok":1}')
+        await r.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": 1, "area": "ath", "secs": ["inj", "tests", "files"],
+            "who": {"name": "Luca Prova", "pro": "PT Prova", "role": "fisio", "to": "Dott. Fisio", "exp": 1799999999999},
+            "ath": {"inj": [{"z": "coscia_post", "side": "dx", "tp": "muscolare", "st": "rit", "d": "2026-12-01", "stop": 10}], "tests": [{"d": "2026-12-01", "k": "cmj", "v": 38.5}], "ct": [], "files": [], "ind": []}}))
+    await pg.route("**/api/share**", route)
+    await pg.goto(base + "/share.html#t=" + "a" * 40)
+    await pg.wait_for_timeout(600)
+    check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: scheda atletica con infortuni" % w)
+    await pg.fill("#indt", "Niente sprint per 2 settimane")
+    await pg.click("#indf button")
+    await pg.wait_for_timeout(400)
+    check(len(sent) == 1 and "Niente sprint" in sent[0], "share %d: indicazione inviata" % w)
+    await pg.screenshot(path=os.path.join(OUT, "share_ath_%d.png" % w), full_page=True)
+    check(not pg.errs, "share ath %d: nessun errore JavaScript %s" % (w, "; ".join(pg.errs[:3])))
+    await pg.close()
 
 
 async def hq(b, base):

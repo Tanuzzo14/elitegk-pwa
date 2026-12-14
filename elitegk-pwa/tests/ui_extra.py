@@ -21,3 +21,13 @@ async def run(pg, tag, check, out):
     await pg.evaluate("fbCard('af')")
     check(await pg.evaluate("!!document.getElementById('fbc')"), tag + ": domanda di feedback")
     await pg.evaluate("document.getElementById('fbc').remove()")
+    # scheda atletica nella demo: équipe di riabilitazione, documenti e indicazioni
+    cid = await pg.evaluate("(()=>{const c=PD.clients.find(c=>c.scope!='m'&&cxTabs(c).some(t=>t[0]=='at'));return c?c.id:0})()")
+    if cid:
+        await pg.evaluate("pcS(%d,'at')" % cid)
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("cxTab('at')")
+        await pg.wait_for_timeout(800)
+        check(await pg.evaluate("!!document.querySelector('#atfiles')&&document.querySelector('#atfiles').innerText.includes('Dott. Paolo Neri')"), tag + ": scheda atletica, riabilitazione e documenti")
+        await pg.screenshot(path=out + "/" + tag + "_atletica.png")
+        await pg.evaluate("closeS()")

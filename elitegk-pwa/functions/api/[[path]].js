@@ -19,7 +19,7 @@ import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
 import {league,wipeLeague} from "../../lib/api/league.js";
-import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,DVER} from "../../lib/api/clinic.js";
+import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,shareInd,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
 import {dayT,putDays,getDays,migLog,fullState,isoAgo} from "../../lib/api/days.js";
 import {aiFood,foodSearch} from "../../lib/api/ai.js";
@@ -83,6 +83,7 @@ export async function onRequest({request:req,env}){
    return J({ok:1});
   }
   if(p=="err"&&m=="POST")return await errSave(env,body,ip);
+  if(p=="share/ind"&&m=="POST")return await shareInd(env,body,ip,url.host);
   const me=await who(env,req);if(!me)return J({e:"auth"},401);
   const isAdm=!!(env.ADMIN_USER&&me.username===env.ADMIN_USER.toLowerCase());
   if(p=="hq"||p.startsWith("hq/"))return await hq(env,p,m,body,me,isAdm);

@@ -9,7 +9,7 @@ Object.assign(IK,{
  body:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M8 9.5h8M10 21l2-7 2 7"/>',
  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
  print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'});
-const CLR=[["dietologo","Medico dietologo"],["endocrinologo","Endocrinologo"],["diabetologo","Diabetologo"],["biologo","Biologo nutrizionista"],["dietista","Dietista"],["psicologo","Psicologo / psicoterapeuta"],["mmg","Medico di medicina generale"],["cardiologo","Cardiologo"],["gastro","Gastroenterologo"],["chirurgo","Chirurgo bariatrico"],["fisio","Fisioterapista"],["pt","Personal trainer / chinesiologo"],["altro","Altra figura"]];
+const CLR=[["dietologo","Medico dietologo"],["endocrinologo","Endocrinologo"],["diabetologo","Diabetologo"],["biologo","Biologo nutrizionista"],["dietista","Dietista"],["psicologo","Psicologo / psicoterapeuta"],["mmg","Medico di medicina generale"],["cardiologo","Cardiologo"],["gastro","Gastroenterologo"],["chirurgo","Chirurgo bariatrico"],["fisio","Fisioterapista"],["pt","Personal trainer / chinesiologo"],["medsport","Medico dello sport"],["osteo","Osteopata"],["prep","Preparatore atletico"],["altro","Altra figura"]];
 const CLRn=k=>(CLR.find(r=>r[0]==k)||[0,k||"Figura"])[1];
 // esami: nome, unità più usata nei referti italiani, gruppo. Nessun valore di riferimento predefinito.
 const LAB=[
@@ -171,10 +171,6 @@ function clPulse(C){const L=C.filter(c=>c.status=="on"&&c.scope!="w"&&c.info&&c.
    Test datati, infortuni strutturati e carico settimanale = fatica (1-10) × minuti, dichiarati dal cliente a fine seduta.
    Nessuna previsione di infortunio: il rapporto carico acuto/cronico (ACWR) non è un predittore affidabile
    (Impellizzeri et al., Sports Medicine 2021). Mostriamo solo la variazione, da interpretare. */
-const ATT=[["cmj","Salto con contromovimento (CMJ)","cm",1],["sj","Squat jump","cm",1],["sp10","Sprint 10 m","s",0],["sp30","Sprint 30 m","s",0],["yoyo","Yo-Yo IR1","m",1],["cod","Cambio di direzione (505)","s",0],["sq1","Squat 1RM stimato","kg",1],["bp1","Panca 1RM stimato","kg",1],["dl1","Stacco 1RM stimato","kg",1],["sar","Sit and reach","cm",1],["plk","Plank","s",1],["hrr","FC a riposo","bpm",0]];
-const ATZ=[["caviglia","Caviglia"],["piede","Piede"],["polp","Polpaccio / Achille"],["ginocchio","Ginocchio"],["coscia_ant","Coscia anteriore"],["coscia_post","Coscia posteriore (femorali)"],["adduttori","Adduttori / inguine"],["anca","Anca"],["schiena","Schiena"],["spalla","Spalla"],["gomito","Gomito"],["polso","Polso / mano"],["testa","Testa"],["altro","Altro"]];
-const ATP=[["muscolare","Muscolare"],["tendinea","Tendinea"],["legamentosa","Legamentosa / distorsione"],["contusione","Contusione"],["frattura","Frattura"],["sovraccarico","Sovraccarico"],["altro","Altro"]];
-const ATS={att:["In corso","#D64545"],rit:["Rientro graduale","#E3A008"],ok:["Risolto","#1F9D55"]};
 const atOf=()=>{const a=(CX.c.info&&CX.c.info.ath)||{};return{tests:a.tests||[],ct:a.ct||[],inj:(a.inj||[]).slice().sort((x,y)=>x.d<y.d?1:-1),note:a.note||""}};
 const atDefs=A=>[...ATT.map(([k,n,u,hi])=>({k,n,u,hi:!!hi})),...A.ct];
 async function atSave(patch){const cur=(CX.c.info&&CX.c.info.ath)||{};await cxSaveInfo({ath:{...cur,...patch}})}
@@ -185,17 +181,58 @@ function atLoad(){const lg=(CX.c.state&&CX.c.state.log)||{},W={},mon=d=>{const x
  // finestre mobili: ultimi 7 giorni contro la media settimanale dei 28 giorni prima
  const sum=(a,b)=>{let l=0,n=0,r=0;for(let i=a;i<b;i++){const g=lg[iso(addD(today(),-i))];if(g&&g.rp){l+=g.rp*(g.mn||60);n++;r+=g.rp}}return{l,n,r}};
  out.r7=sum(0,7);out.p28=sum(7,35);return out}
-function cxAt(){const{c}=CX,gate=clGate("ath"),ro=!clCan("ath"),has=!!(c.info&&c.info.ath);
+function cxAt(){setTimeout(atFlLoad,0);const{c}=CX,gate=clGate("ath"),ro=!clCan("ath"),has=!!(c.info&&c.info.ath);
  if(!has&&ro)return gate+tnFrom()+`<section class="card"><h3>Cosa contiene la scheda atletica</h3><p class="sm">Test fisici con data e andamento (salto, sprint, forza, mobilità e test tuoi), storico degli infortuni con zona, tipo, giorni di stop e rientro, e il carico settimanale calcolato dalla fatica che il cliente segna a fine seduta.</p></section>`+atLoadCard();
  const A=atOf(),D=atDefs(A),open=A.inj.filter(x=>x.st!="ok");
  return gate+`<div class="${ro?"clro":""}"><div class="clbar"><div><b>${ik("bolt",18)} Scheda atletica di ${esc((c.info&&c.info.name)||c.username)}</b><small>Dati sanitari (infortuni): li vedi solo tu. Il nutrizionista e il cliente non li vedono.</small></div></div>
 ${open.length?`<div class="clal w">${ik("alert",18)}<span><b>Infortuni aperti:</b> ${open.map(x=>`${esc((ATZ.find(z=>z[0]==x.z)||[0,x.z])[1])}${x.side!="-"?" "+({sx:"sinistra",dx:"destra",bil:"bilaterale"}[x.side]):""} · ${ATS[x.st][0].toLowerCase()}`).join(" · ")}</span></div>`:""}
 ${tnFrom()}${atLoadCard()}
-<div class="cxg2">${atTests(A,D)}${atInj(A)}</div>
+${atIndAlert()}<div class="cxg2">${atTests(A,D)}${atInj(A)}</div>
+${atTeamBox()}
 ${clBia({bia:((c.info&&c.info.ath)||{}).bia||[]},{},{at:1,sh:(c.xs&&c.xs.meas)||[],ctl:measCtl()})}
 ${pnCard()}
 <section class="card"><div class="ch"><h3>Note del preparatore</h3><button class="lk" onclick="atEdNote()">Modifica</button></div><p class="sm" style="white-space:pre-wrap;margin:0">${A.note?esc(A.note):'<span class="mu">Obiettivi atletici, limitazioni, indicazioni per le prossime settimane.</span>'}</p></section>
 <p class="xs mu" style="text-align:right"><button class="lk" style="color:#D64545" onclick="clWipe('ath')">Elimina la scheda atletica</button></p></div>`}
+/* ---------- scheda atletica: équipe di riabilitazione, documenti e indicazioni ricevute ----------
+   Stessa logica della cartella nutrizionale (allegati e accessi in sola lettura approvati dal cliente), area "ath" sul server.
+   In più chi riceve l'accesso (fisioterapista, medico dello sport…) può lasciare indicazioni: le vedi qui e nell'editor delle sedute. */
+const ATSEC=[["inj","Infortuni"],["tests","Test fisici"],["bia","Misure corporee"],["note","Note del preparatore"],["files","Documenti allegati"]];
+const ATR=["fisio","medsport","osteo","prep","altro"];
+async function atFlLoad(){if(!CX||CX.tab!="at"||!$("atfiles"))return;const id=CX.c.id;const r=DEMO?{ok:true,d:atDemo()}:await api("pro/files?a=ath&c="+id);if(!CX||CX.c.id!=id)return;CX.afl=r.ok?r.d:{on:false,files:[],shares:[],ind:[]};const b=$("atfiles");if(b)b.outerHTML=atTeamBox();const al=$("atind");if(al)al.outerHTML=atIndAlert();
+ if(!DEMO&&CX.afl.ind&&CX.afl.ind.some(i=>!i.seen))api0("pro/ind/seen","POST",{client:id,a:"ath"})}
+function atDemo(){const c=dmInit().clients.find(x=>x.id==CX.c.id)||{};if(!c.afl)c.afl={on:true,files:[{id:"dma1",name:"Referto ecografia coscia",mime:"application/pdf",size:182000,d:iso(addD(today(),-12))}],shares:[{id:"dms1",role:"fisio",name:"Dott. Paolo Neri",secs:["inj","tests","files"],exp:Date.now()+20*864e5,st:"ok",views:4,created:Date.now()-10*864e5}],
+ ind:[{id:1,text:"Lesione di primo grado al bicipite femorale in via di guarigione. Per altre 2 settimane niente sprint né stacchi pesanti; sì a bici e forza isometrica.",created:Date.now()-2*864e5,seen:0,name:"Dott. Paolo Neri",role:"fisio"}]};return c.afl}
+function atIndAlert(){const I=(CX.afl&&CX.afl.ind)||[],u=I.filter(i=>Date.now()-i.created<30*864e5)[0];return u?`<div class="clal" id="atind" style="background:color-mix(in srgb,#2F6FDB 10%,var(--card))">${ik("msg",18)}<span><b>Indicazione di ${esc(u.name)} (${esc(CLRn(u.role))}), ${clDt(iso(new Date(u.created)))}:</b> ${esc(u.text)}</span></div>`:`<span id="atind"></span>`}
+function atTeamBox(){const F=CX.afl;if(!F)return`<section class="card" id="atfiles"><div class="ch"><h3>${ik("users",18)} Riabilitazione e documenti</h3></div><p class="sm mu">Carico…</p></section>`;
+ const now=Date.now(),stS=s=>s.revoked?["revocato","mu"]:s.exp<now?["scaduto","mu"]:s.st=="ok"?["attivo","ok"]:s.st=="no"?["rifiutato dal cliente","r"]:["in attesa del cliente","w"];
+ return`<section class="card" id="atfiles"><div class="ch"><h3>${ik("users",18)} Riabilitazione e documenti</h3><button class="lk" onclick="atShareEd()">+ Dai accesso</button></div>
+<p class="sm mu" style="margin:0 0 8px">Fisioterapista, medico dello sport, osteopata: vedono in sola lettura le sezioni che scegli, dopo l’approvazione del cliente, e possono lasciarti indicazioni.</p>
+${F.shares.length?F.shares.slice(0,8).map(s=>{const[t,c]=stS(s);return`<div class="clref"><span class="f1"><b>${esc(s.name)}</b> · ${esc(CLRn(s.role))}<small>${s.secs.map(k=>(ATSEC.find(x=>x[0]==k)||[0,k])[1]).join(", ")} · fino al ${clDt(iso(new Date(s.exp)))} · <span class="shs ${c}">${t}</span>${s.views?" · aperto "+s.views+(s.views==1?" volta":" volte"):""}</small></span>${!s.revoked&&s.exp>now&&s.st!="no"?`<button class="lk" style="color:#D64545" onclick="atShDel('${esc(s.id)}')">Chiudi</button>`:""}</div>`}).join(""):""}
+${(F.ind||[]).length?`<p class="sm b" style="margin:14px 0 6px">Indicazioni ricevute</p>${F.ind.slice(0,6).map(i=>`<div class="clref"><span class="f1">${esc(i.text)}<small>${esc(i.name)} · ${esc(CLRn(i.role))} · ${clDt(iso(new Date(i.created)))}</small></span></div>`).join("")}`:""}
+<div class="ch" style="margin-top:14px"><p class="sm b" style="margin:0">Documenti</p>${F.on?`<label class="lk" style="cursor:pointer">+ Carica<input type="file" accept="application/pdf,image/jpeg,image/png" style="display:none" onchange="atUp(this)"></label>`:""}</div>
+${!F.on?`<p class="sm mu">Gli allegati non sono ancora attivi su questo server.</p>`:F.files.length?F.files.map(f=>`<div class="cxrw"><span class="f1"><button class="lk" style="font-size:13.5px" onclick="clOpen('${esc(f.id)}')">${f.mime=="application/pdf"?"📄":"🖼️"} ${esc(f.name)}</button><small class="xs mu" style="display:block">${clDt(f.d)} · ${fSize(f.size)}</small></span><button class="lk mu" onclick="atFDel('${esc(f.id)}')">Togli</button></div>`).join(""):`<p class="sm mu">Referti, certificato medico-sportivo, ecografie: PDF o foto, fino a 10 MB.</p>`}</section>`}
+async function atUp(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!clCan("ath")){toast("Serve il consenso del cliente");return}
+ if(!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)){toast("Si possono caricare solo PDF, JPG o PNG");return}
+ let blob=f.type.startsWith("image/")?await clImg(f):f;if(blob.size>10*1048576){toast("File troppo grande: massimo 10 MB");return}
+ const nm=(f.name||"documento").replace(/\.[a-z0-9]+$/i,""),d=iso(today());
+ if(DEMO){CX.afl.files.unshift({id:"dm"+Date.now(),name:nm,mime:blob.type,size:blob.size,d});$("atfiles").outerHTML=atTeamBox();toast("Demo: file aggiunto (non viene salvato)");return}
+ toast("Carico…");const r=await fetch(`/api/pro/file/up?a=ath&c=${CX.c.id}&n=${encodeURIComponent(nm)}&d=${d}`,{method:"PUT",credentials:"same-origin",headers:{"content-type":blob.type||"application/octet-stream"},body:blob});
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok){toast(j.e||"Caricamento non riuscito");return}toast("Documento caricato ✓");CX.afl=null;atFlLoad()}
+async function atFDel(id){if(!confirm("Togliere questo documento? Non si può annullare."))return;if(!DEMO){const r=await api("pro/file/del","POST",{client:CX.c.id,f:id});if(!r.ok){toast(r.d.e||"Non riuscito");return}}CX.afl.files=CX.afl.files.filter(f=>f.id!=id);$("atfiles").outerHTML=atTeamBox()}
+async function atShDel(id){if(!confirm("Chiudere questo accesso? Il link smette subito di funzionare."))return;if(!DEMO){const r=await api("pro/share/del","POST",{client:CX.c.id,id});if(!r.ok){toast(r.d.e||"Non riuscito");return}CX.afl=null;atFlLoad()}else{CX.afl.shares=CX.afl.shares.filter(s=>s.id!=id);$("atfiles").outerHTML=atTeamBox()}}
+function atShareEd(){if(!clCan("ath")){toast("Serve il consenso del cliente alla scheda atletica");return}
+ clBox("Accesso in sola lettura alla scheda atletica",clFl("asn","Nome","",'maxlength="80" placeholder="es. Dott.ssa Bianchi"')+clSel("asr","Ruolo",ATR.map(r=>[r,CLRn(r)]),"fisio")+
+ `<p class="sm b" style="margin:8px 0 6px">Cosa può vedere</p><div class="chips" id="ass">${ATSEC.map(([k,n])=>`<button class="chip ${["inj","tests","files"].includes(k)?"on":""}" data-k="${k}" onclick="this.classList.toggle('on')">${n}</button>`).join("")}</div>
+<p class="xs mu" style="margin:6px 0 0">Vedrà solo queste sezioni e potrà lasciarti indicazioni. Il cliente riceve la richiesta e il link funziona solo dopo la sua approvazione.</p>${clSel("asd","Per quanto tempo",[["30","30 giorni"],["60","60 giorni"],["90","90 giorni"]],"60")}`,
+ async b=>{const name=clGv(b,"asn"),secs=[...b.querySelectorAll("#ass .chip.on")].map(x=>x.dataset.k);if(!name)return"Scrivi il nome";if(!secs.length)return"Scegli almeno una sezione";
+  if(DEMO){CX.afl.shares.unshift({id:"dm"+Date.now(),role:clGv(b,"asr"),name,secs,exp:Date.now()+(+clGv(b,"asd"))*864e5,st:"ask",views:0});$("atfiles").outerHTML=atTeamBox();toast("Demo: richiesta creata (non viene inviata)");return}
+  const r=await api("pro/share","POST",{client:CX.c.id,a:"ath",role:clGv(b,"asr"),name,secs,days:+clGv(b,"asd")});if(!r.ok)return r.d.e||"Non riuscito";
+  const url=location.origin+"/share.html#t="+r.d.token;CX.afl=null;
+  clInline(`<h2 style="margin-top:0">Link creato per ${esc(name)}</h2><p class="sm">Copialo adesso: per sicurezza non lo mostriamo più. Funziona quando il cliente approva; puoi chiuderlo in ogni momento.</p><div class="shl"><input id="shu" readonly value="${esc(url)}"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('shu').value).then(()=>toast('Link copiato ✓'))">Copia</button></div><p class="xs mu">Mandalo solo alla persona indicata, meglio per email o messaggio diretto.</p><button class="btn g" onclick="this.closest('.cxed').remove();atFlLoad()">Fatto</button>`)})}
+// nell'editor delle sedute: l'ultima indicazione del fisioterapista (o di chi ha l'accesso alla scheda atletica), degli ultimi 30 giorni
+function peInd(c){if(!c||c.scope=="m")return"";if(!CX||!CX.c||CX.c.id!=c.id){return""}
+ if(!CX.afl){if(!CX.aflL){CX.aflL=1;(DEMO?Promise.resolve({ok:true,d:atDemo()}):api0("pro/files?a=ath&c="+c.id)).then(r=>{if(!CX||CX.c.id!=c.id)return;CX.afl=r.ok?r.d:{on:false,files:[],shares:[],ind:[]};CX.aflL=0;if(PE&&PE.c.id==c.id&&(CX.afl.ind||[]).length)peDraw()})}return""}
+ const u=(CX.afl.ind||[]).filter(i=>Date.now()-i.created<30*864e5)[0];return u?`<div class="clal" style="margin:10px 16px 0;background:color-mix(in srgb,#2F6FDB 10%,var(--card))">${ik("msg",18)}<span><b>${esc(u.name)} (${esc(CLRn(u.role))}):</b> ${esc(u.text)}</span></div>`:""}
 function atLoadCard(){const W=atLoad(),cur=W.r7,pm=W.p28.n>=4?W.p28.l/4:0,ch=pm?Math.round(100*(cur.l-pm)/pm):null,mx=Math.max(1,...W.map(w=>w.l)),any=W.some(w=>w.n);
  return`<section class="card"><div class="ch"><h3>${ik("trend",18)} Carico settimanale</h3><span>fatica × minuti, dichiarati dal cliente</span></div>
 ${any?`<div class="atbars">${W.map(w=>`<div title="${w.n} sedute"><i style="height:${Math.round(100*w.l/mx)}%"></i><b>${w.l?Math.round(w.l):""}</b><small>${clDt(w.w).replace(/ \d{4}$/,"")}</small></div>`).join("")}</div>

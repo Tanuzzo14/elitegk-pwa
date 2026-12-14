@@ -71,3 +71,45 @@ test("feedback ed errori arrivano all'HQ, solo l'admin li legge", async () => {
   assert.doesNotMatch(e.m, /example\.com|3331234567/);
   assert.equal((await call(env, "hq", {cookie: a.cookie})).s, 404);
 });
+
+test("scheda atletica: accesso per il fisioterapista, indicazioni, niente cartella nutrizionale", async () => {
+  const env = makeEnv(), pro = await user(env, "ptath"), cli = await user(env, "cliath");
+  makePro(env, pro, "PT Prova", "pt"); link(env, pro, cli, "w");
+  const share = b => call(env, "pro/share", {method: "POST", body: {client: cli.id, role: "fisio", name: "Dott. Fisio", days: 30, ...b}, cookie: pro.cookie});
+  assert.equal((await share({a: "ath", secs: ["inj", "files"]})).s, 403, "senza accordo e consenso");
+  const {DVER, CVER} = await import("../lib/api/clinic.js");
+  assert.equal((await call(env, "pro/dpa", {method: "POST", body: {ver: DVER}, cookie: pro.cookie})).s, 200);
+  assert.equal((await call(env, "consent", {method: "POST", body: {pro: pro.id, kind: "ath", ok: true, ver: CVER}, cookie: cli.cookie})).s, 200);
+  assert.notEqual((await share({a: "clin", secs: ["an"]})).s, 200, "il PT non apre la cartella nutrizionale");
+  const sh = await share({a: "ath", secs: ["inj", "files", "an"]});
+  assert.equal(sh.s, 200, JSON.stringify(sh.d));
+  assert.equal((await call(env, "share?t=" + sh.d.token)).s, 404, "prima dell'approvazione del cliente non funziona");
+  const cons = await call(env, "consent", {cookie: cli.cookie});
+  const mine = cons.d.shares.find(s => s.id == sh.d.id);
+  assert.equal(mine.area, "ath"); assert.deepEqual(mine.secs, ["inj", "files"]);
+  assert.equal((await call(env, "share/answer", {method: "POST", body: {id: sh.d.id, ok: true}, cookie: cli.cookie})).s, 200);
+  const view = await call(env, "share?t=" + sh.d.token);
+  assert.equal(view.s, 200); assert.equal(view.d.area, "ath"); assert.ok(Array.isArray(view.d.ath.inj));
+  assert.equal(view.d.clin, undefined, "nessun dato della cartella nutrizionale");
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "Niente sprint per 2 settimane"}, ip: "5.5.5.5"})).s, 200);
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: "x".repeat(40), text: "prova"}, ip: "5.5.5.5"})).s, 404);
+  const f = await call(env, "pro/files?a=ath&c=" + cli.id, {cookie: pro.cookie});
+  assert.equal(f.d.ind.length, 1); assert.equal(f.d.ind[0].text, "Niente sprint per 2 settimane");
+  // revoca del consenso: l'accesso si chiude
+  assert.equal((await call(env, "consent", {method: "POST", body: {pro: pro.id, kind: "ath", ok: false}, cookie: cli.cookie})).s, 200);
+  assert.equal((await call(env, "share?t=" + sh.d.token)).s, 404);
+});
+
+test("cartella nutrizionale: accesso in sola lettura come prima", async () => {
+  const env = makeEnv(), pro = await user(env, "nuclin"), cli = await user(env, "cliclin");
+  makePro(env, pro, "Nutri Prova", "nu"); link(env, pro, cli, "m");
+  const {DVER, CVER} = await import("../lib/api/clinic.js");
+  await call(env, "pro/dpa", {method: "POST", body: {ver: DVER}, cookie: pro.cookie});
+  await call(env, "consent", {method: "POST", body: {pro: pro.id, kind: "clin", ok: true, ver: CVER}, cookie: cli.cookie});
+  const sh = await call(env, "pro/share", {method: "POST", body: {client: cli.id, role: "mmg", name: "Medico", secs: ["an", "labs"], days: 30}, cookie: pro.cookie});
+  assert.equal(sh.s, 200, JSON.stringify(sh.d));
+  await call(env, "share/answer", {method: "POST", body: {id: sh.d.id, ok: true}, cookie: cli.cookie});
+  const v = await call(env, "share?t=" + sh.d.token);
+  assert.equal(v.s, 200); assert.equal(v.d.area, "clin"); assert.ok(v.d.clin);
+  assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "prova indicazione"}, ip: "5.5.5.6"})).s, 404, "le indicazioni sono solo per la scheda atletica");
+});

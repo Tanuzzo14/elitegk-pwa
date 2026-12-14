@@ -4,6 +4,9 @@
 //  · la scheda atletica (info.ath) solo su quelli con l'allenamento (scope w o wm);
 //  · nessuna delle due si scrive senza consenso valido del cliente e senza accordo firmato dal professionista;
 //  · il cliente non riceve mai i contenuti clinici: solo lo stato dei consensi e la data del prossimo controllo.
+//  · allegati e accessi in sola lettura hanno un'area: "clin" (cartella nutrizionale) o "ath" (scheda atletica e riabilitazione);
+//    ognuna vale solo con il proprio ambito, il proprio consenso e l'approvazione del cliente.
+//  · chi riceve un accesso alla scheda atletica (fisioterapista, medico sportivo…) può lasciare indicazioni al professionista (tabella share_ind).
 import {J} from "./http.js";
 import {b64,sha,who} from "./auth.js";
 import {rl,aud} from "./db.js";
@@ -19,8 +22,10 @@ const KNAME={clin:"cartella nutrizionale",ath:"scheda atletica",tn:"nota per l�
 const okScope=(kind,scope)=>KINDS[kind]=="*"||scope=="wm"||scope==KINDS[kind];
 const has=(sc,a)=>sc=="wm"||sc==a;
 const FMAX=10*1024*1024,FCOUNT=80,FTOT=150*1024*1024;
-const ROLES=["dietologo","endocrinologo","diabetologo","biologo","dietista","psicologo","mmg","cardiologo","gastro","chirurgo","fisio","pt","altro"];
+const ROLES=["dietologo","endocrinologo","diabetologo","biologo","dietista","psicologo","mmg","cardiologo","gastro","chirurgo","fisio","pt","medsport","osteo","prep","altro"];
 const SECS=["an","meds","bia","labs","vis","goal","files"];
+const SECSA=["inj","tests","bia","note","files"];   // scheda atletica: infortuni, test, misure, note del preparatore, documenti
+const AREA=a=>a=="ath"?"ath":"clin";
 // archivio dei file: Workers KV (binding FILES_KV, gratuito fino a 1 GB) oppure R2 (binding FILES). Nessuno dei due → allegati spenti.
 function store(env){
  if(env.FILES_KV)return{put:(k,u,ct)=>env.FILES_KV.put(k,u,{metadata:{ct}}),get:async k=>{const r=await env.FILES_KV.getWithMetadata(k,{type:"arrayBuffer"});return r&&r.value?r.value:null},del:k=>env.FILES_KV.delete(k)};
@@ -33,8 +38,9 @@ export async function ctables(env){if(ready)return;
   "CREATE INDEX IF NOT EXISTS consent_cp ON consent_log(client,pro,kind)",
   "CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY,pro INTEGER NOT NULL,client INTEGER NOT NULL,name TEXT,mime TEXT,size INTEGER,d TEXT,created INTEGER)",
   "CREATE TABLE IF NOT EXISTS shares(id TEXT PRIMARY KEY,hash TEXT UNIQUE NOT NULL,pro INTEGER NOT NULL,client INTEGER NOT NULL,role TEXT,name TEXT,secs TEXT,exp INTEGER,created INTEGER,st TEXT NOT NULL DEFAULT 'ask',revoked INTEGER,views INTEGER DEFAULT 0,last INTEGER)",
-  "CREATE TABLE IF NOT EXISTS share_log(id INTEGER PRIMARY KEY AUTOINCREMENT,share TEXT NOT NULL,act TEXT,at INTEGER)"])await env.DB.prepare(q).run();
- try{await env.DB.prepare("ALTER TABLE pros ADD COLUMN dpa TEXT").run()}catch(e){}
+  "CREATE TABLE IF NOT EXISTS share_log(id INTEGER PRIMARY KEY AUTOINCREMENT,share TEXT NOT NULL,act TEXT,at INTEGER)",
+  "CREATE TABLE IF NOT EXISTS share_ind(id INTEGER PRIMARY KEY AUTOINCREMENT,share TEXT NOT NULL,pro INTEGER NOT NULL,client INTEGER NOT NULL,text TEXT,created INTEGER,seen INTEGER DEFAULT 0)"])await env.DB.prepare(q).run();
+ for(const q of["ALTER TABLE pros ADD COLUMN dpa TEXT","ALTER TABLE files ADD COLUMN area TEXT","ALTER TABLE shares ADD COLUMN area TEXT"])try{await env.DB.prepare(q).run()}catch(e){}
  ready=true}
 
 // stato attuale dei consensi: ultimo atto per (cliente, professionista, tipo)
@@ -50,8 +56,8 @@ export async function forClient(env,uid){await ctables(env);
  const L=(await env.DB.prepare("SELECT l.pro,l.scope,l.info,p.name FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.status='on' AND l.pro<>l.client").bind(uid).all()).results||[];
  const out=[];for(const l of L){const c={pro:l.pro,name:l.name,k:{}};for(const kind of Object.keys(KINDS))if(okScope(kind,l.scope)){const r=await lastAct(env,uid,l.pro,kind);if(r||kind=='clin'||kind=='ath')c.k[kind]={st:stOf(r),at:r?r.at:null}}
   let inf={};try{inf=JSON.parse(l.info||"{}")||{}}catch(e){}if(okScope("clin",l.scope)&&inf.clin&&/^\d{4}-\d{2}-\d{2}$/.test(inf.clin.next||""))c.next=inf.clin.next;out.push(c)}
- const S=(await env.DB.prepare("SELECT s.id,s.pro,s.role,s.name,s.secs,s.exp,s.st,p.name pn FROM shares s JOIN pros p ON p.uid=s.pro WHERE s.client=? AND s.revoked IS NULL AND s.exp>?").bind(uid,Date.now()).all()).results||[];
- return{cons:out,cver:CVER,shares:S.map(s=>({id:s.id,pro:s.pro,pn:s.pn,role:s.role,name:s.name,secs:JSON.parse(s.secs||"[]"),exp:s.exp,st:s.st}))}}
+ const S=(await env.DB.prepare("SELECT s.id,s.pro,s.role,s.name,s.secs,s.exp,s.st,s.area,p.name pn FROM shares s JOIN pros p ON p.uid=s.pro WHERE s.client=? AND s.revoked IS NULL AND s.exp>?").bind(uid,Date.now()).all()).results||[];
+ return{cons:out,cver:CVER,shares:S.map(s=>({id:s.id,pro:s.pro,pn:s.pn,role:s.role,name:s.name,secs:JSON.parse(s.secs||"[]"),exp:s.exp,st:s.st,area:AREA(s.area)}))}}
 // toglie i dati clinici da info quando chi scrive non ne ha diritto
 export function stripHealth(info){if(info&&typeof info=="object"){delete info.clin;delete info.ath}return info}
 // controllo prima di scrivere info: restituisce un messaggio d'errore o null
@@ -86,15 +92,15 @@ async function delFiles(env,where,args){const F=(await env.DB.prepare("SELECT id
  {const S=store(env);if(S)for(const f of F){try{await S.del("c/"+f.client+"/"+f.id)}catch(e){}}}await env.DB.prepare("DELETE FROM files WHERE "+where).bind(...args).run();return F.length}
 // cancellazione dell'account: tutto ciò che riguarda questa persona, come cliente o come professionista
 export async function wipeUser(env,id){await ctables(env);await delFiles(env,"client=? OR pro=?",[id,id]);
- for(const q of["DELETE FROM share_log WHERE share IN (SELECT id FROM shares WHERE client=? OR pro=?)","DELETE FROM shares WHERE client=? OR pro=?","DELETE FROM consent_log WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run()}
+ for(const q of["DELETE FROM share_log WHERE share IN (SELECT id FROM shares WHERE client=? OR pro=?)","DELETE FROM share_ind WHERE client=? OR pro=?","DELETE FROM shares WHERE client=? OR pro=?","DELETE FROM consent_log WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run()}
 
 // ---------- richieste che non passano dalla lettura JSON (upload) o senza login (link dell'équipe) ----------
 export async function clinicEarly(env,req,url,p,m,ip){
  if(p=="pro/file/up"&&m=="PUT"){const me=await who(env,req);if(!me)return J({e:"auth"},401);await ctables(env);
   if(!store(env))return J({e:"Gli allegati non sono ancora attivi su questo server"},503);
   if(!await rl(env,"fu:"+me.id,60,36e5))return J({e:"Troppi caricamenti: riprova tra poco"},429);
-  const cid=Number(url.searchParams.get("c")),lk=await link(env,me.id,cid);if(!lk||lk.status!="on")return J({e:"nf"},404);
-  const g=await healthGate(env,me.id,cid,lk.scope,{clin:1});if(g)return J({e:g},403);
+  const cid=Number(url.searchParams.get("c")),lk=await link(env,me.id,cid),area=AREA(url.searchParams.get("a"));if(!lk||lk.status!="on")return J({e:"nf"},404);
+  const g=await healthGate(env,me.id,cid,lk.scope,{[area]:1});if(g)return J({e:g},403);
   const cl=+(req.headers.get("content-length")||0);if(cl>FMAX)return J({e:"File troppo grande: massimo 10 MB"},413);
   let u=new Uint8Array(await req.arrayBuffer());if(u.length>FMAX)return J({e:"File troppo grande: massimo 10 MB"},413);if(u.length<16)return J({e:"File vuoto"},400);
   const mime=sniff(u);if(!mime)return J({e:"Si possono caricare solo PDF, JPG o PNG"},415);
@@ -103,31 +109,42 @@ export async function clinicEarly(env,req,url,p,m,ip){
   if(tot.n>=FCOUNT||tot.s+u.length>FTOT)return J({e:"Spazio per gli allegati di questo cliente esaurito: togli qualche file vecchio"},413);
   const id=fid(),d=okD(url.searchParams.get("d"))?url.searchParams.get("d"):new Date().toISOString().slice(0,10),name=fname(url.searchParams.get("n"));
   await store(env).put("c/"+cid+"/"+id,u,mime);
-  await env.DB.prepare("INSERT INTO files(id,pro,client,name,mime,size,d,created) VALUES(?,?,?,?,?,?,?,?)").bind(id,me.id,cid,name,mime,u.length,d,Date.now()).run();
+  await env.DB.prepare("INSERT INTO files(id,pro,client,name,mime,size,d,created,area) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,me.id,cid,name,mime,u.length,d,Date.now(),area).run();
   await aud(env,me.id,"file/up",cid);return J({ok:1,file:{id,name,mime,size:u.length,d}})}
  if(p=="share"&&m=="GET"){await ctables(env);if(!await rl(env,"sh:"+ip,120,36e5))return J({e:"Troppe richieste"},429);
   const s=await shareOf(env,url.searchParams.get("t"));if(!s)return J({e:"Link non valido, scaduto o revocato"},404);
   await env.DB.prepare("UPDATE shares SET views=views+1,last=? WHERE id=?").bind(Date.now(),s.id).run();await env.DB.prepare("INSERT INTO share_log(share,act,at) VALUES(?,?,?)").bind(s.id,"view",Date.now()).run();
-  const secs=JSON.parse(s.secs||"[]"),inf=JSON.parse(s.info||"{}")||{},c=inf.clin||{},o={};
+  const secs=JSON.parse(s.secs||"[]"),inf=JSON.parse(s.info||"{}")||{},c=inf.clin||{},o={},area=AREA(s.area);
+  if(area=="ath"){const a=inf.ath||{};if(secs.includes("inj"))o.inj=a.inj||[];if(secs.includes("tests")){o.tests=a.tests||[];o.ct=a.ct||[]}if(secs.includes("bia"))o.bia=a.bia||[];if(secs.includes("note"))o.note=a.note||"";
+   if(secs.includes("files"))o.files=((await env.DB.prepare("SELECT id,name,mime,size,d FROM files WHERE pro=? AND client=? AND area='ath' ORDER BY d DESC").bind(s.pro,s.client).all()).results)||[];
+   o.ind=((await env.DB.prepare("SELECT text,created FROM share_ind WHERE share=? ORDER BY created DESC LIMIT 20").bind(s.id).all()).results)||[];
+   return J({ok:1,area,who:{name:inf.name||s.username,pro:s.pn,role:s.role,to:s.name,exp:s.exp},secs,ath:o},200,{"x-robots-tag":"noindex","referrer-policy":"no-referrer"})}
   if(secs.includes("an")){o.h=c.h??null;o.an=c.an||{};o.dx=c.dx||""}if(secs.includes("meds"))o.meds=c.meds||[];if(secs.includes("bia"))o.bia=c.bia||[];if(secs.includes("labs"))o.labs=c.labs||[];
   if(secs.includes("vis")){o.vis=c.vis||[];o.next=c.next||null}if(secs.includes("goal"))o.goal=c.goal||{};
   if(secs.includes("an")||secs.includes("goal")){o.lim=inf.lim||"";o.fp=inf.fp?{t:inf.fp.t||[]}:null}
-  if(secs.includes("files"))o.files=((await env.DB.prepare("SELECT id,name,mime,size,d FROM files WHERE pro=? AND client=? ORDER BY d DESC").bind(s.pro,s.client).all()).results)||[];
-  return J({ok:1,who:{name:inf.name||s.username,pro:s.pn,role:s.role,to:s.name,exp:s.exp},secs,clin:o},200,{"x-robots-tag":"noindex","referrer-policy":"no-referrer"})}
+  if(secs.includes("files"))o.files=((await env.DB.prepare("SELECT id,name,mime,size,d FROM files WHERE pro=? AND client=? AND COALESCE(area,'clin')='clin' ORDER BY d DESC").bind(s.pro,s.client).all()).results)||[];
+  return J({ok:1,area,who:{name:inf.name||s.username,pro:s.pn,role:s.role,to:s.name,exp:s.exp},secs,clin:o},200,{"x-robots-tag":"noindex","referrer-policy":"no-referrer"})}
  if(p=="share/file"&&m=="GET"){await ctables(env);if(!await rl(env,"sh:"+ip,120,36e5))return J({e:"Troppe richieste"},429);
   const s=await shareOf(env,url.searchParams.get("t"));if(!s||!JSON.parse(s.secs||"[]").includes("files"))return J({e:"nf"},404);
-  return await fileOut(env,s.pro,s.client,url.searchParams.get("f"),s.id)}
+  return await fileOut(env,s.pro,s.client,url.searchParams.get("f"),s.id,AREA(s.area))}
  return null}
+// POST share/ind {t, text}: chi ha l'accesso alla scheda atletica lascia un'indicazione al professionista (es. il fisioterapista)
+export async function shareInd(env,body,ip,host){await ctables(env);if(!await rl(env,"si:"+ip,20,864e5))return J({e:"Troppe indicazioni oggi"},429);
+ const s=await shareOf(env,body.t);if(!s||AREA(s.area)!="ath")return J({e:"Link non valido, scaduto o revocato"},404);
+ const text=String(body.text||"").replace(/\s+$/,"").trim().slice(0,800);if(text.length<3)return J({e:"Scrivi l’indicazione"},400);
+ const n=await env.DB.prepare("SELECT COUNT(*) n FROM share_ind WHERE share=? AND created>?").bind(s.id,Date.now()-864e5).first();if(n&&n.n>=10)return J({e:"Troppe indicazioni oggi su questo accesso"},429);
+ await env.DB.prepare("INSERT INTO share_ind(share,pro,client,text,created) VALUES(?,?,?,?,?)").bind(s.id,s.pro,s.client,text,Date.now()).run();await env.DB.prepare("INSERT INTO share_log(share,act,at) VALUES(?,?,?)").bind(s.id,"ind",Date.now()).run();
+ await push(env,s.pro,"🩺 "+s.name,"Ha lasciato un’indicazione nella scheda atletica di "+(s.username?"@"+s.username:"un cliente")+".","/?pro=1",host);return J({ok:1})}
 async function shareOf(env,t){t=String(t||"");if(!/^[A-Za-z0-9_-]{30,60}$/.test(t))return null;const h=await sha("share:"+t);
  const s=await env.DB.prepare("SELECT s.*,l.info,l.status,l.scope,u.username,p.name pn FROM shares s JOIN links l ON l.pro=s.pro AND l.client=s.client JOIN users u ON u.id=s.client JOIN pros p ON p.uid=s.pro WHERE s.hash=?").bind(h).first();
- if(!s||s.revoked||s.exp<Date.now()||s.st!="ok"||s.status!="on"||!okScope("clin",s.scope))return null;if(!await consOk(env,s.client,s.pro,"clin"))return null;return s}
-async function fileOut(env,pro,client,id,share){const S=store(env);if(!S)return J({e:"off"},503);const f=await env.DB.prepare("SELECT * FROM files WHERE id=? AND pro=? AND client=?").bind(String(id||""),pro,client).first();if(!f)return J({e:"nf"},404);
+ const a=s?AREA(s.area):"clin";if(!s||s.revoked||s.exp<Date.now()||s.st!="ok"||s.status!="on"||!okScope(a,s.scope))return null;if(!await consOk(env,s.client,s.pro,a))return null;return s}
+async function fileOut(env,pro,client,id,share,area){const S=store(env);if(!S)return J({e:"off"},503);const f=await env.DB.prepare("SELECT * FROM files WHERE id=? AND pro=? AND client=?").bind(String(id||""),pro,client).first();if(!f||(area&&AREA(f.area)!=area))return J({e:"nf"},404);
  const o=await S.get("c/"+client+"/"+f.id);if(!o)return J({e:"nf"},404);if(share)await env.DB.prepare("INSERT INTO share_log(share,act,at) VALUES(?,?,?)").bind(share,"file",Date.now()).run();
  return new Response(o,{headers:{...FH,"content-type":f.mime,"content-disposition":`inline; filename="${encodeURIComponent(f.name)}${f.mime=="application/pdf"?".pdf":f.mime=="image/png"?".png":".jpg"}"`}})}
 
 // ---------- richieste con login (dopo la lettura del corpo JSON) ----------
 export async function clinic(env,p,m,body,me,url){
- const isC=p=="consent"||p=="share/answer",isP=p.startsWith("pro/consent")||p=="pro/dpa"||p.startsWith("pro/file")||p.startsWith("pro/share")||p=="pro/health/del";if(!isC&&!isP)return null;await ctables(env);
+ const isC=p=="consent"||p=="share/answer",isP=p.startsWith("pro/consent")||p=="pro/dpa"||p.startsWith("pro/file")||p.startsWith("pro/share")||p=="pro/health/del"||p=="pro/ind/seen";if(!isC&&!isP)return null;await ctables(env);
  // --- il cliente
  if(p=="consent"&&m=="GET")return J(await forClient(env,me.id));
  if(p=="consent"&&m=="POST"){const pro=Number(body.pro),kind=String(body.kind||""),lk=await link(env,pro,me.id);if(!lk||lk.status!="on"||!KINDS[kind]||!okScope(kind,lk.scope))return J({e:"nf"},404);
@@ -137,7 +154,7 @@ export async function clinic(env,p,m,body,me,url){
   if(act=="rev")await env.DB.prepare("UPDATE shares SET revoked=? WHERE client=? AND pro=? AND revoked IS NULL").bind(Date.now(),me.id,pro).run();
   await push(env,pro,act=="ok"?"Consenso ricevuto":"Consenso "+(act=="rev"?"revocato":"non dato"),"@"+me.username+(act=="ok"?" ha dato il consenso per: ":" non ha dato il consenso per: ")+KNAME[kind]+".","/?pro=1",url.host);return J({ok:1,st:act})}
  if(p=="share/answer"&&m=="POST"){const s=await env.DB.prepare("SELECT * FROM shares WHERE id=? AND client=? AND revoked IS NULL").bind(String(body.id||""),me.id).first();if(!s)return J({e:"nf"},404);
-  const ok=body.ok===true;if(ok&&!await consOk(env,me.id,s.pro,"clin"))return J({e:"Prima serve il consenso alla cartella"},409);
+  const ok=body.ok===true,sa=AREA(s.area);if(ok&&!await consOk(env,me.id,s.pro,sa))return J({e:sa=="ath"?"Prima serve il consenso alla scheda atletica":"Prima serve il consenso alla cartella"},409);
   await env.DB.prepare("UPDATE shares SET st=?,revoked=? WHERE id=?").bind(ok?"ok":"no",ok?null:Date.now(),s.id).run();await aud(env,me.id,"share/"+(ok?"ok":"no"),s.id);
   await push(env,s.pro,ok?"Condivisione approvata":"Condivisione rifiutata","@"+me.username+(ok?" ha approvato":" non ha approvato")+" l’accesso per "+s.name+".","/?pro=1",url.host);return J({ok:1})}
  // --- il professionista: serve un collegamento attivo
@@ -150,22 +167,24 @@ export async function clinic(env,p,m,body,me,url){
   await env.DB.prepare("INSERT INTO consent_log(client,pro,kind,ver,act,at) VALUES(?,?,?,?,?,?)").bind(cid,me.id,kind,CVER,"ask",Date.now()).run();await aud(env,me.id,"consent/ask",cid+":"+kind);
   await push(env,cid,pr.name,"Ti chiede il consenso per: "+KNAME[kind]+". Leggi e decidi nell’app.","/?consent=1",url.host);return J({ok:1,st:"ask"})}
  if(p=="pro/health/del"&&m=="POST"){const kind=String(body.kind||"");if(!KINDS[kind])return J({e:"bad"},400);let o={};try{o=JSON.parse(lk.info||"{}")||{}}catch(e){}delete o[kind];
-  await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(o),me.id,cid).run();let n=0;if(kind=="clin"){n=await delFiles(env,"pro=? AND client=?",[me.id,cid]);await env.DB.prepare("UPDATE shares SET revoked=? WHERE pro=? AND client=? AND revoked IS NULL").bind(Date.now(),me.id,cid).run()}
+  await env.DB.prepare("UPDATE links SET info=? WHERE pro=? AND client=?").bind(JSON.stringify(o),me.id,cid).run();let n=0;if(kind=="clin"||kind=="ath"){n=await delFiles(env,kind=="clin"?"pro=? AND client=? AND COALESCE(area,'clin')='clin'":"pro=? AND client=? AND area='ath'",[me.id,cid]);await env.DB.prepare("UPDATE shares SET revoked=? WHERE pro=? AND client=? AND revoked IS NULL AND COALESCE(area,'clin')=?").bind(Date.now(),me.id,cid,kind).run()}
   await aud(env,me.id,"health/del",cid+":"+kind);return J({ok:1,files:n,info:o})}
  // file e condivisioni: solo cartella nutrizionale, con consenso e accordo validi
- const gate=async()=>await healthGate(env,me.id,cid,lk.scope,{clin:1});
- if(p=="pro/files"&&m=="GET"){if(!okScope("clin",lk.scope))return J({e:"nf"},404);const F=(await env.DB.prepare("SELECT id,name,mime,size,d,created FROM files WHERE pro=? AND client=? ORDER BY d DESC,created DESC").bind(me.id,cid).all()).results||[];
-  const S=(await env.DB.prepare("SELECT id,role,name,secs,exp,created,st,revoked,views,last FROM shares WHERE pro=? AND client=? ORDER BY created DESC LIMIT 30").bind(me.id,cid).all()).results||[];
-  return J({on:!!store(env),files:F,shares:S.map(s=>({...s,secs:JSON.parse(s.secs||"[]")}))})}
- if(p=="pro/file"&&m=="GET"){if(!okScope("clin",lk.scope))return J({e:"nf"},404);return await fileOut(env,me.id,cid,url.searchParams.get("f"))}
+ const area=AREA(body.a||url.searchParams.get("a")),gate=async()=>await healthGate(env,me.id,cid,lk.scope,{[area]:1});
+ if(p=="pro/files"&&m=="GET"){if(!okScope(area,lk.scope))return J({e:"nf"},404);const F=(await env.DB.prepare("SELECT id,name,mime,size,d,created FROM files WHERE pro=? AND client=? AND COALESCE(area,'clin')=? ORDER BY d DESC,created DESC").bind(me.id,cid,area).all()).results||[];
+  const S=(await env.DB.prepare("SELECT id,role,name,secs,exp,created,st,revoked,views,last FROM shares WHERE pro=? AND client=? AND COALESCE(area,'clin')=? ORDER BY created DESC LIMIT 30").bind(me.id,cid,area).all()).results||[];
+  const I=area=="ath"?((await env.DB.prepare("SELECT i.id,i.text,i.created,i.seen,s.name,s.role FROM share_ind i JOIN shares s ON s.id=i.share WHERE i.pro=? AND i.client=? ORDER BY i.created DESC LIMIT 30").bind(me.id,cid).all()).results||[]):[];
+  return J({on:!!store(env),files:F,shares:S.map(s=>({...s,secs:JSON.parse(s.secs||"[]")})),ind:I})}
+ if(p=="pro/ind/seen"&&m=="POST"){await env.DB.prepare("UPDATE share_ind SET seen=1 WHERE pro=? AND client=?").bind(me.id,cid).run();return J({ok:1})}
+ if(p=="pro/file"&&m=="GET"){const f=await env.DB.prepare("SELECT area FROM files WHERE id=? AND pro=? AND client=?").bind(String(url.searchParams.get("f")||""),me.id,cid).first();if(!f||!okScope(AREA(f.area),lk.scope))return J({e:"nf"},404);return await fileOut(env,me.id,cid,url.searchParams.get("f"))}
  if(p=="pro/file/del"&&m=="POST"){const n=await delFiles(env,"id=? AND pro=? AND client=?",[String(body.f||""),me.id,cid]);await aud(env,me.id,"file/del",cid);return J({ok:1,n})}
  if(p=="pro/share"&&m=="POST"){const g=await gate();if(g)return J({e:g},403);if(lk.status!="on")return J({e:"Collegamento non attivo"},400);
   if(!await rl(env,"sc:"+me.id,30,864e5))return J({e:"Troppe condivisioni oggi"},429);
-  const role=ROLES.includes(body.role)?body.role:"altro",name=String(body.name||"").trim().slice(0,80),secs=(Array.isArray(body.secs)?body.secs:[]).filter(s=>SECS.includes(s)),days=Math.max(1,Math.min(90,Number(body.days)||30));
+  const role=ROLES.includes(body.role)?body.role:"altro",name=String(body.name||"").trim().slice(0,80),secs=(Array.isArray(body.secs)?body.secs:[]).filter(s=>(area=="ath"?SECSA:SECS).includes(s)),days=Math.max(1,Math.min(90,Number(body.days)||30));
   if(!name)return J({e:"Scrivi il nome della persona"},400);if(!secs.length)return J({e:"Scegli almeno una sezione"},400);
   const tok=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),id=fid();
-  await env.DB.prepare("INSERT INTO shares(id,hash,pro,client,role,name,secs,exp,created,st) VALUES(?,?,?,?,?,?,?,?,?,'ask')").bind(id,await sha("share:"+tok),me.id,cid,role,name,JSON.stringify(secs),Date.now()+days*864e5,Date.now()).run();
-  await aud(env,me.id,"share/new",cid+":"+role);await push(env,cid,pr.name,"Chiede di condividere la tua cartella con "+name+". Approva o rifiuta nell’app.","/?consent=1",url.host);
+  await env.DB.prepare("INSERT INTO shares(id,hash,pro,client,role,name,secs,exp,created,st,area) VALUES(?,?,?,?,?,?,?,?,?,'ask',?)").bind(id,await sha("share:"+tok),me.id,cid,role,name,JSON.stringify(secs),Date.now()+days*864e5,Date.now(),area).run();
+  await aud(env,me.id,"share/new",cid+":"+role);await push(env,cid,pr.name,"Chiede di condividere la tua "+(area=="ath"?"scheda atletica":"cartella")+" con "+name+". Approva o rifiuta nell’app.","/?consent=1",url.host);
   return J({ok:1,id,token:tok})}
  if(p=="pro/share/del"&&m=="POST"){await env.DB.prepare("UPDATE shares SET revoked=? WHERE id=? AND pro=? AND client=? AND revoked IS NULL").bind(Date.now(),String(body.id||""),me.id,cid).run();await aud(env,me.id,"share/del",cid);return J({ok:1})}
  return J({e:"nf"},404)}

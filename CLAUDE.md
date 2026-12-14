@@ -10,22 +10,26 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 
 | Dove | Cosa |
 |---|---|
-| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `pro-clinic` → `consent` → `agenda` → `game` → `app` |
+| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `ath-defs` → `pro-clinic` → `consent` → `agenda` → `pilot` → `studio` → `game` → `app` |
 | `js/core.js` | Motore: utilità (`$`, `esc`, `cln`), calendario, pasti, punteggio, stato `st`, sincronizzazione (`sv`, `stamp`, `flush`, `mergeLocal`), `api`/`api0` |
 | `js/views.js` | Viste cliente: Oggi (o `vEasy`, vista essenziale), Allenamento, Dieta, Spesa, Percorso |
 | `js/sheets.js` | Finestre: impostazioni (`setS`), elenco cibi `FOOD` (+ `FOODB` marchi), "Hai mangiato altro?" (`aiS`, `afRun`, `afLocal`, `afFromAI`, domanda quantità `afQDraw`, `afSave`, contatori `afStats`), ricerca cibi (`xS`, `xOff`) |
 | `js/editor.js` | Editor del piano (Pro): `PE`, `peDraw`, `peGet`/`peSet` |
 | `js/agenda.js` | Agenda: card cliente `apCard`/`apAll`, file `.ics` (`apIcs`), riquadro Pro `agBox`, scheda `agEd`, blocco nella scheda cliente `agCx`, dati demo `agDapi` |
+| `js/pilot.js` | Pilota: feedback (`fbAsk` dopo il primo uso, `fbS`, `fbWeek` per i Pro), guida di Zeno (`tutStart`/`tutMaybe`: c cliente, p Pro, s studio) |
+| `js/studio.js` | Studio: Impostazioni (`stSet`), riquadro (`stBox`), agenda di tutti (`stAg`, `stEd`), gestione (`stMg`), invito `?studio=CODICE` (`stJoinAsk`), demo `stDapi` |
+| `js/ath-defs.js` | Voci della scheda atletica (test, zone, tipi, stati), usate da `pro-clinic.js` e `share.html` |
 | `js/pro*.js`, `consent.js` | Pannello Pro, scrivania desktop, dashboard cliente, cartella clinica, consensi |
 | `js/hq*.js`, `hq.html`, `css/hq.css`, `lib/hq/` | Cabina di regia dell'admin. Il middleware la serve **solo** alla sessione admin |
 | `pro.html`, `share.html` | Landing Pro con lista d'attesa; vista in sola lettura per l'équipe (link condiviso) |
 | `sw.js` | Service worker: `const C="zf-vNN"` va **incrementato a ogni modifica di file statici** |
 | `functions/_middleware.js` | Nasconde `lib/ scripts/ docs/ cron-worker/ .github/ schema.sql README.md`; HQ solo admin |
 | `functions/api/[[path]].js` | Router API: controlli origine e dimensione, endpoint pubblici (login, register, invite, waitlist, share, cron) poi `who()` → endpoint con login |
-| `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` · `appt` (agenda) |
+| `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` · `appt` (agenda) · `pilot` (feedback ed errori) · `studio` |
 | `lib/data/` | `crea.json` (CREA, CC-BY 3.0) e `off-it.json` (Open Food Facts Italia, ODbL, rigenerato ogni mese) |
 | `scripts/` | `off_it.py` (elenco OFF), `grafo.py` (questo grafo) |
-| `.github/workflows/` | `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
+| `.github/workflows/` | `test.yml` (test a ogni push e PR), `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
+| `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
 | `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
 
 ## Flussi principali
@@ -39,6 +43,11 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
   5. Client: se mancano quantità → schermata "Quanto ne hai mangiato?" (misure di casa `AFMIS`, porzioni relative `AFREL`, pezzi, grammi); se l'IA non risponde → elenco rapido `afLocal` con avviso e motivo (dettaglio tecnico solo all'admin, solo testi fissi).
 - **Contatori anonimi** (`stats/food`): solo quantità scritte o scelte dall'utente e cibi non capiti; tabelle `st_por`, `st_food` (utenti distinti via hash mensile in `st_seen`, cancellato dopo 40 giorni), `st_miss`; esclusione con `st.set.nst`. **Da usare solo sopra una soglia minima di utenti distinti.**
 - **Agenda** (`appt/list`, `appt/save`, `appt/act`; tabella `appt`): crea e modifica solo il Pro collegato (`links.pro=me.id`, collegamento attivo); il cliente conferma, chiede di spostare o annulla. Push subito a ogni cambio; promemoria dal cron il giorno prima (`r1`) e un'ora prima (`r2`). Testi delle notifiche generici (giorno, ora, nome del Pro): mai note o motivo della visita. Il cliente può scaricare il `.ics`.
+- **Crudo/cotto** (`ai.js`): ogni cibo ha `st` (crudo/cotto); `stPick` scarta o sostituisce la voce di tabella nello stato sbagliato; i piatti composti senza grammi sono «piatto pronto»; `plaus` segna «da controllare» ciò che è fuori dal plausibile → il client chiede la porzione (piccolo/normale/abbondante con le kcal).
+- **Agenda dello studio**: `appt/save` accetta `pro` diverso da sé solo se `canBook` (titolare o segreteria dello stesso studio); `byu` = chi l'ha fissato; sovrapposizione → 409 `clash`, si salva con `force`.
+- **Studio** (`studio`, `studio_m`, `studio_inv`): permessi che si sommano (adm titolare, desk segreteria); chi gestisce l'agenda vede dei colleghi solo nomi dei clienti attivi e appuntamenti, mai piani o cartelle. Il fondatore resta titolare; chiudere lo studio non tocca clienti e dati.
+- **Cartella per area** (`clinic.js`): file e accessi in sola lettura hanno `area` clin (nutrizionale) o ath (scheda atletica e riabilitazione), ognuna col suo ambito e consenso; chi ha un accesso ath (fisioterapista…) lascia indicazioni (`share/ind`, tabella `share_ind`) che il PT vede nella scheda e nell'editor delle sedute.
+- **Pilota**: feedback in `fb`, errori JS dal campo in `errlog` (`/api/err`, senza login, raggruppati, email e numeri lunghi tolti); si leggono nell'HQ (sezioni Feedback, Errori, Studi).
 - **Vista essenziale**: `ezOn()` = `st.set.ez` del cliente, altrimenti `plan.ez` messo dal Pro nell'editor (scheda Abitudini; `mergePlan` lo conserva). Oggi mostra solo Nutrizione, Allenamento, Abitudini, Parametri.
 - **Pro**: inviti con codice, collegamenti (`links`) con ambito (allenamento/alimentazione), il server verifica sempre `links.pro=me.id`.
 
@@ -54,6 +63,6 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 
 ## Come si lavora
 
-- Prima di modificare: `git pull --rebase` (il bot di `off-it.yml` fa commit ogni mese).
-- Dopo una modifica: `node --check` sui JS, test (server con D1 simulato su `node:sqlite`, browser con Playwright sulle schermate toccate), incrementa `sw.js`, rilancia `scripts/grafo.py`, controlla CodeQL dopo il push (GitHub → Security → Code scanning).
+- Prima di modificare: `git pull --rebase` (il bot di `off-it.yml` fa commit ogni mese). Si lavora sul ramo `dev` (Cloudflare pubblica un'anteprima); su `main` si arriva con una pull request quando i test sono verdi e l'utente approva.
+- Dopo una modifica: `node --check` sui JS, `node --import ./tests/register.mjs --test tests/*.test.mjs` e `python tests/ui_smoke.py` (dalla cartella `elitegk-pwa`; aggiungi i controlli delle funzioni nuove in `tests/`), incrementa `sw.js`, rilancia `scripts/grafo.py`, controlla CodeQL dopo il push (GitHub → Security → Code scanning).
 - Pubblicazione: push su `main` → Cloudflare Pages ripubblica da solo. I secret nuovi valgono dal deploy successivo ("Retry deployment").

@@ -3023,8 +3023,8 @@
    ]
   },
   "elitegk-pwa/js/hq.js": {
-   "righe": 486,
-   "byte": 96441,
+   "righe": 489,
+   "byte": 97285,
    "simboli": [
     {
      "nome": "$",
@@ -3500,68 +3500,74 @@
      "usato_da": []
     },
     {
+     "nome": "vStudi",
+     "riga": 165,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "vFb",
-     "riga": 164,
+     "riga": 167,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "vErr",
-     "riga": 168,
+     "riga": 171,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "vPros",
-     "riga": 170,
+     "riga": 173,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "rolesOf",
-     "riga": 182,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "credBox",
-     "riga": 183,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "proCreate",
-     "riga": 184,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "proSet",
      "riga": 185,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "proEdit",
+     "nome": "credBox",
      "riga": 186,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "proReset",
+     "nome": "proCreate",
      "riga": 187,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "proOff",
+     "nome": "proSet",
      "riga": 188,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "count",
+     "nome": "proEdit",
+     "riga": 189,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "proReset",
+     "riga": 190,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "proOff",
      "riga": 191,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "count",
+     "riga": 194,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/pro.html"
@@ -3569,265 +3575,265 @@
     },
     {
      "nome": "vLeads",
-     "riga": 192,
+     "riga": 195,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "leadFilter",
-     "riga": 207,
+     "riga": 210,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "leadSet",
-     "riga": 208,
+     "riga": 211,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "leadDel",
-     "riga": 209,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "vIv",
      "riga": 212,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "vIv",
+     "riga": 215,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "vSynth",
-     "riga": 233,
+     "riga": 236,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "synthSave",
-     "riga": 244,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "ivDel",
      "riga": 247,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "ivData",
-     "riga": 248,
+     "nome": "ivDel",
+     "riga": 250,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "draftGet",
+     "nome": "ivData",
      "riga": 251,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "draftGet",
+     "riga": 254,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "draftSet",
-     "riga": 252,
+     "riga": 255,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "ivNew",
-     "riga": 253,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "liveOpenId",
      "riga": 256,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "liveOpenId",
+     "riga": 259,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "liveOpen",
-     "riga": 257,
+     "riga": 260,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "lvQs",
-     "riga": 261,
+     "riga": 264,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "liveDraw",
-     "riga": 262,
+     "riga": 265,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "lvA",
-     "riga": 276,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "liveTxt",
-     "riga": 277,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "liveTag",
-     "riga": 278,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "liveHyp",
      "riga": 279,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "liveGo",
+     "nome": "liveTxt",
      "riga": 280,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "liveStep",
+     "nome": "liveTag",
      "riga": 281,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "lvKey",
+     "nome": "liveHyp",
      "riga": 282,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "liveSave",
+     "nome": "liveGo",
      "riga": 283,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "liveEnd",
+     "nome": "liveStep",
+     "riga": 284,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "lvKey",
+     "riga": 285,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "liveSave",
      "riga": 286,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "liveClose",
+     "nome": "liveEnd",
      "riga": 289,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "vHyp",
+     "nome": "liveClose",
      "riga": 292,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "vHyp",
+     "riga": 295,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "hypSet",
-     "riga": 302,
+     "riga": 305,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "hypAdd",
-     "riga": 303,
+     "riga": 306,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "MK0",
-     "riga": 308,
+     "riga": 311,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "applyMkt",
-     "riga": 309,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "urlOk",
      "riga": 312,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "srcPick",
-     "riga": 313,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "newSrc",
+     "nome": "urlOk",
      "riga": 315,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "Q3",
-     "riga": 317,
-     "tipo": "val",
+     "nome": "srcPick",
+     "riga": 316,
+     "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "factForm",
+     "nome": "newSrc",
      "riga": 318,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "Q3",
+     "riga": 320,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "factForm",
+     "riga": 321,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "factRead",
-     "riga": 326,
+     "riga": 329,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "factEdit",
-     "riga": 331,
+     "riga": 334,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "factAdd",
-     "riga": 335,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "srcAdd",
      "riga": 338,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "srcAdd",
+     "riga": 341,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "factReset",
-     "riga": 339,
+     "riga": 342,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "F",
-     "riga": 344,
+     "riga": 347,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "srcs",
-     "riga": 345,
+     "riga": 348,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "qb",
-     "riga": 346,
+     "riga": 349,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/core.js",
@@ -3836,7 +3842,7 @@
     },
     {
      "nome": "sc",
-     "riga": 348,
+     "riga": 351,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/app.js",
@@ -3856,13 +3862,13 @@
     },
     {
      "nome": "donut",
-     "riga": 350,
+     "riga": 353,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "slope",
-     "riga": 351,
+     "riga": 354,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -3870,19 +3876,19 @@
     },
     {
      "nome": "gbar",
-     "riga": 352,
+     "riga": 355,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "rangeBars",
-     "riga": 353,
+     "riga": 356,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "pf",
-     "riga": 354,
+     "riga": 357,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/editor.js",
@@ -3891,85 +3897,85 @@
     },
     {
      "nome": "yn",
-     "riga": 355,
+     "riga": 358,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "priceChart",
-     "riga": 356,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "MSEC",
-     "riga": 357,
-     "tipo": "val",
-     "usato_da": []
-    },
-    {
-     "nome": "MQ",
-     "riga": 358,
-     "tipo": "val",
-     "usato_da": []
-    },
-    {
-     "nome": "vMkt",
      "riga": 359,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "MSEC",
+     "riga": 360,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "MQ",
+     "riga": 361,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "vMkt",
+     "riga": 362,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "mGo",
-     "riga": 411,
+     "riga": 414,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "mObs",
-     "riga": 413,
+     "riga": 416,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "UEF",
-     "riga": 418,
+     "riga": 421,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "vNum",
-     "riga": 431,
+     "riga": 434,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "ueSet",
-     "riga": 436,
+     "riga": 439,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "numCalc",
-     "riga": 437,
+     "riga": 440,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "GLK",
-     "riga": 446,
+     "riga": 449,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "GLRE",
-     "riga": 447,
+     "riga": 450,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "gx",
-     "riga": 449,
+     "riga": 452,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/core.js"
@@ -3977,13 +3983,13 @@
     },
     {
      "nome": "PRI",
-     "riga": 450,
+     "riga": 453,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "SQ",
-     "riga": 451,
+     "riga": 454,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/js/core.js"
@@ -3991,55 +3997,55 @@
     },
     {
      "nome": "sDone",
-     "riga": 452,
+     "riga": 455,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "vStudy",
-     "riga": 453,
+     "riga": 456,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stLes",
-     "riga": 462,
+     "riga": 465,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stLesList",
-     "riga": 467,
+     "riga": 470,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stLesHtml",
-     "riga": 468,
+     "riga": 471,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stCard",
-     "riga": 472,
+     "riga": 475,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stConc",
-     "riga": 479,
+     "riga": 482,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stGlo",
-     "riga": 481,
+     "riga": 484,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "stGloHtml",
-     "riga": 482,
+     "riga": 485,
      "tipo": "fn",
      "usato_da": []
     }
@@ -8315,6 +8321,7 @@
      "usato_da": [
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/hq-study.js",
+      "elitegk-pwa/js/hq.js",
       "elitegk-pwa/js/pro-clinic.js",
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/sheets.js",

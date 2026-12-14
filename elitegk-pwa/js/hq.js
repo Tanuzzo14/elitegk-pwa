@@ -15,7 +15,7 @@ async function busy(btn,fn){if(btn){btn.disabled=true;btn.dataset.t=btn.textCont
 // ---------- icone
 const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pros:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.9.7 3.1 2.6 3.5 5.4"/>',leads:'<path d="M4 4h16l-6 8v6l-4 2v-8z"/>',iv:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',hyp:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',mkt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',num:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',study:'<path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.5 2.2 3 5 3s5-1.5 5-3V8M21 6v6"/>',road:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
 const ico=(k,s=19)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const NAV=[["Oggi",[["home","Plancia"],["road","Prossimi step"]]],["Persone",[["pros","Professionisti"],["leads","Lead e sondaggio"]]],["Ricerca",[["iv","Interviste"],["hyp","Ipotesi"],["mkt","Mercato"]]],["Pilota",[["fb","Feedback"],["err","Errori dell’app"]]],["Strumenti",[["num","Numeri"],["study","Ripasso master"]]]];
+const NAV=[["Oggi",[["home","Plancia"],["road","Prossimi step"]]],["Persone",[["pros","Professionisti"],["studi","Studi"],["leads","Lead e sondaggio"]]],["Ricerca",[["iv","Interviste"],["hyp","Ipotesi"],["mkt","Mercato"]]],["Pilota",[["fb","Feedback"],["err","Errori dell’app"]]],["Strumenti",[["num","Numeri"],["study","Ripasso master"]]]];
 const SECS=NAV.flatMap(g=>g[1]);
 // "come funziona" di ogni sezione: tre passi, si può nascondere
 const HELP={home:["In alto trovi il prossimo passo della roadmap: è la cosa più importante da fare adesso.","Gli avvisi sotto nascono dai dati (lead da contattare, professionisti fermi…).","Scrivi nel diario le decisioni importanti e il perché."],
@@ -52,7 +52,7 @@ function shell(){const ivN=D.iv.length,wlN=D.wl.length,R=roadAll(),cur=R.cur;
 function go(s){location.hash=s}
 function route(){const h=(location.hash||"#home").slice(1),[s,arg]=h.split("/");const sec=SECS.some(x=>x[0]==s)?s:"home";
  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.s==sec));
- const VW={fb:vFb,err:vErr,home:vHome,road:vRoad,pros:vPros,leads:vLeads,iv:vIv,hyp:vHyp,mkt:vMkt,num:vNum,study:vStudy},V=Object.hasOwn(VW,sec)?VW[sec]:vHome,same=route.last==h;route.last=h;const y=scrollY;
+ const VW={studi:vStudi,fb:vFb,err:vErr,home:vHome,road:vRoad,pros:vPros,leads:vLeads,iv:vIv,hyp:vHyp,mkt:vMkt,num:vNum,study:vStudy},V=Object.hasOwn(VW,sec)?VW[sec]:vHome,same=route.last==h;route.last=h;const y=scrollY;
  CURSEC=sec;$("v").innerHTML=V(arg);if(sec=="num")numCalc();if(sec=="mkt")setTimeout(mSpy,0);
  if(same)window.scrollTo(0,y);else{window.scrollTo(0,0);motion($("v"))}}
 // motion: ingresso a cascata, barre che crescono, numeri che contano. Solo quando cambi sezione.
@@ -161,6 +161,9 @@ function noteAdd(){const d=$("nd").value.trim(),w=$("nw").value.trim();if(!d)ret
 // ---------- PROFESSIONISTI
 // Pilota: feedback degli utenti ed errori JavaScript dal campo (lib/api/pilot.js). Mai dati sanitari: si chiede agli utenti di non scriverne.
 const FBN={af:"Hai mangiato altro?",ap:"Agenda",pl:"Invio del piano",ez:"Vista essenziale",st:"Studio",settimana:"Domanda della settimana",altro:"Messaggio libero"};
+// Studi con più professionisti: solo numeri (membri, clienti attivi, appuntamenti ±30 giorni), mai dati dei clienti
+function vStudi(){const S=D.studios||[];return hdr("Studi","Palestre e studi con più professionisti: titolare, colleghi e segreteria con l’agenda in comune.")+`
+ <div class="card">${S.length?`<div class="tw"><table class="t"><thead><tr><th>Studio</th><th>Persone</th><th>Clienti attivi</th><th>Appuntamenti ±30 giorni</th><th>Creato</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${esc(s.name)}</b><div class="xs mu">fondato da @${esc(s.owner)}</div></td><td>${s.members}</td><td>${s.clients}</td><td>${s.appts}</td><td>${day(s.created)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="sub">Ancora nessuno studio. Lo crea un professionista da Impostazioni › Studio.</p>`}</div>`}
 function vFb(){const F=D.fb||[],M={"-1":"😕","0":"😐","1":"🙂"},by={};F.forEach(f=>{const k=f.k||"altro";by[k]=by[k]||{n:0,bad:0,ok:0};by[k].n++;if(f.mood==-1)by[k].bad++;if(f.mood==1)by[k].ok++});
  return hdr("Feedback del pilota","Cosa dicono gli utenti dopo aver usato una funzione, la domanda settimanale ai professionisti e i messaggi liberi.")+`
  <div class="grid g3"><div class="card"><h3>Per funzione</h3>${Object.keys(by).length?`<table class="t"><thead><tr><th>Funzione</th><th>Risposte</th><th>😕</th><th>🙂</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>b[1].bad-a[1].bad).map(([k,v])=>`<tr><td>${esc(FBN[k]||k)}</td><td>${v.n}</td><td><b style="color:${v.bad?"var(--ko)":"inherit"}">${v.bad}</b></td><td>${v.ok}</td></tr>`).join("")}</tbody></table>`:`<p class="sub">Ancora nessuna risposta.</p>`}</div>

@@ -1,6 +1,6 @@
 // Blocca l'accesso pubblico ai file tecnici del progetto (non servono al browser)
 import {who} from "../lib/api/auth.js";
-const HIDE=/^\/(cron-worker|lib|scripts|docs|\.wrangler|\.github)\/|^\/(schema\.sql|README\.md|wrangler\.toml|\.git)/i;
+const HIDE=/^\/(cron-worker|lib|scripts|docs|tests|\.wrangler|\.github)\/|^\/(schema\.sql|README\.md|wrangler\.toml|\.git)/i;
 // cabina di regia: pagina e script si aprono solo con la sessione dell'amministratore
 const ADM=/^\/(hq(\.html)?|js\/hq[\w-]*\.js)$/i;
 const NF=()=>new Response("Not found",{status:404,headers:{"content-type":"text/plain","cache-control":"no-store"}});

@@ -1,0 +1,38 @@
+# Test automatici a ogni push e pull request: server (database simulato) e schermate nel browser (demo).
+# Se falliscono, la modifica non va su main (regola di protezione del ramo main su GitHub).
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: elitegk-pwa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintassi dei file JavaScript
+        run: for f in js/*.js lib/api/*.js lib/hq/*.js functions/*.js functions/api/*.js sw.js; do node --check "$f"; done
+      - name: Test del server
+        run: node --import ./tests/register.mjs --test tests/*.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright
+        run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - name: Test delle schermate
+        run: python tests/ui_smoke.py
+      - name: Schermate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schermate
+          path: elitegk-pwa/tests/out/
+          retention-days: 14

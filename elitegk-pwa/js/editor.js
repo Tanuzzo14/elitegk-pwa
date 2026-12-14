@@ -19,7 +19,7 @@ function peDraw(){const p=PE.plan,c=PE.c,T=[];if(c.scope!="m")T.push(["w","Allen
  if(dk&&PE.tab=="w"&&PE.sel!=="week"&&!S[PE.sel])PE.sel=ids.length&&!p.gk?ids[0]:"week";if(PE.tab=="m"){peMlInit();if(!PE.msel||(PE.msel[0]=="m"&&PE.msel!="mac"&&!p.ml[+PE.msel.slice(1)]))PE.msel=p.ml.length?"m0":"mac"}
  const back=`if(!PE.dirty||confirm('Uscire senza salvare le modifiche?')){const i=PE.inv,id=PE.c.id;PE=null;i?closeS():pcS(id)}`;
  let h=`<div class="pef"><header class="peh"><button class="pebk" onclick="${back}" aria-label="Indietro">${ik("back",20)}</button>${avt(c.username)}<div class="f1 pett"><small>${PE.inv?"Piano in attesa · ":""}Piano di ${esc(c.username)}</small>${pin("name",p.name,"Nome del piano","pename")}</div><button class="pebk peimp" onclick="impS()" title="Incolla un piano scritto" aria-label="Incolla un piano scritto">${ik("copy",19)}</button><span class="pedt ${PE.dirty?"on":""}">${PE.dirty?"● Modifiche da salvare":"✓ Tutto salvato"}</span><button class="btn pesb" onclick="peSave()">${ik("send",17)} <span>${PE.inv?"Salva":"Salva e invia"}</span></button></header>
-<div class="petb" role="tablist">${T.map(([k,l,i])=>`<button class="${PE.tab==k?"on":""}" onclick="PE.tab='${k}';peDraw()">${ik(i,18)} ${l}</button>`).join("")}</div><div class="peg">`;
+<div class="petb" role="tablist">${T.map(([k,l,i])=>`<button class="${PE.tab==k?"on":""}" onclick="PE.tab='${k}';peDraw()">${ik(i,18)} ${l}</button>`).join("")}</div>${PE.tab=="w"?peInd(c):""}<div class="peg">`;
  if(dk&&PE.tab!="h"){h+=`<aside class="pel">`;
   if(PE.tab=="w"){h+=`<button class="${PE.sel=="week"?"on":""}" onclick="PE.sel='week';peDraw()">${ik("cal",18)}<span class="f1">${p.gk?"Sport e calendario":"Settimana tipo"}</span></button><div class="pelh">Sedute</div>`+ids.map(i=>`<button class="${PE.sel==i?"on":""}" onclick="PE.sel='${i}';peDraw()"><i class="kd" style="background:${(KL[S[i].k]||KL.rest||["","#999"])[1]}"></i><span class="f1">${esc(S[i].n||"Seduta")}</span><small>${(S[i].blocks||[]).reduce((a,b)=>a+(b.it||[]).length,0)}</small></button>`).join("")+`<button class="peln" onclick="peAddS()">${ik("plus",17)} Nuova seduta</button>`}
   else h+=peMNav()
@@ -179,5 +179,5 @@ async function peSave(){const p=peClean(clone(PE.plan)),hb=PE.hbCh?PE.hb.filter(
  if(PE.inv){const d={...PE.dat,plan:p,habits:hb||PE.dat.habits,profile:PE.pf};const r=await api("pro/invite/data","POST",{code:PE.inv,data:d});if(!r.ok){toast(r.d.e||"Errore");return}PE=null;toast("Piano pronto ✓ Lo riceve quando accetta");await proLoad();draw(1);closeS();return}
  if(PE.pfCh){const q=await api("pro/profile","POST",{client:PE.c.id,...PE.pf});if(!q.ok){toast(q.d.e||"Errore");return}if(PE.c.username==me.username){prof=PE.pf;lp();build()}}
  const r=await api("pro/plan","POST",{client:PE.c.id,plan:p,habits:hb});if(!r.ok){toast(r.d.e||"Errore");return}
- const id=PE.c.id,self=PE.c.username==me.username;PE=null;if(self)sv();toast("Piano inviato ✓");await proLoad();draw(1);pcS(id)}
+ const id=PE.c.id,self=PE.c.username==me.username;PE=null;if(self)sv();toast("Piano inviato ✓");await proLoad();draw(1);pcS(id);fbAsk("pl")}
 

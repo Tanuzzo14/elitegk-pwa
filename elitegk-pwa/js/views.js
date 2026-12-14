@@ -14,7 +14,7 @@ ${typeof consCard=="function"?consCard():""}<section class="card welcome zint" s
 <section class="card welcome"><b>🧭</b><h3 style="font-size:20px;margin:6px 0">Carica il tuo piano</h3><p class="sm mu">Ogni persona ha il suo piano: allenamento, alimentazione, abitudini, obiettivo principale e premio. Se ne hai uno in file (.json), importalo. Altrimenti parti dal piano base e lo personalizzi.</p>
 <label class="btn" style="cursor:pointer">📥 Importa il mio piano<input type="file" accept=".json,application/json" style="display:none" onchange="plImp(this)"></label>
 <h4 style="margin:14px 0 6px">Oppure: cosa fai?</h4>${tyList()}</section>`}
-function vToday(){if(!hasPlan())return vWelcome();if(ezOn())return vEasy();
+function vToday(){if(!hasPlan())return vWelcome();tutMaybe("c");if(ezOn())return vEasy();
  const p=PL(),t=today(),ds=iso(t),wd=t.getDay(),g=G(ds),s=dstat(ds),N=nowItems(),h=N.hero,S=streaks(),lv=level(S.full),pw=pweek();
  const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera";
  const nm=me?cap(me.username):"";
@@ -36,7 +36,7 @@ function vToday(){if(!hasPlan())return vWelcome();if(ezOn())return vEasy();
 <section class="now ${h.tone||""}" aria-live="polite"><div class="ey">Adesso · ${hm(nowH())}</div><div class="nw"><span class="ne" aria-hidden="true">${h.ic}</span><div class="f1"><h2>${esc(h.t)}</h2>${h.s?`<p>${esc(h.s)}</p>`:""}${h.k?`<span class="kc">≈ ${h.k} kcal</span>`:""}</div></div>${h.b?`<button class="btn" onclick="${h.a}">${h.b}</button>`:""}</section>
 ${st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?`<section class="card pup"><div class="row" style="gap:12px">${zeno("happy",52)}<div class="f1"><div class="ey">Piano aggiornato</div><h3>${esc(st.planBy||"Il tuo professionista")} ha aggiornato il tuo piano</h3><p class="sm mu" style="margin:2px 0 0">${esc(PL().name)} · ${st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}</p></div></div><div class="two"><button class="btn sm" onclick="st.planSeen=st.planRev;sv();go(PL().meals&&!Object.keys(PL().sessions||{}).length?'m':'w')">Guarda</button><button class="btn g sm" onclick="st.planSeen=st.planRev;sv();rd()">Ok</button></div></section>`:""}
 ${znCard()}
-${consCard()}${apCard()}${wkAsk()}${teamCard()}
+${consCard()}${apCard()}${me&&!me.pro?stBox():""}${wkAsk()}${teamCard()}
 <section class="qt"><div class="ey" style="color:var(--gd)">Il pensiero di oggi</div><blockquote>${Q[0]}</blockquote><cite>${Q[1]} · ${Q[2]}</cite></section>
 ${N.also.length?`<div class="also">`+N.also.map(x=>`<button class="al" onclick="${x.a||""}"><span class="ne" aria-hidden="true">${x.ic}</span><span class="f1"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:""}</span>${x.b?`<span class="go">${x.b} ›</span>`:""}</button>`).join("")+`</div>`:""}
 ${semBox(ds)}
@@ -53,7 +53,7 @@ ${N.later.length?`<section class="card"><div class="ch"><h3>Più tardi</h3></div
 /* ---------- vista essenziale di Oggi: solo nutrizione, allenamento, abitudini e parametri, testo grande ----------
    Si accende da Impostazioni › Aspetto (st.set.ez) oppure dal professionista nel piano (plan.ez); la scelta del cliente vince. */
 function ezOn(){const v=st.set&&st.set.ez;return v!=null?!!v:!!(typeof st.plan=="object"&&st.plan&&st.plan.ez)}
-function ezSet(v){st.set.ez=v?1:0;sv();rd();toast(v?"Vista essenziale attiva":"Vista completa attiva")}
+function ezSet(v){st.set.ez=v?1:0;sv();rd();toast(v?"Vista essenziale attiva":"Vista completa attiva");if(v)fbAsk("ez")}
 function vEasy(){const p=PL(),t=today(),ds=iso(t),g=G(ds),S=ses(t,ds),ex=exOf(t,ds),exd=ex.filter(e=>g.e&&g.e[e.id]).length,sl=slots(t,ds),h=nowH();
  const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera",nm=me?cap(me.username):"";
  const dn=sl.filter(x=>g.m&&g.m[x.id]).length,nx=sl.find(x=>!(g.m&&g.m[x.id])&&x.h[1]>h)||sl.find(x=>!(g.m&&g.m[x.id]));

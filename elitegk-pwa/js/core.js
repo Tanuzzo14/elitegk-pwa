@@ -1,4 +1,9 @@
 /* Zeno Fit · Motore dell'app: utilità, calendario, pasti, integratori, Zeno, stoicismo, stato, punteggio */
+/* errori dal campo: un errore JavaScript sul telefono di qualcuno arriva anonimo nella cabina di regia (lib/api/pilot.js). Al massimo 5 per sessione, senza ripetizioni. */
+(()=>{const S=new Set();let n=0;const send=(m,src)=>{try{m=String(m||"").slice(0,300);src=String(src||"").replace(location.origin,"").slice(0,160);const k=m+"|"+src;if(!m||S.has(k)||n>=5)return;S.add(k);n++;
+ const b=JSON.stringify({m,src,page:(location.search.match(/demo=\w+/)||[""])[0]||(typeof tab!="undefined"?"tab:"+tab:""),ver:(document.querySelector('script[src*="core.js"]')||{}).src?"web":"",ua:navigator.userAgent.replace(/\(.*?\)/g,"").slice(0,60)});
+ if(navigator.sendBeacon)navigator.sendBeacon("/api/err",new Blob([b],{type:"application/json"}));else fetch("/api/err",{method:"POST",headers:{"content-type":"application/json"},body:b,keepalive:true}).catch(()=>{})}catch(e){}};
+ addEventListener("error",e=>{if(e&&e.message)send(e.message,(e.filename||"")+":"+(e.lineno||0))});addEventListener("unhandledrejection",e=>{const r=e&&e.reason;send(r&&r.message||String(r),r&&r.stack?String(r.stack).split("\n")[1]:"")})})();
 /* demo: ?demo=pt|nu|both → nessuna chiamata al server, nessun dato salvato su questo dispositivo */
 const DEMO=(()=>{try{const q=new URLSearchParams(location.search).get("demo");if(/^(pt|nu|both)$/.test(q||"")){sessionStorage.setItem("demo",q);return q}const v=sessionStorage.getItem("demo");return /^(pt|nu|both)$/.test(v||"")?v:null}catch(e){return null}})();
 const LST=DEMO?(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]}}})():localStorage;

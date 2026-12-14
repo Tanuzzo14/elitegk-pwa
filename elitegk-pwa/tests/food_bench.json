@@ -1,0 +1,18 @@
+{
+  "_nota": "Banco di prova dell'elenco rapido (afLocal, senza IA). Intervalli larghi per una porzione italiana tipica, ricavati dai valori per 100 g delle tabelle CREA e dalle etichette (kcal per 100 g × porzione). Se una modifica fa uscire una frase dall'intervallo, il test fallisce.",
+  "casi": [
+    ["pasta al pesto", 450, 800],
+    ["pasta al pomodoro", 350, 650],
+    ["un piatto di pasta al ragù", 450, 800],
+    ["pizza margherita", 600, 1100],
+    ["un cornetto", 150, 320],
+    ["due uova", 100, 200],
+    ["una mela", 50, 130],
+    ["yogurt greco 150 g", 80, 220],
+    ["caffè con zucchero", 10, 50],
+    ["panino al prosciutto", 250, 550],
+    ["80 g di pasta", 250, 300],
+    ["70 g di riso", 220, 270],
+    ["un bicchiere di latte", 80, 160]
+  ]
+}

@@ -1,0 +1,16 @@
+"""Controlli aggiuntivi chiamati da ui_smoke.py dentro ogni pagina demo."""
+import json, os
+
+BENCH = json.load(open(os.path.join(os.path.dirname(__file__), "food_bench.json"), encoding="utf8"))["casi"]
+
+
+async def run(pg, tag, check, out):
+    if tag.endswith("_390") and tag.startswith("pt"):
+        # banco di prova dell'elenco rapido: una volta sola
+        for txt, lo, hi in BENCH:
+            k = await pg.evaluate("(t=>{const R=afLocal(t);return Math.round(R.items.reduce((a,x)=>a+(x.k||0)*(x.m||1),0))})(%s)" % json.dumps(txt))
+            check(lo <= k <= hi, "banco di prova «%s»: %d kcal (atteso %d–%d)" % (txt, k, lo, hi))
+        # risposta dell'IA con il vecchio errore (80 g a crudo × valori da cotto): si passa al piatto dell'elenco e si chiede la porzione
+        r = await pg.evaluate("""(()=>{const L=afFromAI([{n:"Pasta al pesto",q:"1 piatto",g:80,k:210,p:6,c:30,f:7,k100:262,qd:false,mis:"piatto",chk:1,src:"ai"}],"pasta al pesto");const x=L[0];afPer(x);return {n:x.n,ask:x.ask,fi:x.fi,opts:afOpts(x).map(o=>Math.round((x.k100||0)*o[1]/100))}})()""")
+        check(r["ask"] == 1 and r["fi"] >= 0, "piatto da controllare: domanda della porzione con l'elenco (%s)" % r)
+        check(any(450 <= k <= 800 for k in r["opts"]), "piatto da controllare: c'è una porzione plausibile %s" % r["opts"])

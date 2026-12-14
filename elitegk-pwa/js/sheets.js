@@ -101,6 +101,8 @@ function afLocal(text){const STR=new Set(),parts=String(text).split(/\s*(?:,|;|\
  for(let i=0;i<parts.length;i++){let seg=parts[i];
   if(i+1<parts.length){const j=seg+" e "+parts[i+1],a=afMatch(afSeg(j).ws);if(a&&a.cov==1&&a.use==1&&/ e /i.test(FOOD[a.i][0])){seg=j;i++}}
   let P=afSeg(seg),M=afMatch(P.ws,P.un);
+  // «80 g di pasta», «70 g di riso»: con i grammi e senza condimento si intende il peso a crudo
+  {const w=P.ws.filter(x=>!/^(g|gr|gramm|di)$/.test(x));if(M&&P.g&&w.length==1&&/^(past|ris)/.test(w[0])){const r=FOOD.findIndex(f=>f[0]==(w[0].startsWith("past")?"Pasta di semola (cruda)":"Riso (crudo)"));if(r>=0)M={i:r,sc:9,cov:1,use:1}}}
   // le parti avanzate da un altro cibo valgono solo se il riconoscimento è netto
   if(STR.has(seg)&&M&&!(M.cov==1&&M.use>=.5))M=null;
   if(M&&M.use<1&&/ con /i.test(seg)){const hs=seg.split(/ con /i).filter(Boolean);if(hs.length>1){const R=hs.map(h=>{const Q=afSeg(h);return afMatch(Q.ws,Q.un)});if(R.every(r=>r&&r.cov>=.5)){parts.splice(i+1,0,...hs.slice(1));seg=hs[0];P=afSeg(seg);M=afMatch(P.ws,P.un)}}}if(!M||P.ws.length&&M.use<.34&&M.cov<1){const W=seg.split(/\s+/),k=W.findIndex(w=>{const z=afSeg(w).ws;return z.length==1&&AFKEY[z[0]]});
@@ -119,7 +121,12 @@ function afFromAI(L0,text){return L0.map(x=>{let g=+x.g||0;const ug=afGr(text,x.
   if(x.src&&x.src!="ai")Object.assign(it,{src:x.src,sn:x.sn||"",d:x.d||"",url:x.url||""});
   const g1=it.g||0;it.k100=+x.k100||(g1?it.k/g1*100:0);it.p100=x.p100!=null?+x.p100:(g1?it.p/g1*100:0);it.c100=x.c100!=null?+x.c100:(g1?it.c/g1*100:0);it.f100=x.f100!=null?+x.f100:(g1?it.f/g1*100:0);
   it.mis=x.mis||"porzione";it.un=x.un||"";it.gp=+x.gp||0;it.us=!!(x.qd||ug);if(!x.qd&&!ug&&g1>0)it.ask=1;
-  const ic=afMatch(afW(afNorm(x.n)));if(ic)it.fi0=ic.i;return it}).filter(x=>x.k>0||x.g>0)}
+  // valori fuori dal plausibile (controllo del server): si chiede sempre la quantità, con le calorie accanto a ogni porzione
+  if(x.chk&&!it.us){it.ask=1;it.chk=1}
+  const ic=afMatch(afW(afNorm(x.n)));if(ic)it.fi0=ic.i;
+  // piatto composto senza quantità che corrisponde esattamente a un piatto del nostro elenco: valgono i valori e le porzioni dell'elenco
+  if(ic&&it.ask&&it.mis=="piatto"&&(!x.src||x.src=="ai")&&ic.cov==1&&ic.use==1&&FOOD[ic.i][6].length&&/piatto|porzione/.test(FOOD[ic.i][6][0][0])){const L=afItem(ic.i,FOOD[ic.i][6][0][0],FOOD[ic.i][6][0][1],"db");Object.assign(it,L,{ask:1,us:false,k100:null,g0:null})}
+  return it}).filter(x=>x.k>0||x.g>0)}
 let AF=null,AIOFF=0;
 const AFEX=["cappuccino e cornetto alla crema","pizza margherita e una birra","pasta al tonno abbondante","2 fette di pane con prosciutto","un gelato e una cola","insalata con pollo e 1 mela"];
 function aiS(ds,mid){AF={ds,mid:mid||null,txt:"",items:null,miss:[],ai:0};afDraw()}
@@ -137,7 +144,7 @@ function afDraw(keep){if(!AF)return;const m=afMeal(),r1=v=>Math.round(v*10)/10;l
 <div class="afex">${AFEX.map(e=>`<button class="chip" onclick="AF.txt='${e}';$('aft').value=AF.txt;$('aft').focus()">${esc(e)}</button>`).join("")}</div>
 <button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
  else{const T=afTot();h=`<button class="lk" onclick="AF.items=null;AF.step='';afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Ecco cosa ho capito</h2>`+
-  (AF.items.length?AF.items.map((x,i)=>`<div class="afr"><span class="xfi">${x.fi>=0?FCI[FOOD[x.fi][1]]:x.fi0>=0?FCI[FOOD[x.fi0][1]]:"🍽️"}</span><span class="f1"><b>${esc(x.n)}</b>${x.ask?`<button class="lk afqc" onclick="AF.step='q';afDraw()">${x.qa?"cambia quantità":"quanto ne hai mangiato?"}</button>`:""}<small>${x.src&&OSRC[x.src]?`<a class="afo${x.src=="off"?"":" afu"}" href="${esc(x.url||"#")}" target="_blank" rel="noopener" title="${esc(x.d||"")}">${x.src=="off"?"etichetta":esc(OSRC[x.src])}</a> `:x.src=="ai"&&AF.ai?`<span class="afo afs">stima</span> `:""}${esc(x.q)}${x.m!=1?" · × "+String(x.m).replace(".",","):""}</small></span><span class="afq"><button onclick="afM(${i},-.5)" aria-label="Meno">−</button><button onclick="afM(${i},.5)" aria-label="Più">+</button></span><em>${Math.round(x.k*x.m)} kcal</em><button class="afx" onclick="afM(${i},0)" aria-label="Togli">×</button></div>`).join(""):`<div class="empty sm">Non ho riconosciuto nessun cibo. Prova a scriverli separati da una virgola, oppure cercali nell’elenco.</div>`)+
+  (AF.items.length?AF.items.map((x,i)=>`<div class="afr"><span class="xfi">${x.fi>=0?FCI[FOOD[x.fi][1]]:x.fi0>=0?FCI[FOOD[x.fi0][1]]:"🍽️"}</span><span class="f1"><b>${esc(x.n)}</b>${x.chk&&!x.qa?`<span class="afo afs" style="background:color-mix(in srgb,var(--am) 18%,var(--card))">da controllare</span> `:""}${x.ask?`<button class="lk afqc" onclick="AF.step='q';afDraw()">${x.qa?"cambia quantità":"quanto ne hai mangiato?"}</button>`:""}<small>${x.src&&OSRC[x.src]?`<a class="afo${x.src=="off"?"":" afu"}" href="${esc(x.url||"#")}" target="_blank" rel="noopener" title="${esc(x.d||"")}">${x.src=="off"?"etichetta":esc(OSRC[x.src])}</a> `:x.src=="ai"&&AF.ai?`<span class="afo afs">stima</span> `:""}${esc(x.q)}${x.m!=1?" · × "+String(x.m).replace(".",","):""}</small></span><span class="afq"><button onclick="afM(${i},-.5)" aria-label="Meno">−</button><button onclick="afM(${i},.5)" aria-label="Più">+</button></span><em>${Math.round(x.k*x.m)} kcal</em><button class="afx" onclick="afM(${i},0)" aria-label="Togli">×</button></div>`).join(""):`<div class="empty sm">Non ho riconosciuto nessun cibo. Prova a scriverli separati da una virgola, oppure cercali nell’elenco.</div>`)+
   afMissBox()+
   (AF.items.length?`<div class="xpv"><div class="xkc">${Math.round(T.k)}<small> kcal</small></div><div class="xmc"><span>P <b>${r1(T.p)}</b> g</span><span>C <b>${r1(T.c)}</b> g</span><span>G <b>${r1(T.f)}</b> g</span></div></div>`+
   (m?`<button class="btn" onclick="afSave(1)">L’ho mangiato al posto del pasto</button><button class="btn g" onclick="afSave(0)">L’ho mangiato in più</button>`:`<button class="btn" onclick="afSave(0)">Aggiungi a oggi</button>`):"")+
@@ -155,6 +162,8 @@ const AFREL={piatto:[["un assaggio",.3],["piatto piccolo",.7],["piatto normale",
 const afPl=u=>{const w=u.split(" "),a=w[0],IR={uovo:"uova",paio:"paia",uomo:"uomini"};w[0]=IR[a]||(/[^aeiou]$|[àèéìòùiy]$/.test(a)?a:/(c|g)a$/.test(a)?a.slice(0,-1)+"he":/io$/.test(a)?a.slice(0,-1):/a$/.test(a)?a.slice(0,-1)+"e":a.slice(0,-1)+"i");return w.join(" ")};
 const afNU=(n,u)=>n==.5?"½ "+u:n==1?"1 "+u:n+" "+afPl(u);
 function afOpts(x){if(x.fi>=0){const P=FOOD[x.fi][6].map(p=>[p[0],p[1]]);if(P.length>=3)return P.slice(0,7);const [l,g]=P[0],m=l.match(/^(\d+)\s+(.+)$/);
+  // un piatto: piccolo, normale, abbondante (con le calorie accanto), come si ragiona a tavola
+  if(/^1 (piatto|porzione)\b/.test(l))return AFREL[l.includes("piatto")?"piatto":"porzione"].map(([a,f])=>[a,Math.round(g*f),1]);
   // una sola porzione nell'elenco: aggiungo mezza, una e mezza e doppia, o il numero di pezzi
   if(m&&+m[1]==1)return [[afNU(.5,m[2]),g/2],...P,[afNU(2,m[2]),g*2],[afNU(3,m[2]),g*3]];
   if(m&&+m[1]>1){const n=+m[1],u=m[2],pz=g/n;return [n-1,n,n+1,n+2].filter(k=>k>1).map(k=>[k+" "+u,Math.round(pz*k)])}
@@ -170,7 +179,7 @@ function afMissBox(){return AF.miss&&AF.miss.length?`<div class="sem" style="bac
 function afQDraw(){const L0=AF.items.map((x,i)=>[x,i]).filter(([x])=>x.ask);L0.forEach(([x])=>afPer(x));
  return `<button class="lk" onclick="AF.items=null;AF.step='';afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Quanto ne hai mangiato?</h2>
 <p class="sm mu" style="margin-top:-4px">Non hai scritto ${L0.length==1?"la quantità":"le quantità"}: sceglile qui per un calcolo preciso. Se sai i grammi, scrivili.</p>${afWhy()}${afMissBox()}`+
- L0.map(([x,i])=>{const O=afOpts(x),liq=x.mis=="liquido"||(x.fi>=0&&fu(FOOD[x.fi])=="ml");return `<div class="afqb" id="afq${i}"><div class="row"><b class="f1">${esc(x.n)}</b><span class="afqk" id="afqk${i}">${afQK(x)} kcal</span></div>
+ L0.map(([x,i])=>{const O=afOpts(x),liq=x.mis=="liquido"||(x.fi>=0&&fu(FOOD[x.fi])=="ml");return `<div class="afqb" id="afq${i}"><div class="row"><b class="f1">${esc(x.n)}</b><span class="afqk" id="afqk${i}">${afQK(x)} kcal</span></div>${x.chk?`<div class="xs" style="color:var(--ac);margin:-2px 0 6px">La stima non mi convince: scegli la porzione più vicina a quella che hai mangiato.</div>`:""}
 <div class="chips">${O.map((o,j)=>`<button class="chip ${x.sel==j&&!(+x.qg>0)?"on":""}" onclick="afQ(${i},${j})">${esc(o[0])} <small>${o[2]?Math.round((x.k100||0)*o[1]/100)+" kcal":(o[1]<10?String(Math.round(o[1]*10)/10).replace(".",","):Math.round(o[1]))+" "+(liq?"ml":"g")}</small></button>`).join("")}</div>
 <label class="afqg"><span>oppure</span><input type="number" inputmode="decimal" min="0" placeholder="${liq?"ml":"grammi"}" value="${esc(x.qg||"")}" oninput="afQG(${i},this.value)"><span>${liq?"ml":"g"}</span></label>
 ${x.sel==null&&!(+x.qg>0)?`<div class="xs mu">Se non scegli, uso la stima: ${esc(x.q0||"")}${x.g0&&!(afOpts(x)[0]||[])[2]?" ("+Math.round(x.g0)+" "+(liq?"ml":"g")+")":""}</div>`:""}</div>`}).join("")+

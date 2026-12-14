@@ -30,7 +30,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v70",
+  "versione_cache": "zf-v71",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -6708,7 +6708,7 @@
   },
   "elitegk-pwa/js/studio.js": {
    "righe": 90,
-   "byte": 15751,
+   "byte": 15773,
    "simboli": [
     {
      "nome": "STU",

@@ -54,3 +54,12 @@ async def run(pg, tag, check, out):
     # errori del server tradotti in frasi (mai «server» o «nf» a schermo)
     t = await pg.evaluate("[errTxt({e:'server'},500).e,errTxt({},502).e,errTxt({e:'Password non corretta'},401).e]")
     check("server" not in t[0] and t[1] and t[2] == "Password non corretta", tag + ": messaggi d'errore leggibili " + str(t))
+    # inviti dello studio: link leggibile e campo del nome a larghezza piena
+    await pg.evaluate("stMg()")
+    await pg.wait_for_timeout(300)
+    await pg.evaluate("stInvite('pro')")
+    await pg.wait_for_timeout(500)
+    wl = await pg.evaluate("[$('stu').getBoundingClientRect().width,$('stnm').getBoundingClientRect().width,$('shc').getBoundingClientRect().width]")
+    check(wl[0] > wl[2] * 0.4 and wl[1] > wl[2] * 0.4, tag + ": campi dell'invito larghi %s" % wl)
+    await pg.screenshot(path=out + "/" + tag + "_invito.png")
+    await pg.evaluate("closeS()")

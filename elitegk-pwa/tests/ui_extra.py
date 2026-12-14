@@ -71,7 +71,7 @@ async def run(pg, tag, check, out):
     await pg.evaluate("STU={studio:null};rd()")
     await pg.wait_for_timeout(300)
     check(await pg.evaluate("!!document.getElementById('cal-pro')"), tag + ": senza studio, la tua agenda nel pannello")
-    await pg.evaluate("agAllP()")
+    await pg.evaluate("calOpen({...agCfg(),h:0})")
     await pg.wait_for_timeout(400)
     check(await pg.evaluate("!!document.querySelector('.calw')&&document.querySelectorAll('.cale').length>0"), tag + ": la tua agenda nel calendario")
     await pg.screenshot(path=out + "/" + tag + "_calendario.png")

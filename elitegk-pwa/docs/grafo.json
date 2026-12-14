@@ -155,8 +155,8 @@
    ]
   },
   "elitegk-pwa/js/agenda.js": {
-   "righe": 92,
-   "byte": 15605,
+   "righe": 89,
+   "byte": 15139,
    "simboli": [
     {
      "nome": "AG",
@@ -309,20 +309,8 @@
      ]
     },
     {
-     "nome": "agRow",
-     "riga": 55,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "agAllP",
-     "riga": 57,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
      "nome": "agCx",
-     "riga": 58,
+     "riga": 55,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -330,13 +318,13 @@
     },
     {
      "nome": "agClose",
-     "riga": 60,
+     "riga": 57,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agEd",
-     "riga": 61,
+     "riga": 58,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-clinic.js"
@@ -344,19 +332,19 @@
     },
     {
      "nome": "agSave",
-     "riga": 75,
+     "riga": 72,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agDel",
-     "riga": 79,
+     "riga": 76,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "agDapi",
-     "riga": 82,
+     "riga": 79,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/demo.js"
@@ -11332,16 +11320,5 @@
    "elitegk-pwa/js/core.js"
   ]
  },
- "candidati_codice_morto": [
-  {
-   "file": "elitegk-pwa/js/agenda.js",
-   "nome": "agRow",
-   "riga": 55
-  },
-  {
-   "file": "elitegk-pwa/js/agenda.js",
-   "nome": "agAllP",
-   "riga": 57
-  }
- ]
+ "candidati_codice_morto": []
 }

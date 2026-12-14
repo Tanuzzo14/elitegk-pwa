@@ -255,8 +255,8 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/functions/api/[[path]].js` (216 righe, 32 KB)
 `PREV:31` ← api.test.mjs; `onRequest:32` ← _middleware.js, helpers.mjs, middleware.test.mjs
 
-### `elitegk-pwa/js/agenda.js` (92 righe, 15 KB)
-`AG:6` ← app.js, pro-desk.js, pro.html; `AGK:7` ← cal.js, studio.js; `AGS:8`; `AGLIVE:9`; `agLoad:10` ← app.js; `agNeed:11`; `agD:12`; `agDay:13` ← cal.js; `agWhen:14`; `agNm:15`; `agCl:16`; `agPl:17`; `agBd:18`; `apNext:21`; `apCard:22` ← views.js; `apAll:29` ← app.js; `apList:31`; `apNo:34`; `apAct:35`; `apIcs:37`; `agCfg:46`; `agBox:51` ← pro-desk.js, pro.js; `agRow:55`; `agAllP:57`; `agCx:58` ← pro-client.js; `agClose:60`; `agEd:61` ← pro-clinic.js; `agSave:75`; `agDel:79`; `agDapi:82` ← demo.js
+### `elitegk-pwa/js/agenda.js` (89 righe, 14 KB)
+`AG:6` ← app.js, pro-desk.js, pro.html; `AGK:7` ← cal.js, studio.js; `AGS:8`; `AGLIVE:9`; `agLoad:10` ← app.js; `agNeed:11`; `agD:12`; `agDay:13` ← cal.js; `agWhen:14`; `agNm:15`; `agCl:16`; `agPl:17`; `agBd:18`; `apNext:21`; `apCard:22` ← views.js; `apAll:29` ← app.js; `apList:31`; `apNo:34`; `apAct:35`; `apIcs:37`; `agCfg:46`; `agBox:51` ← pro-desk.js, pro.js; `agCx:55` ← pro-client.js; `agClose:57`; `agEd:58` ← pro-clinic.js; `agSave:72`; `agDel:76`; `agDapi:79` ← demo.js
 
 ### `elitegk-pwa/js/app.js` (59 righe, 16 KB)
 `TABS:3`; `modeSw:4`; `nav:5` ← index.html, hq.js, pilot.js, pro-tools.js, views.js, pro.html; `draw:6` ← core.js, editor.js, game.js, hq-data.js, pro-client.js, pro-desk.js, pro-tools.js, pro.js, sheets.js, views.js; `lastDay:8`; `ERRT:14`; `errTxt:15`; `api0:16` ← agenda.js, core.js, pilot.js, pro-clinic.js, sheets.js, studio.js; `DONEW:19`; `OKI:20`; `LB:21` ← pro.html; `bWord:22`; `bRest:25`; `api:26` ← worker.js, _middleware.js, [[path]].js, agenda.js, cal.js, consent.js, core.js, demo.js, editor.js, game.js, hq.js, pilot.js, pro-client.js, pro-clinic.js, pro-tools.js, pro.js, sheets.js, studio.js, ai.js, fooddb.js, market.js, pro.html, share.html, sw.js, api.test.mjs, food.test.mjs, helpers.mjs, middleware.test.mjs; `start:33` ← [[path]].js, core.js, demo.js, hq-study.js, hq.js, pilot.js, pro-desk.js, pro-tools.js, sheets.js, sanitize.js, pro.html, share.html; `boot:34` ← hq.js; `afterLogin:39`; `PAL:40` ← pro.js; `IVI:42`; `authUI:43`; `doAuth:44`; `out:45` ← [[path]].js, hq-study.js, hq.js, pro-client.js, pro-clinic.js, pro-tools.js, sheets.js, ai.js, clinic.js, days.js, fooddb.js, league.js, links.js, pro.html, d1.mjs; `pwS:47` ← sheets.js; `pwSave:48`; `outAll:49` ← sheets.js; `delS:50` ← sheets.js; `delDo:51`; `PREVIEW:54`; `prevUI:55`
@@ -397,5 +397,3 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 
 Funzioni definite e mai richiamate altrove (verificare: possono essere usate dentro stringhe HTML generate, es. onclick).
 
-- `elitegk-pwa/js/agenda.js:55` `agRow`
-- `elitegk-pwa/js/agenda.js:57` `agAllP`

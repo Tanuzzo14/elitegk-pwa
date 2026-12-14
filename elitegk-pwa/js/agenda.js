@@ -52,9 +52,6 @@ function agBox(desk){const A=agNeed();if(typeof stNeed=="function")stNeed();if(s
  return `<section class="card${desk?" dkc":""} calcard" id="${desk?"dk-ag":"agp"}"><div class="ch"><h3>${ik("cal",18)} Agenda</h3>${mv.length?`<span class="agb" style="--c:#C2410C">${mv.length} da spostare</span>`:""}</div>
 ${mv.length?`<div class="calmv">${mv.map(a=>`<button onclick="agEd(${a.id})"><b>${esc(agNm(agCl(a.client)))}</b> chiede di spostare ${esc(agDay(a.at).toLowerCase())} alle ${agHm(a.at)} ›</button>`).join("")}</div>`:""}
 ${!A?`<div class="sm mu">Un momento…</div>`:calInline(agCfg())}</section>`}
-function agRow(a,wd){const c=agCl(a.client);return `<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agNm(c))}</b><small>${wd?esc(agDay(a.at))+" · ":""}${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min${a.place?" · "+esc(a.place):""}</small></span>${agBd(a.st)}</button>`}
-// professionista: la sua agenda nel calendario (settimana o giorno)
-function agAllP(){if(!AG||!AG.pro)return;calOpen({...agCfg(),h:0})}
 function agCx(cid){const A=agNeed(),P=A&&A.pro?A.pro.filter(a=>a.client==cid&&AGLIVE.includes(a.st)&&a.at+a.dur*60000>Date.now()).sort((a,b)=>a.at-b.at):[];
  return `<section class="card" style="margin-bottom:14px"><div class="ch"><h3>${ik("cal",18)} Appuntamenti</h3><button class="lk" onclick="agEd(0,${Number(cid)})">+ Fissa</button></div>${P.length?P.map(a=>`<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agDay(a.at))}</b><small>${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min</small></span>${agBd(a.st)}</button>`).join(""):`<div class="sm mu">Nessun appuntamento fissato. Il cliente riceve una notifica quando lo fissi, e un promemoria il giorno prima e un’ora prima.</div>`}</section>`}
 function agClose(){const b=AGB,c=AGC;AGB=null;AGC=0;if(b)pcS(b.id,b.tab);else if(c)calBack(c);else{closeS();if(CALS.pro)calDraw("pro")}}

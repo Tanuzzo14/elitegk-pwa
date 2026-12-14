@@ -36,7 +36,7 @@ function vToday(){if(!hasPlan())return vWelcome();tutMaybe("c");if(ezOn())return
 <section class="now ${h.tone||""}" aria-live="polite"><div class="ey">Adesso · ${hm(nowH())}</div><div class="nw"><span class="ne" aria-hidden="true">${h.ic}</span><div class="f1"><h2>${esc(h.t)}</h2>${h.s?`<p>${esc(h.s)}</p>`:""}${h.k?`<span class="kc">≈ ${h.k} kcal</span>`:""}</div></div>${h.b?`<button class="btn" onclick="${h.a}">${h.b}</button>`:""}</section>
 ${st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?`<section class="card pup"><div class="row" style="gap:12px">${zeno("happy",52)}<div class="f1"><div class="ey">Piano aggiornato</div><h3>${esc(st.planBy||"Il tuo professionista")} ha aggiornato il tuo piano</h3><p class="sm mu" style="margin:2px 0 0">${esc(PL().name)} · ${st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}</p></div></div><div class="two"><button class="btn sm" onclick="st.planSeen=st.planRev;sv();go(PL().meals&&!Object.keys(PL().sessions||{}).length?'m':'w')">Guarda</button><button class="btn g sm" onclick="st.planSeen=st.planRev;sv();rd()">Ok</button></div></section>`:""}
 ${znCard()}
-${consCard()}${apCard()}${wkAsk()}${teamCard()}
+${consCard()}${apCard()}${me&&!me.pro?stBox():""}${wkAsk()}${teamCard()}
 <section class="qt"><div class="ey" style="color:var(--gd)">Il pensiero di oggi</div><blockquote>${Q[0]}</blockquote><cite>${Q[1]} · ${Q[2]}</cite></section>
 ${N.also.length?`<div class="also">`+N.also.map(x=>`<button class="al" onclick="${x.a||""}"><span class="ne" aria-hidden="true">${x.ic}</span><span class="f1"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:""}</span>${x.b?`<span class="go">${x.b} ›</span>`:""}</button>`).join("")+`</div>`:""}
 ${semBox(ds)}

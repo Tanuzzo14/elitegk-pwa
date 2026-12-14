@@ -11,6 +11,7 @@
 //   stats.js     contatori anonimi di porzioni e cibi non capiti
 //   appt.js      agenda degli appuntamenti professionista-cliente e promemoria
 //   pilot.js     feedback degli utenti ed errori dell'app dal campo (letti nell'HQ)
+//   studio.js    studi con più professionisti: titolare, segreteria, agenda di tutti
 //   Mappa completa: docs/GRAFO.md (generato da scripts/grafo.py) e CLAUDE.md alla radice del repo
 import {J,readJson} from "../../lib/api/http.js";
 import {cln,csv,SC,SUB,INF,INFM,expd,HB,PRF} from "../../lib/api/sanitize.js";
@@ -26,6 +27,7 @@ import {aiFood,foodSearch} from "../../lib/api/ai.js";
 import {statsFood,statsClean} from "../../lib/api/stats.js";
 import {appt,apptCron,apptWipe} from "../../lib/api/appt.js";
 import {fbSave,errSave,pilotClean,pilotWipe} from "../../lib/api/pilot.js";
+import {studio,studioWipe} from "../../lib/api/studio.js";
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
  if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
@@ -107,7 +109,7 @@ export async function onRequest({request:req,env}){
   if(p=="account/delete"&&m=="POST"){if(!await rl(env,"del:"+me.id,5,36e5))return J({e:"Troppi tentativi"},429);if(isAdm)return J({e:"L’account amministratore non si può eliminare dall’app"},403);
    const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash))return J({e:"Password non corretta"},401);
    if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
-   await tables(env);const id=me.id;await wipeUser(env,id);await wipeLeague(env,id);await apptWipe(env,id);await pilotWipe(env,id);
+   await tables(env);const id=me.id;await wipeUser(env,id);await wipeLeague(env,id);await apptWipe(env,id);await pilotWipe(env,id);await studioWipe(env,id);
    for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
    for(const q of["DELETE FROM invites WHERE pro=?","DELETE FROM pros WHERE uid=?","DELETE FROM push_subs WHERE uid=?","DELETE FROM sessions WHERE uid=?","DELETE FROM state WHERE uid=?","DELETE FROM users WHERE id=?"])await env.DB.prepare(q).bind(id).run();await dayT(env);await env.DB.prepare("DELETE FROM days WHERE uid=?").bind(id).run();
    await aud(env,id,"account/delete","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
@@ -117,6 +119,7 @@ export async function onRequest({request:req,env}){
   if(p=="push/unsub"&&m=="POST"){await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=? AND uid=?").bind(String(body.endpoint||""),me.id).run();return J({ok:1})}
   if(p=="stats/food"&&m=="POST")return await statsFood(env,body,me);
   if(p=="fb"&&m=="POST")return await fbSave(env,body,me);
+  if(p=="studio"||p.startsWith("studio/"))return await studio(env,p,m,body,me,url);
   if(p.startsWith("appt/")){const r=await appt(env,p,m,body,me,url.host);if(r)return r}
   if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
    return J({items:await foodSearch(env,q)})}

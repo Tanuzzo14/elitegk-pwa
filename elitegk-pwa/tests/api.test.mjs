@@ -113,3 +113,53 @@ test("cartella nutrizionale: accesso in sola lettura come prima", async () => {
   assert.equal(v.s, 200); assert.equal(v.d.area, "clin"); assert.ok(v.d.clin);
   assert.equal((await call(env, "share/ind", {method: "POST", body: {t: sh.d.token, text: "prova indicazione"}, ip: "5.5.5.6"})).s, 404, "le indicazioni sono solo per la scheda atletica");
 });
+
+test("studio: titolare, segreteria, professionisti e agenda di tutti", async () => {
+  const env = makeEnv(), tit = await user(env, "titolare1"), pt = await user(env, "collega1"), seg = await user(env, "segreteria1"), est = await user(env, "esterno1");
+  const c1 = await user(env, "clistudio1"), c2 = await user(env, "clistudio2");
+  makePro(env, tit, "Titolare Prova", "nu"); makePro(env, pt, "Marco PT", "pt"); makePro(env, est, "Esterno", "pt");
+  link(env, tit, c1, "m"); link(env, pt, c2, "w");
+  const post = (u, path, body) => call(env, path, {method: "POST", body, cookie: u.cookie});
+  assert.equal((await post(seg, "studio/create", {name: "Studio X"})).s, 403, "senza pannello Pro non si crea");
+  assert.equal((await post(tit, "studio/create", {name: "Studio Prova"})).s, 200);
+  assert.equal((await post(tit, "studio/create", {name: "Altro"})).s, 409);
+  const ip = await post(tit, "studio/invite", {role: "pro"}), id = await post(tit, "studio/invite", {role: "desk"});
+  assert.equal((await post(pt, "studio/invite", {role: "pro"})).s, 404, "chi non è nello studio non invita");
+  assert.equal((await post(seg, "studio/join", {code: ip.d.code})).s, 403, "l'invito da professionista richiede il pannello Pro");
+  assert.equal((await post(pt, "studio/join", {code: ip.d.code})).s, 200);
+  assert.equal((await post(est, "studio/join", {code: ip.d.code})).s, 404, "un invito vale una volta");
+  assert.equal((await post(seg, "studio/join", {code: id.d.code})).s, 200);
+  // il professionista semplice non vede l'agenda di tutti
+  assert.equal((await call(env, "studio/agenda", {cookie: pt.cookie})).s, 403);
+  // la segreteria fissa per il collega, solo per i suoi clienti
+  const at = Date.now() + 72 * 36e5;
+  assert.equal((await post(seg, "appt/save", {pro: pt.id, client: c2.id, at})).s, 200);
+  assert.equal((await post(seg, "appt/save", {pro: pt.id, client: c1.id, at})).s, 404, "c1 non è cliente di Marco");
+  assert.equal((await post(est, "appt/save", {pro: pt.id, client: c2.id, at: at + 864e5})).s, 403, "fuori dallo studio no");
+  const clash = await post(tit, "appt/save", {pro: pt.id, client: c2.id, at: at + 30 * 60000});
+  assert.equal(clash.s, 409); assert.equal(clash.d.clash, 1);
+  assert.equal((await post(tit, "appt/save", {pro: pt.id, client: c2.id, at: at + 30 * 60000, force: 1})).s, 200);
+  const ag = await call(env, "studio/agenda", {cookie: seg.cookie});
+  assert.equal(ag.s, 200);
+  assert.equal(ag.d.appts.filter(a => a.pro == pt.id).length, 2);
+  assert.ok(ag.d.clients.some(c => c.id == c2.id && c.pro == pt.id));
+  assert.ok(!JSON.stringify(ag.d).includes("plan"), "nessun piano o diario nell'agenda dello studio");
+  // annulla per il collega
+  const a1 = ag.d.appts.find(a => a.pro == pt.id);
+  assert.equal((await post(seg, "appt/act", {id: a1.id, a: "x"})).s, 200);
+  assert.equal((await post(est, "appt/act", {id: a1.id, a: "x"})).s, 404);
+  // ruoli e uscita
+  assert.equal((await post(tit, "studio/role", {uid: tit.id, adm: 0})).s, 400, "il fondatore resta titolare");
+  assert.equal((await post(tit, "studio/role", {uid: pt.id, adm: 1, desk: 0})).s, 200);
+  assert.equal((await call(env, "studio/agenda", {cookie: pt.cookie})).s, 200);
+  assert.equal((await post(tit, "studio/leave", {})).s, 400);
+  assert.equal((await post(seg, "studio/leave", {})).s, 200);
+  assert.equal((await call(env, "studio/agenda", {cookie: seg.cookie})).s, 404);
+  const g = await call(env, "studio", {cookie: tit.cookie});
+  assert.equal(g.d.members.length, 2); assert.equal(g.d.me.owner, true);
+  const adm = await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, ip: "9.9.9.7"});
+  const h = await call(env, "hq", {cookie: adm.cookie});
+  assert.ok(h.d.studios.some(s => s.name == "Studio Prova" && s.members == 2));
+  assert.equal((await post(tit, "studio/del", {})).s, 200);
+  assert.equal((await call(env, "studio", {cookie: pt.cookie})).d.studio, null);
+});

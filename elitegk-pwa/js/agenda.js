@@ -75,6 +75,8 @@ function agDapi(pp,b,D,ok,ko){const now=Date.now(),at=(d,h,m=0)=>{const x=addD(t
  if(!D.appt){const ids=D.clients.map(c=>c.id),K=["vis","ctl","vid","all","ctl"];let n=1;D.appt=[];
   [[0,17,30,"ok"],[1,10,0,"set"],[2,18,0,"mv"],[3,9,30,"ok"],[5,16,0,"set"],[9,11,0,"set"]].forEach(([d,h,m,s],i)=>{const t=at(d,h,m);if(t>now-36e5)D.appt.push({id:n++,client:ids[i%ids.length],at:t,dur:i%2?30:60,kind:K[i%K.length],place:i==2?"https://meet.example.com/demo":"Studio",note:"",st:s})})}
  if(pp=="appt/list")return ok({me:[],pro:clone(D.appt)});
+ if(Number(b.pro)<0&&D.st){const L=D.st.xa;if(pp=="appt/save"){const x=b.id?L.find(a=>a.id==b.id):null,v={pro:Number(b.pro),client:Number(b.client),at:Number(b.at),dur:Number(b.dur)||60,kind:b.kind,place:String(b.place||""),note:String(b.note||""),st:"set"};if(x)Object.assign(x,v);else L.push({id:990+L.length,...v})}return ok({ok:1})}
+ if(pp=="appt/act"&&D.st&&D.st.xa.some(a=>a.id==b.id)){D.st.xa.find(a=>a.id==b.id).st=b.a;return ok({ok:1})}
  if(pp=="appt/save"){const at2=Number(b.at);if(!Number.isFinite(at2))return ko("Data non valida");const x=b.id?D.appt.find(a=>a.id==b.id):null,v={client:Number(b.client),at:at2,dur:Number(b.dur)||60,kind:b.kind,place:String(b.place||"").slice(0,200),note:String(b.note||"").slice(0,300),st:"set"};
   if(x)Object.assign(x,v);else D.appt.push({id:Math.max(0,...D.appt.map(a=>a.id))+1,...v});return ok({ok:1})}
  if(pp=="appt/act"){const x=D.appt.find(a=>a.id==b.id);if(x)x.st=b.a;return ok({ok:1})}

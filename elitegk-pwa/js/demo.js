@@ -86,6 +86,7 @@ function dmInit(){if(DM)return DM;const R=dmRole(),pt=R.includes("pt"),nu=R.incl
  CVER0="2026-11-1";DM={pro:{name:R=="nu"?"Dott.ssa Demo":R=="pt"?"Coach Demo":"Coach Demo",roles:R,dpa:"2026-11-1",dver:"2026-11-1"},clients,notes,invites:[{code:"DEMO1234",scope:pt?"w":"m",label:"Elena Fabbri",created:now-864e5,data:{user:"elena.fabbri",info:{name:"Elena Fabbri",goal:"Tornare in forma dopo la gravidanza",lim:""},sub:{price:80,per:"m",n:3,u:"m",start:iso(t),end:subEnd(iso(t),3,"m")},plan:pt?dmPlanPT():dmMeals(clone(BASE),1800),habits:BASE.habits,profile:{sport:false}}}],me:mine};return DM}
 async function dapi(p,m="GET",b){const ok=d=>({ok:true,s:200,d}),ko=(e,s=400)=>({ok:false,s,d:{e}});const D=dmInit(),u=new URL("/api/"+p,location.origin),pp=u.pathname.slice(5),cid=Number((b&&b.client)||u.searchParams.get("c")),c=D.clients.find(x=>x.id==cid);
  await new Promise(r=>setTimeout(r,120));
+ if(pp.startsWith("appt/"))return agDapi(pp,b||{},D,ok,ko);
  switch(pp){
   case "me":return ok({user:{username:"demo",admin:false,pro:{...D.pro},canPro:false},profile:{sport:false},state:clone(D.me),pros:[],push:false,cons:[],shares:[],cver:"2026-11-1"});
   case "pro":return ok({pro:{...D.pro},clients:clone(D.clients),invites:clone(D.invites)});

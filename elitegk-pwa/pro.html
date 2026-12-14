@@ -215,6 +215,14 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
 @keyframes zpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 @media (max-width:820px){.hz .zn{width:140px;height:140px}.hzb{font-size:14px;margin-bottom:50px}}
 @media (prefers-reduced-motion:reduce){.zn,.zn *{animation:none!important}}
+.clin{background:#fff;border-bottom:1px solid var(--bd)}
+.clg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.clc{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:18px;font-size:14.5px;line-height:1.5;color:var(--mu)}
+.clc b{color:var(--tx);font-size:17px}
+.cli2{width:38px;height:38px;border-radius:12px;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-bottom:4px}
+.clshot{margin-top:24px}.clshot img{width:100%;height:auto;border-radius:18px;border:1px solid var(--bd);box-shadow:0 14px 40px rgba(11,31,58,.12);display:block}
+.clshot span{display:block;margin-top:8px;font-size:13px;color:var(--mu)}.clshot a{color:var(--ac);font-weight:700}
+@media (max-width:900px){.clg{grid-template-columns:1fr 1fr}}@media (max-width:560px){.clg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -229,7 +237,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
       <div>
         <div class="ey">Personal trainer · nutrizionisti · palestre · pilota in Italia</div>
         <h1>Tu prescrivi.<br>L’app lo fa seguire, ogni giorno.</h1>
-        <p class="sub">I tuoi clienti trovano allenamento, pasti e abitudini ora per ora. Tu vedi ogni mattina chi ha bisogno di te, senza inseguire nessuno su WhatsApp.</p>
+        <p class="sub">I tuoi <span data-w="c">clienti</span> trovano allenamento, pasti e abitudini ora per ora. Tu vedi ogni mattina chi ha bisogno di te, senza inseguire nessuno su WhatsApp.</p>
         <div class="roles">
           <p id="rl">Sono un:</p>
           <div class="chips" role="group" aria-labelledby="rl" id="roles"></div>
@@ -238,7 +246,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
         <p class="fw">Non sei un professionista? <a href="#" class="share" data-share="hero">Gira la pagina a un PT o nutrizionista che conosci →</a></p>
       </div>
       <div class="heroart" aria-hidden="true">
-        <div class="hz"><span class="zslot" data-z="ok,190,coach"></span><div class="hzb">Ciao, sono Zeno. Ricordo io ai tuoi clienti cosa fare, ora per ora. Tu pensi ad allenarli.</div></div>
+        <div class="hz"><span class="zslot" data-z="ok,190,coach"></span><div class="hzb">Ciao, sono Zeno. Ricordo io ai tuoi <span data-w="c">clienti</span> cosa fare, ora per ora. <span data-w="z">Tu pensi ad allenarli.</span></div></div>
         <div class="float f1" id="heroCard"></div>
         <div class="float f2"><div class="mini" style="color:#C9D6E6">ADESSO · 18:25</div><div style="font-size:18px;font-weight:800;margin-top:6px" id="heroNow">Seduta A alle 18:30</div><div style="font-size:13px;color:#D5DFEC;margin-top:4px">Tra poco si parte: preparati.</div><div style="background:#fff;color:var(--nv);border-radius:10px;text-align:center;font-weight:800;font-size:14px;padding:10px;margin-top:12px">Inizia adesso</div></div>
       </div>
@@ -251,11 +259,11 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
     <div class="wrap">
       <div class="pvh"><div><div class="k">Demo interattiva</div>
       <h2 id="h0d">Provala adesso, senza account</h2>
-      <p class="lead">Un pannello vero con clienti di prova: apri le schede, modifica un piano, crea un cliente dalla A alla Z, rinnova un abbonamento. Funziona da telefono e da PC. Non salviamo nulla.</p></div>
+      <p class="lead">Un pannello vero con <span data-w="c">clienti</span> di prova: apri le schede, modifica un piano, crea un <span data-w="c1">cliente</span> dalla A alla Z, rinnova un abbonamento. Funziona da telefono e da PC. Non salviamo nulla.</p></div>
       <div class="pvz" aria-hidden="true"><span class="zslot" data-z="happy,130,wave"></span><span>Ciao, sono Zeno.<br>Ti faccio fare un giro.</span></div></div>
       <div class="pcards">
         <a class="pcard" href="/?demo=pt"><span class="pci"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><b>Personal trainer</b><span class="pcd">Sedute, esercizi, calendario sport e chi salta gli allenamenti.</span><ul><li>5 clienti con 6 settimane di dati</li><li>Editor delle sedute a tutto schermo</li><li>Segnalazioni di dolore e difficoltà</li></ul><span class="pgo">Apri la demo →</span></a>
-        <a class="pcard" href="/?demo=nu"><span class="pci"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 9.5-8"/></svg></span><b>Nutrizionista</b><span class="pcd">Pasti fissi e per giorno, lista della spesa, andamento del peso.</span><ul><li>Piani alimentari già compilati</li><li>Spesa con quantità e confezioni</li><li>Abbonamenti in scadenza da rinnovare</li></ul><span class="pgo">Apri la demo →</span></a>
+        <a class="pcard" href="/?demo=nu"><span class="pci"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 9.5-8"/></svg></span><b>Nutrizionista</b><span class="pcd">Pasti fissi e per giorno, lista della spesa, andamento del peso.</span><ul><li>Piani alimentari già compilati</li><li>Spesa con quantità e confezioni</li><li>Cartella clinica con esami, misure ed équipe</li></ul><span class="pgo">Apri la demo →</span></a>
         <a class="pcard" href="/?demo=both"><span class="pci"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg></span><b>Entrambi</b><span class="pcd">Segui allenamento e alimentazione, o lavori in team con un collega.</span><ul><li>Clienti condivisi con un altro professionista</li><li>Ricavi al mese dagli abbonamenti</li><li>Nuovo cliente in 6 passi con link</li></ul><span class="pgo">Apri la demo →</span></a>
       </div>
       <p class="pvn">Dati di prova, inventati. Quando esci dalla demo non resta nulla, né da noi né sul tuo dispositivo.</p>
@@ -275,12 +283,29 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
 
   <section class="blk" style="background:#fff;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)" aria-labelledby="h2d">
     <div class="wrap">
-      <div class="k">Dal lato del tuo cliente</div>
+      <div class="k">Dal lato del tuo <span data-w="c1">cliente</span></div>
       <h2 id="h2d">Non deve ricordarsi niente: l’app gli dice cosa fare adesso</h2><div class="real">✓ Schermate reali dell’app, già in uso</div>
       <div class="cli">
         <div class="ccap" id="csteps" role="tablist" aria-label="Passi lato cliente"></div>
         <div class="phone"><div class="scr" id="cstage"></div></div>
       </div>
+    </div>
+  </section>
+
+  <section class="blk clin" id="cartella" aria-labelledby="clh">
+    <div class="wrap">
+      <div class="k" id="clk">Cartella clinica</div>
+      <h2 id="clh">Il paziente intero, in una cartella sola</h2>
+      <p class="lead" id="cll">Anamnesi, terapie, esami del referto, misure e visite: tutto accanto al piano alimentare.</p>
+      <div class="clg">
+        <div class="clc"><span class="cli2" style="background:#0B1F3A">AN</span><b>Anamnesi e terapie</b><span>Condizioni note, anamnesi familiare e patologica, farmaci e integratori con dose e orario.</span></div>
+        <div class="clc"><span class="cli2" style="background:#C2410C">ES</span><b>Esami dal referto</b><span>Glicemia, colesterolo, ferro, tiroide e altro, con l’intervallo del laboratorio. I valori fuori range sono in evidenza.</span></div>
+        <div class="clc"><span class="cli2" style="background:#1F9D55">MI</span><b>Misure e bioimpedenza</b><span>BMI, circonferenze, massa grassa e magra, angolo di fase. L’andamento si vede da una visita all’altra.</span></div>
+        <div class="clc"><span class="cli2" style="background:#17406D">EQ</span><b>Équipe di cura</b><span>Medico, endocrinologo, fisioterapista, psicologo: accesso in sola lettura con un link che chiudi quando vuoi. Relazione da stampare.</span></div>
+        <div class="clc"><span class="cli2" style="background:#E3A008">AG</span><b>Visite e promemoria</b><span>Fissi il controllo nell’agenda: al <span data-w="c1">cliente</span> arriva l’avviso il giorno prima e un’ora prima, e può aggiungerlo al suo calendario.</span></div>
+        <div class="clc"><span class="cli2" style="background:#5E6878">OK</span><b>Consenso e riservatezza</b><span>Il <span data-w="c1">cliente</span> dà il consenso dall’app e può revocarlo. Le note cliniche non le vede lui, e i referti si caricano solo dentro la piattaforma.</span></div>
+      </div>
+      <div class="clshot"><img src="pro-img/p_clinica.webp" alt="Schermata della cartella clinica nella demo, con dati inventati" loading="lazy" width="1280" height="900"><span>Demo con dati inventati · <a href="/?demo=nu">aprila tu →</a></span></div>
     </div>
   </section>
 
@@ -290,7 +315,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
         <div>
           <div class="k" style="color:#F4B183">Nessun lavoro doppio</div>
           <h2 id="h3d" style="margin-top:8px">Hai già tutto in Excel, PDF, Word o in foto? La conversione la facciamo noi.</h2>
-          <p>Ci mandi i file che usi oggi: li trasformiamo in piani dentro l’app e tu li controlli prima che partano ai clienti. Se hai tanti clienti, ti seguiamo passo passo.</p>
+          <p>Ci mandi i file che usi oggi: li trasformiamo in piani dentro l’app e tu li controlli prima che partano ai <span data-w="c">clienti</span>. Se hai tanti <span data-w="c">clienti</span>, ti seguiamo passo passo.</p>
         </div>
         <div class="files" aria-hidden="true">
           <div class="fl"><span class="ft" style="background:#1F7A45">XLS</span>schede_clienti.xlsx</div>
@@ -312,7 +337,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
         <div class="faq" style="grid-template-columns:1fr;margin-top:24px">
           <div><b>Quando parte?</b>Con un pilota in Italia: ti scriviamo appena c’è posto, senza impegno.</div>
           <div><b>Devo rifare le schede?</b>No. Ci mandi i file che usi oggi e la conversione la facciamo noi.</div>
-          <div><b>E i dati dei miei clienti?</b>Restano tuoi, su server in UE. Ogni cliente dà il proprio consenso.</div>
+          <div><b>E i dati dei miei <span data-w="c">clienti</span>?</b>Restano tuoi, su server in UE. Ogni <span data-w="c1">cliente</span> dà il consenso dall’app e può revocarlo. I dati sanitari della cartella li vedono solo i professionisti che lo seguono e chi autorizzi tu.</div>
         </div>
       </div>
       <form id="wl" novalidate>
@@ -326,7 +351,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
           </div>
           <div class="wz" data-step="1" hidden>
             <fieldset>
-              <legend>Quanti clienti segui oggi?</legend>
+              <legend>Quanti <span data-w="c">clienti</span> segui oggi?</legend>
               <div class="opts" data-name="clients"></div>
             </fieldset>
             <fieldset>
@@ -334,7 +359,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
               <div class="opts" data-name="tools" data-multi="1"></div>
             </fieldset>
             <fieldset>
-              <legend>Come segui i clienti tra un controllo e l’altro?</legend>
+              <legend>Come segui i <span data-w="c">clienti</span> tra un controllo e l’altro?</legend>
               <div class="opts" data-name="follow"></div>
             </fieldset>
           </div>
@@ -398,24 +423,29 @@ const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ROLES=[["pt","Personal trainer"],["nu","Nutrizionista"],["both","PT e nutrizionista"],["gym","Palestra o studio"]];
 let role="pt";
 const R={
- pt:{k:"Dal lato del personal trainer",lead:"Carichi la scheda che usi già, la rivedi, la invii. Poi l’app ti dice solo cosa serve a te.",file:["XLS","#1F7A45","scheda_sara.xlsx"],rec:["2 sedute riconosciute","14 esercizi con serie e recuperi","Progressione di 12 settimane"],plan:"Allenamento · 12 settimane",
+ pt:{w:{c:"clienti",c1:"cliente",z:"Tu pensi ad allenarli."},k:"Dal lato del personal trainer",lead:"Carichi la scheda che usi già, la rivedi, la invii. Poi l’app ti dice solo cosa serve a te.",file:["XLS","#1F7A45","scheda_sara.xlsx"],rec:["2 sedute riconosciute","14 esercizi con serie e recuperi","Progressione di 12 settimane"],plan:"Allenamento · 12 settimane",
   need:[["LB","#FDE2D3","#9A3412","Luca","dolore al ginocchio segnalato 2 volte","Rivedi"],["SM","#DCEFE4","#1F6B41","Sara","Hip Thrust «facile» 3 volte: +2,5 kg?","Approva"],["DP","#FEF0C7","#7A4B00","Davide","nessuna seduta da 6 giorni","Scrivi"]],now:"Seduta A alle 18:30"},
- nu:{k:"Dal lato del nutrizionista",lead:"Carichi il piano alimentare che usi già, lo rivedi, lo invii. Poi l’app ti dice solo cosa serve a te.",file:["PDF","#B42318","piano_marta.pdf"],rec:["7 giorni e 35 pasti riconosciuti","Grammature e calorie per pasto","Lista di sostituzioni"],plan:"Piano alimentare · 7 giorni",
+ nu:{w:{c:"pazienti",c1:"paziente",z:"Tu pensi a seguirli."},k:"Dal lato del nutrizionista",lead:"Carichi il piano alimentare che usi già, lo rivedi, lo invii. Poi l’app ti dice solo cosa serve a te.",file:["PDF","#B42318","piano_marta.pdf"],rec:["7 giorni e 35 pasti riconosciuti","Grammature e calorie per pasto","Lista di sostituzioni"],plan:"Piano alimentare · 7 giorni",
   need:[["MV","#DCEFE4","#1F6B41","Marta","peso medio fermo da 2 settimane: −150 kcal?","Approva"],["AR","#FEF0C7","#7A4B00","Alessio","pesce sostituito 4 volte su 4","Apri"],["GT","#FDE2D3","#9A3412","Giulia","cena saltata 3 sere su 5","Scrivi"]],now:"È ora di pranzo"},
- both:{k:"Dal lato di chi è PT e nutrizionista",lead:"Allenamento e alimentazione nello stesso piano, con un solo invio. Poi l’app ti dice solo cosa serve a te.",file:["PDF","#B42318","piano_completo_luca.pdf"],rec:["2 sedute e 14 esercizi","7 giorni di pasti con calorie","Abitudini e obiettivi"],plan:"Allenamento + alimentazione",
+ both:{w:{c:"clienti",c1:"cliente",z:"Tu pensi a seguirli."},k:"Dal lato di chi è PT e nutrizionista",lead:"Allenamento e alimentazione nello stesso piano, con un solo invio. Poi l’app ti dice solo cosa serve a te.",file:["PDF","#B42318","piano_completo_luca.pdf"],rec:["2 sedute e 14 esercizi","7 giorni di pasti con calorie","Abitudini e obiettivi"],plan:"Allenamento + alimentazione",
   need:[["SM","#DCEFE4","#1F6B41","Sara","Hip Thrust «facile» 3 volte: +2,5 kg?","Approva"],["MV","#DCEFE4","#1F6B41","Marta","peso medio fermo: −150 kcal?","Approva"],["LB","#FDE2D3","#9A3412","Luca","dolore al ginocchio segnalato","Rivedi"]],now:"Seduta A alle 18:30"},
- gym:{k:"Dal lato della palestra o dello studio",lead:"Porti dentro tutti i clienti e tutto il team in una volta. Ognuno vede solo i suoi, tu vedi l’insieme.",file:["XLS","#1F7A45","clienti_e_schede.xlsx"],rec:["Elenco clienti abbinato","Schede di 3 professionisti","Team con ruoli e permessi"],plan:"Team · allenamento e alimentazione",
+ gym:{w:{c:"clienti",c1:"cliente",z:"Voi pensate a seguirli."},k:"Dal lato della palestra o dello studio",lead:"Porti dentro tutti i clienti e tutto il team in una volta. Ognuno vede solo i suoi, tu vedi l’insieme.",file:["XLS","#1F7A45","clienti_e_schede.xlsx"],rec:["Elenco clienti abbinato","Schede di 3 professionisti","Team con ruoli e permessi"],plan:"Team · allenamento e alimentazione",
   need:[["MR","#E3E8F2","#22385C","Marco (PT)","4 clienti da seguire oggi","Apri"],["CF","#DCEFE4","#1F6B41","Chiara (nutr.)","2 correzioni calorie da approvare","Apri"],["EC","#EDE7F8","#4C2F8A","Elena","abbonamento in scadenza tra 3 giorni","Rinnova"]],now:"Seduta A alle 18:30"}};
 const PS={
  pt:[["Porta i tuoi clienti","Excel e PDF che usi già: li convertiamo noi, tu rivedi","p_importa"],["Nuovo cliente in 6 passi","allenamento da template, da PDF o da zero","p_wiz_all"],["Ogni mattina sai chi seguire","dolori segnalati, carichi da aumentare, clienti fermi","p_oggi"],["La scheda di ogni cliente","aderenza, feedback e suggerimenti da approvare","p_cliente"]],
- nu:[["Porta i tuoi pazienti","piani in PDF, Word o Excel: li convertiamo noi","p_importa"],["Il piano alimentare nel wizard","scegli chi segue cosa: tu, un collega o nessuno","p_wiz_ali"],["Ogni mattina sai chi seguire","peso fermo, sostituzioni ripetute, pasti saltati","p_nutri"],["Invito al paziente","un link su WhatsApp o email, la password è sua","p_invito"]],
- both:[["Porta i tuoi clienti","schede e piani alimentari, convertiti da noi","p_importa"],["Un cliente, due ambiti","se ha già un account, il tuo piano si aggiunge","p_wiz_cli"],["Il lato allenamento","chi ha bisogno di te oggi, in sala","p_oggi"],["Il lato alimentazione","peso, sostituzioni e correzioni calorie","p_nutri"]],
- gym:[["Il tuo team","PT e nutrizionisti, ognuno con i suoi ruoli","p_studio"],["Porta dentro tutti i clienti","elenco e schede di tutto il team in una volta","p_importa"],["I trainer vedono i loro clienti","chi ha bisogno di loro, ogni mattina","p_oggi"],["E i nutrizionisti i loro","pazienti, pesi e sostituzioni","p_nutri"]]};
+ nu:[["Porta i tuoi pazienti","piani in PDF, Word o Excel: li convertiamo noi","p_importa"],["Il piano alimentare nel wizard","scegli chi segue cosa: tu, un collega o nessuno","p_wiz_ali"],["Ogni mattina sai chi seguire","peso fermo, sostituzioni ripetute, pasti saltati","p_nutri"],["La cartella del paziente","anamnesi, esami fuori range, misure, équipe di cura","p_clinica"],["Invito al paziente","un link su WhatsApp o email, la password è sua","p_invito"]],
+ both:[["Porta i tuoi clienti","schede e piani alimentari, convertiti da noi","p_importa"],["Un cliente, due ambiti","se ha già un account, il tuo piano si aggiunge","p_wiz_cli"],["Il lato allenamento","chi ha bisogno di te oggi, in sala","p_oggi"],["Il lato alimentazione","peso, sostituzioni e correzioni calorie","p_nutri"],["La cartella clinica","esami dal referto, misure, équipe di cura","p_clinica"]],
+ gym:[["Il tuo team","PT e nutrizionisti, ognuno con i suoi ruoli","p_studio"],["Porta dentro tutti i clienti","elenco e schede di tutto il team in una volta","p_importa"],["I trainer vedono i loro clienti","chi ha bisogno di loro, ogni mattina","p_oggi"],["E i nutrizionisti i loro","pazienti, pesi e sostituzioni","p_nutri"],["Con la cartella clinica","esami, misure ed équipe di cura","p_clinica"]]};
 const CS={
  pt:[["Apre l’app e sa cosa fare adesso","pre-allenamento, seduta, pasti, abitudini: ora per ora","c_pt_today"],["Si allena un esercizio alla volta","serie, carichi, recuperi e semaforo del giorno","c_pt_focus"],["Ha la scheda sempre in tasca","riscaldamento, superset e video di ogni esercizio","c_pt_work"],["Vede i suoi progressi","serie, livelli, obiettivi e misure","c_path"]],
  nu:[["Apre l’app e sa cosa mangiare adesso","con grammature e calorie del pasto","c_nu_today"],["Tutti i pasti della giornata","spunta i pasti e vede le calorie del giorno","c_nu_diet"],["La lista della spesa è già pronta","le quantità giuste per tutta la settimana","c_nu_shop"],["Vede i suoi progressi","giorno, settimana, mese e anno","c_nu_path"]],
  both:[["Apre l’app e sa cosa fare adesso","allenamento e pasti nella stessa giornata","c_pt_today"],["Si allena un esercizio alla volta","serie, carichi e recuperi","c_pt_focus"],["Segue i pasti ora per ora","con grammature e calorie","c_nu_diet"],["Vede i suoi progressi","serie, livelli, obiettivi","c_path"]]};
 CS.gym=CS.both;
+const CL={
+ pt:["Per chi segue l’alimentazione","Se lavori con un nutrizionista, la cartella è già qui","Il tuo collega tiene anamnesi, esami e misure; tu vedi allenamento e infortuni. Ognuno vede solo quello che gli serve."],
+ nu:["Cartella clinica","Il paziente intero, in una cartella sola","Anamnesi, terapie, esami del referto, misure e visite: tutto accanto al piano alimentare, senza fogli sparsi. E con il medico parli dalla stessa cartella."],
+ both:["Cartella clinica","Allenamento, alimentazione e salute nello stesso posto","Anamnesi, terapie, esami del referto e misure accanto al piano: sai cosa considerare prima di cambiare carichi o calorie."],
+ gym:["Cartella clinica","I nutrizionisti del team lavorano con una cartella vera","Anamnesi, esami del referto, misure e visite. I dati sanitari li vede solo chi segue l’alimentazione del cliente."]};
 const DUR=6000;
 let ps=0,cs=0,pt=null,ct=null,pPause=false,cPause=false;
 const IMG=n=>"pro-img/"+n+".webp";
@@ -424,7 +454,7 @@ Object.values(PS).flat().concat(Object.values(CS).flat()).forEach(x=>{const i=ne
 function renderRoles(){
  $("#roles").innerHTML=ROLES.map(([k,l])=>`<button type="button" class="chip" aria-pressed="${k==role}" data-r="${k}">${l}</button>`).join("");
  $("#roleOpts").innerHTML=ROLES.map(([k,l])=>`<label class="opt"><input type="radio" name="role" value="${k}" ${k==role?"checked":""}><span>${l}</span></label>`).join("");
- const d=R[role];$("#dk").textContent=d.k;$("#dlead").textContent=d.lead;$("#heroNow").textContent=d.now;
+ const d=R[role];document.querySelectorAll("[data-w]").forEach(e=>{e.textContent=d.w[e.dataset.w]});const K=CL[role];$("#clk").textContent=K[0];$("#clh").textContent=K[1];$("#cll").textContent=K[2];$("#dk").textContent=d.k;$("#dlead").textContent=d.lead;$("#heroNow").textContent=d.now;
  $("#heroCard").innerHTML=`<div class="mini">CHI HA BISOGNO DI TE OGGI</div>`+d.need.map(n=>`<div class="row"><span class="dot" style="background:${n[2]}"></span><span><b>${n[3]}</b> · ${n[4]}</span></div>`).join("");
 }
 let roleChosen=false;

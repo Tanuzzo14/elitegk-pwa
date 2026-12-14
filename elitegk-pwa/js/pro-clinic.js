@@ -78,7 +78,7 @@ ${C.team.length?`<div class="clteam">${C.team.map((t,i)=>`<div class="cltm"><spa
 ${R.length?`<p class="sm b" style="margin:12px 0 6px">Consulti aperti</p>${R.map(r=>{const i=C.ref.indexOf(r);return`<div class="clref"><span class="f1"><b>${esc(CLRn(r.to))}</b> · ${esc(r.why)}<small>${clDt(r.d)} · ${r.st=="a"?"in attesa di risposta":"da inviare"}</small></span><button class="lk" onclick="clRefSt(${i},'${r.st=="a"?"f":"a"}')">${r.st=="a"?"Chiudi":"Inviato"}</button></div>`}).join("")}`:""}</section>`}
 
 function clNext(C,R){const up=C.vis.filter(v=>v.d>=iso(today())),last=C.vis.filter(v=>v.d<iso(today())).slice(-1)[0];
- return `<section class="card"><div class="ch"><h3>${ik("cal",18)} Visite e controlli</h3><button class="lk" onclick="clEdVis()">+ Visita</button></div>
+ return `<section class="card"><div class="ch"><h3>${ik("cal",18)} Visite e controlli</h3><span class="row" style="gap:14px"><button class="lk" onclick="agEd(0,CX.c.id)">Fissa in agenda</button><button class="lk" onclick="clEdVis()">+ Visita</button></span></div>
 <div class="clnx"><div><small>Ultima visita</small><b>${last?clDt(last.d):"—"}</b><em>${last?esc((VIST.find(t=>t[0]==last.t)||[0,"Visita"])[1]):"nessuna registrata"}</em></div><div><small>Prossimo controllo</small><b>${C.next?clDt(C.next):"da fissare"}</b><em>${C.next?(clTo(C.next)<0?"scaduto":"tra "+clTo(C.next)+" giorni"):""}</em></div></div>
 ${last&&last.note?`<p class="sm" style="margin:10px 0 0;white-space:pre-wrap"><b>Note dell’ultima visita:</b> ${esc(last.note)}</p>`:""}
 ${up.length?`<p class="sm b" style="margin:12px 0 6px">In agenda</p>${up.map(v=>`<div class="cxrw"><span class="f1">${esc((VIST.find(t=>t[0]==v.t)||[0,"Visita"])[1])}</span><b>${clDt(v.d)}</b></div>`).join("")}`:""}

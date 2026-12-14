@@ -14,7 +14,7 @@ ${typeof consCard=="function"?consCard():""}<section class="card welcome zint" s
 <section class="card welcome"><b>🧭</b><h3 style="font-size:20px;margin:6px 0">Carica il tuo piano</h3><p class="sm mu">Ogni persona ha il suo piano: allenamento, alimentazione, abitudini, obiettivo principale e premio. Se ne hai uno in file (.json), importalo. Altrimenti parti dal piano base e lo personalizzi.</p>
 <label class="btn" style="cursor:pointer">📥 Importa il mio piano<input type="file" accept=".json,application/json" style="display:none" onchange="plImp(this)"></label>
 <h4 style="margin:14px 0 6px">Oppure: cosa fai?</h4>${tyList()}</section>`}
-function vToday(){if(!hasPlan())return vWelcome();
+function vToday(){if(!hasPlan())return vWelcome();if(ezOn())return vEasy();
  const p=PL(),t=today(),ds=iso(t),wd=t.getDay(),g=G(ds),s=dstat(ds),N=nowItems(),h=N.hero,S=streaks(),lv=level(S.full),pw=pweek();
  const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera";
  const nm=me?cap(me.username):"";
@@ -36,7 +36,7 @@ function vToday(){if(!hasPlan())return vWelcome();
 <section class="now ${h.tone||""}" aria-live="polite"><div class="ey">Adesso · ${hm(nowH())}</div><div class="nw"><span class="ne" aria-hidden="true">${h.ic}</span><div class="f1"><h2>${esc(h.t)}</h2>${h.s?`<p>${esc(h.s)}</p>`:""}${h.k?`<span class="kc">≈ ${h.k} kcal</span>`:""}</div></div>${h.b?`<button class="btn" onclick="${h.a}">${h.b}</button>`:""}</section>
 ${st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?`<section class="card pup"><div class="row" style="gap:12px">${zeno("happy",52)}<div class="f1"><div class="ey">Piano aggiornato</div><h3>${esc(st.planBy||"Il tuo professionista")} ha aggiornato il tuo piano</h3><p class="sm mu" style="margin:2px 0 0">${esc(PL().name)} · ${st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}</p></div></div><div class="two"><button class="btn sm" onclick="st.planSeen=st.planRev;sv();go(PL().meals&&!Object.keys(PL().sessions||{}).length?'m':'w')">Guarda</button><button class="btn g sm" onclick="st.planSeen=st.planRev;sv();rd()">Ok</button></div></section>`:""}
 ${znCard()}
-${consCard()}${wkAsk()}${teamCard()}
+${consCard()}${apCard()}${wkAsk()}${teamCard()}
 <section class="qt"><div class="ey" style="color:var(--gd)">Il pensiero di oggi</div><blockquote>${Q[0]}</blockquote><cite>${Q[1]} · ${Q[2]}</cite></section>
 ${N.also.length?`<div class="also">`+N.also.map(x=>`<button class="al" onclick="${x.a||""}"><span class="ne" aria-hidden="true">${x.ic}</span><span class="f1"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:""}</span>${x.b?`<span class="go">${x.b} ›</span>`:""}</button>`).join("")+`</div>`:""}
 ${semBox(ds)}
@@ -49,6 +49,26 @@ ${p.focus?`<section class="card"><div class="ch"><h3>${p.focus.ic} ${esc(p.focus
 ${p.meals?`<section class="card"><div class="ch"><h3>Calorie</h3><span>${fmtK(s.kc)} / ${fmtK(s.kt)} kcal</span></div><div class="bar ${kp>1.1?"over":"ac"}"><i style="width:${Math.min(100,kp*100)}%"></i></div><div class="row" style="margin-top:10px"><span class="f1 xs mu">≈ stime dai pasti del piano spuntati + extra. ${kp>1.1?"Sopra il piano di oggi.":kp>=.9?"In linea con il piano.":"Restano "+fmtK(Math.max(0,s.kt-s.kc))+" kcal."}</span><button class="lk" onclick="xS('${ds}')">＋ Extra</button></div></section>`:""}
 ${N.later.length?`<section class="card"><div class="ch"><h3>Più tardi</h3></div><ul class="tl">`+N.later.slice(0,5).map(x=>`<li><time>${hm(x.at)}</time><div><b>${x.ic} ${esc(x.t)}</b><small>${esc(x.s||"")}</small></div></li>`).join("")+`</ul></section>`:""}
 <section class="card ls"><div class="ey">Percorso stoico · lezione ${li+1} di ${LS.length}</div><h3>${les.t}</h3><p>${les.i}</p><div class="pr"><b>Pratica di oggi</b>${les.p}</div><div class="two" style="margin-top:4px"><button class="btn g sm" onclick="lesS(${li})">Come diventare stoico</button><button class="btn sm" onclick="jourS()">${g.jd?"Rivedi l’esame":"Esame serale"}</button></div></section>`}
+
+/* ---------- vista essenziale di Oggi: solo nutrizione, allenamento, abitudini e parametri, testo grande ----------
+   Si accende da Impostazioni › Aspetto (st.set.ez) oppure dal professionista nel piano (plan.ez); la scelta del cliente vince. */
+function ezOn(){const v=st.set&&st.set.ez;return v!=null?!!v:!!(typeof st.plan=="object"&&st.plan&&st.plan.ez)}
+function ezSet(v){st.set.ez=v?1:0;sv();rd();toast(v?"Vista essenziale attiva":"Vista completa attiva")}
+function vEasy(){const p=PL(),t=today(),ds=iso(t),g=G(ds),S=ses(t,ds),ex=exOf(t,ds),exd=ex.filter(e=>g.e&&g.e[e.id]).length,sl=slots(t,ds),h=nowH();
+ const hr=new Date().getHours(),sal=hr<5?"Buonanotte":hr<13?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera",nm=me?cap(me.username):"";
+ const dn=sl.filter(x=>g.m&&g.m[x.id]).length,nx=sl.find(x=>!(g.m&&g.m[x.id])&&x.h[1]>h)||sl.find(x=>!(g.m&&g.m[x.id]));
+ const lw=Object.keys(st.wt).sort().pop(),lm=Object.keys(st.ms||{}).sort().pop(),hd=st.hb.filter(x=>g.h&&g.h[x.id]).length;
+ const dt=d=>{const x=pd(d),n=dd(x,t);return n==0?"oggi":n==1?"ieri":"il "+x.getDate()+" "+MN[x.getMonth()]};
+ let o=`<header class="hd ezh"><div><div class="ey">${GN[t.getDay()]} ${t.getDate()} ${MN[t.getMonth()]}</div><h1>${sal}${nm?", "+esc(nm):""}</h1></div><button class="ib" onclick="setS()" aria-label="Impostazioni">${IC.gear}</button></header>${apCard()}${consCard()}`;
+ if(p.meals&&sl.length)o+=`<section class="card ez"><h2>🍽️ Nutrizione</h2>${nx?`<p class="ezk">${esc(nx.n)} · ${hm(nx.at)}</p><p class="ezt">${esc(nx.t)}</p><button class="btn ezb" onclick="tm('${ds}','${esc(nx.id)}')">✓ Fatto</button>`:`<p class="ezt">Hai segnato tutti i pasti di oggi ✓</p>`}
+<p class="ezs">Pasti di oggi: <b>${dn} su ${sl.length}</b></p><div class="ezr"><button class="btn g" onclick="go('m')">Vedi tutti i pasti</button><button class="btn g" onclick="aiS('${ds}')">Ho mangiato altro</button></div></section>`;
+ if(ex.length)o+=`<section class="card ez"><h2>🏋️ Allenamento</h2><p class="ezk">${esc(S.n)}</p><p class="ezs">${exd>=ex.length?"Fatto ✓":"Esercizi fatti: <b>"+exd+" su "+ex.length+"</b>"}</p><button class="btn ezb${exd>=ex.length?" g":""}" onclick="go('w')">${exd?"Continua l’allenamento":"Apri l’allenamento"}</button></section>`;
+ else if(p.sessions&&Object.keys(p.sessions).length)o+=`<section class="card ez"><h2>🏋️ Allenamento</h2><p class="ezt">Oggi riposo. Una passeggiata va benissimo.</p></section>`;
+ if(st.hb.length)o+=`<section class="card ez"><h2>✅ Abitudini</h2><p class="ezs">Fatte: <b>${hd} su ${st.hb.length}</b></p><div class="ezhb">${st.hb.map(x=>{const on=g.h&&g.h[x.id];return `<button class="${on?"on":""}" onclick="th('${esc(x.id)}')" aria-pressed="${!!on}"><span aria-hidden="true">${esc(x.i)}</span><span class="f1">${esc(x.n)}</span><b>${on?"✓":""}</b></button>`}).join("")}</div></section>`;
+ o+=`<section class="card ez"><h2>📏 Parametri</h2><div class="ezp"><div><small>Peso</small><b>${lw?n1(st.wt[lw])+" kg":"—"}</b><span>${lw?"registrato "+dt(lw):"non ancora registrato"}</span></div><div><small>Misure</small><b>${lm?Object.keys(st.ms[lm]).length+" valori":"—"}</b><span>${lm?"registrate "+dt(lm):"non ancora registrate"}</span></div></div>
+<div class="ezr"><button class="btn g" onclick="wtS()">⚖️ Registra il peso</button><button class="btn g" onclick="msS()">📏 Registra le misure</button></div></section>`;
+ o+=`<button class="lk ezx" onclick="ezSet(0)">Passa alla vista completa</button>`;
+ return o}
 
 /* ---------- vista: ALLENAMENTO ---------- */
 function prevLoad(id,ds){const o=st.lg[id];if(!o)return null;const k=Object.keys(o).filter(x=>x<ds).sort().pop();return k?o[k]:null}

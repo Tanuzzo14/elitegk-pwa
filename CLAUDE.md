@@ -10,18 +10,19 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 
 | Dove | Cosa |
 |---|---|
-| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `pro-clinic` → `consent` → `game` → `app` |
+| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `pro-clinic` → `consent` → `agenda` → `game` → `app` |
 | `js/core.js` | Motore: utilità (`$`, `esc`, `cln`), calendario, pasti, punteggio, stato `st`, sincronizzazione (`sv`, `stamp`, `flush`, `mergeLocal`), `api`/`api0` |
-| `js/views.js` | Viste cliente: Oggi, Allenamento, Dieta, Spesa, Percorso |
+| `js/views.js` | Viste cliente: Oggi (o `vEasy`, vista essenziale), Allenamento, Dieta, Spesa, Percorso |
 | `js/sheets.js` | Finestre: impostazioni (`setS`), elenco cibi `FOOD` (+ `FOODB` marchi), "Hai mangiato altro?" (`aiS`, `afRun`, `afLocal`, `afFromAI`, domanda quantità `afQDraw`, `afSave`, contatori `afStats`), ricerca cibi (`xS`, `xOff`) |
 | `js/editor.js` | Editor del piano (Pro): `PE`, `peDraw`, `peGet`/`peSet` |
+| `js/agenda.js` | Agenda: card cliente `apCard`/`apAll`, file `.ics` (`apIcs`), riquadro Pro `agBox`, scheda `agEd`, blocco nella scheda cliente `agCx`, dati demo `agDapi` |
 | `js/pro*.js`, `consent.js` | Pannello Pro, scrivania desktop, dashboard cliente, cartella clinica, consensi |
 | `js/hq*.js`, `hq.html`, `css/hq.css`, `lib/hq/` | Cabina di regia dell'admin. Il middleware la serve **solo** alla sessione admin |
 | `pro.html`, `share.html` | Landing Pro con lista d'attesa; vista in sola lettura per l'équipe (link condiviso) |
 | `sw.js` | Service worker: `const C="zf-vNN"` va **incrementato a ogni modifica di file statici** |
 | `functions/_middleware.js` | Nasconde `lib/ scripts/ docs/ cron-worker/ .github/ schema.sql README.md`; HQ solo admin |
 | `functions/api/[[path]].js` | Router API: controlli origine e dimensione, endpoint pubblici (login, register, invite, waitlist, share, cron) poi `who()` → endpoint con login |
-| `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` |
+| `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` · `appt` (agenda) |
 | `lib/data/` | `crea.json` (CREA, CC-BY 3.0) e `off-it.json` (Open Food Facts Italia, ODbL, rigenerato ogni mese) |
 | `scripts/` | `off_it.py` (elenco OFF), `grafo.py` (questo grafo) |
 | `.github/workflows/` | `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
@@ -37,6 +38,8 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
   4. Valori sempre per 100 g × grammi; per le stime, kcal ricalcolate dai macro se incoerenti (mai al rialzo).
   5. Client: se mancano quantità → schermata "Quanto ne hai mangiato?" (misure di casa `AFMIS`, porzioni relative `AFREL`, pezzi, grammi); se l'IA non risponde → elenco rapido `afLocal` con avviso e motivo (dettaglio tecnico solo all'admin, solo testi fissi).
 - **Contatori anonimi** (`stats/food`): solo quantità scritte o scelte dall'utente e cibi non capiti; tabelle `st_por`, `st_food` (utenti distinti via hash mensile in `st_seen`, cancellato dopo 40 giorni), `st_miss`; esclusione con `st.set.nst`. **Da usare solo sopra una soglia minima di utenti distinti.**
+- **Agenda** (`appt/list`, `appt/save`, `appt/act`; tabella `appt`): crea e modifica solo il Pro collegato (`links.pro=me.id`, collegamento attivo); il cliente conferma, chiede di spostare o annulla. Push subito a ogni cambio; promemoria dal cron il giorno prima (`r1`) e un'ora prima (`r2`). Testi delle notifiche generici (giorno, ora, nome del Pro): mai note o motivo della visita. Il cliente può scaricare il `.ics`.
+- **Vista essenziale**: `ezOn()` = `st.set.ez` del cliente, altrimenti `plan.ez` messo dal Pro nell'editor (scheda Abitudini; `mergePlan` lo conserva). Oggi mostra solo Nutrizione, Allenamento, Abitudini, Parametri.
 - **Pro**: inviti con codice, collegamenti (`links`) con ambito (allenamento/alimentazione), il server verifica sempre `links.pro=me.id`.
 
 ## Regole (non negoziabili)

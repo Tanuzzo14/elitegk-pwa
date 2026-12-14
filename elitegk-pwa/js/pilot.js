@@ -40,20 +40,36 @@ const TUT={
   [".dkac .btn,#pnew",`Da qui aggiungi un <b>nuovo cliente</b>: il piano lo prepari tu, o lo convertiamo noi dai tuoi file.`]],
  s:[["#dk-st,#stp",`Questo è lo <b>studio</b>: vedi l’agenda di tutti i professionisti e fissi appuntamenti per loro.`],
   ["#stinv",`Da qui <b>inviti i colleghi</b>. Ognuno vede solo i suoi clienti; tu vedi l’agenda di tutti.`]]};
+// giro guidato della demo per i professionisti: apre davvero le schermate, passo per passo (anche da telefono)
+const dmC=()=>(typeof PD!="undefined"&&PD&&PD.clients||[]).find(c=>c.status=="on"&&c.x&&!c.x.np)||(PD&&PD.clients[0]);
+const TUD=()=>{const nu=DEMO=="nu",pt=DEMO=="pt";return[
+ {t:`Ciao, sono Zeno! In due minuti ti mostro come lavoreresti con Zeno Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
+ {s:"#dk-pr,#prn",t:`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori o difficoltà segnalati, messaggi, chi si è fermato, abbonamenti da rinnovare. Chi procede bene non ti fa perdere tempo.`},
+ {s:"#dk-ag,#agp",t:`La tua <b>agenda</b>, come Teams o Google Calendar. ${matchMedia("(pointer:coarse)").matches?"Tocca":"Trascina su"} uno spazio libero per fissare un appuntamento: ${nu?"il paziente":"il cliente"} riceve la notifica e i promemoria il giorno prima e un’ora prima.`},
+ {s:".cxt",t:`Questa è la <b>scheda ${nu?"del paziente":"del cliente"}</b>. In Panoramica vedi l’aderenza, i check-in e cosa ha segnato giorno per giorno.`,go:()=>{const c=dmC();if(c)pcS(c.id,"ov")}},
+ {s:".cxha .btn.g,.cxha .btn",t:`Da qui <b>modifichi il piano</b>: ${pt?"sedute, esercizi, carichi":nu?"pasti, grammature, sostituzioni":"allenamento e pasti"}, abitudini. Quando salvi, lo trova aggiornato nell’app.`,go:()=>{if(!CX){const c=dmC();if(c)pcS(c.id,"ov")}else cxTab("ov")}},
+ {s:".clbar",t:pt?`La <b>scheda atletica</b>: test fisici con l’andamento, infortuni, carico settimanale. Qui arrivano anche le indicazioni del fisioterapista.`:`La <b>cartella clinica</b>: anamnesi, esami del referto con i valori fuori range, misure e bioimpedenza, équipe di cura. Solo con il consenso ${nu?"del paziente":"del cliente"}, che le note cliniche non le vede.`,
+  go:()=>{if(!CX){const c=dmC();if(c)pcS(c.id)}const T=cxTabs(CX.c).map(x=>x[0]);cxTab(T.includes(pt?"at":"cl")?(pt?"at":"cl"):T.includes("at")?"at":"cl")}},
+ {s:"#shc .cxb .card",t:`<b>Messaggi e gestione</b>: gli appuntamenti di ${nu?"questo paziente":"questo cliente"}, i messaggi e l’abbonamento con prezzo e scadenza.`,go:()=>{if(!CX){const c=dmC();if(c)pcS(c.id,"mg")}else cxTab("mg")}},
+ {s:".dkac .btn,#pnew",t:`<b>Nuovo ${nu?"paziente":"cliente"}</b> in 6 passi: scegli cosa segui, prepari il piano (da un modello, da zero o dai tuoi file: la conversione la facciamo noi) e mandi l’invito su WhatsApp.`,go:()=>{closeS();if(tab!="x")go("x")}},
+ {s:".now,.card.ez",t:`E questo è quello che vede ${nu?"il tuo paziente":"il tuo cliente"}: <b>cosa fare adesso</b>, ora per ora. Spunta pasti e allenamenti e tu lo vedi subito nel pannello.`,go:()=>{closeS();go("t")}},
+ {s:".dmx",t:`Ti piace? <b>Chiedi l’accesso</b> al pilota: partiamo con pochi professionisti e i tuoi piani li convertiamo noi. Puoi rifare questo giro quando vuoi da «Giro guidato».`,go:()=>{closeS();go("x")}}]};
 let TU=null;
 function tutOn(k){return !(st.set.tut&&st.set.tut[k])}
 const tutDemo=k=>{try{return !!sessionStorage.getItem("tut"+k)}catch(e){return false}};
 const TUM={};
 // la guida parte solo dopo l'accesso (o nella demo), mai sopra la schermata di login
 const tutReady=()=>(DEMO||!!me)&&!document.getElementById("au").classList.contains("on");
-function tutMaybe(k){if(TU||TUM[k]||!tutOn(k)||!tutReady()||(DEMO&&tutDemo(k)))return;TUM[k]=setTimeout(()=>{TUM[k]=0;
+function tutMaybe(k){if(DEMO){if(k!="p")return;k="d"}if(TU||TUM[k]||!tutOn(k)||!tutReady()||(DEMO&&tutDemo(k)))return;TUM[k]=setTimeout(()=>{TUM[k]=0;
   // parte solo se si è ancora sulla schermata giusta e non c'è una finestra aperta
   if(TU||!tutReady()||document.getElementById("sh").classList.contains("on")||(k=="c"&&tab!="t")||(k!="c"&&tab!="x"))return;if(DEMO){if(tutDemo(k))return;try{sessionStorage.setItem("tut"+k,1)}catch(e){}}tutStart(k)},900)}
-function tutStart(k){closeS();TU={k,i:0};tutDraw()}
+const tutSteps=k=>k=="d"?TUD():TUT[k].map(([s,t,a])=>({s,t,a}));
+function tutStart(k){closeS();TU={k,i:0,S:tutSteps(k)};tutStep()}
+function tutStep(){const st=TU&&TU.S[TU.i];if(st&&st.go){try{st.go()}catch(e){}setTimeout(tutDraw,450)}else tutDraw()}
 function tutEnd(){if(!TU)return;st.set.tut=st.set.tut||{};st.set.tut[TU.k]=1;if(!DEMO)sv();TU=null;const o=document.getElementById("tuo");if(o)o.remove()}
-function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TUT[TU.k].length){tutEnd();toast("Buon lavoro! La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutDraw()}
-function tutDraw(){if(!TU)return;const S=TUT[TU.k],I=TU.i,[sel,txt,act]=S[I];let el=null;if(sel)for(const q of sel.split(",")){const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break}}
- if(sel&&!el&&S.length>1){TU.i++;if(TU.i>=S.length){tutEnd();return}return tutDraw()}
+function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TU.S.length){const k=TU.k;tutEnd();toast(k=="d"?"Buon giro! Prova pure tutto da solo":"Buon lavoro! La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutStep()}
+function tutDraw(){if(!TU)return;const S=TU.S,I=TU.i,{s:sel,t:txt,a:act}=S[I];let el=null;if(sel)for(const q of sel.split(",")){const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break}}
+ if(sel&&!el&&S.length>1){TU.i++;if(TU.i>=S.length){tutEnd();return}return tutStep()}
  let o=document.getElementById("tuo");if(!o){o=document.createElement("div");o.id="tuo";o.className="tuo";o.setAttribute("role","dialog");o.setAttribute("aria-live","polite");document.body.appendChild(o)}
  const place=()=>{if(!TU||TU.i!=I||!o.isConnected)return;const r=el?el.getBoundingClientRect():null,H=innerHeight,W=innerWidth,pad=8;
   o.innerHTML=`${r?`<div class="tuh" style="top:${r.top-pad}px;left:${Math.max(4,r.left-pad)}px;width:${Math.min(W-8,r.width+pad*2)}px;height:${Math.min(H*.6,r.height+pad*2)}px"></div>`:`<div class="tub0"></div>`}

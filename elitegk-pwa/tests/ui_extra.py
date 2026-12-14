@@ -96,3 +96,18 @@ async def run(pg, tag, check, out):
     check(wl[0] > wl[2] * 0.4 and wl[1] > wl[2] * 0.4, tag + ": campi dell'invito larghi %s" % wl)
     await pg.screenshot(path=out + "/" + tag + "_invito.png")
     await pg.evaluate("closeS()")
+    # giro guidato della demo: tutti i passi trovano la schermata da evidenziare
+    await pg.evaluate("tutEnd();closeS();go('x')")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("tutStart('d')")
+    await pg.wait_for_timeout(700)
+    miss = []
+    for i in range(12):
+        st = await pg.evaluate("TU?[TU.i,TU.S.length,!!TU.S[TU.i].s,!!document.querySelector('.tuh')]:null")
+        if not st:
+            break
+        if st[2] and not st[3]:
+            miss.append(st[0])
+        await pg.evaluate("tutGo(1)")
+        await pg.wait_for_timeout(650)
+    check(not miss and await pg.evaluate("!TU"), tag + ": giro guidato completo (passi senza evidenziazione: %s)" % miss)

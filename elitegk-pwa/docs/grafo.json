@@ -31,7 +31,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v73",
+  "versione_cache": "zf-v74",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -2501,7 +2501,7 @@
   },
   "elitegk-pwa/js/demo.js": {
    "righe": 127,
-   "byte": 24329,
+   "byte": 24411,
    "simboli": [
     {
      "nome": "DM",
@@ -3523,6 +3523,7 @@
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/hq-study.js",
+      "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/pro.js",
@@ -4304,8 +4305,8 @@
    ]
   },
   "elitegk-pwa/js/pilot.js": {
-   "righe": 64,
-   "byte": 9103,
+   "righe": 80,
+   "byte": 12386,
    "simboli": [
     {
      "nome": "FBK",
@@ -4388,38 +4389,50 @@
      "usato_da": []
     },
     {
-     "nome": "TU",
-     "riga": 43,
-     "tipo": "val",
-     "usato_da": []
-    },
-    {
-     "nome": "tutOn",
+     "nome": "dmC",
      "riga": 44,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "tutDemo",
+     "nome": "TUD",
      "riga": 45,
      "tipo": "fn",
      "usato_da": []
     },
     {
+     "nome": "TU",
+     "riga": 57,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "tutOn",
+     "riga": 58,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "tutDemo",
+     "riga": 59,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "TUM",
-     "riga": 46,
+     "riga": 60,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "tutReady",
-     "riga": 48,
+     "riga": 62,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tutMaybe",
-     "riga": 49,
+     "riga": 63,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-desk.js",
@@ -4429,28 +4442,41 @@
      ]
     },
     {
+     "nome": "tutSteps",
+     "riga": 66,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "tutStart",
-     "riga": 52,
+     "riga": 67,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/sheets.js"
      ]
     },
     {
+     "nome": "tutStep",
+     "riga": 68,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "tutEnd",
-     "riga": 53,
+     "riga": 69,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tutGo",
-     "riga": 54,
+     "riga": 70,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "tutDraw",
-     "riga": 55,
+     "riga": 71,
      "tipo": "fn",
      "usato_da": []
     }
@@ -4614,6 +4640,7 @@
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
+      "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-clinic.js"
      ]
     },
@@ -4624,6 +4651,7 @@
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
       "elitegk-pwa/js/editor.js",
+      "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-clinic.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -4634,7 +4662,9 @@
      "nome": "cxTabs",
      "riga": 133,
      "tipo": "fn",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/js/pilot.js"
+     ]
     },
     {
      "nome": "cxDraw",
@@ -4650,7 +4680,9 @@
      "nome": "cxTab",
      "riga": 141,
      "tipo": "fn",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/js/pilot.js"
+     ]
     },
     {
      "nome": "cxK",
@@ -7608,6 +7640,7 @@
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/hq-study.js",
       "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/pro.js",

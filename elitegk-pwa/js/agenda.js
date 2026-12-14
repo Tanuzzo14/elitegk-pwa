@@ -3,11 +3,11 @@
    Lato cliente: card "Prossimo appuntamento" in Oggi (apCard) e elenco (apAll).
    Lato Pro: riquadro Agenda nel pannello (agBox), scheda appuntamento (agEd), blocco nella scheda cliente (agCx).
    Nella demo i dati sono inventati e restano solo in memoria (agDapi). */
-let AG=null,AGL=0,AGB=null;
+let AG=null,AGL=0,AGB=null,AGC=0,AGPRE=null;
 const AGK={vis:"Visita",ctl:"Controllo",all:"Allenamento",vid:"Videochiamata",alt:"Appuntamento"};
 const AGS={set:["Da confermare","#B45309"],ok:["Confermato","#1F6B41"],mv:["Chiede di spostarlo","#C2410C"],no:["Annullato dal cliente","#8A96A8"],x:["Annullato","#8A96A8"]};
 const AGLIVE=["set","ok","mv"];
-async function agLoad(force){if(AGL||(AG&&!force)||!me)return;AGL=1;try{const r=await api0("appt/list");if(r.ok)AG={me:r.d.me||[],pro:r.d.pro||null}}catch(e){}AGL=0;if(AG)rd()}
+async function agLoad(force){if(AGL||(AG&&!force)||!me)return;AGL=1;try{const r=await api0("appt/list");if(r.ok)AG={me:r.d.me||[],pro:r.d.pro||null,col:r.d.col||null}}catch(e){}AGL=0;if(AG)rd()}
 function agNeed(){if(!AG&&!AGL&&me)setTimeout(()=>agLoad(),0);return AG}
 const agD=at=>new Date(at),agHm=at=>agD(at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 function agDay(at){const t=iso(today()),d=iso(agD(at));if(d==t)return "Oggi";if(d==iso(addD(today(),1)))return "Domani";const s=agD(at).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});return s.charAt(0).toUpperCase()+s.slice(1)}
@@ -25,12 +25,15 @@ function apCard(){const a=apNext();if(!a||a.at-Date.now()>30*864e5)return "";con
 ${a.place?`<p class="sm" style="margin:8px 0 0">📍 ${agPl(a.place)}</p>`:""}${a.note?`<p class="sm" style="margin:6px 0 0;white-space:pre-wrap">${esc(a.note)}</p>`:""}
 <div class="two" style="margin-top:12px">${a.st=="set"?`<button class="btn" onclick="apAct(${a.id},'ok')">Confermo</button><button class="btn g" onclick="apAct(${a.id},'mv')">Chiedi di spostare</button>`:`<button class="btn g" onclick="apIcs(${a.id})">${ik("cal",16)} Aggiungi al calendario</button>`}</div>
 ${a.st=="set"?`<button class="lk" style="margin-top:10px" onclick="apIcs(${a.id})">Aggiungi al calendario del telefono</button>`:""}${n>1?`<button class="lk" style="margin-top:10px;display:block" onclick="apAll()">Tutti gli appuntamenti (${n}) ›</button>`:""}</section>`}
-function apAll(){const A=AG?AG.me:[],now=Date.now(),up=A.filter(a=>a.at+a.dur*60000>now).sort((a,b)=>a.at-b.at),past=A.filter(a=>a.at+a.dur*60000<=now).sort((a,b)=>b.at-a.at).slice(0,10);
+// cliente: i suoi appuntamenti nel calendario, con il colore del professionista
+function apAll(){if(!AG)return;calOpen({k:"cli",t:"I tuoi appuntamenti",v:"w",ev:()=>AG.me.filter(a=>AGLIVE.includes(a.st)).map(a=>({id:a.id,at:a.at,dur:a.dur,st:a.st,col:calCol(a.pro,a.col),t:(AGK[a.kind]||"Appuntamento")+" con "+(a.pn||"il tuo professionista")})),onOpen:id=>apList(id),
+ foot:()=>`<p class="xs mu" style="margin:10px 0 0">Tocca un appuntamento per confermarlo, spostarlo o aggiungerlo al calendario del telefono. Ti avvisiamo il giorno prima e un’ora prima.</p><button class="lk" onclick="apList()">Vedi come elenco</button>`})}
+function apList(only){const A=AG?AG.me:[],now=Date.now(),up=A.filter(a=>a.at+a.dur*60000>now&&(!only||a.id==only)).sort((a,b)=>a.at-b.at),past=only?[]:A.filter(a=>a.at+a.dur*60000<=now).sort((a,b)=>b.at-a.at).slice(0,10);
  const row=(a,live)=>`<div class="agr"><div class="f1"><b>${esc(agWhen(a.at))}</b><small>${esc(AGK[a.kind]||"Appuntamento")} con ${esc(a.pn||"il tuo professionista")} · ${a.dur} min${a.place?" · "+agPl(a.place):""}</small>${a.note?`<small style="white-space:pre-wrap">${esc(a.note)}</small>`:""}</div><div class="agra">${agBd(a.st)}${live&&AGLIVE.includes(a.st)?`${a.st=="set"?`<button class="lk" onclick="apAct(${a.id},'ok')">Confermo</button>`:""}<button class="lk" onclick="apIcs(${a.id})">Calendario</button>${a.st!="mv"?`<button class="lk" onclick="apAct(${a.id},'mv')">Sposta</button>`:""}<button class="lk" style="color:var(--mu)" onclick="apNo(${a.id},this)">Annulla</button>`:""}</div></div>`;
- sheet(`<h2>I tuoi appuntamenti</h2>${up.length?up.map(a=>row(a,1)).join(""):`<p class="mu">Nessun appuntamento in programma.</p>`}${past.length?`<p class="sm b" style="margin:18px 0 4px">Passati</p>`+past.map(a=>row(a,0)).join(""):""}<p class="xs mu" style="margin-top:14px">Ti avvisiamo il giorno prima e un’ora prima, se le notifiche sono attive.</p><button class="btn g" onclick="closeS()">Chiudi</button>`)}
+ sheet(`<button class="lk" onclick="apAll()">‹ Calendario</button><h2 style="margin-top:6px">${only?"Appuntamento":"I tuoi appuntamenti"}</h2>${up.length?up.map(a=>row(a,1)).join(""):`<p class="mu">Nessun appuntamento in programma.</p>`}${past.length?`<p class="sm b" style="margin:18px 0 4px">Passati</p>`+past.map(a=>row(a,0)).join(""):""}<p class="xs mu" style="margin-top:14px">Ti avvisiamo il giorno prima e un’ora prima, se le notifiche sono attive.</p><button class="btn g" onclick="closeS()">Chiudi</button>`)}
 function apNo(id,b){if(b.dataset.sure){apAct(id,"no");return}b.dataset.sure=1;b.textContent="Tocca di nuovo per annullare";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Annulla"}},4000)}
 async function apAct(id,a){const r=await api("appt/act","POST",{id,a});if(!r.ok){toast(r.d.e||"Non riuscito");return}const x=AG&&AG.me.find(y=>y.id==id);if(x)x.st=a;
- toast(a=="ok"?"Confermato ✓":a=="mv"?"Richiesta inviata: ti proporrà un altro orario":"Appuntamento annullato");if($("sh").classList.contains("on")&&$("shc").querySelector(".agr"))apAll();rd();agLoad(1)}
+ toast(a=="ok"?"Confermato ✓":a=="mv"?"Richiesta inviata: ti proporrà un altro orario":"Appuntamento annullato");const sh=$("sh").classList.contains("on")&&$("shc").querySelector(".agr");rd();await agLoad(1);if(sh)apList()}
 function apIcs(id){const a=(AG&&(AG.me.find(x=>x.id==id)||(AG.pro||[]).find(x=>x.id==id)));if(!a)return;
  const z=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),tx=s=>String(s||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\r?\n/g,"\\n");
  const who=a.pn?" con "+a.pn:(agCl(a.client)?" con "+agNm(agCl(a.client)):"");
@@ -43,16 +46,17 @@ function agBox(desk){const A=agNeed();const P=A&&A.pro?A.pro:[],now=Date.now(),l
  const mv=P.filter(a=>a.st=="mv"&&a.at>now),up=P.filter(a=>["set","ok"].includes(a.st)&&a.at+a.dur*60000>now&&a.at<lim).sort((a,b)=>a.at-b.at);
  let days="",last="";for(const a of up){const d=agDay(a.at);if(d!=last){days+=`<p class="agdh">${esc(d)}</p>`;last=d}days+=agRow(a)}
  return `<section class="card${desk?" dkc":""}" id="${desk?"dk-ag":"agp"}"><div class="ch"><h3>${ik("cal",18)} Agenda · prossimi 7 giorni</h3><button class="lk" onclick="agEd(0)">+ Nuovo</button></div>
-${!A?`<div class="sm mu">Un momento…</div>`:`${mv.length?`<p class="agdh" style="color:var(--ac)">Da spostare</p>`+mv.map(a=>agRow(a,1)).join(""):""}${days||`<div class="sm mu" style="padding:6px 0">Nessun appuntamento nei prossimi 7 giorni.</div>`}${P.some(a=>a.at>=lim&&AGLIVE.includes(a.st))?`<button class="lk" style="margin-top:8px" onclick="agAllP()">Tutta l’agenda ›</button>`:""}`}</section>`}
+${!A?`<div class="sm mu">Un momento…</div>`:`${mv.length?`<p class="agdh" style="color:var(--ac)">Da spostare</p>`+mv.map(a=>agRow(a,1)).join(""):""}${days||`<div class="sm mu" style="padding:6px 0">Nessun appuntamento nei prossimi 7 giorni.</div>`}<button class="lk" style="margin-top:8px" onclick="agAllP()">Apri il calendario ›</button>`}</section>`}
 function agRow(a,wd){const c=agCl(a.client);return `<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agNm(c))}</b><small>${wd?esc(agDay(a.at))+" · ":""}${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min${a.place?" · "+esc(a.place):""}</small></span>${agBd(a.st)}</button>`}
-function agAllP(){const P=(AG&&AG.pro)||[],now=Date.now(),L=P.filter(a=>AGLIVE.includes(a.st)&&a.at+a.dur*60000>now).sort((a,b)=>a.at-b.at);let h="",last="";for(const a of L){const d=agDay(a.at);if(d!=last){h+=`<p class="agdh">${esc(d)}</p>`;last=d}h+=agRow(a)}
- sheet(`<h2>Agenda</h2>${h||`<p class="mu">Nessun appuntamento in programma.</p>`}<div class="two" style="margin-top:14px"><button class="btn" onclick="agEd(0)">+ Nuovo appuntamento</button><button class="btn g" onclick="closeS()">Chiudi</button></div>`)}
+// professionista: la sua agenda nel calendario (settimana o giorno)
+function agAllP(){if(!AG||!AG.pro)return;calOpen({k:"pro",t:"La tua agenda",ev:()=>AG.pro.filter(a=>AGLIVE.includes(a.st)).map(a=>({id:a.id,at:a.at,dur:a.dur,st:a.st,col:AG.col||CALP[0],t:(AGK[a.kind]||"Appuntamento")+" di "+agNm(agCl(a.client))})),
+ onNew:(d,t)=>{AGPRE={d,t};agEd(0)},onOpen:id=>agEd(id)})}
 function agCx(cid){const A=agNeed(),P=A&&A.pro?A.pro.filter(a=>a.client==cid&&AGLIVE.includes(a.st)&&a.at+a.dur*60000>Date.now()).sort((a,b)=>a.at-b.at):[];
  return `<section class="card" style="margin-bottom:14px"><div class="ch"><h3>${ik("cal",18)} Appuntamenti</h3><button class="lk" onclick="agEd(0,${Number(cid)})">+ Fissa</button></div>${P.length?P.map(a=>`<button class="agr agrb" onclick="agEd(${a.id})"><time>${agHm(a.at)}</time><span class="f1"><b>${esc(agDay(a.at))}</b><small>${esc(AGK[a.kind]||"Appuntamento")} · ${a.dur} min</small></span>${agBd(a.st)}</button>`).join(""):`<div class="sm mu">Nessun appuntamento fissato. Il cliente riceve una notifica quando lo fissi, e un promemoria il giorno prima e un’ora prima.</div>`}</section>`}
-function agClose(){const b=AGB;AGB=null;if(b)pcS(b.id,b.tab);else closeS()}
-function agEd(id,cid){if(typeof CX!="undefined"&&CX&&CX.c&&$("sh").classList.contains("on")&&$("shc").querySelector(".cxw"))AGB={id:CX.c.id,tab:CX.tab};const a=id&&AG&&AG.pro?AG.pro.find(x=>x.id==id):null,C=(PD?PD.clients:[]).filter(c=>c.status=="on"||(a&&c.id==a.client));
+function agClose(){const b=AGB,c=AGC;AGB=null;AGC=0;if(b)pcS(b.id,b.tab);else if(c&&CAL)calDraw();else closeS()}
+function agEd(id,cid){AGC=CAL&&$("sh").classList.contains("on")&&$("shc").querySelector(".calw")?1:0;if(typeof CX!="undefined"&&CX&&CX.c&&$("sh").classList.contains("on")&&$("shc").querySelector(".cxw"))AGB={id:CX.c.id,tab:CX.tab};const a=id&&AG&&AG.pro?AG.pro.find(x=>x.id==id):null,C=(PD?PD.clients:[]).filter(c=>c.status=="on"||(a&&c.id==a.client));
  if(!C.length){toast("Prima collega almeno un cliente");return}
- const d0=a?agD(a.at):(()=>{const x=addD(today(),1);x.setHours(10,0,0,0);return x})(),pad=n=>String(n).padStart(2,"0");
+ const pre=AGPRE;AGPRE=null;const d0=a?agD(a.at):pre?new Date(pre.d+"T"+pre.t):(()=>{const x=addD(today(),1);x.setHours(10,0,0,0);return x})(),pad=n=>String(n).padStart(2,"0");
  const sel=a?a.client:cid||C[0].id,opt=(v,l,s)=>`<option value="${esc(v)}"${s?" selected":""}>${esc(l)}</option>`;
  sheet(`<h2>${a?"Modifica appuntamento":"Nuovo appuntamento"}</h2>
 <label class="fl"><span>Cliente</span><select id="agc"${a?" disabled":""}>${C.map(c=>opt(c.id,agNm(c),c.id==sel)).join("")}</select></label>

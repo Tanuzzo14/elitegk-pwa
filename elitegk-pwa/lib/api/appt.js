@@ -9,7 +9,7 @@ import {rl, proOf} from "./db.js";
 import {J} from "./http.js";
 import {cln} from "./sanitize.js";
 import {push} from "./push.js";
-import {canBook} from "./studio.js";
+import {canBook, studioTables} from "./studio.js";
 
 const H = 36e5, D = 864e5;
 export const KINDS = {vis: "Visita", ctl: "Controllo", all: "Allenamento", vid: "Videochiamata", alt: "Appuntamento"};
@@ -47,9 +47,11 @@ export async function appt(env, p, m, body, me, host) {
   const now = Date.now();
   if (p == "appt/list" && m == "GET") {
     const pr = await proOf(env, me.id);
-    const mine = (await env.DB.prepare("SELECT a.id,a.pro,a.at,a.dur,a.kind,a.place,a.note,a.st,p.name AS pn FROM appt a LEFT JOIN pros p ON p.uid=a.pro WHERE a.client=? AND a.at>? ORDER BY a.at LIMIT 60").bind(me.id, now - 30 * D).all()).results || [];
+    await studioTables(env);
+    const mine = (await env.DB.prepare("SELECT a.id,a.pro,a.at,a.dur,a.kind,a.place,a.note,a.st,p.name AS pn,sm.col FROM appt a LEFT JOIN pros p ON p.uid=a.pro LEFT JOIN studio_m sm ON sm.uid=a.pro WHERE a.client=? AND a.at>? ORDER BY a.at LIMIT 60").bind(me.id, now - 30 * D).all()).results || [];
     const pa = pr ? (await env.DB.prepare("SELECT id,client,at,dur,kind,place,note,st FROM appt WHERE pro=? AND at>? AND at<? ORDER BY at LIMIT 400").bind(me.id, now - 30 * D, now + 400 * D).all()).results || [] : null;
-    return J({me: mine, pro: pa});
+    const mc = pr ? await env.DB.prepare("SELECT col FROM studio_m WHERE uid=?").bind(me.id).first() : null;
+    return J({me: mine, pro: pa, col: mc && mc.col || null});
   }
   if (p == "appt/save" && m == "POST") {
     // di solito il professionista fissa i suoi; il titolare o la segreteria dello studio possono fissarli per un collega (body.pro)

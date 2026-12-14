@@ -10,11 +10,12 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 
 | Dove | Cosa |
 |---|---|
-| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `ath-defs` → `pro-clinic` → `consent` → `agenda` → `pilot` → `studio` → `game` → `app` |
+| `index.html` + `js/*.js` + `css/app.css` | App (cliente e Pro). Script globali caricati in ordine: `core` → `views` → `sheets` → `pro` → `editor` → `pro-tools` → `demo` → `pro-desk` → `pro-client` → `ath-defs` → `pro-clinic` → `consent` → `cal` → `agenda` → `pilot` → `studio` → `game` → `app` |
 | `js/core.js` | Motore: utilità (`$`, `esc`, `cln`), calendario, pasti, punteggio, stato `st`, sincronizzazione (`sv`, `stamp`, `flush`, `mergeLocal`), `api`/`api0` |
 | `js/views.js` | Viste cliente: Oggi (o `vEasy`, vista essenziale), Allenamento, Dieta, Spesa, Percorso |
 | `js/sheets.js` | Finestre: impostazioni (`setS`), elenco cibi `FOOD` (+ `FOODB` marchi), "Hai mangiato altro?" (`aiS`, `afRun`, `afLocal`, `afFromAI`, domanda quantità `afQDraw`, `afSave`, contatori `afStats`), ricerca cibi (`xS`, `xOff`) |
 | `js/editor.js` | Editor del piano (Pro): `PE`, `peDraw`, `peGet`/`peSet` |
+| `js/cal.js` | Calendario stile Teams/Google (`calOpen`): settimana o giorno con le ore, colori per professionista (`CALP`, `calCol`), nella vista giorno di uno studio una colonna a testa; tocco su un orario libero = nuovo appuntamento |
 | `js/agenda.js` | Agenda: card cliente `apCard`/`apAll`, file `.ics` (`apIcs`), riquadro Pro `agBox`, scheda `agEd`, blocco nella scheda cliente `agCx`, dati demo `agDapi` |
 | `js/pilot.js` | Pilota: feedback (`fbAsk` dopo il primo uso, `fbS`, `fbWeek` per i Pro), guida di Zeno (`tutStart`/`tutMaybe`: c cliente, p Pro, s studio) |
 | `js/studio.js` | Studio: Impostazioni (`stSet`), riquadro (`stBox`), agenda di tutti (`stAg`, `stEd`), gestione (`stMg`), invito `?studio=CODICE` (`stJoinAsk`), demo `stDapi` |
@@ -45,7 +46,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 - **Agenda** (`appt/list`, `appt/save`, `appt/act`; tabella `appt`): crea e modifica solo il Pro collegato (`links.pro=me.id`, collegamento attivo); il cliente conferma, chiede di spostare o annulla. Push subito a ogni cambio; promemoria dal cron il giorno prima (`r1`) e un'ora prima (`r2`). Testi delle notifiche generici (giorno, ora, nome del Pro): mai note o motivo della visita. Il cliente può scaricare il `.ics`.
 - **Crudo/cotto** (`ai.js`): ogni cibo ha `st` (crudo/cotto); `stPick` scarta o sostituisce la voce di tabella nello stato sbagliato; i piatti composti senza grammi sono «piatto pronto»; `plaus` segna «da controllare» ciò che è fuori dal plausibile → il client chiede la porzione (piccolo/normale/abbondante con le kcal).
 - **Agenda dello studio**: `appt/save` accetta `pro` diverso da sé solo se `canBook` (titolare o segreteria dello stesso studio); `byu` = chi l'ha fissato; sovrapposizione → 409 `clash`, si salva con `force`.
-- **Studio** (`studio`, `studio_m`, `studio_inv`): permessi che si sommano (adm titolare, desk segreteria); chi gestisce l'agenda vede dei colleghi solo nomi dei clienti attivi e appuntamenti, mai piani o cartelle. Il fondatore resta titolare; chiudere lo studio non tocca clienti e dati.
+- **Studio** (`studio`, `studio_m` con `col` = colore nel calendario scelto dal titolare, `studio_inv`): permessi che si sommano (adm titolare, desk segreteria); chi gestisce l'agenda vede dei colleghi solo nomi dei clienti attivi e appuntamenti, mai piani o cartelle. Il fondatore resta titolare; chiudere lo studio non tocca clienti e dati.
 - **Cartella per area** (`clinic.js`): file e accessi in sola lettura hanno `area` clin (nutrizionale) o ath (scheda atletica e riabilitazione), ognuna col suo ambito e consenso; chi ha un accesso ath (fisioterapista…) lascia indicazioni (`share/ind`, tabella `share_ind`) che il PT vede nella scheda e nell'editor delle sedute.
 - **Pilota**: feedback in `fb`, errori JS dal campo in `errlog` (`/api/err`, senza login, raggruppati, email e numeri lunghi tolti); si leggono nell'HQ (sezioni Feedback, Errori, Studi).
 - **Vista essenziale**: `ezOn()` = `st.set.ez` del cliente, altrimenti `plan.ez` messo dal Pro nell'editor (scheda Abitudini; `mergePlan` lo conserva). Oggi mostra solo Nutrizione, Allenamento, Abitudini, Parametri.

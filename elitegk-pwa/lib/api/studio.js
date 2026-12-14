@@ -18,10 +18,13 @@ async function T(env) {
     "CREATE TABLE IF NOT EXISTS studio_m(studio INTEGER NOT NULL,uid INTEGER NOT NULL UNIQUE,adm INTEGER NOT NULL DEFAULT 0,desk INTEGER NOT NULL DEFAULT 0,created INTEGER,PRIMARY KEY(studio,uid))",
     "CREATE TABLE IF NOT EXISTS studio_inv(code TEXT PRIMARY KEY,studio INTEGER NOT NULL,role TEXT NOT NULL,created INTEGER,exp INTEGER,used_by INTEGER)",
   ]) await env.DB.prepare(q).run();
+  try { await env.DB.prepare("ALTER TABLE studio_m ADD COLUMN col TEXT").run(); } catch (e) {}
   ready = true;
 }
 export const studioTables = T;
 const D = 864e5;
+// colori del calendario che il titolare assegna a ogni professionista (contrasto leggibile con testo bianco)
+export const COLS = ["#2F6FDB", "#E8590C", "#1F9D55", "#6C63D9", "#D64545", "#0E9F8E", "#B45309", "#C2185B"];
 const nameOf = s => cln(String(s || "").replace(/\s+/g, " ").trim().slice(0, 60));
 
 export async function membership(env, uid) {
@@ -36,7 +39,7 @@ export async function canBook(env, me, pro) {
 }
 
 async function members(env, sid) {
-  return (await env.DB.prepare("SELECT m.uid,m.adm,m.desk,m.created,u.username,p.name,p.roles,(SELECT COUNT(*) FROM links l WHERE l.pro=m.uid AND l.status='on' AND l.client<>m.uid) cl FROM studio_m m JOIN users u ON u.id=m.uid LEFT JOIN pros p ON p.uid=m.uid WHERE m.studio=? ORDER BY m.adm DESC,p.name").bind(sid).all()).results || [];
+  return (await env.DB.prepare("SELECT m.uid,m.adm,m.desk,m.col,m.created,u.username,p.name,p.roles,(SELECT COUNT(*) FROM links l WHERE l.pro=m.uid AND l.status='on' AND l.client<>m.uid) cl FROM studio_m m JOIN users u ON u.id=m.uid LEFT JOIN pros p ON p.uid=m.uid WHERE m.studio=? ORDER BY m.adm DESC,p.name").bind(sid).all()).results || [];
 }
 
 export async function studio(env, p, m, body, me, url) {
@@ -47,7 +50,7 @@ export async function studio(env, p, m, body, me, url) {
     const M = await members(env, my.studio);
     const inv = my.adm ? ((await env.DB.prepare("SELECT code,role,created,exp FROM studio_inv WHERE studio=? AND used_by IS NULL AND exp>? ORDER BY created DESC").bind(my.studio, now).all()).results || []) : [];
     return J({studio: {id: my.studio, name: my.name, owner: my.owner}, me: {adm: !!my.adm, desk: !!my.desk, owner: my.owner == me.id},
-      members: M.map(x => ({uid: x.uid, username: x.username, name: x.name || x.username, pro: !!x.roles, roles: x.roles || "", adm: !!x.adm, desk: !!x.desk, cl: x.cl})), invites: inv});
+      members: M.map(x => ({uid: x.uid, username: x.username, name: x.name || x.username, pro: !!x.roles, roles: x.roles || "", adm: !!x.adm, desk: !!x.desk, cl: x.cl, col: x.col || null})), invites: inv});
   }
   if (p == "studio/create" && m == "POST") {
     if (my) return J({e: "Fai già parte di uno studio"}, 409);
@@ -88,7 +91,7 @@ export async function studio(env, p, m, body, me, url) {
     if (!ids.length) return J({members: [], clients: [], appts: []});
     const C = (await env.DB.prepare(`SELECT l.pro,l.client id,l.info,u.username FROM links l JOIN users u ON u.id=l.client WHERE l.status='on' AND l.pro IN (${q})`).bind(...ids).all()).results || [];
     const A = (await env.DB.prepare(`SELECT id,pro,client,at,dur,kind,place,note,st,byu FROM appt WHERE pro IN (${q}) AND at>? AND at<? ORDER BY at LIMIT 1500`).bind(...ids, now - 2 * D, now + 120 * D).all()).results || [];
-    return J({members: pros.map(x => ({uid: x.uid, name: x.name || x.username, roles: x.roles})),
+    return J({members: pros.map(x => ({uid: x.uid, name: x.name || x.username, roles: x.roles, col: x.col || null})),
       clients: C.map(c => { let n = ""; try { n = (JSON.parse(c.info || "{}") || {}).name || ""; } catch (e) {} return {pro: c.pro, id: c.id, name: cln(String(n || c.username).slice(0, 60))}; }), appts: A});
   }
   if (!my.adm) return J({e: "Solo il titolare può farlo"}, 403);
@@ -111,6 +114,11 @@ export async function studio(env, p, m, body, me, url) {
     await env.DB.prepare("UPDATE studio_m SET adm=?,desk=? WHERE uid=? AND studio=?").bind(adm, desk, uid, my.studio).run();
     await aud(env, me.id, "studio/role", uid + ":" + adm + desk);
     return J({ok: 1});
+  }
+  if (p == "studio/color" && m == "POST") {
+    const uid = Number(body.uid), col = COLS.includes(body.col) ? body.col : null;
+    const r = await env.DB.prepare("UPDATE studio_m SET col=? WHERE uid=? AND studio=?").bind(col, uid, my.studio).run();
+    return r.meta && r.meta.changes ? J({ok: 1}) : J({e: "Non fa parte dello studio"}, 404);
   }
   if (p == "studio/remove" && m == "POST") {
     const uid = Number(body.uid);

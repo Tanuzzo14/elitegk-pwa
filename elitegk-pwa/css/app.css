@@ -733,3 +733,26 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .shl{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
 .shl input,.fin{flex:1;min-width:0;padding:11px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);font:inherit;font-size:15px}
 .shl .btn{flex:none;width:auto;margin:0;padding-left:18px;padding-right:18px}
+
+/* calendario stile Teams / Google Calendar (js/cal.js) */
+.calsh{padding-bottom:12px}
+.calw{display:flex;flex-direction:column;min-height:0}
+.calt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.calt h2{margin:0 8px 0 0;font-size:22px}
+.calnav{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}.calnav b{font-size:15px;margin-left:4px;white-space:nowrap}.calnav .ib{width:36px;height:36px;font-size:20px}.calnav .btn{width:auto;margin:0}
+.calv{display:inline-flex;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.calv button{border:0;background:var(--card);color:var(--tx);font:inherit;font-size:14px;font-weight:600;padding:8px 12px;cursor:pointer}.calv button.on{background:var(--nv,#0B1F3A);color:#fff}
+.calt>.btn{width:auto;margin:0}
+.calleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.calleg button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.calleg i{width:10px;height:10px;border-radius:50%}.calleg button.off{opacity:.45;text-decoration:line-through}
+.calg{display:flex;align-items:flex-start;border:1px solid var(--bd);border-radius:16px;background:var(--card);overflow:auto;max-height:calc(100vh - 230px);position:relative}
+.calhr{flex:none;width:52px;position:sticky;left:0;z-index:3;background:var(--card);border-right:1px solid var(--bd)}.calhr span{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:var(--mu)}.calhr span:first-child{transform:none}
+.calcol{flex:1 0 110px;min-width:110px;border-right:1px solid var(--bd)}.calcol:last-child{border-right:0}
+.calh{position:sticky;top:0;z-index:2;height:52px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.calh small{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}.calh b{font-size:18px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%}.calh.tdy b{background:var(--ac);color:#fff}
+.calh i{width:12px;height:12px;border-radius:50%}.calh:has(i){flex-direction:row;gap:8px;padding:0 8px}.calh:has(i) b{width:auto;height:auto;font-size:14px;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc{position:relative;cursor:copy}.calc>i{display:block;box-sizing:border-box;height:48px;border-bottom:1px solid color-mix(in srgb,var(--bd) 70%,transparent)}
+.caln{position:absolute;left:0;right:0;height:2px;background:#D64545;z-index:1}.caln:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#D64545}
+.cale{position:absolute;z-index:1;overflow:hidden;text-align:left;border:0;border-radius:8px;padding:4px 7px;background:var(--c);color:#fff;font:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18);line-height:1.25}
+.cale b{display:block;font-size:12.5px;font-weight:700}.cale small{display:block;font-size:11px;opacity:.92}
+.cale.set{background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--tx);border-left:4px solid var(--c)}
+.cale.mv{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--card)) 0 8px,var(--card) 8px 14px);color:var(--tx);border-left:4px solid var(--c)}
+.calsw{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}.calsw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.calsw button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card) inset}
+@media (max-width:700px){.calg{max-height:calc(100vh - 260px)}.calcol{flex-basis:120px}.calt h2{font-size:19px;width:100%}}

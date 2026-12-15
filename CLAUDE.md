@@ -39,7 +39,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 - **"Hai mangiato altro?"** (`ai/food`, 60/giorno per utente):
   1. IA estrae cibi, grammi, `qd` (quantità detta dall'utente), `mis` (tipo di misura). Modelli: Workers AI Gemma → Llama 8B → riserve Mistral → Groq (`openai/gpt-oss-120b`) → Gemini, ciascuna solo se c'è la chiave (`ask()` in `ai.js`).
   2. Marchi: prima `off-it.json` locale (`offLocal`), poi ricerca Open Food Facts online (max 8/min, cache `offc`).
-  3. Altri cibi: candidati da CREA (locale, italiano) → Ciqual (online, francese) → USDA (online, inglese); l'IA sceglie l'indice o -1 (resta «stima»).
+  3. Altri cibi: decide l'IA (la sua stima per 100 g è il valore di partenza). Candidati da CREA (locale, italiano) → Ciqual (online, francese) → USDA (online, inglese); l'IA piccola sceglie l'indice o -1; la voce sostituisce la stima solo se `agree` (prima parola della voce nel nome dato dall'IA, `sameFood` in `fooddb.js`, e kcal entro ±30%), altrimenti resta «stima» (es. cassatelle ≠ cassata, petto ≠ patè di pollo).
   4. Valori sempre per 100 g × grammi; per le stime, kcal ricalcolate dai macro se incoerenti (mai al rialzo).
   5. Client: se mancano quantità → schermata "Quanto ne hai mangiato?" (misure di casa `AFMIS`, porzioni relative `AFREL`, pezzi, grammi); se l'IA non risponde → elenco rapido `afLocal` con avviso e motivo (dettaglio tecnico solo all'admin, solo testi fissi).
 - **Contatori anonimi** (`stats/food`): solo quantità scritte o scelte dall'utente e cibi non capiti; tabelle `st_por`, `st_food` (utenti distinti via hash mensile in `st_seen`, cancellato dopo 40 giorni), `st_miss`; esclusione con `st.set.nst`. **Da usare solo sopra una soglia minima di utenti distinti.**

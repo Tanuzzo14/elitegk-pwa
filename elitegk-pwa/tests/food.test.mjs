@@ -41,3 +41,24 @@ test("stPick lascia stare i cibi dove crudo/cotto non conta", () => {
   const L = [{src: "crea", d: "Mela, fresca"}];
   assert.equal(stPick({n: "Mela", st: "crudo"}, L, 0), L[0]);
 });
+
+test("fettine di petto di pollo: se l'IA sceglie il patè o le fette biscottate resta la sua stima", async () => {
+  const items = [{n: "Petto di pollo a fettine", en: "chicken breast raw", fr: "poulet blanc cru", pz: 2, gp: 100, g: 200, q: "2 fettine", qd: true, mis: "pezzi", st: "crudo", un: "fettina", k100: 110, p100: 23, c100: 0, f100: 1.5}];
+  for (const re of [/Patè di pollo/, /Fette biscottate —/]) {
+    const env = makeEnv({AI: fakeAI(items, list => [idx(list, re)])});
+    const r = await aiFood(env, "due fettine di petto di pollo");
+    assert.ok(r[0].k > 180 && r[0].k < 280, "kcal " + r[0].k + " da " + r[0].d);
+  }
+  const env = makeEnv({AI: fakeAI(items, list => [idx(list, /Pollo, petto, crudo/)])});
+  const r = await aiFood(env, "due fettine di petto di pollo");
+  assert.equal(r[0].src, "crea", "la voce giusta della tabella si usa");
+  assert.equal(r[0].k, 200);
+});
+
+test("cassatelle di Agira: una voce «cassata» non sostituisce la stima dell'IA", async () => {
+  const {agree} = await import("../lib/api/ai.js");
+  const x = {n: "Cassatelle di Agira", en: "sicilian chocolate almond pastry", fr: "pâtisserie sicilienne", k100: 420};
+  assert.equal(agree(x, {d: "Cassata siciliana", k100: 400}), false);
+  assert.equal(agree(x, {d: "Cassatelle di Agira", k100: 430}), true);
+  assert.equal(agree({n: "Petto di pollo", en: "chicken breast", k100: 110}, {d: "Chicken, broilers or fryers, breast, meat only, raw", k100: 120}), true);
+});

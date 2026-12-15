@@ -27,6 +27,11 @@ export async function usda(env,q){q=norm(q);if(q.length<2)return[];await T(env);
 const itn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 const STOP=new Set(["di","del","della","dei","delle","al","alla","allo","ai","alle","con","e","in","a","da","il","la","lo","le","gli","un","una","uno","o","ed","per"]);
 const stem=w=>w.length>4?w.replace(/(i|e|a|o)$/,""):w;
+// Stesso cibo? La prima parola della voce di tabella (il cibo: «Pollo, petto…», «Chicken, breast…», «Cassata siciliana») deve comparire,
+// a parola intera (plurali a parte), nel nome dato dall'IA: «cassatelle» non è «cassata», «fettine» non è «fette», «patè» non è «petto».
+const GEN=new Set(["crudo","cruda","crudi","crude","cotto","cotta","cotti","cotte","fresco","fresca","freschi","fresche","raw","cooked","fresh","cru","crue","cuit","cuite","of","with","and","the","de","du","des","au","aux","et","le","la","les","without","sans","senza","tipo","type","italiano","italiana","plain","nature"]);
+const ws=s=>itn(s).split(" ").filter(w=>w.length>2&&!STOP.has(w)&&!GEN.has(w)).map(w=>(w.length>4?w.replace(/s$/,""):w).replace(/(i|e|a|o)$/,""));
+export function sameFood(names,d){const h=ws(d)[0];return !!h&&names.some(n=>ws(n).includes(h))}
 const CI=CREA.map(r=>({r,w:itn(r[1]).split(" ").filter(w=>!STOP.has(w)).map(stem)}));
 // nomi comuni che nel CREA hanno un altro nome
 const CRAL=[[/\bfiocchi di latte\b/,"fiocchi di formaggio magro"],[/\bfrutta di stagione\b/,"mele fresche con buccia"],[/\bolio evo\b|\bolio extravergine\b/,"olio di oliva extra vergine"],[/\bpetto di pollo\b/,"pollo petto"],[/\balbumi\b/,"uova di gallina albume"],[/\blegumi\b/,"fagioli borlotti in scatola scolati"],[/\bgrana\b(?! padano)/,"grana padano"]];

@@ -2057,7 +2057,8 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/app.js",
-      "elitegk-pwa/js/demo.js"
+      "elitegk-pwa/js/demo.js",
+      "elitegk-pwa/lib/api/fooddb.js"
      ]
     },
     {
@@ -7731,8 +7732,8 @@
    "simboli": []
   },
   "elitegk-pwa/lib/api/ai.js": {
-   "righe": 114,
-   "byte": 18967,
+   "righe": 121,
+   "byte": 20005,
    "simboli": [
     {
      "nome": "AIT",
@@ -7795,7 +7796,7 @@
     },
     {
      "nome": "nm",
-     "riga": 54,
+     "riga": 57,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/demo.js",
@@ -7810,7 +7811,7 @@
     },
     {
      "nome": "parse",
-     "riga": 55,
+     "riga": 58,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/pushforge.js"
@@ -7818,7 +7819,7 @@
     },
     {
      "nome": "off",
-     "riga": 58,
+     "riga": 61,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -7842,25 +7843,25 @@
     },
     {
      "nome": "PICKP",
-     "riga": 67,
+     "riga": 70,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "COT",
-     "riga": 75,
+     "riga": 78,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "AMID",
-     "riga": 76,
+     "riga": 79,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "base",
-     "riga": 77,
+     "riga": 80,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/consent.js",
@@ -7881,7 +7882,7 @@
     },
     {
      "nome": "stPick",
-     "riga": 78,
+     "riga": 81,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/tests/food.test.mjs"
@@ -7889,13 +7890,21 @@
     },
     {
      "nome": "PRIMO",
-     "riga": 83,
+     "riga": 86,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "plaus",
-     "riga": 84,
+     "riga": 87,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/tests/food.test.mjs"
+     ]
+    },
+    {
+     "nome": "agree",
+     "riga": 91,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/tests/food.test.mjs"
@@ -7903,7 +7912,7 @@
     },
     {
      "nome": "aiFood",
-     "riga": 85,
+     "riga": 92,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -7912,7 +7921,7 @@
     },
     {
      "nome": "foodSearch",
-     "riga": 111,
+     "riga": 118,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js"
@@ -8658,8 +8667,8 @@
    ]
   },
   "elitegk-pwa/lib/api/fooddb.js": {
-   "righe": 66,
-   "byte": 7499,
+   "righe": 71,
+   "byte": 8370,
    "simboli": [
     {
      "nome": "UA",
@@ -8739,20 +8748,43 @@
      "usato_da": []
     },
     {
-     "nome": "CI",
-     "riga": 30,
-     "tipo": "val",
-     "usato_da": []
-    },
-    {
-     "nome": "CRAL",
+     "nome": "GEN",
      "riga": 32,
      "tipo": "val",
      "usato_da": []
     },
     {
-     "nome": "crea",
+     "nome": "ws",
      "riga": 33,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/sheets.js"
+     ]
+    },
+    {
+     "nome": "sameFood",
+     "riga": 34,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/lib/api/ai.js"
+     ]
+    },
+    {
+     "nome": "CI",
+     "riga": 35,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "CRAL",
+     "riga": 37,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "crea",
+     "riga": 38,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/app.js",
@@ -8773,13 +8805,13 @@
     },
     {
      "nome": "OI",
-     "riga": 40,
+     "riga": 45,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "tok",
-     "riga": 41,
+     "riga": 46,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/api/clinic.js"
@@ -8787,7 +8819,7 @@
     },
     {
      "nome": "hit",
-     "riga": 42,
+     "riga": 47,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/game.js",
@@ -8797,13 +8829,13 @@
     },
     {
      "nome": "offRows",
-     "riga": 43,
+     "riga": 48,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "offLocal",
-     "riga": 47,
+     "riga": 52,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/api/ai.js"
@@ -8811,7 +8843,7 @@
     },
     {
      "nome": "offSearch",
-     "riga": 48,
+     "riga": 53,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/api/ai.js"
@@ -8819,7 +8851,7 @@
     },
     {
      "nome": "ciqual",
-     "riga": 51,
+     "riga": 56,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/sheets.js"
@@ -8827,7 +8859,7 @@
     },
     {
      "nome": "candidates",
-     "riga": 63,
+     "riga": 68,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/api/ai.js"
@@ -8835,7 +8867,7 @@
     },
     {
      "nome": "SRC",
-     "riga": 65,
+     "riga": 70,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/lib/api/ai.js",
@@ -9608,8 +9640,8 @@
    ]
   },
   "elitegk-pwa/tests/food.test.mjs": {
-   "righe": 44,
-   "byte": 2620,
+   "righe": 65,
+   "byte": 4087,
    "simboli": [
     {
      "nome": "fakeAI",
@@ -11013,7 +11045,7 @@
   },
   "offc": {
    "creata": [
-    "elitegk-pwa/lib/api/ai.js:59"
+    "elitegk-pwa/lib/api/ai.js:62"
    ],
    "usata_da": [
     "elitegk-pwa/lib/api/ai.js"

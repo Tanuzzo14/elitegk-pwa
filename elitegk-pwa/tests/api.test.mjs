@@ -195,3 +195,11 @@ test("ambiente di prova: niente accesso né registrazione", async () => {
   assert.equal((await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, host: "dev.elitegk-pwa.pages.dev"})).s, 403);
   assert.equal((await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, host: "elitegk-pwa.pages.dev", ip: "9.9.9.1"})).s, 200);
 });
+
+test("registrazione: serve la conferma dei 18 anni", async () => {
+  const env = makeEnv();
+  const r = await call(env, "register", {method: "POST", body: {u: "minore1", p: PW}, ip: "10.9.9.1"});
+  assert.equal(r.s, 400);
+  assert.match(r.d.e, /18 anni/);
+  assert.equal((await call(env, "register", {method: "POST", body: {u: "adulto1", p: PW, adult: true}, ip: "10.9.9.2"})).s, 200);
+});

@@ -72,6 +72,8 @@ export async function onRequest({request:req,env}){
   if(p=="register"&&m=="POST"){await tables(env);if(!await rl(env,"reg:"+ip,10,36e5))return J({e:"Troppi tentativi. Riprova più tardi."},429);
    let invOk=false;if(body.inv){await tables(env);invOk=!!await env.DB.prepare("SELECT 1 FROM invites WHERE code=? AND used_by IS NULL").bind(String(body.inv)).first()}
    if(env.REGISTRATION=="closed"&&!invOk)return J({e:"Registrazioni chiuse"},403);
+   // app riservata ai maggiorenni (lo chiedono anche i termini dei servizi di IA usati)
+   if(body.adult!==true)return J({e:"Zeno Fit è riservata a chi ha almeno 18 anni"},400);
    if(!/^[a-z0-9_.-]{3,32}$/.test(u))return J({e:"Utente 3-32 caratteri (a-z, 0-9, . _ -)"},400);{const bad=pwBad(u,pw);if(bad)return J({e:bad},400)}
    if(adm||await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(u).first())return J({e:"Utente non disponibile"},409);
    const id=await mk(env,u,pw,PRF({sport:!!body.sport,sp:"futsal",nt:2,team:[1,4],match:0}));
@@ -127,7 +129,7 @@ export async function onRequest({request:req,env}){
   if(p.startsWith("appt/")){const r=await appt(env,p,m,body,me,url.host);if(r)return r}
   if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
    return J({items:await foodSearch(env,q)})}
-  if(p=="ai/food"&&m=="POST"){if(!env.AI)return J({e:"off"},404);
+  if(p=="ai/food"&&m=="POST"){if(!env.AI&&!env.GEMINI_API_KEY)return J({e:"off"},404);
    if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
    const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
    const it=await aiFood(env,text);

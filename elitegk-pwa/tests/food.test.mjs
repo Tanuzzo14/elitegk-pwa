@@ -1,31 +1,50 @@
-// "Hai mangiato altro?": controlli che non dipendono dall'IA (crudo/cotto, buon senso), con l'IA simulata.
+// "Hai mangiato altro?": solo IA (Gemini, poi Workers AI), niente tabelle. Controlli che non dipendono dal modello, con l'IA simulata.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {makeEnv} from "./helpers.mjs";
-import {aiFood, stPick, plaus} from "../lib/api/ai.js";
+import {aiFood, plaus, miClean} from "../lib/api/ai.js";
 globalThis.fetch = async () => { throw new Error("rete disattivata nei test"); };
-// IA finta: prima risposta = cibi estratti, seconda = scelta della voce di tabella
-const fakeAI = (items, pickFn) => ({run: async (m, o) => {
-  const sys = o.messages[0].content;
-  if (sys.startsWith("Sei un nutrizionista italiano")) return {response: JSON.stringify({items})};
-  const list = o.messages[1].content;
-  return {response: JSON.stringify({pick: pickFn(list)})};
-}});
-const idx = (list, re) => { const m = list.split("\n").find(l => re.test(l)); return m ? +m.trim().split(")")[0] : -1; };
+// Workers AI finto: restituisce sempre i cibi estratti
+const fakeAI = items => ({run: async () => ({response: JSON.stringify({items})})});
+// Gemini finto (formato chat completions)
+const gem = (items, calls) => async (u) => { calls && calls.push(String(u)); return {ok: true, status: 200, json: async () => ({choices: [{message: {content: JSON.stringify({items})}}]})}; };
+const MI = {fib: 0, zuc: 0, sat: 0.4, sal: 0.15, ca: 6, fe: 0.4, mg: 28, k: 370, zn: 0.7, va: 9, vc: 0, vd: 0.1, ve: 0.2, b12: 0.3, fol: 4, o3: 20};
 
-test("80 g di pasta a crudo: se l'IA sceglie la pasta cotta si usa la cruda", async () => {
-  const env = makeEnv({AI: fakeAI([{n: "Pasta di semola", en: "pasta", fr: "pâtes", g: 80, gp: 80, q: "80 g", qd: true, mis: "piatto", st: "crudo", k100: 341, p100: 13, c100: 72, f100: 1.5}],
-    list => [idx(list, /Pasta di semola, cotta/)])});
-  const r = await aiFood(env, "80 g di pasta");
-  assert.equal(r.length, 1);
-  assert.ok(r[0].k > 250 && r[0].k < 300, "kcal " + r[0].k + " da " + r[0].d);
-  assert.equal(r[0].src, "crea", "deve usare la voce CREA cruda");
-  assert.doesNotMatch(r[0].d, /cott/);
+test("con la chiave Gemini risponde Gemini per primo, con i micronutrienti, senza tabelle", async () => {
+  const items = [{n: "Petto di pollo", en: "chicken breast raw", g: 200, gp: 100, pz: 2, q: "2 fettine", qd: true, mis: "pezzi", st: "crudo", un: "fettina", k100: 110, p100: 23, c100: 0, f100: 1.5, mi: {...MI, xx: 5}}];
+  const calls = [], old = globalThis.fetch;
+  globalThis.fetch = gem(items, calls);
+  try {
+    let wk = 0;
+    const env = makeEnv({GEMINI_API_KEY: "test", AI: {run: async () => { wk++; return {response: "{}"}; }}});
+    const r = await aiFood(env, "due fettine di petto di pollo");
+    assert.equal(wk, 0, "Workers AI non serve se Gemini risponde");
+    assert.equal(calls.length, 1, "una sola chiamata, nessuna ricerca nelle tabelle");
+    assert.ok(calls[0].includes("generativelanguage.googleapis.com"));
+    assert.equal(r[0].by, "gemini");
+    assert.equal(r[0].src, "ai");
+    assert.equal(r[0].k, 220);
+    assert.equal(r[0].mi.k, 370);
+    assert.equal(r[0].mi.xx, undefined, "chiavi sconosciute scartate");
+  } finally { globalThis.fetch = old; }
 });
 
-test("pasta al pesto senza grammi: piatto pronto, mai i valori della pasta cruda", async () => {
-  const env = makeEnv({AI: fakeAI([{n: "Pasta al pesto", en: "pasta with pesto", fr: "pâtes au pistou", g: 280, gp: 280, q: "1 piatto", qd: false, mis: "piatto", st: "cotto", k100: 230, p100: 6, c100: 27, f100: 11}],
-    list => [idx(list, /\) \[CREA\] Pasta di semola —/)])});
+test("se Gemini non risponde si passa a Workers AI, sempre senza tabelle", async () => {
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => ({ok: false, status: 429, json: async () => ({})});
+  try {
+    const items = [{n: "Cassatelle di Agira", en: "sicilian pastry", g: 120, gp: 40, pz: 3, q: "3 cassatelle", qd: true, mis: "pezzi", k100: 420, p100: 7, c100: 55, f100: 19}];
+    const env = makeEnv({GEMINI_API_KEY: "test", AI: fakeAI(items)});
+    const r = await aiFood(env, "tre cassatelle di agira");
+    assert.equal(r[0].by, "workers");
+    assert.equal(r[0].n, "Cassatelle di Agira", "il nome resta quello dato dall'IA, nessuna voce di tabella");
+    assert.equal(r[0].src, "ai");
+    assert.equal(r[0].mi, null, "senza micronutrienti dal modello restano vuoti");
+  } finally { globalThis.fetch = old; }
+});
+
+test("pasta al pesto senza grammi: valori del piatto pronto dell'IA, non segnati da controllare", async () => {
+  const env = makeEnv({AI: fakeAI([{n: "Pasta al pesto", g: 280, gp: 280, q: "1 piatto", qd: false, mis: "piatto", st: "cotto", k100: 230, p100: 6, c100: 27, f100: 11}])});
   const r = await aiFood(env, "pasta al pesto");
   assert.ok(r[0].k > 450 && r[0].k < 800, "kcal " + r[0].k);
   assert.equal(r[0].chk, 0);
@@ -37,28 +56,8 @@ test("il vecchio errore (80 g × pasta cotta + pesto ≈ 210 kcal) viene segnala
   assert.equal(plaus({n: "Pasta al pesto", g: 80, k100: 262, qd: true, mis: "piatto"}), 0, "se la quantità l'ha scritta l'utente non si discute");
 });
 
-test("stPick lascia stare i cibi dove crudo/cotto non conta", () => {
-  const L = [{src: "crea", d: "Mela, fresca"}];
-  assert.equal(stPick({n: "Mela", st: "crudo"}, L, 0), L[0]);
-});
-
-test("fettine di petto di pollo: se l'IA sceglie il patè o le fette biscottate resta la sua stima", async () => {
-  const items = [{n: "Petto di pollo a fettine", en: "chicken breast raw", fr: "poulet blanc cru", pz: 2, gp: 100, g: 200, q: "2 fettine", qd: true, mis: "pezzi", st: "crudo", un: "fettina", k100: 110, p100: 23, c100: 0, f100: 1.5}];
-  for (const re of [/Patè di pollo/, /Fette biscottate —/]) {
-    const env = makeEnv({AI: fakeAI(items, list => [idx(list, re)])});
-    const r = await aiFood(env, "due fettine di petto di pollo");
-    assert.ok(r[0].k > 180 && r[0].k < 280, "kcal " + r[0].k + " da " + r[0].d);
-  }
-  const env = makeEnv({AI: fakeAI(items, list => [idx(list, /Pollo, petto, crudo/)])});
-  const r = await aiFood(env, "due fettine di petto di pollo");
-  assert.equal(r[0].src, "crea", "la voce giusta della tabella si usa");
-  assert.equal(r[0].k, 200);
-});
-
-test("cassatelle di Agira: una voce «cassata» non sostituisce la stima dell'IA", async () => {
-  const {agree} = await import("../lib/api/ai.js");
-  const x = {n: "Cassatelle di Agira", en: "sicilian chocolate almond pastry", fr: "pâtisserie sicilienne", k100: 420};
-  assert.equal(agree(x, {d: "Cassata siciliana", k100: 400}), false);
-  assert.equal(agree(x, {d: "Cassatelle di Agira", k100: 430}), true);
-  assert.equal(agree({n: "Petto di pollo", en: "chicken breast", k100: 110}, {d: "Chicken, broilers or fryers, breast, meat only, raw", k100: 120}), true);
+test("micronutrienti: limiti, valori negativi e risposte incomplete", () => {
+  assert.equal(miClean({...MI, vc: 99999}).vc, 2000);
+  assert.equal(miClean({...MI, fe: -3}).fe, undefined);
+  assert.equal(miClean({fib: 1, ca: 2}), null, "troppo pochi valori: meglio niente che metà");
 });

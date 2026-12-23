@@ -27,11 +27,6 @@ export async function usda(env,q){q=norm(q);if(q.length<2)return[];await T(env);
 const itn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 const STOP=new Set(["di","del","della","dei","delle","al","alla","allo","ai","alle","con","e","in","a","da","il","la","lo","le","gli","un","una","uno","o","ed","per"]);
 const stem=w=>w.length>4?w.replace(/(i|e|a|o)$/,""):w;
-// Stesso cibo? La prima parola della voce di tabella (il cibo: «Pollo, petto…», «Chicken, breast…», «Cassata siciliana») deve comparire,
-// a parola intera (plurali a parte), nel nome dato dall'IA: «cassatelle» non è «cassata», «fettine» non è «fette», «patè» non è «petto».
-const GEN=new Set(["crudo","cruda","crudi","crude","cotto","cotta","cotti","cotte","fresco","fresca","freschi","fresche","raw","cooked","fresh","cru","crue","cuit","cuite","of","with","and","the","de","du","des","au","aux","et","le","la","les","without","sans","senza","tipo","type","italiano","italiana","plain","nature"]);
-const ws=s=>itn(s).split(" ").filter(w=>w.length>2&&!STOP.has(w)&&!GEN.has(w)).map(w=>(w.length>4?w.replace(/s$/,""):w).replace(/(i|e|a|o)$/,""));
-export function sameFood(names,d){const h=ws(d)[0];return !!h&&names.some(n=>ws(n).includes(h))}
 const CI=CREA.map(r=>({r,w:itn(r[1]).split(" ").filter(w=>!STOP.has(w)).map(stem)}));
 // nomi comuni che nel CREA hanno un altro nome
 const CRAL=[[/\bfiocchi di latte\b/,"fiocchi di formaggio magro"],[/\bfrutta di stagione\b/,"mele fresche con buccia"],[/\bolio evo\b|\bolio extravergine\b/,"olio di oliva extra vergine"],[/\bpetto di pollo\b/,"pollo petto"],[/\balbumi\b/,"uova di gallina albume"],[/\blegumi\b/,"fagioli borlotti in scatola scolati"],[/\bgrana\b(?! padano)/,"grana padano"]];
@@ -49,7 +44,6 @@ function offRows(brand,name,top,min){if(!OFFIT.length)return[];if(!OI)OI=OFFIT.m
  const B=tok(brand),W=[...new Set([...B,...tok(name)])];if(!W.length)return[];const R=[];
  for(const x of OI){if(B.length&&!B.some(w=>hit(x.b,w)||hit(x.w,w)))continue;let m=0;for(const w of W)if(hit(x.w,w))m++;const sc=m/W.length;if(sc>=min)R.push({x,sc:sc-(x.w.length-m)*.02})}
  R.sort((a,b)=>b.sc-a.sc);return R.slice(0,top).map(({x})=>{const r=x.r;return{src:"off",id:r[0],d:(r[1]+(r[2]?" ("+r[2]+")":"")).slice(0,90),n:r[1],b:r[2],k100:r1(r[3]),p100:r1(r[4]),c100:r1(r[5]),f100:r1(r[6]),sv:r[7]||0,url:"https://world.openfoodfacts.org/product/"+r[0]}})}
-export const offLocal=(brand,name)=>offRows(brand,name,1,.67)[0]||null;
 export const offSearch=(q,top)=>offRows("",q,top||3,.99);
 
 // Ciqual: interrogata in tempo reale (francese o inglese), con cache

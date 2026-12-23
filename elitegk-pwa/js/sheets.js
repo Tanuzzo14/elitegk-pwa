@@ -120,6 +120,7 @@ function afFromAI(L0,text){return L0.map(x=>{let g=+x.g||0;const ug=afGr(text,x.
   const it={fi:-1,n:x.n,q:sc!=1?Math.round(ug)+" g":(x.q||(g?Math.round(g)+" g":"")),g:g*sc,k:(+x.k||0)*sc,p:(+x.p||0)*sc,c:(+x.c||0)*sc,f:(+x.f||0)*sc,src:"ai",m:1};
   if(x.src&&x.src!="ai")Object.assign(it,{src:x.src,sn:x.sn||"",d:x.d||"",url:x.url||""});
   const g1=it.g||0;it.k100=+x.k100||(g1?it.k/g1*100:0);it.p100=x.p100!=null?+x.p100:(g1?it.p/g1*100:0);it.c100=x.c100!=null?+x.c100:(g1?it.c/g1*100:0);it.f100=x.f100!=null?+x.f100:(g1?it.f/g1*100:0);
+  if(x.mi&&typeof x.mi=="object")it.mi100=x.mi;
   it.mis=x.mis||"porzione";it.un=x.un||"";it.gp=+x.gp||0;it.us=!!(x.qd||ug);if(!x.qd&&!ug&&g1>0)it.ask=1;
   // valori fuori dal plausibile (controllo del server): si chiede sempre la quantità, con le calorie accanto a ogni porzione
   if(x.chk&&!it.us){it.ask=1;it.chk=1}
@@ -142,7 +143,7 @@ function afDraw(keep){if(!AF)return;const m=afMeal(),r1=v=>Math.round(v*10)/10;l
 <div class="afz zint">${zeno("happy",64,"coach")}<div class="aubb">Scrivilo come lo diresti a un amico. Calorie e macro le calcolo io.</div></div>
 <label class="fl"><span>Cosa hai mangiato o bevuto</span><textarea id="aft" rows="3" maxlength="300" placeholder="es. pasta al tonno un po’ più abbondante e una birra piccola" oninput="AF.txt=this.value">${esc(AF.txt)}</textarea></label>
 <div class="afex">${AFEX.map(e=>`<button class="chip" onclick="AF.txt='${e}';$('aft').value=AF.txt;$('aft').focus()">${esc(e)}</button>`).join("")}</div>
-<button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
+<p class="xs mu" style="margin:-4px 0 10px">Il testo viene inviato a un servizio di IA (Google Gemini o Cloudflare) solo per calcolare i valori: non scrivere nomi o dati personali.</p><button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
  else{const T=afTot();h=`<button class="lk" onclick="AF.items=null;AF.step='';afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Ecco cosa ho capito</h2>`+
   (AF.items.length?AF.items.map((x,i)=>`<div class="afr"><span class="xfi">${x.fi>=0?FCI[FOOD[x.fi][1]]:x.fi0>=0?FCI[FOOD[x.fi0][1]]:"🍽️"}</span><span class="f1"><b>${esc(x.n)}</b>${x.chk&&!x.qa?`<span class="afo afs" style="background:color-mix(in srgb,var(--am) 18%,var(--card))">da controllare</span> `:""}${x.ask?`<button class="lk afqc" onclick="AF.step='q';afDraw()">${x.qa?"cambia quantità":"quanto ne hai mangiato?"}</button>`:""}<small>${x.src&&OSRC[x.src]?`<a class="afo${x.src=="off"?"":" afu"}" href="${esc(x.url||"#")}" target="_blank" rel="noopener" title="${esc(x.d||"")}">${x.src=="off"?"etichetta":esc(OSRC[x.src])}</a> `:x.src=="ai"&&AF.ai?`<span class="afo afs">stima</span> `:""}${esc(x.q)}${x.m!=1?" · × "+String(x.m).replace(".",","):""}</small></span><span class="afq"><button onclick="afM(${i},-.5)" aria-label="Meno">−</button><button onclick="afM(${i},.5)" aria-label="Più">+</button></span><em>${Math.round(x.k*x.m)} kcal</em><button class="afx" onclick="afM(${i},0)" aria-label="Togli">×</button></div>`).join(""):`<div class="empty sm">Non ho riconosciuto nessun cibo. Prova a scriverli separati da una virgola, oppure cercali nell’elenco.</div>`)+
   afMissBox()+
@@ -200,7 +201,7 @@ async function afRun(){const t=(AF.txt||"").trim();if(t.length<2){toast("Scrivi 
 function afStats(){if(DEMO||!me||st.set.nst||!navigator.onLine)return;const p=AF.items.filter(x=>(x.us||x.qa)&&x.g>0).map(x=>({k:x.n,g:Math.round(x.g*(x.m||1))})),m=(AF.miss||[]).slice(0,6);
  if(p.length||m.length)api0("stats/food","POST",{p,m}).catch(()=>{})}
 function afSave(rp){afStats();const g=L(AF.ds),r1=v=>Math.round(v*10)/10;g.x=g.x||[];
- for(const x of AF.items){const mm=x.m,e=[(x.n+(x.q?" · "+x.q:"")+(mm!=1?" × "+String(mm).replace(".",","):"")).slice(0,70),Math.round(x.k*mm),{p:r1(x.p*mm),c:r1(x.c*mm),f:r1(x.f*mm)}];if(AF.mid){e.push(AF.mid);if(rp)e.push(1)}g.x.push(e);if(x.fi>=0)st.xr=[x.fi,...(st.xr||[]).filter(i=>i!=x.fi)].slice(0,12)}
+ for(const x of AF.items){const mm=x.m,e=[(x.n+(x.q?" · "+x.q:"")+(mm!=1?" × "+String(mm).replace(".",","):"")).slice(0,70),Math.round(x.k*mm),{p:r1(x.p*mm),c:r1(x.c*mm),f:r1(x.f*mm),...(x.mi100?{mi:nuScale(x.mi100,(x.g||0)*mm)}:{})}];if(AF.mid){e.push(AF.mid);if(rp)e.push(1)}g.x.push(e);if(x.fi>=0)st.xr=[x.fi,...(st.xr||[]).filter(i=>i!=x.fi)].slice(0,12)}
  if(AF.mid&&rp){g.m=g.m||{};g.m[AF.mid]=1}
  const k=Math.round(afTot().k);AF=null;sv();closeS();rd();toast(rp?`Pasto aggiornato: ${k} kcal ✓`:`${k} kcal aggiunte ✓`);fbAsk("af")}
 function mxBox(ds,g,x0){const L0=(g.x||[]).map((x,i)=>[x,i]).filter(([x])=>x[3]==x0.id);if(!L0.length)return"";const rp=L0.some(([x])=>x[4]);
@@ -308,3 +309,34 @@ ${n>1?`<div class="sets" style="margin:22px 0 0">${Array.from({length:n},(_,i)=>
 ${e.ld?`<div class="ld" style="margin:18px 0 0"><input type="number" inputmode="decimal" step="0.5" placeholder="${pvL??"kg"}" value="${cur??""}" onchange="sLoad('${fds}','${id}',this.value)" aria-label="Carico in kg"><span>kg${pvL!=null?" · ultimo "+pvL:""}</span></div>`:""}
 <button class="lk" style="align-self:flex-start;margin-top:16px" onclick="inf('${id}')">▶ Come si esegue</button></div>
 <div class="fb"><button class="btn g" onclick="fb()" aria-label="Indietro">←</button><button class="btn g" onclick="rt(this,${rs})">⏱ ${e.rec?esc(e.rec):"90”"}</button><button class="btn" onclick="fn()">Fatto · avanti</button></div>`}
+
+/* Nutrienti: micronutrienti dei cibi aggiunti con «Hai mangiato altro?» (stime dell'IA per 100 g × grammi), salvati in g.x[i][2].mi.
+   Riferimenti per adulti: EFSA, Dietary Reference Values for nutrients – Summary report (2017) e sodio (2019, 2 g/giorno = 5 g di sale);
+   zuccheri e grassi saturi: assunzioni di riferimento UE per le etichette (Reg. UE 1169/2011, all. XIII, 2.000 kcal).
+   [chiave, nome, unità, tipo (min = da raggiungere, max = da non superare), uomo, donna, fonte] */
+const NUR=[["fib","Fibre","g","min",25,25,"EFSA"],["ca","Calcio","mg","min",950,950,"EFSA"],["fe","Ferro","mg","min",11,16,"EFSA"],["mg","Magnesio","mg","min",350,300,"EFSA"],["k","Potassio","mg","min",3500,3500,"EFSA"],["zn","Zinco","mg","min",9.4,7.5,"EFSA"],
+ ["va","Vitamina A","µg","min",750,650,"EFSA"],["vc","Vitamina C","mg","min",110,95,"EFSA"],["vd","Vitamina D","µg","min",15,15,"EFSA"],["ve","Vitamina E","mg","min",13,11,"EFSA"],["b12","Vitamina B12","µg","min",4,4,"EFSA"],["fol","Folati","µg","min",330,330,"EFSA"],["o3","Omega-3 (EPA+DHA)","mg","min",250,250,"EFSA"],
+ ["sal","Sale","g","max",5,5,"EFSA"],["sat","Grassi saturi","g","max",20,20,"UE"],["zuc","Zuccheri","g","max",90,90,"UE"]];
+function nuScale(m100,g){const o={};for(const k in m100){const v=(+m100[k]||0)*g/100;if(v>0)o[k]=v<10?Math.round(v*100)/100:Math.round(v*10)/10}return o}
+// totali di un giorno: solo le voci con i micronutrienti; n = voci con, m = voci senza (elenco, piano), pl = pasti del piano segnati
+function nuDay(ds){const g=G(ds),t={};let n=0,m=0;for(const x of g.x||[]){const mi=x[2]&&x[2].mi;if(mi){n++;for(const k in mi)t[k]=(t[k]||0)+(+mi[k]||0)}else m++}
+ const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3])),pl=Object.keys(g.m||{}).filter(id=>!RP.has(id)).length;return{t,n,m,pl}}
+// media dei giorni (degli ultimi nd) in cui c'è almeno una voce con i micronutrienti
+function nuWeek(nd=7){const t={},T=today();let d=0,m=0,pl=0;for(let i=0;i<nd;i++){const r=nuDay(iso(addD(T,-i)));if(!r.n)continue;d++;m+=r.m;pl+=r.pl;for(const k in r.t)t[k]=(t[k]||0)+r.t[k]}
+ for(const k in t)t[k]/=d||1;return{t,d,m,pl}}
+const nuFmt=v=>v>=100?String(Math.round(v)):String(Math.round(v*10)/10).replace(".",",");
+// part: totale parziale (mancano i pasti del piano o i cibi dall'elenco) → per gli obiettivi colore neutro, niente «rosso» che sembra una carenza
+function nuRows(t,sx,compact,part){return NUR.map(([k,n,u,ty,vm,vf])=>{const ref=sx=="f"?vf:vm,v=t[k]||0,pc=ref?v/ref:0,cls=ty=="max"?(pc>1?"over":pc>.8?"warn":"ok"):(pc>=1?"ok":part?"na":pc>=.6?"mid":"low");
+ return `<div class="nur ${cls}"><span class="f1">${n}${compact?"":`<small>${ty=="max"?"limite":"obiettivo"} ${nuFmt(ref)} ${u}</small>`}</span><div class="nub"><i style="width:${Math.min(100,pc*100)}%"></i></div><b>${nuFmt(v)}<small> ${u}</small></b></div>`}).join("")}
+function nuHas(nd=7){const T=today();for(let i=0;i<nd;i++)if(nuDay(iso(addD(T,-i))).n)return true;return false}
+function nuBtn(ds){if(!nuHas())return"";const r=nuDay(ds);return `<section class="card nuc" onclick="nuS('${ds}')" onkeydown="if(event.key=='Enter')nuS('${ds}')" role="button" tabindex="0"><span class="nui">🔬</span><span class="f1"><b>Vitamine, minerali e fibre</b><small>${r.n?`${r.n} ${r.n==1?"cibo stimato":"cibi stimati"} oggi`:"media degli ultimi 7 giorni"}</small></span><span class="mu">›</span></section>`}
+let NUV="d";
+function nuS(ds,v){if(v)NUV=v;const sx=st.set.sx||"",W=NUV=="w",r=W?nuWeek(7):nuDay(ds||iso(today()));
+ const cov=W?(r.d?`Media di ${r.d} ${r.d==1?"giorno":"giorni"} con almeno un cibo stimato.`:"Nessun cibo stimato negli ultimi 7 giorni."):(r.n?`${r.n} ${r.n==1?"cibo stimato":"cibi stimati"}.`:"Oggi nessun cibo stimato.");
+ const miss=(r.m||r.pl)?` Non contano ancora ${r.pl?`i pasti del piano segnati`:""}${r.pl&&r.m?" e ":""}${r.m?`i cibi scelti dall’elenco`:""}: il totale reale è più alto.`:"";
+ sheet(`<h2>🔬 Vitamine, minerali e fibre</h2><div class="chips" style="margin:4px 0 10px"><button class="chip ${W?"":"on"}" onclick="nuS('${ds||""}','d')">Oggi</button><button class="chip ${W?"on":""}" onclick="nuS('${ds||""}','w')">Ultimi 7 giorni</button></div>
+${sx?"":`<div class="nusx"><span class="sm">Per i valori di riferimento giusti:</span><div class="chips"><button class="chip" onclick="nuSx('m','${ds||""}')">Uomo</button><button class="chip" onclick="nuSx('f','${ds||""}')">Donna</button></div></div>`}
+<p class="sm mu" style="margin:0 0 10px">${cov}${miss}</p>${nuRows(r.t,sx||"m",0,!!(r.m||r.pl))}
+<p class="xs mu" style="margin-top:12px">Stime dell’IA sui cibi scritti in «Hai mangiato altro?», non un’analisi. Riferimenti per adulti${sx?` (${sx=="f"?"donna":"uomo"})`:""}: EFSA (2017; sale: sodio 2 g al giorno, 2019); zuccheri e grassi saturi: riferimenti UE per le etichette (Reg. UE 1169/2011, 2.000 kcal). Per dubbi sulla tua alimentazione chiedi al tuo nutrizionista.</p>
+${sx?`<button class="lk mu" onclick="nuSx('','${ds||""}')">Cambia uomo/donna</button>`:""}`)}
+function nuSx(v,ds){st.set.sx=v;sv();nuS(ds)}

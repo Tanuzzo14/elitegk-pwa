@@ -20,7 +20,7 @@ test("con la chiave Gemini risponde Gemini per primo, con i micronutrienti, senz
     const r = await aiFood(env, "due fettine di petto di pollo");
     assert.equal(wk, 0, "Workers AI non serve se Gemini risponde");
     assert.equal(calls.length, 1, "una sola chiamata, nessuna ricerca nelle tabelle");
-    assert.ok(calls[0].includes("generativelanguage.googleapis.com"));
+    assert.equal(new URL(calls[0]).hostname, "generativelanguage.googleapis.com");
     assert.equal(r[0].by, "gemini");
     assert.equal(r[0].src, "ai");
     assert.equal(r[0].k, 220);

@@ -7,6 +7,7 @@
   ],
   "elitegk-pwa/index.html": [
    "/js/core.js",
+   "/js/icons.js",
    "/js/game.js",
    "/js/views.js",
    "/js/sheets.js",
@@ -31,7 +32,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v79",
+  "versione_cache": "zf-v80",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -44,6 +45,7 @@
    "/fonts/barlow-semi-condensed-latin-500-normal.woff2",
    "/fonts/barlow-semi-condensed-latin-600-normal.woff2",
    "/js/core.js",
+   "/js/icons.js",
    "/js/game.js",
    "/js/views.js",
    "/js/sheets.js",
@@ -71,7 +73,7 @@
  "file": {
   "elitegk-pwa/sw.js": {
    "righe": 11,
-   "byte": 1992,
+   "byte": 2007,
    "simboli": [
     {
      "nome": "C",
@@ -91,6 +93,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/core.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/pro.html",
       "elitegk-pwa/tests/api.test.mjs",
       "elitegk-pwa/tests/d1.mjs",
@@ -1056,7 +1059,7 @@
   },
   "elitegk-pwa/js/core.js": {
    "righe": 688,
-   "byte": 109652,
+   "byte": 109647,
    "simboli": [
     {
      "nome": "DEMO",
@@ -1342,6 +1345,7 @@
      "riga": 33,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/views.js"
      ]
@@ -2721,7 +2725,9 @@
      "nome": "pin",
      "riga": 15,
      "tipo": "fn",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/js/icons.js"
+     ]
     },
     {
      "nome": "PED",
@@ -3021,7 +3027,7 @@
   },
   "elitegk-pwa/js/game.js": {
    "righe": 112,
-   "byte": 14948,
+   "byte": 14947,
    "simboli": [
     {
      "nome": "DGO",
@@ -3070,6 +3076,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/core.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-client.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -3498,7 +3505,8 @@
      "riga": 13,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/js/app.js"
+      "elitegk-pwa/js/app.js",
+      "elitegk-pwa/js/icons.js"
      ]
     },
     {
@@ -3592,6 +3600,7 @@
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/hq-study.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -4373,6 +4382,54 @@
     }
    ]
   },
+  "elitegk-pwa/js/icons.js": {
+   "righe": 22,
+   "byte": 49093,
+   "simboli": [
+    {
+     "nome": "ZI",
+     "riga": 7,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "EMO",
+     "riga": 8,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "zi",
+     "riga": 9,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "ZDOT",
+     "riga": 10,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "EMR",
+     "riga": 11,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "ZSKIP",
+     "riga": 12,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "emoIc",
+     "riga": 13,
+     "tipo": "fn",
+     "usato_da": []
+    }
+   ]
+  },
   "elitegk-pwa/js/pilot.js": {
    "righe": 80,
    "byte": 12386,
@@ -4880,7 +4937,7 @@
   },
   "elitegk-pwa/js/pro-clinic.js": {
    "righe": 371,
-   "byte": 73803,
+   "byte": 73757,
    "simboli": [
     {
      "nome": "CLR",
@@ -5534,7 +5591,7 @@
   },
   "elitegk-pwa/js/pro-desk.js": {
    "righe": 50,
-   "byte": 14603,
+   "byte": 14665,
    "simboli": [
     {
      "nome": "DESK",
@@ -5627,6 +5684,7 @@
      "riga": 26,
      "tipo": "val",
      "usato_da": [
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-client.js",
       "elitegk-pwa/js/pro-clinic.js"
      ]
@@ -5827,7 +5885,7 @@
   },
   "elitegk-pwa/js/pro.js": {
    "righe": 116,
-   "byte": 24998,
+   "byte": 25066,
    "simboli": [
     {
      "nome": "PROS",
@@ -6193,7 +6251,7 @@
   },
   "elitegk-pwa/js/sheets.js": {
    "righe": 369,
-   "byte": 138393,
+   "byte": 138392,
    "simboli": [
     {
      "nome": "sheet",
@@ -7379,7 +7437,7 @@
   },
   "elitegk-pwa/js/views.js": {
    "righe": 241,
-   "byte": 49991,
+   "byte": 49911,
    "simboli": [
     {
      "nome": "ring",
@@ -7850,6 +7908,7 @@
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/hq-study.js",
       "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -8099,6 +8158,7 @@
       "elitegk-pwa/js/editor.js",
       "elitegk-pwa/js/hq-study.js",
       "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-client.js",
       "elitegk-pwa/js/pro-clinic.js",
       "elitegk-pwa/js/sheets.js",
@@ -8493,6 +8553,7 @@
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-clinic.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -9812,6 +9873,7 @@
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/demo.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/pro.js",
@@ -9842,6 +9904,7 @@
       "elitegk-pwa/js/consent.js",
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/icons.js",
       "elitegk-pwa/js/pro-clinic.js",
       "elitegk-pwa/js/pro-desk.js",
       "elitegk-pwa/js/pro-tools.js",
@@ -11471,6 +11534,9 @@
   ],
   "lespresso.it": [
    "elitegk-pwa/lib/hq/market.js"
+  ],
+  "lucide.dev": [
+   "elitegk-pwa/js/icons.js"
   ],
   "meet.example.com": [
    "elitegk-pwa/js/agenda.js"

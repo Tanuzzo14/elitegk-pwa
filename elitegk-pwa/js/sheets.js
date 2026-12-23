@@ -298,7 +298,7 @@ function fstart(ds){fds=ds||iso(today());fx=exOf(pd(fds),fds);if(!fx.length)retu
 function fq(){clearInterval(tmr);$("fo").classList.remove("on");document.body.classList.remove("lock");rd()}
 function fn(){const g=L(fds);g.e=g.e||{};g.e[fx[fi].id]=1;sv();buzz();fi++;fs()}
 function fb(){if(fi>0){fi--;fs()}}
-function rt(b,sec){clearInterval(tmr);let s=sec||90;b.textContent="⏱ "+s+"”";tmr=setInterval(()=>{s--;b.textContent=s>0?"⏱ "+s+"”":"✔ Via!";if(s<=0){clearInterval(tmr);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000)}
+function rt(b,sec){clearInterval(tmr);let s=sec||90;b.textContent="⏱ "+s+"”";tmr=setInterval(()=>{s--;b.textContent=s>0?"⏱ "+s+"”":"✔ Via";if(s<=0){clearInterval(tmr);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000)}
 const recS=r=>{if(!r)return 90;const m=/(\d+)’(?:(\d+)”)?/.exec(r);if(m)return(+m[1])*60+(+(m[2]||0));const s=/(\d+)”/.exec(r);return s?+s[1]:90};
 function fs(){clearInterval(tmr);const e=fx[fi],g=G(fds),S=ses(pd(fds),fds),p=PL();
  if(!e){const PS=slots(pd(fds),fds).find(x=>x.rel=="post"),m=PS&&g.m&&g.m[PS.id];$("fo").innerHTML=`<div class="fc zint" style="text-align:center"><div style="display:flex;justify-content:center">${zeno("proud",150,"cheer")}</div><h1>Allenamento completato</h1><p class="mu">${PS?"Ora "+esc(PS.n.toLowerCase())+": "+esc(PS.t)+".":"Ottimo lavoro. Recupera bene."}</p>${PS&&!m?`<button class="btn" onclick="tm('${fds}','${PS.id}');fs()">${PS.ic} Fatto ✓</button>`:""}<button class="btn g" onclick="fq()">Chiudi</button></div>`;return}

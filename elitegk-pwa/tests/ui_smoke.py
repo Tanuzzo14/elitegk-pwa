@@ -72,6 +72,8 @@ async def app_demo(b, base, role, w, h):
         await pg.evaluate("go('%s')" % t)
         await pg.wait_for_timeout(350)
         check(await pg.evaluate("document.getElementById('v').innerHTML.length>200"), tag + ": vista " + t)
+        left = await pg.evaluate("(()=>{EMR.lastIndex=0;const m=document.getElementById('v').innerText.match(EMR);return m?m.slice(0,5):[]})()")
+        check(not left, tag + ": vista " + t + " senza emoji (icone a linee) " + " ".join(left))
     await pg.evaluate("st.set.ez=1;go('t')")
     await pg.wait_for_timeout(300)
     check(await pg.evaluate("!!document.querySelector('.card.ez')"), tag + ": vista essenziale")

@@ -798,3 +798,6 @@ h1,h2,h3,.cxnm,.dkk b,.cxk b{font-family:var(--fh);letter-spacing:0}
 h1,h2,h3{font-weight:600}
 .btn,.chip{box-shadow:none}
 .cxki,.dkki{background:var(--c2)!important;color:var(--tx);box-shadow:none!important}
+/* icone al posto delle emoji (js/icons.js): grandi quanto il testo, colore del testo */
+.zic{display:inline-flex;vertical-align:-.16em;line-height:0}.zic .zi{width:1.15em;height:1.15em}
+.zdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.05em;margin:0 .1em}

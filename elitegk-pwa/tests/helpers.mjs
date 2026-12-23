@@ -19,7 +19,7 @@ export const PW = "Verde-Mare-Tramonto-48";
 let n = 0;
 export async function user(env, name, ip) {
   const u = name || "utente" + (++n);
-  const r = await call(env, "register", {method: "POST", body: {u, p: PW}, ip: ip || "10.0.0." + (++n)});
+  const r = await call(env, "register", {method: "POST", body: {u, p: PW, adult: true}, ip: ip || "10.0.0." + (++n)});
   if (r.s != 200) throw new Error("register " + u + " " + r.s + " " + JSON.stringify(r.d));
   const id = env.DB.raw.prepare("SELECT id FROM users WHERE username=?").get(u).id;
   return {u, id, cookie: r.cookie};

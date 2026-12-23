@@ -774,3 +774,12 @@ span.fl{display:inline-grid;place-items:center;vertical-align:-.2em;line-height:
 .clhist{margin-top:10px}.clhist summary{cursor:pointer;color:var(--mu)}
 .clcks{display:flex;flex-wrap:wrap;gap:6px 14px}.clck{display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .clsend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.clsend .btn{width:auto;flex:1 1 120px;margin:0}
+
+/* Nutrienti */
+.nuc{display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 16px}.nuc .nui{font-size:24px}.nuc small{display:block;color:var(--mu);font-size:13px;font-weight:400}
+.nur{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bd)}.nur:first-of-type{border-top:0}.nur .f1{min-width:0;font-size:14px}.nur .f1 small{display:block;color:var(--mu);font-size:12px}
+.nub{flex:0 0 32%;height:8px;border-radius:6px;background:color-mix(in srgb,var(--mu) 18%,transparent);overflow:hidden}.nub i{display:block;height:100%;border-radius:6px;background:#1F9D55}
+.nur.na .nub i{background:#6B8AB8}.nur.mid .nub i{background:#E3A008}.nur.low .nub i{background:#D64545}.nur.warn .nub i{background:#E3A008}.nur.over .nub i{background:#D64545}.nur.over b{color:#D64545}
+.nur b{flex:0 0 auto;min-width:64px;text-align:right;font-size:14px}.nur b small{font-weight:400;color:var(--mu)}
+.nusx{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:color-mix(in srgb,var(--ac) 8%,var(--card));border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.nuh{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin:16px 0 2px}.nuh+.nur{border-top:0}.nur.nuv b{min-width:0}

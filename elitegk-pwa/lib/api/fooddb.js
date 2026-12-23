@@ -44,7 +44,6 @@ function offRows(brand,name,top,min){if(!OFFIT.length)return[];if(!OI)OI=OFFIT.m
  const B=tok(brand),W=[...new Set([...B,...tok(name)])];if(!W.length)return[];const R=[];
  for(const x of OI){if(B.length&&!B.some(w=>hit(x.b,w)||hit(x.w,w)))continue;let m=0;for(const w of W)if(hit(x.w,w))m++;const sc=m/W.length;if(sc>=min)R.push({x,sc:sc-(x.w.length-m)*.02})}
  R.sort((a,b)=>b.sc-a.sc);return R.slice(0,top).map(({x})=>{const r=x.r;return{src:"off",id:r[0],d:(r[1]+(r[2]?" ("+r[2]+")":"")).slice(0,90),n:r[1],b:r[2],k100:r1(r[3]),p100:r1(r[4]),c100:r1(r[5]),f100:r1(r[6]),sv:r[7]||0,url:"https://world.openfoodfacts.org/product/"+r[0]}})}
-export const offLocal=(brand,name)=>offRows(brand,name,1,.67)[0]||null;
 export const offSearch=(q,top)=>offRows("",q,top||3,.99);
 
 // Ciqual: interrogata in tempo reale (francese o inglese), con cache

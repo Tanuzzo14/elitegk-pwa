@@ -61,3 +61,22 @@ test("micronutrienti: limiti, valori negativi e risposte incomplete", () => {
   assert.equal(miClean({...MI, fe: -3}).fe, undefined);
   assert.equal(miClean({fib: 1, ca: 2}), null, "troppo pochi valori: meglio niente che metà");
 });
+
+test("ordine dei modelli: Gemini, poi Groq, poi Workers AI", async () => {
+  const items = [{n: "Caffè espresso", g: 30, q: "1 tazzina", qd: true, mis: "liquido", k100: 2, p100: 0.1, c100: 0, f100: 0.2, mi: {...MI, caf: 210, ig: 0}, nova: 1, glu: false}];
+  const calls = [], old = globalThis.fetch;
+  globalThis.fetch = async (u) => { const h = new URL(String(u)).hostname; calls.push(h);
+    if (h == "generativelanguage.googleapis.com") return {ok: false, status: 429, json: async () => ({})};
+    return {ok: true, status: 200, json: async () => ({choices: [{message: {content: JSON.stringify({items})}}]})}; };
+  try {
+    let wk = 0;
+    const env = makeEnv({GEMINI_API_KEY: "a", GROQ_API_KEY: "b", AI: {run: async () => { wk++; return {response: "{}"}; }}});
+    const r = await aiFood(env, "un caffè");
+    assert.deepEqual(calls, ["generativelanguage.googleapis.com", "api.groq.com"]);
+    assert.equal(wk, 0, "Workers AI solo se anche Groq non risponde");
+    assert.equal(r[0].by, "groq");
+    assert.equal(r[0].mi.caf, 210);
+    assert.equal(r[0].nova, 1);
+    assert.equal(r[0].glu, false);
+  } finally { globalThis.fetch = old; }
+});

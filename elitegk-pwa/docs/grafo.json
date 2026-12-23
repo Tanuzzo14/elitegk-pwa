@@ -31,7 +31,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v76",
+  "versione_cache": "zf-v77",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -1477,6 +1477,7 @@
      "usato_da": [
       "elitegk-pwa/js/demo.js",
       "elitegk-pwa/js/pro-client.js",
+      "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/views.js",
       "elitegk-pwa/lib/api/fooddb.js"
      ]
@@ -2502,7 +2503,7 @@
   },
   "elitegk-pwa/js/demo.js": {
    "righe": 129,
-   "byte": 25247,
+   "byte": 25426,
    "simboli": [
     {
      "nome": "DM",
@@ -4486,7 +4487,7 @@
   },
   "elitegk-pwa/js/pro-client.js": {
    "righe": 248,
-   "byte": 54945,
+   "byte": 55012,
    "simboli": [
     {
      "nome": "MUS",
@@ -6125,8 +6126,8 @@
    ]
   },
   "elitegk-pwa/js/sheets.js": {
-   "righe": 343,
-   "byte": 135194,
+   "righe": 369,
+   "byte": 138317,
    "simboli": [
     {
      "nome": "sheet",
@@ -7006,40 +7007,64 @@
      ]
     },
     {
+     "nome": "NUS",
+     "riga": 322,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
      "nome": "NUR",
-     "riga": 317,
+     "riga": 328,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "nuScale",
-     "riga": 320,
+     "riga": 329,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "nuItem",
+     "riga": 331,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuDay",
-     "riga": 322,
+     "riga": 334,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuWeek",
-     "riga": 325,
+     "riga": 337,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
      ]
     },
     {
-     "nome": "nuFmt",
-     "riga": 327,
+     "nome": "nuIdx",
+     "riga": 340,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "nuRows",
-     "riga": 329,
+     "nome": "nuFmt",
+     "riga": 349,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "nuRow",
+     "riga": 351,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "nuBody",
+     "riga": 355,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -7047,13 +7072,13 @@
     },
     {
      "nome": "nuHas",
-     "riga": 331,
+     "riga": 357,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuBtn",
-     "riga": 332,
+     "riga": 358,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/views.js"
@@ -7061,19 +7086,19 @@
     },
     {
      "nome": "NUV",
-     "riga": 333,
+     "riga": 359,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "nuS",
-     "riga": 334,
+     "riga": 360,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuSx",
-     "riga": 342,
+     "riga": 368,
      "tipo": "fn",
      "usato_da": []
     }
@@ -7803,8 +7828,8 @@
    "simboli": []
   },
   "elitegk-pwa/lib/api/ai.js": {
-   "righe": 92,
-   "byte": 16209,
+   "righe": 94,
+   "byte": 17252,
    "simboli": [
     {
      "nome": "AIT",
@@ -7873,7 +7898,7 @@
     },
     {
      "nome": "nm",
-     "riga": 64,
+     "riga": 65,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/demo.js",
@@ -7888,7 +7913,7 @@
     },
     {
      "nome": "parse",
-     "riga": 65,
+     "riga": 66,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/pushforge.js"
@@ -7896,13 +7921,13 @@
     },
     {
      "nome": "PRIMO",
-     "riga": 68,
+     "riga": 69,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "plaus",
-     "riga": 69,
+     "riga": 70,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/tests/food.test.mjs"
@@ -7910,13 +7935,13 @@
     },
     {
      "nome": "MIB",
-     "riga": 71,
+     "riga": 72,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "miClean",
-     "riga": 72,
+     "riga": 74,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/tests/food.test.mjs"
@@ -7924,7 +7949,7 @@
     },
     {
      "nome": "aiFood",
-     "riga": 73,
+     "riga": 75,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -7933,7 +7958,7 @@
     },
     {
      "nome": "foodSearch",
-     "riga": 89,
+     "riga": 91,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js"
@@ -8215,6 +8240,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-clinic.js",
+      "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/views.js"
      ]
     },
@@ -9617,8 +9643,8 @@
    ]
   },
   "elitegk-pwa/tests/food.test.mjs": {
-   "righe": 64,
-   "byte": 3996,
+   "righe": 83,
+   "byte": 5159,
    "simboli": [
     {
      "nome": "fakeAI",

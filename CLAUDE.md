@@ -56,6 +56,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 - **Pilota**: feedback in `fb`, errori JS dal campo in `errlog` (`/api/err`, senza login, raggruppati, email e numeri lunghi tolti); si leggono nell'HQ (sezioni Feedback, Errori, Studi).
 - **Vista essenziale**: `ezOn()` = `st.set.ez` del cliente, altrimenti `plan.ez` messo dal Pro nell'editor (scheda Abitudini; `mergePlan` lo conserva). Oggi mostra solo Nutrizione, Allenamento, Abitudini, Parametri.
 - **Pro**: inviti con codice, collegamenti (`links`) con ambito (allenamento/alimentazione), il server verifica sempre `links.pro=me.id`.
+- **Design (tema 2026 «quaderno dell'allenatore»)**: tutto l'aspetto passa dai token in cima a `css/app.css` (stessi nomi di prima: `--bg --card --c2 --tx --mu --bd --trk --ac --nv --ok --r`, più `--rc` raggio dei controlli e `--fh` carattere dei titoli), chiaro e scuro. Regole (Unslop, Hallmark): una sola rampa di neutri caldi, tre ruoli di testo, **un solo accento** `--ac` (contrasto ≥ 4,5:1 col bianco: niente arancioni scritti a mano), bordi sottili al posto delle ombre, niente sfumature/riflessi/ombre colorate, niente maiuscole spaziate né corsivi, niente rimbalzi né ingrandimenti al passaggio del mouse. Caratteri: Barlow e Barlow Semi Condensed in `fonts/` (SIL OFL 1.1, licenza in `fonts/OFL-Barlow.txt`), in cache nel service worker; numeri a larghezza fissa.
 
 ## Regole (non negoziabili)
 

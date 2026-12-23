@@ -31,13 +31,18 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v78",
+  "versione_cache": "zf-v79",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
    "/icon-192.png",
    "/icon-512.png",
    "/css/app.css",
+   "/fonts/barlow-latin-400-normal.woff2",
+   "/fonts/barlow-latin-500-normal.woff2",
+   "/fonts/barlow-latin-600-normal.woff2",
+   "/fonts/barlow-semi-condensed-latin-500-normal.woff2",
+   "/fonts/barlow-semi-condensed-latin-600-normal.woff2",
    "/js/core.js",
    "/js/game.js",
    "/js/views.js",
@@ -66,7 +71,7 @@
  "file": {
   "elitegk-pwa/sw.js": {
    "righe": 11,
-   "byte": 1767,
+   "byte": 1992,
    "simboli": [
     {
      "nome": "C",

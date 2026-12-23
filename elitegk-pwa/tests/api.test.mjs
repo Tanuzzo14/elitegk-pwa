@@ -196,10 +196,53 @@ test("ambiente di prova: niente accesso né registrazione", async () => {
   assert.equal((await call(env, "login", {method: "POST", body: {u: env.ADMIN_USER, p: env.ADMIN_PASSWORD}, host: "elitegk-pwa.pages.dev", ip: "9.9.9.1"})).s, 200);
 });
 
-test("registrazione: serve la conferma dei 18 anni", async () => {
-  const env = makeEnv();
-  const r = await call(env, "register", {method: "POST", body: {u: "minore1", p: PW}, ip: "10.9.9.1"});
-  assert.equal(r.s, 400);
-  assert.match(r.d.e, /18 anni/);
-  assert.equal((await call(env, "register", {method: "POST", body: {u: "adulto1", p: PW, adult: true}, ip: "10.9.9.2"})).s, 200);
+test("registrazione: maggiorenni, 14-17 anni con mese e anno di nascita, sotto i 14 no", async () => {
+  const env = makeEnv(), Y = new Date().getUTCFullYear(), bym = y => (Y - y) + "-01";
+  const r = (u, body, ip) => call(env, "register", {method: "POST", body: {u, p: PW, ...body}, ip});
+  assert.equal((await r("adulto1", {adult: true}, "10.9.9.1")).s, 200);
+  assert.match((await r("senzaeta", {}, "10.9.9.2")).d.e, /mese e anno/);
+  assert.match((await r("piccolo1", {adult: false, bym: bym(12), cons: true}, "10.9.9.3")).d.e, /14 anni/);
+  assert.match((await r("ragazzo0", {adult: false, bym: bym(16)}, "10.9.9.4")).d.e, /conferma/);
+  const ok = await r("ragazzo1", {adult: false, bym: bym(16), cons: true}, "10.9.9.5");
+  assert.equal(ok.s, 200);
+  const me = await call(env, "me", {cookie: ok.cookie});
+  assert.equal(me.d.user.minor, 1);
+  const ad = await call(env, "me", {cookie: (await r("adulto2", {adult: true}, "10.9.9.6")).cookie});
+  assert.equal(ad.d.user.minor, 0);
+  assert.equal((await call(makeEnv({MINORS: "off"}), "register", {method: "POST", body: {u: "ragazzo2", p: PW, adult: false, bym: bym(16), cons: true}, ip: "10.9.9.7"})).s, 400);
+});
+
+test("minorenni: «Hai mangiato altro?» non usa Gemini né Groq, solo Workers AI", async () => {
+  const Y = new Date().getUTCFullYear();
+  let ext = 0, wk = 0;
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => { ext++; return {ok: true, status: 200, json: async () => ({choices: [{message: {content: "{}"}}]})}; };
+  try {
+    const env = makeEnv({GEMINI_API_KEY: "a", GROQ_API_KEY: "b", AI: {run: async () => { wk++; return {response: JSON.stringify({items: [{n: "Mela", g: 150, q: "1 mela", qd: true, mis: "pezzi", k100: 52, p100: .3, c100: 14, f100: .2}]})}; }}});
+    const r = await call(env, "register", {method: "POST", body: {u: "ragazza1", p: PW, adult: false, bym: (Y - 15) + "-01", cons: true}, ip: "10.9.8.1"});
+    const a = await call(env, "ai/food", {method: "POST", body: {text: "una mela"}, cookie: r.cookie});
+    assert.equal(a.s, 200);
+    assert.equal(ext, 0, "nessuna chiamata a servizi esterni");
+    assert.ok(wk > 0);
+    assert.equal(a.d.items[0].by, "workers");
+  } finally { globalThis.fetch = old; }
+});
+
+test("piano cambiato dal professionista: il piano vecchio resta in planPrev finché il cliente non fissa i punteggi", async () => {
+  const env = makeEnv(), pro = await user(env), cli = await user(env);
+  makePro(env, pro); link(env, pro, cli, "wm");
+  const st = {v: 3, start: "2026-01-01", plan: {name: "Vecchio", ex: {a: {n: "Squat"}}}, planRev: 0, _t: 1};
+  await call(env, "state", {method: "PUT", body: {...st, logd: {}}, cookie: cli.cookie});
+  const pp = await call(env, "pro/plan", {method: "POST", body: {client: cli.id, plan: {name: "Nuovo", ex: {b: {n: "Affondi"}}}}, cookie: pro.cookie});
+  assert.equal(pp.s, 200);
+  const me = await call(env, "me", {cookie: cli.cookie});
+  assert.equal(me.d.state.plan.name, "Nuovo");
+  assert.equal(me.d.state.planPrev.name, "Vecchio");
+  // un secondo cambio non sovrascrive il piano da usare per i giorni passati
+  await call(env, "pro/plan", {method: "POST", body: {client: cli.id, plan: {name: "Terzo", ex: {}}}, cookie: pro.cookie});
+  assert.equal((await call(env, "me", {cookie: cli.cookie})).d.state.planPrev.name, "Vecchio");
+  // il cliente ha fissato i punteggi: salva senza planPrev e il server lo toglie
+  const s2 = {...me.d.state, planRev: 2, _t: Date.now()}; delete s2.planPrev; delete s2.hbPrev; delete s2.log;
+  await call(env, "state", {method: "PUT", body: {...s2, logd: {}}, cookie: cli.cookie});
+  assert.equal((await call(env, "me", {cookie: cli.cookie})).d.state.planPrev, undefined);
 });

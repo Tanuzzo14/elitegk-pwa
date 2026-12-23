@@ -143,7 +143,7 @@ function afDraw(keep){if(!AF)return;const m=afMeal(),r1=v=>Math.round(v*10)/10;l
 <div class="afz zint">${zeno("happy",64,"coach")}<div class="aubb">Scrivilo come lo diresti a un amico. Calorie e macro le calcolo io.</div></div>
 <label class="fl"><span>Cosa hai mangiato o bevuto</span><textarea id="aft" rows="3" maxlength="300" placeholder="es. pasta al tonno un po’ più abbondante e una birra piccola" oninput="AF.txt=this.value">${esc(AF.txt)}</textarea></label>
 <div class="afex">${AFEX.map(e=>`<button class="chip" onclick="AF.txt='${e}';$('aft').value=AF.txt;$('aft').focus()">${esc(e)}</button>`).join("")}</div>
-<p class="xs mu" style="margin:-4px 0 10px">Il testo viene inviato a un servizio di IA (Google Gemini o Cloudflare) solo per calcolare i valori: non scrivere nomi o dati personali.</p><button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
+<p class="xs mu" style="margin:-4px 0 10px">Il testo viene inviato a un servizio di IA (${me&&me.minor?"Cloudflare":"Google Gemini, Groq o Cloudflare"}) solo per calcolare i valori: non scrivere nomi o dati personali.</p><button class="btn" id="afgo" onclick="afRun()">Calcola calorie e macro</button><button class="btn g sm" onclick="xS('${AF.ds}'${AF.mid?`,'${AF.mid}'`:""})">Preferisci cercare nell’elenco?</button>`}
  else{const T=afTot();h=`<button class="lk" onclick="AF.items=null;AF.step='';afDraw()">‹ Modifica il testo</button><h2 style="margin-top:6px">Ecco cosa ho capito</h2>`+
   (AF.items.length?AF.items.map((x,i)=>`<div class="afr"><span class="xfi">${x.fi>=0?FCI[FOOD[x.fi][1]]:x.fi0>=0?FCI[FOOD[x.fi0][1]]:"🍽️"}</span><span class="f1"><b>${esc(x.n)}</b>${x.chk&&!x.qa?`<span class="afo afs" style="background:color-mix(in srgb,var(--am) 18%,var(--card))">da controllare</span> `:""}${x.ask?`<button class="lk afqc" onclick="AF.step='q';afDraw()">${x.qa?"cambia quantità":"quanto ne hai mangiato?"}</button>`:""}<small>${x.src&&OSRC[x.src]?`<a class="afo${x.src=="off"?"":" afu"}" href="${esc(x.url||"#")}" target="_blank" rel="noopener" title="${esc(x.d||"")}">${x.src=="off"?"etichetta":esc(OSRC[x.src])}</a> `:x.src=="ai"&&AF.ai?`<span class="afo afs">stima</span> `:""}${esc(x.q)}${x.m!=1?" · × "+String(x.m).replace(".",","):""}</small></span><span class="afq"><button onclick="afM(${i},-.5)" aria-label="Meno">−</button><button onclick="afM(${i},.5)" aria-label="Più">+</button></span><em>${Math.round(x.k*x.m)} kcal</em><button class="afx" onclick="afM(${i},0)" aria-label="Togli">×</button></div>`).join(""):`<div class="empty sm">Non ho riconosciuto nessun cibo. Prova a scriverli separati da una virgola, oppure cercali nell’elenco.</div>`)+
   afMissBox()+
@@ -252,18 +252,18 @@ async function exp(){const out={app:"Zeno Fit",esportato:new Date().toISOString(
  dl("zenofit-miei-dati-"+iso(today())+".json",out);toast("File scaricato ✓")}
 function plExp(){const p=clone(PL());p.habits=clone(st.hb);dl("piano-"+(p.id||"personale")+".json",p)}
 /* modifica il piano: un modello incluso viene copiato nel piano personale */
-function plEdit(fn){if(typeof st.plan!="object"||!st.plan)st.plan=clone(PL());fn(st.plan);sv();draw(1)}
+function plEdit(fn){planFreeze();if(typeof st.plan!="object"||!st.plan)st.plan=clone(PL());fn(st.plan);sv();draw(1)}
 /* profilo «cosa fai?»: imposta il tipo, lo sport e il modello di partenza */
 const tyCur=()=>{const t=pfN(prof).ty;if(t)return t;const x=TYS.find(y=>y[4]==st.plan);return x?x[0]:""};
 function tyList(){return `<div style="text-align:left">`+TYS.map(x=>`<button class="spi" onclick="obSet('${x[0]}')"><span>${x[1]}</span><span class="f1"><span class="sm b">${esc(x[2])}</span><br><small class="mu">${esc(x[3])}</small></span></button>`).join("")+`</div>`}
 function obSet(ty){const T=TYS.find(x=>x[0]==ty);if(!T)return;if(st.plan&&!confirmS(T[4]))return;prof=pfN(prof);prof.ty=ty;if(T[5])prof.sport=true;else if(ty!="gara")prof.sport=false;lp();if(me)api("profile","PUT",prof);
  plSet(T[4]);if(ty=="sq"||ty=="gk"||ty=="gara")setTimeout(()=>setS(ty=="gara"?"gl":"sp"),250)}
-function plSet(id){if(st.plan&&!confirmS(id))return;st.plan=id;st.hb=clone(TPL[id].habits);build();sv();closeS();toast("Piano attivato ✓");go("t")}
+function plSet(id){if(st.plan&&!confirmS(id))return;planFreeze();st.plan=id;st.hb=clone(TPL[id].habits);build();sv();closeS();toast("Piano attivato ✓");go("t")}
 function confirmS(id){return typeof st.plan!="object"||window.__plOk||(window.__plOk=1,toast("Tocca di nuovo per sostituire il piano personale"),false)}
 function plValid(p){return p&&typeof p=="object"&&typeof p.name=="string"&&(p.sessions||p.meals||p.habits||p.focus)}
 function plImp(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!plValid(p))throw 0;
  p.w=p.w||{wo:30,m:25,hb:20,sl:15,j:10,fo:p.focus?30:0};p.ex=p.ex||{};p.sessions=p.sessions||{};p.week=p.week||{};p.gk=0;
- st.plan=p;if(Array.isArray(p.habits)&&p.habits.length)st.hb=clone(p.habits);if(p.weeks)st.set.ps=iso(mon(today()));build();sv();closeS();toast("Piano importato: "+p.name);go("t")}catch(e){toast("File non valido: serve un piano .json")}};r.readAsText(f)}
+ planFreeze();st.plan=p;if(Array.isArray(p.habits)&&p.habits.length)st.hb=clone(p.habits);if(p.weeks)st.set.ps=iso(mon(today()));build();sv();closeS();toast("Piano importato: "+p.name);go("t")}catch(e){toast("File non valido: serve un piano .json")}};r.readAsText(f)}
 function theme(){const t=st.set.th;if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 const lp=()=>{try{LST.setItem("zfp",JSON.stringify(prof))}catch(e){}};
 function pv2(){lp();build();if(me){PRD=1;try{LST.setItem("zfprd","1")}catch(e){}flush()}setS("pl");draw(1)}

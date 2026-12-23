@@ -27,11 +27,12 @@ async function ext(env,p,msgs,max,ms){const ac=new AbortController(),tm=setTimeo
  catch(e){return{fail:whyErr(e)}}finally{clearTimeout(tm)}}
 // Chiede a un modello dopo l'altro finché la risposta è valida (ok). In err restano i motivi dei fallimenti, in meta.by chi ha risposto.
 // Ordine per i compiti grandi: Gemini → Groq → Workers AI → Mistral (ogni servizio esterno solo se c'è la sua chiave).
-async function ask(env,sys,user,{max=800,ms=15000,small=false,ok=j=>!!j}={},err=[],meta={}){const msgs=[{role:"system",content:sys},{role:"user",content:user}];
+async function ask(env,sys,user,{max=800,ms=15000,small=false,local=false,ok=j=>!!j}={},err=[],meta={}){const msgs=[{role:"system",content:sys},{role:"user",content:user}];
  const tryExt=async p=>{const o=await ext(env,p,msgs,max,ms);if(o&&o.fail){err.push(p.n+": "+o.fail);return null}const j=parse(o);if(ok(j)){meta.by=p.n.toLowerCase();return j}err.push(p.n+": risposta non valida");return null};
- const first=small?[]:[GEM,GRQ].filter(p=>env[p.k]);for(const p of first){const j=await tryExt(p);if(j)return j}
+ // local: solo Workers AI, nessun servizio esterno (utenti minorenni)
+ const first=small||local?[]:[GEM,GRQ].filter(p=>env[p.k]);for(const p of first){const j=await tryExt(p);if(j)return j}
  if(env.AI)for(const mdl of small?[CFSMALL]:AIM){try{const j=parse(await AIT(env,mdl,{messages:msgs,max_tokens:max,temperature:0.1},ms));if(ok(j)){meta.by="workers";return j}err.push(mdl.split("/").pop()+": risposta non valida")}catch(e){err.push(mdl.split("/").pop()+": "+whyErr(e))}}
- for(const p of EXT){if(!env[p.k]||first.includes(p))continue;const j=await tryExt(p);if(j)return j}
+ if(!local)for(const p of EXT){if(!env[p.k]||first.includes(p))continue;const j=await tryExt(p);if(j)return j}
  return null}
 const AIP=`Sei un nutrizionista italiano esperto di tabelle CREA e di etichette dei prodotti italiani. L'utente descrive cosa ha mangiato o bevuto.
 Rispondi SOLO con JSON valido, senza altro testo:
@@ -72,8 +73,8 @@ export function plaus(x){const k=x.k100*x.g/100;if(!x.qd&&x.mis=="piatto"&&PRIMO
 export const MIB={fib:100,zuc:100,sat:100,sal:100,ca:3000,fe:100,mg:1500,k:5000,zn:100,va:30000,vc:2000,vd:300,ve:200,b12:100,fol:5000,o3:30000,
  acq:100,ph:2000,ig:110,col:3000,tra:50,n3:100,o6:100,caf:4000,alc:100,lat:100,leu:20,pur:1000};
 export function miClean(m){if(!m||typeof m!="object")return null;const o={};let n=0;for(const k in MIB){const v=+m[k];if(Number.isFinite(v)&&v>=0){o[k]=Math.min(MIB[k],Math.round(v*100)/100);n++}}return n>=8?o:null}
-export async function aiFood(env,text){let items=null,quota=0;const meta={};
- const err=[],j0=await ask(env,AIP,text,{max:4000,ms:25000,ok:j=>j&&Array.isArray(j.items)},err,meta);if(j0)items=j0.items;else quota=err.some(e=>/limite giornaliero/.test(e))?1:0;
+export async function aiFood(env,text,{local=false}={}){let items=null,quota=0;const meta={};
+ const err=[],j0=await ask(env,AIP,text,{max:4000,ms:25000,local,ok:j=>j&&Array.isArray(j.items)},err,meta);if(j0)items=j0.items;else quota=err.some(e=>/limite giornaliero/.test(e))?1:0;
  if(!items)return{fail:1,quota,err:err.join(" | ").slice(0,400)};const X=[];
  for(const x0 of items.slice(0,12)){if(!x0||typeof x0!="object")continue;const MIS=["olio","polvere","crema","liquido","denso","piatto","pezzi","porzione"];
   const x={qd:x0.qd===true||x0.qd==="true",mis:MIS.includes(x0.mis)?x0.mis:"porzione",un:String(x0.un||"").slice(0,20),st:x0.st=="crudo"||x0.st=="cotto"?x0.st:"",gp:nm(x0.gp,0,2000),n:String(x0.n||"").slice(0,60),en:String(x0.en||"").slice(0,80),fr:String(x0.fr||"").slice(0,80),b:String(x0.b||"").slice(0,40),q:String(x0.q||"").slice(0,40),pz:x0.pz==null?null:nm(x0.pz,0,50),g:nm(x0.g,0,5000),k100:nm(x0.k100,0,950),p100:nm(x0.p100,0,100),c100:nm(x0.c100,0,100),f100:nm(x0.f100,0,100),src:"ai",d:"",url:"",mi:miClean(x0.mi),nova:[1,2,3,4].includes(+x0.nova)?+x0.nova:0,glu:x0.glu===true||x0.glu==="true"};

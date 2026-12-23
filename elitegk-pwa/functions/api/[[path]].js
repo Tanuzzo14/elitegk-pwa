@@ -16,7 +16,7 @@
 import {J,readJson} from "../../lib/api/http.js";
 import {cln,csv,SC,SUB,INF,INFM,expd,HB,PRF} from "../../lib/api/sanitize.js";
 import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../../lib/api/auth.js";
-import {rl,aud,tables,code,proOf} from "../../lib/api/db.js";
+import {rl,aud,tables,code,proOf,ageOf,isMinor} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
 import {league,wipeLeague} from "../../lib/api/league.js";
@@ -72,11 +72,12 @@ export async function onRequest({request:req,env}){
   if(p=="register"&&m=="POST"){await tables(env);if(!await rl(env,"reg:"+ip,10,36e5))return J({e:"Troppi tentativi. Riprova più tardi."},429);
    let invOk=false;if(body.inv){await tables(env);invOk=!!await env.DB.prepare("SELECT 1 FROM invites WHERE code=? AND used_by IS NULL").bind(String(body.inv)).first()}
    if(env.REGISTRATION=="closed"&&!invOk)return J({e:"Registrazioni chiuse"},403);
-   // app riservata ai maggiorenni (lo chiedono anche i termini dei servizi di IA usati)
-   if(body.adult!==true)return J({e:"Zeno Fit è riservata a chi ha almeno 18 anni"},400);
+   // maggiorenni (adult:true) oppure 14-17 anni con mese e anno di nascita; sotto i 14 anni non ancora (serve il consenso verificato di un genitore)
+   let bym=null;if(body.adult!==true){if(env.MINORS=="off")return J({e:"Zeno Fit è riservata a chi ha almeno 18 anni"},400);const a=ageOf(body.bym);
+    if(a==null||a>110)return J({e:"Indica mese e anno di nascita"},400);if(a<14)return J({e:"Per ora Zeno Fit è per chi ha almeno 14 anni: sotto questa età serve il consenso di un genitore"},400);if(body.cons!==true)return J({e:"Serve la conferma di aver letto come usiamo i dati"},400);if(a<18)bym=String(body.bym)}
    if(!/^[a-z0-9_.-]{3,32}$/.test(u))return J({e:"Utente 3-32 caratteri (a-z, 0-9, . _ -)"},400);{const bad=pwBad(u,pw);if(bad)return J({e:bad},400)}
    if(adm||await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(u).first())return J({e:"Utente non disponibile"},409);
-   const id=await mk(env,u,pw,PRF({sport:!!body.sport,sp:"futsal",nt:2,team:[1,4],match:0}));
+   const id=await mk(env,u,pw,PRF({sport:!!body.sport,sp:"futsal",nt:2,team:[1,4],match:0}),bym);
    await aud(env,id,"register",ip);return J({ok:1},200,{"set-cookie":await sess(env,id)});
   }
   if(p=="waitlist"&&m=="POST"){if(!await rl(env,"wl:"+ip,20,36e5))return J({e:"Troppe richieste. Riprova più tardi."},429);
@@ -92,7 +93,8 @@ export async function onRequest({request:req,env}){
   if(p=="err"&&m=="POST")return await errSave(env,body,ip);
   if(p=="share/open"&&m=="POST")return await shareOpen(env,body,ip);
   if(p=="share/ind"&&m=="POST")return await shareInd(env,body,ip,url.host);
-  const me=await who(env,req);if(!me)return J({e:"auth"},401);
+  // tables() aggiunge le colonne nuove (es. users.bym) prima che who() le legga; dopo la prima volta non fa nulla
+  await tables(env);const me=await who(env,req);if(!me)return J({e:"auth"},401);
   const isAdm=!!(env.ADMIN_USER&&me.username===env.ADMIN_USER.toLowerCase());
   if(p=="hq"||p.startsWith("hq/"))return await hq(env,p,m,body,me,isAdm);
   if(p=="waitlist"&&m=="GET"){if(!isAdm)return J({e:"nf"},404);let rows=[];try{rows=(await env.DB.prepare("SELECT * FROM waitlist ORDER BY created DESC").all()).results||[]}catch(e){}
@@ -103,7 +105,7 @@ export async function onRequest({request:req,env}){
   {const r=await league(env,p,m,body,me);if(r)return r}
   if(p=="me"){const s=await fullState(env,me.id),pr=await proOf(env,me.id);
    const pros=(await env.DB.prepare("SELECT l.pro,l.scope,l.status,l.sub,p.name,p.roles,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='p2c' AND n.seen=0) un FROM links l JOIN pros p ON p.uid=l.pro WHERE l.client=? AND l.pro<>l.client").bind(me.id).all()).results||[];
-   return J({user:{username:me.username,admin:isAdm,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s||{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
+   return J({user:{username:me.username,admin:isAdm,minor:isMinor(me.bym)?1:0,pro:pr?{name:pr.name,roles:pr.roles}:null,canPro:isAdm},profile:JSON.parse(me.profile),state:s||{},pros,push:!!env.VAPID_PRIVATE_KEY,...await forClient(env,me.id)})}
   // ---- sicurezza dell'account: cambio password, esci da tutti i dispositivi, elimina l'account
   if(p=="account/password"&&m=="POST"){if(!await rl(env,"pw:"+me.id,10,36e5))return J({e:"Troppi tentativi: riprova tra un'ora"},429);
    if(isAdm)return J({e:"La password dell’amministratore si cambia dalle impostazioni di Cloudflare (ADMIN_PASSWORD)"},403);
@@ -132,7 +134,8 @@ export async function onRequest({request:req,env}){
   if(p=="ai/food"&&m=="POST"){if(!env.AI&&!env.GEMINI_API_KEY)return J({e:"off"},404);
    if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
    const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);
-   const it=await aiFood(env,text);
+   // minorenni: solo Workers AI (i termini di Gemini non ammettono minori di 18 anni)
+   const mn=isMinor(me.bym);if(mn&&!env.AI)return J({e:"off"},404);const it=await aiFood(env,text,{local:mn});
    // se nessun modello ha risposto, il motivo tecnico (d) torna al client per capire cosa succede
    if(it&&it.fail){console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",...(isAdm?{d:it.err}:{})},it.quota?503:502)}
    return J({ok:1,items:it})}
@@ -161,11 +164,11 @@ export async function onRequest({request:req,env}){
    const roles=(Array.isArray(body.roles)?body.roles:[]).filter(r=>r=="pt"||r=="nu").join(",")||"pt",name=String(body.name||me.username).trim().slice(0,60)||me.username;
    await env.DB.prepare("INSERT INTO pros(uid,name,roles,created) VALUES(?,?,?,?) ON CONFLICT(uid) DO UPDATE SET name=excluded.name,roles=excluded.roles").bind(me.id,name,roles,Date.now()).run();return J({ok:1})}
   if(p=="pro"||p.startsWith("pro/")){const pr=await proOf(env,me.id);if(!pr)return J({e:"nf"},404);
-   if(p=="pro"&&m=="GET"){const cl=(await env.DB.prepare("SELECT l.client id,l.scope,l.status,l.pause_by pb,l.sub,l.info,l.created,(SELECT group_concat(p2.name||'|'||l2.scope,';') FROM links l2 JOIN pros p2 ON p2.uid=l2.pro WHERE l2.client=l.client AND l2.pro<>l.pro AND l2.status='on') team,u.username,u.profile,s.data,s.updated,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0) un,(SELECT kind FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0 ORDER BY created DESC LIMIT 1) uk FROM links l JOIN users u ON u.id=l.client LEFT JOIN state s ON s.uid=l.client WHERE l.pro=? ORDER BY l.created").bind(me.id).all()).results||[];
+   if(p=="pro"&&m=="GET"){const cl=(await env.DB.prepare("SELECT l.client id,l.scope,l.status,l.pause_by pb,l.sub,l.info,l.created,(SELECT group_concat(p2.name||'|'||l2.scope,';') FROM links l2 JOIN pros p2 ON p2.uid=l2.pro WHERE l2.client=l.client AND l2.pro<>l.pro AND l2.status='on') team,u.username,u.profile,u.bym,s.data,s.updated,(SELECT COUNT(*) FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0) un,(SELECT kind FROM notes n WHERE n.pro=l.pro AND n.client=l.client AND n.dir='c2p' AND n.seen=0 ORDER BY created DESC LIMIT 1) uk FROM links l JOIN users u ON u.id=l.client LEFT JOIN state s ON s.uid=l.client WHERE l.pro=? ORDER BY l.created").bind(me.id).all()).results||[];
     const inv=(await env.DB.prepare("SELECT code,scope,label,created,data FROM invites WHERE pro=? AND used_by IS NULL ORDER BY created DESC").bind(me.id).all()).results||[];
     await dayT(env);const DL=await getDays(env,cl.map(c=>c.id),isoAgo(180));
     const CS=await consMap(env,me.id),XS=await crossFor(env,me.id,cl.filter(c=>c.status=="on").map(c=>({id:c.id,scope:c.scope}))),dp=await env.DB.prepare("SELECT dpa FROM pros WHERE uid=?").bind(me.id).first();
-    return J({pro:{name:pr.name,roles:pr.roles,dpa:dp&&dp.dpa?dp.dpa.split("|")[0]:null,dver:DVER},clients:cl.map(c=>({id:c.id,cs:CS[c.id]||{},xs:XS[c.id]||null,username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope,DL[c.id])})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
+    return J({pro:{name:pr.name,roles:pr.roles,dpa:dp&&dp.dpa?dp.dpa.split("|")[0]:null,dver:DVER},clients:cl.map(c=>({id:c.id,mn:isMinor(c.bym)?1:0,cs:CS[c.id]||{},xs:XS[c.id]||null,username:c.username,scope:c.scope,status:c.status,pb:c.pb,sub:JSON.parse(c.sub||"null"),info:JSON.parse(c.info||"null"),team:(c.team||"").split(";").filter(Boolean).map(x=>{const[n,s]=x.split("|");return{name:n,scope:s}}),since:c.created,updated:c.updated,un:c.un,uk:c.uk,profile:JSON.parse(c.profile||"{}"),state:forPro(c.data,c.scope,DL[c.id])})),invites:inv.map(i=>{let d=null;try{d=JSON.parse(i.data||"null")}catch(e){}return{code:i.code,scope:i.scope,label:i.label,created:i.created,data:d}})})}
    const IDT=b=>{if(!b||typeof b!="object")return null;const d={user:String(b.user||"").toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,32),info:stripHealth(INF(b.info)),sub:b.sub?SUB(b.sub):null,profile:b.profile?PRF(b.profile):null,habits:b.habits?HB(b.habits):null,plan:b.plan&&typeof b.plan=="object"&&typeof b.plan.name=="string"?b.plan:null};return JSON.stringify(d).length<160000?d:false};
    if(p=="pro/invite"&&m=="POST"){const d=IDT(body.data);if(d===false)return J({e:"Piano troppo grande"},413);if(d&&d.user&&await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(d.user).first())d.user="";
     const c=code();await env.DB.prepare("INSERT INTO invites(code,pro,scope,label,created,data) VALUES(?,?,?,?,?,?)").bind(c,me.id,SC(body.scope),String(body.label||(d&&d.info.name)||"").trim().slice(0,40),Date.now(),d?JSON.stringify(d):null).run();return J({ok:1,code:c,user:d&&d.user})}
@@ -188,6 +191,8 @@ export async function onRequest({request:req,env}){
     if(!np||typeof np!="object"||typeof np.name!="string"||raw.length>150000)return J({e:"Piano non valido"},400);
     const row=await env.DB.prepare("SELECT data FROM state WHERE uid=?").bind(cid).first();let o={};try{o=JSON.parse(row?row.data:"{}")}catch(e){}
     const out=mergePlan(o,np,lk.scope);
+    // il piano vecchio resta finché il cliente non ha fissato i punteggi dei giorni passati (planPrevFreeze nell'app)
+    if(o.plan&&!o.planPrev){o.planPrev=o.plan;if(o.hb)o.hbPrev=o.hb}
     o.plan=out;o.planRev=(o.planRev||0)+1;o.planBy=pr.name;o.planAt=Date.now();if(Array.isArray(body.habits)){o.hb=body.habits.slice(0,20).map(h=>({id:String(h.id||"h"+Math.random().toString(36).slice(2,7)).slice(0,12),n:String(h.n||"Abitudine").slice(0,44),i:String(h.i||"✳️").slice(0,4)}));o.planHb=o.planRev}
     if(!o.v){o.v=3}
     await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(cid,JSON.stringify(o),Date.now()).run();
@@ -209,7 +214,7 @@ export async function onRequest({request:req,env}){
    // impostazioni, abitudini, pesi, piano…: un dispositivo con dati più vecchi non sovrascrive quelli più nuovi
    if(o0&&(+o0._t||0)>(+body._t||0))return J({ok:1,days:nd,stale:1});
    // se il professionista ha aggiornato il piano dopo l'ultima lettura del cliente, il piano del server vince
-   if(o0){const o=o0;if((o.planRev||0)>(body.planRev||0)){body.plan=o.plan;body.planRev=o.planRev;body.planBy=o.planBy;body.planAt=o.planAt;if(o.planHb){body.hb=o.hb;body.planHb=o.planHb}back={plan:o.plan,planRev:o.planRev,planBy:o.planBy,planAt:o.planAt,hb:o.planHb?o.hb:null}}}
+   if(o0){const o=o0;if((o.planRev||0)>(body.planRev||0)){body.plan=o.plan;body.planRev=o.planRev;body.planBy=o.planBy;body.planAt=o.planAt;if(o.planHb){body.hb=o.hb;body.planHb=o.planHb}if(o.planPrev&&!body.planPrev){body.planPrev=o.planPrev;body.hbPrev=o.hbPrev}back={plan:o.plan,planRev:o.planRev,planBy:o.planBy,planAt:o.planAt,hb:o.planHb?o.hb:null}}}
    const d=JSON.stringify(body);if(d.length>900000)return J({e:"big"},413);await env.DB.prepare("INSERT INTO state(uid,data,updated) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,updated=excluded.updated").bind(me.id,d,Date.now()).run();return J({ok:1,days:nd,...(back||{})})}
   if(p=="profile"&&m=="PUT"){const pr=PRF(body);await env.DB.prepare("UPDATE users SET profile=? WHERE id=?").bind(JSON.stringify(pr),me.id).run();return J({ok:1})}
   if(p=="logout"&&m=="POST"){const t=sidOf(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE th=?").bind(await sha(t)).run();const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}

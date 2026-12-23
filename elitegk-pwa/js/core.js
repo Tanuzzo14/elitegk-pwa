@@ -573,7 +573,7 @@ function mergeLocal(loc){if(!loc||!me||loc._u!==me.username)return;
  for(const k in loc.log||{}){const a=loc.log[k],b=st.log[k];if(!b||(+a._t||0)>(+b._t||0))st.log[k]=a}
  if((+loc._t||0)>(+st._t||0))for(const k in loc){if(k=="log"||PLK.includes(k))continue;st[k]=loc[k]}}
 
-function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("zf",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
+function planSync(r){if(!r||!r.ok||r.d.plan===undefined)return;r.d=cln(r.d)||{};try{planFreeze()}catch(e){}st.plan=r.d.plan;st.planRev=r.d.planRev;st.planBy=r.d.planBy;st.planAt=r.d.planAt;if(r.d.hb)st.hb=r.d.hb;build();try{LST.setItem("zf",JSON.stringify(st))}catch(e){}draw(1);toast("Il tuo piano è stato aggiornato ✓")}
 function prune(){const t=today();const run=(keep,jk)=>{const a=iso(addD(t,-keep)),b=iso(addD(t,-jk));
   for(const d in st.log){const o=st.log[d];if(d<a&&!o.z){const z=zOf(d),j=o.j;st.log[d]=j?{z,j}:{z}}if(st.log[d].j&&d<b)delete st.log[d].j}};
  /* il diario non viene più compresso: ogni giorno resta completo sul server (tabella days) */
@@ -586,8 +586,10 @@ function workInfo(ds){const W=PL().work;if(!W)return null;const d=pd(ds);if(!(st
  const a=tH(st.set.wf),b=tH(st.set.wt);if(b<=a)return null;const n=Math.max(1,Math.floor((b-a)*60/W.every));const g=G(ds);return{W,a,b,n,done:Math.min(n,g.mr||0)}}
 
 /* ---------- punteggio ---------- */
-function dstat(ds){const o=st.log[ds];
- if(o&&o.z){const z=o.z;return{sc:z[0],kc:z[1],kt:z[2],sl:z[3],wo:z[4],hb:z[5],j:z[6],mp:z[7]??0,fo:z[8]??-1}}
+// zs = punteggio del giorno fissato col piano in vigore quel giorno (planFreeze): un piano nuovo non abbassa i giorni già vissuti
+const zSt=z=>({sc:z[0],kc:z[1],kt:z[2],sl:z[3],wo:z[4],hb:z[5],j:z[6],mp:z[7]??0,fo:z[8]??-1});
+function dstat(ds){const o=st.log[ds];if(o&&o.z)return zSt(o.z);const r=dstat0(ds);return o&&o.zs&&o.zs[0]>r.sc?zSt(o.zs):r}
+function dstat0(ds){const o=st.log[ds];
  const p=PL(),Wt=p.w||GK.w,d=pd(ds),g=o||{},ex=exOf(d,ds),sl=slots(d,ds);
  const wo=ex.length?Math.round(100*ex.filter(e=>g.e&&g.e[e.id]).length/ex.length):-1;
  const mm=sl.filter(s=>g.m&&g.m[s.id]);
@@ -602,6 +604,13 @@ function dstat(ds){const o=st.log[ds];
  if(wo>=0)ad(Wt.wo,wo/100);if(mp>=0)ad(Wt.m,mp);if(hb>=0)ad(Wt.hb,hb/100);ad(Wt.sl,slh?Math.min(1,slh/7.5):0);ad(Wt.j,g.jd?1:0);if(fo>=0)ad(Wt.fo,fo/100);
  return{sc:W?Math.round(100*S/W):0,kc,kt,sl:slh,wo,hb,mp:mp<0?-1:Math.round(mp*100),j:g.jd?1:0,fo}}
 const zOf=ds=>{const s=dstat(ds);return[s.sc,s.kc,s.kt,s.sl,s.wo,s.hb,s.j,s.mp,s.fo]};
+// Prima di cambiare piano: per ogni giorno fino a oggi si fissa il punteggio calcolato col piano vecchio (plan/hb, di default quelli attuali).
+// Si tiene sempre il valore più alto, quindi rifarlo non fa danni.
+function planFreeze(plan,hb){const P=st.plan,H=st.hb,t=iso(today());if(plan!==undefined){st.plan=plan;if(hb)st.hb=hb;build()}let n=0;
+ try{for(const d in st.log){if(d>t||!inR(d))continue;const o=st.log[d];if(!o||o.z)continue;const r=dstat0(d);if(!(r.sc>0))continue;if(!o.zs||r.sc>o.zs[0]){o.zs=[r.sc,r.kc,r.kt,r.sl,r.wo,r.hb,r.j,r.mp,r.fo];n++}}}
+ finally{if(plan!==undefined){st.plan=P;st.hb=H;build()}}return n}
+// piano precedente lasciato dal server quando il professionista ha cambiato il piano (planPrev/hbPrev): si usa una volta e si toglie
+function planPrevFreeze(){if(!st.planPrev)return;try{planFreeze(st.planPrev,st.hbPrev)}catch(e){}delete st.planPrev;delete st.hbPrev}
 const inR=ds=>ds>=st.start&&ds<=iso(today());
 /* serie con un «salva-serie» per settimana, punti esperienza (XP = punti del giorno) e livelli */
 let GOAL=70; // obiettivo di oggi; lo storico delle scelte è in st.set.dg (vedi game.js)

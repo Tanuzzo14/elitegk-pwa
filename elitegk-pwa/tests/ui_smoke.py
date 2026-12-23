@@ -77,6 +77,13 @@ async def app_demo(b, base, role, w, h):
     check(await pg.evaluate("!!document.querySelector('.card.ez')"), tag + ": vista essenziale")
     await pg.screenshot(path=os.path.join(OUT, tag + "_essenziale.png"), full_page=True)
     await pg.evaluate("st.set.ez=0;go('t')")
+    # piano cambiato dal professionista: i giorni già vissuti mantengono il punteggio (planPrev → planFreeze)
+    if role == "pt":
+        sc = await pg.evaluate("""(()=>{const c=dmInit().clients.find(c=>c.state&&c.state.plan&&c.scope!='m');const keep=clone(st);st=clone(c.state);st.set=st.set||{};build();
+          const a=streaks(),np=clone(st.plan),ex={};for(const k in np.ex||{})ex[k+'x']=np.ex[k];np.ex=ex;
+          const ren=o=>{if(Array.isArray(o))o.forEach(ren);else if(o&&typeof o=='object'){if(typeof o.e=='string')o.e+='x';if(Array.isArray(o.alt))o.alt=o.alt.map(x=>x+'x');for(const k in o)if(k!='ex')ren(o[k])}};ren(np);
+          st.planPrev=clone(st.plan);st.hbPrev=clone(st.hb);st.plan=np;build();planPrevFreeze();const b=streaks();const out=[a.full,b.full,!st.planPrev];st=keep;build();return out})()""")
+        check(sc[0] > 0 and sc[0] == sc[1] and sc[2], tag + ": piano nuovo, punteggi dei giorni passati invariati %s" % sc)
     await pg.wait_for_timeout(300)
     check(await pg.evaluate("!!document.querySelector('.sum')"), tag + ": vista completa di Oggi")
     await pg.evaluate("setS()")
@@ -106,6 +113,16 @@ async def login_screen(b, base):
     await pg.wait_for_timeout(2500)
     check(await pg.evaluate("document.getElementById('au').classList.contains('on')"), "login: schermata di accesso")
     check(await pg.evaluate("!document.getElementById('tuo')&&!TU"), "login: nessuna guida sopra l'accesso")
+    # registrazione: età (18+ oppure 14-17 con mese e anno di nascita e conferma)
+    await pg.evaluate("authUI('reg')")
+    await pg.wait_for_timeout(200)
+    check(await pg.evaluate("ageErr()") == "Dicci se hai almeno 18 anni", "registrazione: età obbligatoria")
+    await pg.evaluate("AGE='m';ageDraw()")
+    check(await pg.evaluate("!!document.getElementById('bmm')&&!!document.getElementById('bmy')&&!!document.getElementById('agc')"), "registrazione: 14-17 anni chiede mese, anno e conferma")
+    await pg.evaluate("$('bmm').value='03';$('bmy').value=$('bmy').options[2].value;$('agc').checked=true")
+    check(await pg.evaluate("ageErr()==''&&ageBody().adult===false&&/^\\d{4}-03$/.test(ageBody().bym)"), "registrazione: dati dell'età pronti per il server")
+    await pg.evaluate("AGE='a';ageDraw()")
+    check(await pg.evaluate("ageErr()==''&&ageBody().adult===true"), "registrazione: maggiorenne")
     pg.errs = [e for e in pg.errs if "401" not in e]
     check(not pg.errs, "login: nessun errore JavaScript " + "; ".join(pg.errs[:3]))
     await pg.close()

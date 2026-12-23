@@ -33,6 +33,13 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 | `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
 | `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
 
+## Zeno Fit v2 (riscrittura in React + Astryx, in corso)
+
+- **Dove:** sorgente in `web/` alla radice del repo (non pubblicata), build in `elitegk-pwa/v2/` (pubblicata su `/v2/`, **committata**: dopo ogni modifica a `web/` lancia `npm run build` in `web/`). L'app attuale resta su `/` finché la v2 non fa tutto quello che fa lei; il server (`functions/`, `lib/`) e le API non cambiano.
+- **Stack:** React 19, Vite, Astryx (`@astryxdesign/core`, CSS precompilato) con il tema locale **Zeno** (`web/src/themes/zeno/zenoTheme.ts`: estende Stone, accento arancione #c93d00 / #ec7b38 al buio, Barlow) → `npx astryx theme build src/themes/zeno/zenoTheme.ts` e `npx astryx theme add zeno`; icone Lucide sempre attraverso `Icon` di Astryx; StyleX (`@stylexjs/unplugin`) solo per i nostri componenti dove Astryx non ne ha uno (barra in basso `BottomTabs`, anello `ScoreRing`). Regole Astryx in `web/AGENTS.md` (`npx astryx doctor --built .` prima di consegnare).
+- **Guide di design installate:** `.claude/skills/hallmark` (MIT) e `.claude/skills/unslop` (CC BY 4.0, credito a Damir Sokolovsky). Ogni schermata nuova passa da audit e controlli di entrambe.
+- **Fasi:** 0 fondamenta (struttura, tema, accesso, API, stato e sincronizzazione, demo) · 1 cliente · 2 Pro · 3 agenda, studio, cartella, consensi, consulti · 4 pagine, guida, PWA, passaggio a `/`.
+
 ## Flussi principali
 
 - **Salvataggio**: stato locale in `localStorage` (`zf`, `zfp`, `zfsyn`, `zfprd`); `stamp()` segna `_t` per giorno, `flush()` invia solo i giorni cambiati (`state` PUT con `logd`), coda offline con nuovi tentativi; server: tabella `days` con upsert `WHERE excluded.t>=days.t`; più dispositivi uniti con il `_t` più recente.

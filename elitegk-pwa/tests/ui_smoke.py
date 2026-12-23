@@ -250,6 +250,18 @@ async def hq(b, base):
     await pg.close()
 
 
+async def v2(b, base):
+    """App v2 (React 19 + Astryx, build in v2/): si apre senza errori, a misura di telefono e di desktop."""
+    for w, h in [(390, 844), (1280, 860)]:
+        pg = await page(b, w, h)
+        await pg.goto(base + "/v2/")
+        await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("document.getElementById('root').innerText.length>50"), "v2 %d: schermata disegnata" % w)
+        check(not pg.errs, "v2 %d: nessun errore JavaScript " % w + "; ".join(pg.errs[:3]))
+        await pg.screenshot(path=os.path.join(OUT, "v2_%d.png" % w))
+        await pg.close()
+
+
 async def main():
     base = serve()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -262,6 +274,7 @@ async def main():
         await hq(b, base)
         await login_screen(b, base)
         await preview(b)
+        await v2(b, base)
         await b.close()
     print("\n%d controlli falliti" % len(FAIL) if FAIL else "\nTutto ok")
     sys.exit(1 if FAIL else 0)

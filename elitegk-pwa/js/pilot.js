@@ -15,7 +15,7 @@ function fbCard(k){const o=document.getElementById("fbc");if(o)o.remove();const 
 let FBM=null;
 function fbMood(k,v,b){FBM=v;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));if(v>0){fbSend(k);return}$("fbx").hidden=false;$("fbt").focus()}
 async function fbSend(k,txt){const t=txt!=null?txt:($("fbt")?$("fbt").value.trim():"");const r=await api0("fb","POST",{k,mood:FBM,text:t,page:typeof tab!="undefined"?tab:"",dev:(innerWidth<700?"telefono":"computer")+(/iPhone|iPad/.test(navigator.userAgent)?" iOS":/Android/.test(navigator.userAgent)?" Android":"")});
- const c=document.getElementById("fbc");if(c)c.remove();FBM=null;toast(r.ok?"Grazie! Lo leggiamo tutto":(r.d&&r.d.e)||"Non inviato: riprova più tardi");return r.ok}
+ const c=document.getElementById("fbc");if(c)c.remove();FBM=null;toast(r.ok?"Grazie. Lo leggiamo tutto":(r.d&&r.d.e)||"Non inviato: riprova più tardi");return r.ok}
 function fbS(){FBM=null;sheet(`<h2>Qualcosa non è chiaro?</h2><div class="afz zint">${zeno("think",60,"coach")}<div class="aubb">Scrivi cosa hai provato a fare e dove ti sei bloccato. Leggiamo tutto, servono a migliorare l’app.</div></div>
 <div class="fbm" style="margin:8px 0 10px">${[[-1,"😕","Difficile"],[0,"😐","Così così"],[1,"🙂","Facile"]].map(([v,e,l])=>`<button onclick="FBM=${v};this.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==this))"><span>${e}</span><small>${l}</small></button>`).join("")}</div>
 <label class="fl"><span>Il tuo messaggio</span><textarea id="fbt2" rows="4" maxlength="600" placeholder="es. Non trovo dove cambiare l’orario del pranzo"></textarea></label>
@@ -28,12 +28,12 @@ async function fbWSend(){const t=($("fbwt").value||"").trim();if(!t){toast("Scri
 
 /* ---- guida con Zeno ---- */
 const TUT={
- c:[["",`Ciao, sono Zeno! Ti faccio vedere l’app in quattro passi. Se vuoi, puoi saltare.`],
+ c:[["",`Ciao, sono Zeno. Ti faccio vedere l’app in quattro passi. Se vuoi, puoi saltare.`],
   [".now,.card.ez",`Qui trovi cosa fare <b>adesso</b>: il pasto, l’allenamento o l’abitudine del momento.`],
   ["#hab,.ezhb",`Quando fai qualcosa, toccalo: si segna come <b>fatto</b> e chi ti segue lo vede.`],
   ["#nav [data-t=m],#nav button:nth-child(3)",`Nella scheda <b>Dieta</b> ci sono tutti i pasti. Se mangi qualcosa di diverso, scrivilo come lo diresti a un amico: le calorie le calcolo io.`],
   ["",`Ultima cosa: attiva le <b>notifiche</b>, così ti ricordo pasti, allenamenti e appuntamenti.`,"notif"]],
- p:[["",`Ciao, sono Zeno! Questo è il tuo pannello. Ti mostro le quattro cose che userai di più.`],
+ p:[["",`Ciao, sono Zeno. Questo è il tuo pannello. Ti mostro le quattro cose che userai di più.`],
   ["#dk-pr,#prn",`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori, messaggi, chi si è fermato. Il resto procede da solo.`],
   ["#dk-cl,#pcl",`Tocca un cliente per aprire la sua <b>scheda</b>: aderenza, piano, cartella, messaggi.`],
   ["#dk-ag,#agp",`L’<b>agenda</b>: fissi un appuntamento e al cliente arriva la notifica, più un promemoria il giorno prima e un’ora prima.`],
@@ -43,7 +43,7 @@ const TUT={
 // giro guidato della demo per i professionisti: apre davvero le schermate, passo per passo (anche da telefono)
 const dmC=()=>(typeof PD!="undefined"&&PD&&PD.clients||[]).find(c=>c.status=="on"&&c.x&&!c.x.np)||(PD&&PD.clients[0]);
 const TUD=()=>{const nu=DEMO=="nu",pt=DEMO=="pt";return[
- {t:`Ciao, sono Zeno! In due minuti ti mostro come lavoreresti con Zeno Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
+ {t:`Ciao, sono Zeno. In due minuti ti mostro come lavoreresti con Zeno Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
  {s:"#dk-pr,#prn",t:`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori o difficoltà segnalati, messaggi, chi si è fermato, abbonamenti da rinnovare. Chi procede bene non ti fa perdere tempo.`},
  {s:"#dk-ag,#agp",t:`La tua <b>agenda</b>, come Teams o Google Calendar. ${matchMedia("(pointer:coarse)").matches?"Tocca":"Trascina su"} uno spazio libero per fissare un appuntamento: ${nu?"il paziente":"il cliente"} riceve la notifica e i promemoria il giorno prima e un’ora prima.`},
  {s:".cxt",t:`Questa è la <b>scheda ${nu?"del paziente":"del cliente"}</b>. In Panoramica vedi l’aderenza, i check-in e cosa ha segnato giorno per giorno.`,go:()=>{const c=dmC();if(c)pcS(c.id,"ov")}},
@@ -67,7 +67,7 @@ const tutSteps=k=>k=="d"?TUD():TUT[k].map(([s,t,a])=>({s,t,a}));
 function tutStart(k){closeS();TU={k,i:0,S:tutSteps(k)};tutStep()}
 function tutStep(){const st=TU&&TU.S[TU.i];if(st&&st.go){try{st.go()}catch(e){}setTimeout(tutDraw,450)}else tutDraw()}
 function tutEnd(){if(!TU)return;st.set.tut=st.set.tut||{};st.set.tut[TU.k]=1;if(!DEMO)sv();TU=null;const o=document.getElementById("tuo");if(o)o.remove()}
-function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TU.S.length){const k=TU.k;tutEnd();toast(k=="d"?"Buon giro! Prova pure tutto da solo":"Buon lavoro! La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutStep()}
+function tutGo(d){if(!TU)return;TU.i+=d;if(TU.i>=TU.S.length){const k=TU.k;tutEnd();toast(k=="d"?"Buon giro. Prova pure tutto da solo":"Buon lavoro. La guida la ritrovi in Impostazioni");return}TU.i=Math.max(0,TU.i);tutStep()}
 function tutDraw(){if(!TU)return;const S=TU.S,I=TU.i,{s:sel,t:txt,a:act}=S[I];let el=null;if(sel)for(const q of sel.split(",")){const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break}}
  if(sel&&!el&&S.length>1){TU.i++;if(TU.i>=S.length){tutEnd();return}return tutStep()}
  let o=document.getElementById("tuo");if(!o){o=document.createElement("div");o.id="tuo";o.className="tuo";o.setAttribute("role","dialog");o.setAttribute("aria-live","polite");document.body.appendChild(o)}

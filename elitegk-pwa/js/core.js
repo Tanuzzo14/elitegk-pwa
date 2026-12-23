@@ -398,11 +398,11 @@ function zeno(m="ok",sz=72,pose){const Z=ZC,P=pose||({proud:"cheer",worried:"thi
  arms+front+extra+`</svg>`}
 
 function znMsg(){const ds=iso(today()),sc=dstat(ds).sc||0,S=streaks(),hr=new Date().getHours(),miss=Math.max(0,GOAL-sc),ser=S.cur?`Serie: ${S.cur} ${S.cur==1?"giorno":"giorni"}.`:"";
- if(sc>=GOAL)return{m:"proud",t:"Obiettivo del giorno centrato!",s:`${ser} Domani si riparte da qui.`.trim()};
+ if(sc>=GOAL)return{m:"proud",t:"Obiettivo del giorno centrato",s:`${ser} Domani si riparte da qui.`.trim()};
  if(hr>=23||hr<5)return{m:"sleepy",t:"È ora di riposare",s:"Dormire bene vale punti anche domani."};
  if(hr>=20&&S.cur>0)return{m:"worried",t:`La serie di ${S.cur} ${S.cur==1?"giorno":"giorni"} è a rischio`,s:`Ti mancano ${miss} punti: chiudi le abitudini e l’esame serale.${S.fzOk?" Se non ce la fai, questa settimana hai un salva-serie.":""}`};
  if(sc>=40)return{m:"happy",t:`Ci sei quasi: mancano ${miss} punti`,s:ser||"Ogni cosa fatta conta."};
- if(hr<11)return{m:"ok",t:"Buongiorno! Obiettivo di oggi: 70 punti",s:S.cur?`${ser} Non spezzarla proprio oggi.`:"Inizia dalla prima cosa della schermata Adesso."};
+ if(hr<11)return{m:"ok",t:"Buongiorno. Obiettivo di oggi: 70 punti",s:S.cur?`${ser} Non spezzarla proprio oggi.`:"Inizia dalla prima cosa della schermata Adesso."};
  return{m:"ok",t:`Oggi sei a ${sc} punti su ${GOAL}`,s:ser||"Un passo alla volta: la prossima cosa è qui sopra."}}
 function znCard(){const z=znMsg(),sc=dstat(iso(today())).sc||0,S=streaks(),L2=lvXP(S.xp);
  return `<section class="card zc"><div class="row" style="gap:12px;align-items:center">${zeno(z.m,76,(()=>{try{if(!sessionStorage.getItem("zw")){sessionStorage.setItem("zw","1");return"wave"}}catch(e){}return undefined})()).replace('class="zn','class="zn'+(!sc&&new Date().getHours()>=12?" zA-sway":""))}<div class="f1"><div class="ey">Zeno · livello ${L2.n} · ${S.xp.toLocaleString("it-IT")} XP</div><h3>${esc(z.t)}</h3><p class="sm mu" style="margin:2px 0 0">${esc(z.s)}</p></div></div><div class="gb"><i style="width:${Math.min(100,100*sc/GOAL)}%"></i></div><div class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><button class="lk xs" style="padding:0" onclick="dgSheet()">Obiettivo del giorno: ${Math.min(sc,GOAL)}/${GOAL} ✎</button><span>${S.fzOk?"🧊 Salva-serie disponibile":"🧊 Salva-serie usato questa settimana"}</span></div></section>`}
@@ -412,12 +412,12 @@ let pG=null,zT=null;const zpick=a=>a[Math.floor(Math.random()*a.length)];
 // frasi sull'allenamento che cambiano con il profilo «cosa fai?»
 const zkOf=k=>{if(k!="e")return ZK[k]||ZK._;const t=typeof tyCur=="function"?tyCur():"";return[...ZK.e,...(ZKT[t]||ZKT.gk)]};
 const ZKT={gk:["Un esercizio in meno, un portiere in più.","Pali coperti, gambe pronte."],sq:["Un esercizio in meno alla partita.","La squadra ringrazia."],gara:["Un passo più vicino al traguardo.","Il giorno dell’evento si prepara così."],me:["Più forte di ieri, un esercizio alla volta.","Lo fai per te: vale doppio."],rip:["Ogni minuto conta, davvero.","Ripartire è la parte più difficile: la stai facendo."]};
-const ZK={e:["Ripetizione dopo ripetizione.","Così si costruisce."],m:["Pasto segnato, energia in cassa.","Mangiare bene è allenarsi seduti.","Benzina buona."],x:["Annotato. Onestà prima di tutto.","Segnato: i conti tornano."],h:["Piccola abitudine, grande carattere.","Abitudine fatta. Seneca approva.","Un mattone alla volta."],jd:["Giornata esaminata. Ora dormi sereno.","Chi si esamina ogni sera migliora ogni giorno."],fo:["Minuti di studio in banca.","Testa sui libri, piedi per terra."],mr:["In piedi! Il corpo ringrazia.","Pausa attiva fatta."],w:["Peso registrato. Solo dati, niente drammi."],_:["Fatto. Avanti così.","Segnato!"]};
+const ZK={e:["Ripetizione dopo ripetizione.","Così si costruisce."],m:["Pasto segnato, energia in cassa.","Mangiare bene è allenarsi seduti.","Benzina buona."],x:["Annotato. Onestà prima di tutto.","Segnato: i conti tornano."],h:["Piccola abitudine, grande carattere.","Abitudine fatta. Seneca approva.","Un mattone alla volta."],jd:["Giornata esaminata. Ora dormi sereno.","Chi si esamina ogni sera migliora ogni giorno."],fo:["Minuti di studio in banca.","Testa sui libri, piedi per terra."],mr:["In piedi. Il corpo ringrazia.","Pausa attiva fatta."],w:["Peso registrato. Solo dati, niente drammi."],_:["Fatto. Avanti così.","Segnato"]};
 function zKind(o,n){o=o||{};n=n||{};for(const k of["jd","e","m","x","h","fo","mr","w"])if(JSON.stringify(o[k]||null)!==JSON.stringify(n[k]||null))return k;return"_"}
 function zReact(sc,d,k){const r=$("zr");if(!r)return;let a,m,t;
  if(d<0){a="shake";m="worried";t="Tolto. Nessun problema, si sistema."}
- else if(sc>=GOAL){a="dance";m="proud";t=zpick(["Oltre l’obiettivo: punti extra!","Già a "+GOAL+" e non ti fermi.","Così si fa la differenza."])}
- else if(sc>=50){a="flip";m="happy";t=`${zpick(zkOf(k))} Mancano ${GOAL-sc} punti!`}
+ else if(sc>=GOAL){a="dance";m="proud";t=zpick(["Oltre l’obiettivo: punti extra","Già a "+GOAL+" e non ti fermi.","Così si fa la differenza."])}
+ else if(sc>=50){a="flip";m="happy";t=`${zpick(zkOf(k))} Mancano ${GOAL-sc} punti`}
  else if(sc>=25){a="flap";m="happy";t=zpick(zkOf(k))}
  else{a="hop";m="ok";t=zpick(zkOf(k))}
  const sp=sc>=50&&d>0?Array.from({length:sc>=GOAL?10:6},(_,i)=>{const an=i/(sc>=GOAL?10:6)*6.28;return`<i class="zs" style="left:36px;bottom:40px;--dx:${Math.round(Math.cos(an)*60)}px;--dy:${Math.round(Math.sin(an)*50-30)}px;animation-delay:${i*.03}s">${sc>=GOAL?["⭐","✨","🔥"][i%3]:"✨"}</i>`}).join(""):"";
@@ -426,7 +426,7 @@ function zReact(sc,d,k){const r=$("zr");if(!r)return;let a,m,t;
  sndK(k,d);try{navigator.vibrate&&navigator.vibrate(d<0?15:sc>=50?[15,30,15]:12)}catch(e){}
  clearTimeout(zT);zT=setTimeout(zHide,sc>=50?3200:2400)}
 function zHide(){const r=$("zr");if(r)r.classList.remove("on")}
-let zPk=0;function zPoke(el){const L=["Eccomi! Orecchie dritte, si parte.","Dicotomia del controllo: pensa a ciò che dipende da te.","Un passo alla volta, ma ogni giorno.","Non serve essere la lepre della favola: basta non fermarsi.","Respira. Poi fai la prossima cosa.","Non devi essere perfetto, devi essere costante.","Tienimi premuto: mi piacciono le coccole."];
+let zPk=0;function zPoke(el){const L=["Eccomi. Orecchie dritte, si parte.","Dicotomia del controllo: pensa a ciò che dipende da te.","Un passo alla volta, ma ogni giorno.","Non serve essere la lepre della favola: basta non fermarsi.","Respira. Poi fai la prossima cosa.","Non devi essere perfetto, devi essere costante.","Tienimi premuto: mi piacciono le coccole."];
  const svg=el.closest?el.closest("svg")||el:el;svg.classList.remove("zA-wig","zA-hop");void svg.getBoundingClientRect();svg.classList.add(zPk%2?"zA-hop":"zA-wig");
  const h=svg.parentNode.querySelector("h3");if(h){h.dataset.o=h.dataset.o||h.textContent;h.textContent=L[zPk%L.length];clearTimeout(svg._t);svg._t=setTimeout(()=>{h.textContent=h.dataset.o},3800)}zPk++;snd("boop");try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 function zPet(svg){svg.classList.add("zpet");const r=svg.getBoundingClientRect();for(let i=0;i<6;i++){const e=document.createElement("i");e.className="zht";e.textContent=["❤️","🧡","✨"][i%3];e.style.left=(r.left+r.width/2-10+(Math.random()*30-15))+"px";e.style.top=(r.top+r.height*.3)+"px";e.style.setProperty("--hx",(Math.random()*80-40)+"px");e.style.animationDelay=i*.08+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
@@ -438,7 +438,7 @@ function zPet(svg){svg.classList.add("zpet");const r=svg.getBoundingClientRect()
  addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(look)},{passive:true});
  setInterval(()=>{const L=[...document.querySelectorAll(".zc svg.zn,.zint svg.zn")];if(!L.length||document.hidden)return;const z=L[0];if(Math.random()<.5){px=Math.random()*innerWidth;py=Math.random()*innerHeight;look()}else{z.classList.remove("zA-flap");void z.getBoundingClientRect();z.classList.add("zA-flap");setTimeout(()=>z.classList.remove("zA-flap"),1600)}},7000)})();
 
-function cheer(){const S=streaks(),c=$("cel");c.innerHTML=`<div class="cb">${zeno("proud",120)}<h2>Obiettivo del giorno!</h2><p>${flame(S.cur,20)} Serie a ${S.cur} ${S.cur==1?"giorno":"giorni"} · ${S.xp.toLocaleString("it-IT")} XP</p><button class="btn" onclick="$('cel').classList.remove('on')">Continua</button></div>`+Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.08}s;background:${["#E8590C","#E3A008","#1F9D55","#2F6FDB","#6C63D9"][i%5]}"></i>`).join("");c.classList.add("on");snd("goal");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
+function cheer(){const S=streaks(),c=$("cel");c.innerHTML=`<div class="cb">${zeno("proud",120)}<h2>Obiettivo del giorno</h2><p>${flame(S.cur,20)} Serie a ${S.cur} ${S.cur==1?"giorno":"giorni"} · ${S.xp.toLocaleString("it-IT")} XP</p><button class="btn" onclick="$('cel').classList.remove('on')">Continua</button></div>`+Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.08}s;background:${["#E8590C","#E3A008","#1F9D55","#2F6FDB","#6C63D9"][i%5]}"></i>`).join("");c.classList.add("on");snd("goal");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 function ckGoal(){if(!hasPlan())return;const ds=iso(today()),sc=dstat(ds).sc||0,nG=JSON.parse(JSON.stringify(st.log[ds]||{}));
  if(pSc!=null){const d=sc-pSc;if(pSc<GOAL&&sc>=GOAL){zHide();setTimeout(()=>{if(!msCheck())cheer()},250)}else if(d)zReact(sc,d,zKind(pG,nG))}pSc=sc;pG=nG}
 

@@ -94,7 +94,7 @@ export const zenoTheme = {
     "--_astryx-motion-tempo": "1",
     "--font-family-body": "Barlow, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
     "--font-family-heading": "\"Barlow Semi Condensed\", Barlow, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-code": "\"JetBrains Mono\", \"SF Mono\", Monaco, Consolas, monospace",
+    "--font-family-code": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#635a70, #b0a5c0)",
     "--color-syntax-string": "light-dark(#40675c, #90ba8a)",
     "--color-syntax-comment": "light-dark(#5f5f64, #ababb3)",
@@ -696,8 +696,8 @@ export const zenoTheme = {
         }
       },
       "code": {
-        "family": "JetBrains Mono",
-        "fallbacks": "\"SF Mono\", Monaco, Consolas, monospace"
+        "family": "ui-monospace",
+        "fallbacks": "SFMono-Regular, Menlo, Consolas, monospace"
       }
     },
     "motion": {

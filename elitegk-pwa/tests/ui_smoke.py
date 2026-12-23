@@ -251,14 +251,29 @@ async def hq(b, base):
 
 
 async def v2(b, base):
-    """App v2 (React 19 + Astryx, build in v2/): si apre senza errori, a misura di telefono e di desktop."""
+    """App v2 (React 19 + Astryx su motore e BFF, build in v2/): ogni sezione si disegna senza errori, le finestre del motore si aprono."""
     for w, h in [(390, 844), (1280, 860)]:
         pg = await page(b, w, h)
-        await pg.goto(base + "/v2/")
+        await pg.goto(base + "/v2/?demo=both")
         await pg.wait_for_timeout(1500)
-        check(await pg.evaluate("document.getElementById('root').innerText.length>50"), "v2 %d: schermata disegnata" % w)
+        await pg.evaluate("try{tutEnd()}catch(e){}")
+        for t in ["x", "t", "w", "m", "p", "j"]:
+            await pg.evaluate("go('%s')" % t)
+            await pg.wait_for_timeout(400)
+            check(await pg.evaluate("document.getElementById('root').innerText.length>80"), "v2 %d: sezione %s disegnata" % (w, t))
+            await pg.screenshot(path=os.path.join(OUT, "v2_%d_%s.png" % (w, t)))
+        await pg.evaluate("go('t')")
+        await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!!document.querySelector('.zn2')"), "v2 %d: c'è Zeno nuovo" % w)
+        await pg.evaluate("ZF.act('setS')")
+        await pg.wait_for_timeout(400)
+        check(await pg.evaluate("document.getElementById('sh').classList.contains('on')&&getComputedStyle(document.getElementById('sh')).position=='fixed'"), "v2 %d: le impostazioni (finestra del motore) si aprono con il loro stile" % w)
+        await pg.evaluate("closeS()")
+        hb = await pg.evaluate("(()=>{const b=document.querySelector('#root input[type=checkbox]');if(!b)return null;const before=JSON.stringify(st.log);b.click();return before})()")
+        await pg.wait_for_timeout(300)
+        if hb is not None:
+            check(await pg.evaluate("JSON.stringify(st.log)") != hb, "v2 %d: spuntare un'abitudine salva nello stato" % w)
         check(not pg.errs, "v2 %d: nessun errore JavaScript " % w + "; ".join(pg.errs[:3]))
-        await pg.screenshot(path=os.path.join(OUT, "v2_%d.png" % w))
         await pg.close()
 
 

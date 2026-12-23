@@ -10,6 +10,8 @@ export const zenoTheme = defineTheme({
   typography: {
     body: {family: 'Barlow', fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
     heading: {family: 'Barlow Semi Condensed', fallbacks: 'Barlow, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
+    // numeri e codice: caratteri monospazio di sistema (niente file in più da scaricare)
+    code: {family: 'ui-monospace', fallbacks: 'SFMono-Regular, Menlo, Consolas, monospace'},
   },
   tokens: {
     // titoli a 600 (Unslop: niente 700-900)

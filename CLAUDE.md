@@ -33,12 +33,16 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 | `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
 | `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
 
-## Zeno Fit v2 (riscrittura in React + Astryx, in corso)
+## Zeno Fit v2 (React + Astryx sopra il motore attuale, in corso)
 
-- **Dove:** sorgente in `web/` alla radice del repo (non pubblicata), build in `elitegk-pwa/v2/` (pubblicata su `/v2/`, **committata**: dopo ogni modifica a `web/` lancia `npm run build` in `web/`). L'app attuale resta su `/` finché la v2 non fa tutto quello che fa lei; il server (`functions/`, `lib/`) e le API non cambiano.
-- **Stack:** React 19, Vite, Astryx (`@astryxdesign/core`, CSS precompilato) con il tema locale **Zeno** (`web/src/themes/zeno/zenoTheme.ts`: estende Stone, accento arancione #c93d00 / #ec7b38 al buio, Barlow) → `npx astryx theme build src/themes/zeno/zenoTheme.ts` e `npx astryx theme add zeno`; icone Lucide sempre attraverso `Icon` di Astryx; StyleX (`@stylexjs/unplugin`) solo per i nostri componenti dove Astryx non ne ha uno (barra in basso `BottomTabs`, anello `ScoreRing`, mascotte `Zeno` in `web/src/ui/Zeno.jsx` con lo stesso disegno di `zeno()` dell'app attuale). Regole Astryx in `web/AGENTS.md` (`npx astryx doctor --built .` prima di consegnare).
-- **Guide di design installate:** `.claude/skills/hallmark` (MIT) e `.claude/skills/unslop` (CC BY 4.0, credito a Damir Sokolovsky). Ogni schermata nuova passa da audit e controlli di entrambe.
-- **Fasi:** 0 fondamenta (struttura, tema, accesso, API, stato e sincronizzazione, demo) · 1 cliente · 2 Pro · 3 agenda, studio, cartella, consensi, consulti · 4 pagine, guida, PWA, passaggio a `/`.
+- **Documenti:** `elitegk-pwa/docs/SPEC.md` (tutte le funzioni dalla A alla Z, con codici), `docs/ARCHITETTURA-V2.md` (backend, BFF, frontend), `docs/V2-PARITA.md` (cosa è già nativo e cosa è ospitato). Leggerli prima di toccare la v2.
+- **Dove:** sorgente in `web/` alla radice (non pubblicata), build in `elitegk-pwa/v2/` (pubblicata su `/v2/`, **committata**: dopo ogni modifica a `web/` lancia `npm run build` in `web/`). L'app attuale resta su `/`; server e API non cambiano.
+- **Strati:** backend = `functions/` + `lib/api/` (invariato) · BFF = `web/public/bff.js`, script classico caricato dopo il motore (`js/core.js` … `js/studio.js`) e prima di `js/app.js`: `ZF.vm.*` dati pronti, `ZF.act()` elenco chiuso di azioni del motore, `ZFH` riceve `draw()`/`nav()` · FE = `web/src/` (React 19, Vite, Astryx) che legge solo `ZF.vm` e chiama solo `ZF.act`/`ZF.run`.
+- **Parti ospitate:** ciò che non è ancora riscritto è HTML del motore dentro `<Host>` con lo stile di `css/app.css` limitato a `.lg` (`web/scripts/legacy-css.mjs` → `public/legacy.css`). Finestre (`#sh`), accesso, avvisi e guida restano del motore.
+- **Agganci nel motore** (senza effetto su `/`): `draw`/`nav` in `app.js` passano a `ZFH` se c'è; `icons.js` rispetta `[data-noic]`/`[data-ic]`.
+- **Zeno 2:** `web/src/ui/zeno2.js` (coniglio con fascia blu, pollice in su, cartellina; umori ok/happy/proud/sleepy/worried, pose coach/cheer/rest/clip); in v2 sostituisce `zeno()` anche nelle parti ospitate.
+- **Stack:** Astryx con il tema locale **Zeno** (`web/src/themes/zeno/zenoTheme.ts`: estende Stone, accento #c93d00 / #ec7b38 al buio, Barlow, monospazio di sistema) → `npx astryx theme build …` e `npx astryx theme add zeno`; icone Lucide attraverso `Icon`; StyleX solo per i componenti che Astryx non ha (`BottomTabs`, `ScoreRing`, `Page`). `npx astryx doctor --built ../elitegk-pwa/v2` prima di consegnare.
+- **Guide di design installate:** `.claude/skills/hallmark` (MIT) e `.claude/skills/unslop` (CC BY 4.0, credito a Damir Sokolovsky).
 
 ## Flussi principali
 

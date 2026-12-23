@@ -3,7 +3,8 @@
 import {Icon} from "@astryxdesign/core/Icon";
 import * as stylex from "@stylexjs/stylex";
 import {Home, Dumbbell, Utensils, ShoppingCart, TrendingUp} from "lucide-react";
-const T = [["oggi", "Oggi", Home], ["allenamento", "Allenamento", Dumbbell], ["dieta", "Dieta", Utensils], ["spesa", "Spesa", ShoppingCart], ["percorso", "Percorso", TrendingUp]];
+// chiavi delle sezioni dell'app attuale (go('t') …)
+const T = [["t", "Oggi", Home], ["w", "Allenamento", Dumbbell], ["m", "Dieta", Utensils], ["p", "Spesa", ShoppingCart], ["j", "Percorso", TrendingUp]];
 const s = stylex.create({
   bar: {position: "fixed", insetInline: 0, bottom: 0, display: "grid", gridTemplateColumns: "repeat(5,1fr)", paddingBottom: "env(safe-area-inset-bottom,0)",
     backgroundColor: "var(--color-background-surface)", borderTop: "1px solid var(--color-border)", zIndex: 10},

@@ -1,5 +1,5 @@
 // Oggi (cliente), v2: una cosa per volta. In alto il contesto del giorno, poi il punteggio (il momento della schermata),
-// poi la prossima azione e le abitudini. Citazione, semaforo e serie stanno in Percorso.
+// poi la prossima azione e le abitudini. Zeno, la mascotte, accompagna il titolo e cambia espressione col punteggio. Citazione, semaforo e serie stanno in Percorso.
 import {useState} from "react";
 import {VStack} from "@astryxdesign/core/VStack";
 import {HStack} from "@astryxdesign/core/HStack";
@@ -13,6 +13,7 @@ import {Section} from "@astryxdesign/core/Section";
 import {Icon} from "@astryxdesign/core/Icon";
 import {Droplet, BookOpen, Moon, PersonStanding, Landmark, Utensils} from "lucide-react";
 import ScoreRing from "../ui/ScoreRing.jsx";
+import Zeno from "../ui/Zeno.jsx";
 
 const HB = [["acqua", "Bere 2 litri d’acqua", Droplet], ["postura", "Postura 5 minuti", PersonStanding], ["lettura", "10 minuti di lettura", BookOpen], ["schermi", "Niente schermi 30 minuti prima di dormire", Moon], ["stoica", "Pratica stoica del giorno", Landmark]];
 
@@ -21,11 +22,14 @@ export default function Oggi({day}) {
   const n = HB.filter(h => done[h[0]]).length, score = 40 + n * 8;
   return (
     <VStack gap={6} paddingBlockEnd={10}>
-      <VStack gap={1}>
-        <Text type="supporting" color="secondary">{day}</Text>
-        <Heading level={1}>Giorno di riposo</Heading>
-        <Text color="secondary">Cammina, dormi bene, segui i pasti</Text>
-      </VStack>
+      <HStack gap={3} hAlign="between" vAlign="center">
+        <VStack gap={1}>
+          <Text type="supporting" color="secondary">{day}</Text>
+          <Heading level={1}>Giorno di riposo</Heading>
+          <Text color="secondary">Cammina, dormi bene, segui i pasti</Text>
+        </VStack>
+        <Zeno mood={score >= 70 ? "proud" : "happy"} pose={score >= 70 ? "cheer" : "coach"} size={96} label={score >= 70 ? "Zeno festeggia l’obiettivo" : "Zeno, il tuo coach"}/>
+      </HStack>
 
       <HStack gap={5} vAlign="center">
         <ScoreRing value={score} goal={70}/>

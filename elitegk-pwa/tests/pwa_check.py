@@ -28,7 +28,15 @@ def serve(root):
     Q.extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".js": "text/javascript", ".mjs": "text/javascript"}
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=root))
     threading.Thread(target=s.serve_forever, daemon=True).start()
+    SERVERS.append(s)
     return "http://127.0.0.1:%d" % s.server_address[1]
+
+SERVERS = []
+def offline():
+    # «senza rete» vera: il server si spegne. (set_offline di Playwright, in alcune versioni, non vale per il service worker)
+    s = SERVERS.pop()
+    s.shutdown()
+    s.server_close()
 
 async def ready(pg):
     # service worker attivo e al comando della pagina (alla prima visita serve un caricamento in più)
@@ -70,7 +78,7 @@ async def main():
             r = await pg.request.get(base + i["src"])
             check(r.ok and r.headers.get("content-type", "").startswith("image/png"), "icona " + i["src"])
         # 2. senza rete
-        await ctx.set_offline(True)
+        offline()
         await pg.goto(base + "/?demo=both")
         await pg.wait_for_timeout(2500)
         await skip_tour(pg)
@@ -85,10 +93,10 @@ async def main():
         check(ct == 64, "senza rete: immagine mancante → segnaposto (%s)" % ct)
         sc = await pg.evaluate("fetch('/js/non-esiste.js').then(r=>r.headers.get('content-type')).catch(e=>'errore')")
         check(sc == "errore", "senza rete: script mancante → errore, non la pagina dell'app (%s)" % sc)
-        await ctx.set_offline(False)
         check(not [e for e in errs if "Failed to fetch" not in e], "nessun errore JavaScript " + "; ".join(errs[:3]))
         await ctx.close()
-        # 3. aggiornamento
+        # 3. aggiornamento (server nuovo)
+        base = serve(root)
         ctx = await b.new_context(viewport={"width": 390, "height": 844})
         pg = await ctx.new_page()
         nav = []

@@ -44,10 +44,10 @@ export default function Guida() {
       {/* velo scuro con un buco sul punto illuminato (maschera SVG: niente velo bianco sopra la pagina) */}
       <svg width="100%" height="100%" aria-hidden="true" style={{position: "fixed", inset: 0}}>
         <defs><mask id="zf-guida-m"><rect width="100%" height="100%" fill="white"/>{r ? <rect x={r.x - pad} y={r.y - pad} width={r.w + pad * 2} height={r.h + pad * 2} rx="16" fill="black"/> : null}</mask></defs>
-        <rect width="100%" height="100%" fill="rgba(3,8,18,.72)" mask="url(#zf-guida-m)"/>
-        {r ? <rect x={r.x - pad} y={r.y - pad} width={r.w + pad * 2} height={r.h + pad * 2} rx="16" fill="none" stroke="#3DE8FF" strokeWidth="2.5" style={{filter: "drop-shadow(0 0 6px rgba(61,232,255,.9))"}}/> : null}
+        <rect width="100%" height="100%" fill="rgba(7,8,13,.64)" mask="url(#zf-guida-m)"/>
+        {r ? <rect x={r.x - pad} y={r.y - pad} width={r.w + pad * 2} height={r.h + pad * 2} rx="16" fill="none" stroke="var(--color-accent)" strokeWidth="2"/> : null}
       </svg>
-      <section style={{position: "fixed", left: 12, right: 12, maxWidth: 460, marginInline: "auto", [below ? "bottom" : "top"]: below ? 84 : 16, background: "var(--color-background-surface)", color: "var(--color-text-primary)", borderRadius: 20, padding: 16, border: "1px solid rgba(61,232,255,.45)", boxShadow: "0 0 24px rgba(61,232,255,.18)"}}>
+      <section style={{position: "fixed", left: 12, right: 12, maxWidth: 460, marginInline: "auto", [below ? "bottom" : "top"]: below ? 84 : 16, background: "var(--color-background-surface)", color: "var(--color-text-primary)", borderRadius: 20, padding: 16, border: "1px solid var(--color-border-emphasized)"}}>
         <HStack gap={3} vAlign="center">
           <ZenoLive key={i} mood={S.m || "ok"} pose={S.p || "coach"} size={70} label="Zeno"/>
           <VStack gap={3}>

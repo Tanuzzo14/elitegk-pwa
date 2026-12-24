@@ -16,7 +16,7 @@ import Host from "../ui/Host.jsx";
 import Sonno from "../ui/Sonno.jsx";
 import Abitudini from "../ui/Abitudini.jsx";
 import Spot from "../ui/Spot.jsx";
-import {HudFrame} from "../ui/Hud.jsx";
+import {Columns} from "../ui/Page.jsx";
 import {act} from "../bff/zf.js";
 
 function poseOf(d) {
@@ -35,15 +35,15 @@ export default function Home({d}) {
         <IconButton label="Impostazioni" icon={<Icon icon={Settings}/>} variant="ghost" onClick={() => act("setS")}/>
       </HStack>
 
+      <Columns>
+        <VStack gap={6}>
       <Spot id="zeno">
         <HStack gap={3} vAlign="center">
           <ZenoLive mood={d.zeno.mood} pose={poseOf(d)} size={122} label="Zeno: toccalo"/>
-          <HudFrame>
-            <VStack gap={1}>
-              <Heading level={2}>{d.zeno.t}</Heading>
-              {d.zeno.s ? <Text color="secondary">{d.zeno.s}</Text> : null}
-            </VStack>
-          </HudFrame>
+          <VStack gap={1}>
+            <Heading level={2}>{d.zeno.t.replace(/[.!]+$/, "")}</Heading>
+            {d.zeno.s ? <Text color="secondary">{d.zeno.s}</Text> : null}
+          </VStack>
         </HStack>
       </Spot>
 
@@ -69,8 +69,12 @@ export default function Home({d}) {
         </HStack>
       </Spot>
 
+        </VStack>
+        <VStack gap={6}>
       <Spot id="sonno"><Sonno key={d.ds + (d.sleep.done ? "1" : "0")} s={d.sleep}/></Spot>
       <Abitudini habits={d.habits} hb={d.hb}/>
+        </VStack>
+      </Columns>
     </VStack>
   );
 }

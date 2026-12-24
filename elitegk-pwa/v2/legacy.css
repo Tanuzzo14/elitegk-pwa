@@ -809,4 +809,8 @@ body.lock{overflow:hidden}
 .lg .dmb button{min-height:36px;min-width:36px}
 .lg.zh>main{padding-bottom:112px}
 /* elenco clienti della scrivania: scorre dentro la sua scheda invece di allargare la pagina (su / il difetto c'è ancora) */
+.lg #nav[hidden],.lg #v[hidden]{display:none!important}
 .lg .dkt2{display:block;max-width:100%;overflow-x:auto}
+/* v2: stessa rampa «Ink» del tema Astryx anche nelle parti ospitate */
+:root[data-theme="dark"] .lg{--bg:#0b0d14;--card:#11141c;--c2:#1a1e28;--tx:#eef0f5;--mu:#a3a9b8;--bd:rgba(238,240,245,.08);--trk:#1a1e28}
+:root[data-theme="light"] .lg{--bg:#f5f7fa;--card:#fff;--c2:#eceff4;--tx:#111827;--mu:#4b5565;--bd:rgba(17,24,39,.08);--trk:#eceff4}

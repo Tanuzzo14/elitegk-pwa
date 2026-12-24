@@ -74,7 +74,7 @@ function shop(){const p=PL();if(!p.shop&&!hasIng(p))return{empty:true};const k=s
  const cats=[...new Set(it.map(x=>x[2]))].map(cat=>({cat,items:it.filter(x=>x[2]==cat).map(x=>({n:x[0],q:fqty(x[1],x[3]),pk:sm=="w"?pkTxt(x)||"":"",on:!!sp.i[x[0]]}))}));
  return{from:`${GN[sd.getDay()].toLowerCase()} ${sd.getDate()} ${MN[sd.getMonth()]}`,done:spDone(),c,of:all.length,day:GN[st.set.sd].toLowerCase(),mode:sm,sel:GN[sel].toLowerCase(),
   days:ORD.map((wd,i)=>{const dd0=addD(mon(today_()),i);return{wd,l:GD[wd],n:dd0.getDate(),on:wd==sel}}),cats,tips:p.shop&&p.shop.tips||""}}
-function path(){const S=streaks(),lv=level(S.full),XL=lvXP(S.xp);let rest="";try{const h=vPath();const i=h.indexOf("</section>");rest=i>=0?h.slice(i+10):h}catch(e){}
+function path(){const S=streaks(),lv=level(S.full),XL=lvXP(S.xp);let rest="";try{const h=vPath();const i=h.indexOf("</section>");rest=(i>=0?h.slice(i+10):h).replace(/<small>([^<a-z]{3,})<\/small>/g,(m,x)=>"<small>"+x.charAt(0)+x.slice(1).toLowerCase()+"</small>")}catch(e){} // etichette in maiuscolo del motore → in minuscolo (Unslop)
  return{streak:S.cur,best:S.best,full:S.full,xp:S.xp,xpW:S.xpW,level:XL.n,lvA:XL.a,lvB:XL.b,grade:lv.l[1],gradeIc:icon(lv.l[2]),gradeN:lv.i+1,grades:LV.length,
   next:lv.nx?{n:lv.nx[1],left:lv.nx[0]-S.full,p:(S.full-lv.l[0])/(lv.nx[0]-lv.l[0])}:null,goal:GOAL,fzOk:S.fzOk,host:rest}}
 

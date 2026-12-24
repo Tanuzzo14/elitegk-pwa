@@ -19,7 +19,7 @@ CHECK = """()=>{const r={ov:document.documentElement.scrollWidth-innerWidth,smal
  root.querySelectorAll('button,[role=radio],input[type=checkbox],a[href]').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width||!b.height)return;
   const t=e.matches('input[type=checkbox]')?e.closest('label,[role=checkbox]')||e:e;const c=t.getBoundingClientRect();if(e.matches('a')&&e.closest('p,span'))return;
   if(/^Open /.test(e.getAttribute('aria-label')||''))return;if(Math.min(c.width,c.height)<24)r.small.push((e.getAttribute('aria-label')||e.textContent||e.type||'').trim().slice(0,30)+' '+Math.round(c.width)+'x'+Math.round(c.height))});
- const nav=document.querySelector('[data-tut=nav]');if(nav){const nb=nav.getBoundingClientRect();scrollTo(0,document.documentElement.scrollHeight);const last=[...root.querySelectorAll('main *')].filter(x=>x.children.length==0&&x.getBoundingClientRect().height&&!x.closest('details:not([open])')&&getComputedStyle(x).visibility!='hidden').pop();
+ const nav=document.querySelector('[data-tut=nav]');if(nav&&nav.getBoundingClientRect().top>innerHeight/2){const nb=nav.getBoundingClientRect();scrollTo(0,document.documentElement.scrollHeight);const last=[...root.querySelectorAll('main *')].filter(x=>x.children.length==0&&x.getBoundingClientRect().height&&!x.closest('details:not([open])')&&getComputedStyle(x).visibility!='hidden').pop();
   if(last){const lb=last.getBoundingClientRect();r.covered=lb.bottom>nb.top+2?last.textContent.trim().slice(0,30):''}scrollTo(0,0)}
  return r}"""
 async def main():

@@ -5,13 +5,12 @@ import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/Segment
 import {VStack} from "@astryxdesign/core/VStack";
 import {Spinner} from "@astryxdesign/core/Spinner";
 import BottomTabs from "./ui/BottomTabs.jsx";
-import Page from "./ui/Page.jsx";
+import Page, {Shell} from "./ui/Page.jsx";
 import Host from "./ui/Host.jsx";
 import Home from "./screens/Home.jsx";
 import Mente from "./screens/Mente.jsx";
 import Chat from "./screens/Chat.jsx";
 import Guida from "./ui/Guida.jsx";
-import {HudBg} from "./ui/Hud.jsx";
 import Allenamento from "./screens/Allenamento.jsx";
 import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
@@ -47,15 +46,14 @@ export default function App() {
   const legacyPage = sh.tab === "x" || !sh.hasPlan || (sh.tab === "t" && sh.ez);
   return (
     <>
-      <HudBg/>
       <Host html={sh.dmBar}/>
       {legacyPage ? (
-        <>
+        <Shell>
           {sh.me && sh.me.pro ? <Page><ModeSw tab={sh.tab}/></Page> : null}
           <Screen sh={sh}/>
-        </>
+        </Shell>
       ) : (
-        <Page>
+        <Page wide={sh.tab === "t"}>
           <VStack gap={5}>
             {sh.me && sh.me.pro && sh.tab === "t" ? <ModeSw tab={sh.tab}/> : null}
             <Screen sh={sh}/>

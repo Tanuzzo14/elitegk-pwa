@@ -10,7 +10,7 @@
 - `elitegk-pwa/pro.html` → (nessuno script esterno)
 - `elitegk-pwa/share.html` → `/js/ath-defs.js`
 
-Service worker: cache `zf-v85` con 29 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
+Service worker: cache `zf-v86` con 29 file. Workflow GitHub: `codeql.yml`, `off-it.yml`, `test.yml`
 
 ## Endpoint API (`/api/<nome>`)
 

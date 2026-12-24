@@ -1,14 +1,15 @@
 /* Zeno 3 · la mascotte di Zeno Fit, ridisegnata con le regole delle mascotte moderne (stile Duolingo):
    solo forme base arrotondate (cerchio, rettangolo arrotondato, triangolo arrotondato), niente contorni,
    ombre piatte in un tono più scuro, occhi geometrici con la pupilla spostata, niente punte.
-   Tocco futuristico: la fascia è una banda luminosa e la cartellina è un tablet olografico.
+   Rispetta Unslop: niente bagliori né movimenti in loop (si muove solo quando reagisce, vedi ui/ZenoLive.jsx);
+   la fascia è tessuto blu notte con una cucitura, il tablet ha lo schermo scuro con spunte chiare, nessun colore in più.
    Script classico caricato prima di js/app.js: anche le parti disegnate dal motore usano questo Zeno.
    window.zeno2(umore, larghezza, posa) → SVG (stringa fissa nostra, nessun testo dell'utente).
    Umori: ok happy proud sleepy worried wink · pose: coach (pollice + tablet) cheer (braccia su) rest clip wave
-   Gruppi animabili (ui/ZenoLive.jsx): z-all z-sh z-body z-tail z-armL z-armR z-head z-earL z-earR z-eyes z-pupL z-pupR z-zz z-led */
+   Gruppi animabili (ui/ZenoLive.jsx): z-all z-sh z-body z-tail z-armL z-armR z-head z-earL z-earR z-eyes z-pupL z-pupR z-zz */
 (function(){
 "use strict";
-var C={f:"#FF8A2A",fs:"#EC6E12",fl:"#FFAA5C",c:"#FFF4E6",cs:"#F4D9BC",pk:"#FFB0AC",pn:"#FF8F8A",n:"#14203A",ns:"#0C1528",led:"#3DE8FF",e:"#1A1F36",w:"#FFFFFF",m:"#7A1E12",t:"#FF6B6B"};
+var C={f:"#FF8A2A",fs:"#EC6E12",fl:"#FFAA5C",c:"#FFF4E6",cs:"#F4D9BC",pk:"#FFB0AC",pn:"#FF8F8A",n:"#14203A",ns:"#0C1528",st:"#EEF0F5",scr:"#1A2742",e:"#1A1F36",w:"#FFFFFF",m:"#7A1E12",t:"#FF6B6B"};
 var uid=0;
 function eyes(m){
   var arc=function(x){return '<path d="M'+(x-11)+' 90q11-12 22 0" stroke="'+C.e+'" stroke-width="5.5" fill="none" stroke-linecap="round"/>';};
@@ -32,8 +33,8 @@ function mouth(m){
 function arm(x1,y1,x2,y2,end){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+C.fs+'" stroke-width="17" stroke-linecap="round" transform="translate(0 2)"/><line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+C.f+'" stroke-width="17" stroke-linecap="round"/>'+end;}
 function paw(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="'+C.f+'"/><circle cx="'+(x+1.5)+'" cy="'+(y+2)+'" r="5" fill="'+C.fl+'" opacity=".55"/>';}
 function thumb(x,y){return '<rect x="'+(x-13)+'" y="'+(y-10)+'" width="26" height="24" rx="10" fill="'+C.f+'"/><rect x="'+(x-12)+'" y="'+(y-31)+'" width="12" height="26" rx="6" fill="'+C.f+'"/><rect x="'+(x-10)+'" y="'+(y+1)+'" width="19" height="3.4" rx="1.7" fill="'+C.fs+'"/><rect x="'+(x-10)+'" y="'+(y+7)+'" width="18" height="3.4" rx="1.7" fill="'+C.fs+'"/>';}
-function tab(id){return '<g transform="translate(106 132) rotate(9)"><rect x="0" y="0" width="46" height="58" rx="9" fill="'+C.n+'"/><rect x="3" y="3" width="40" height="52" rx="7" fill="'+C.led+'" opacity=".14"/><rect x="3" y="3" width="40" height="52" rx="7" fill="none" stroke="'+C.led+'" stroke-width="1.6" opacity=".85" filter="url(#zg'+id+')"/>'+
-  [17,29,41].map(function(yy,i){return (i<2?'<path d="M10 '+yy+'l3 3.2 6-7" stroke="'+C.led+'" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#zg'+id+')"/>':'<rect x="9" y="'+(yy-3)+'" width="9" height="6" rx="3" fill="none" stroke="'+C.led+'" stroke-width="1.4" opacity=".7"/>')+'<rect x="23" y="'+(yy-1.6)+'" width="15" height="3.2" rx="1.6" fill="'+C.led+'" opacity="'+(i<2?".75":".4")+'"/>';}).join("")+'</g>';}
+function tab(id){return '<g transform="translate(106 132) rotate(9)"><rect x="0" y="0" width="46" height="58" rx="9" fill="'+C.n+'"/><rect x="4" y="5" width="38" height="48" rx="6" fill="'+C.scr+'"/>'+
+  [17,29,41].map(function(yy,i){return (i<2?'<path d="M10 '+yy+'l3 3.2 6-7" stroke="'+C.st+'" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="9" y="'+(yy-3)+'" width="9" height="6" rx="3" fill="none" stroke="'+C.st+'" stroke-width="1.4" opacity=".6"/>')+'<rect x="23" y="'+(yy-1.6)+'" width="15" height="3.2" rx="1.6" fill="'+C.st+'" opacity="'+(i<2?".7":".35")+'"/>';}).join("")+'</g>';}
 function zeno2(m,size,pose){
   m=m||"ok";size=size||96;pose=pose||"coach";var id=++uid;
   var L,R,front="";
@@ -44,15 +45,13 @@ function zeno2(m,size,pose){
     L=pose==="clip"?arm(68,154,60,182,paw(60,184)):arm(68,152,46,130,thumb(42,128));
     R=arm(132,154,142,170,"");front=tab(id)+paw(146,172);
   }
-  var zz=m==="sleepy"?'<g class="z-zz" fill="'+C.n+'" font-family="Space Grotesk,system-ui,sans-serif" font-weight="700"><text x="152" y="26" font-size="22">z</text><text x="170" y="6" font-size="15">z</text></g>':"";
+  var zz=m==="sleepy"?'<g class="z-zz" fill="#7A8296" font-family="Space Grotesk,system-ui,sans-serif" font-weight="500"><text x="152" y="26" font-size="22">z</text><text x="170" y="6" font-size="15">z</text></g>':"";
   var h=Math.round(size*254/200);
   return '<svg class="zn2" viewBox="0 -34 200 254" width="'+size+'" height="'+h+'" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">'+
-  '<defs><filter id="zg'+id+'" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+  '<defs>'+
   '<clipPath id="zh'+id+'"><path d="M40 92c0-34 27-58 60-58s60 24 60 58c0 31-25 50-60 50s-60-19-60-50z"/></clipPath>'+
   '<clipPath id="zb'+id+'"><path d="M100 118c-30 0-50 23-50 52c0 27 21 44 50 44s50-17 50-44c0-29-20-52-50-52z"/></clipPath></defs>'+
-  '<style>.zn2 g{transform-box:fill-box}.zn2 .z-body{transform-origin:50% 100%;animation:zbr 3.4s ease-in-out infinite}.zn2 .z-eyes{transform-origin:50% 50%;animation:zbl 5.5s infinite}.zn2 .z-earL{transform-origin:60% 100%;animation:zel 7s ease-in-out infinite}.zn2 .z-earR{transform-origin:40% 100%;animation:zer 8.5s ease-in-out infinite}.zn2 .z-tail{transform-origin:20% 50%;animation:ztl 4s ease-in-out infinite}.zn2 .z-zz{animation:zzz 3s ease-in-out infinite}.zn2 .z-led{animation:zld 2.6s ease-in-out infinite}'+
-  '@keyframes zbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.975)}}@keyframes zbl{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes zel{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-7deg)}90%{transform:rotate(3deg)}}@keyframes zer{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(6deg)}72%{transform:rotate(-2deg)}}@keyframes ztl{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}@keyframes zzz{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-6px);opacity:.5}}@keyframes zld{0%,100%{opacity:1}50%{opacity:.55}}'+
-  '.zn2.live *{animation:none}.zn2.live .z-led{animation:zld 2.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.zn2 *{animation:none!important}}</style>'+
+  '<style>.zn2 g{transform-box:fill-box}@media (prefers-reduced-motion:reduce){.zn2 *{animation:none!important}}</style>'+
   '<g class="z-all">'+
   '<ellipse class="z-sh" cx="100" cy="216" rx="50" ry="6" fill="'+C.n+'" opacity=".14"/>'+
   '<g class="z-tail"><circle cx="147" cy="188" r="13" fill="'+C.c+'"/><circle cx="150" cy="191" r="7" fill="'+C.cs+'"/></g>'+
@@ -74,8 +73,7 @@ function zeno2(m,size,pose){
     '<path d="M44 112c-9-2-12 6-10 12c5-1 10-4 14-8zM156 112c9-2 12 6 10 12c-5-1-10-4-14-8z" fill="'+C.f+'"/>'+
     '<path d="M66 110c3 19 15 27 34 27s31-8 34-27c-7-10-20-15-34-15s-27 5-34 15z" fill="'+C.c+'"/>'+
     '<path d="M43 62c35-18 79-18 114 0c1 5 0 10-2 14c-34-16-76-16-110 0c-2-4-3-9-2-14z" fill="'+C.n+'"/>'+
-    '<path class="z-led" d="M58 64c27-10 57-10 84 0" stroke="'+C.led+'" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#zg'+id+')"/>'+
-    '<circle cx="100" cy="60.5" r="3.4" fill="'+C.led+'" class="z-led" filter="url(#zg'+id+')"/>'+
+    '<path d="M56 66c29-11 59-11 88 0" stroke="'+C.st+'" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-dasharray="4 4" opacity=".55"/>'+
     '<rect x="20" y="66" width="28" height="11" rx="5.5" fill="'+C.n+'" transform="rotate(22 34 71)"/><rect x="24" y="78" width="24" height="10" rx="5" fill="'+C.ns+'" transform="rotate(52 36 83)"/><circle cx="46" cy="69" r="7" fill="'+C.n+'"/>'+
     eyes(m)+
     '<ellipse cx="61" cy="108" rx="9" ry="6" fill="'+C.pn+'" opacity=".55"/><ellipse cx="139" cy="108" rx="9" ry="6" fill="'+C.pn+'" opacity=".55"/>'+

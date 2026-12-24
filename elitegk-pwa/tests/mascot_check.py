@@ -61,10 +61,12 @@ async def main():
         await pg.wait_for_timeout(120)
         check(await pg.evaluate(M + ".dataset.mascot") == "joy", "zenoSay('hop') → joy")
         await pg.wait_for_timeout(900)
-        # tocco
+        # tocco (reazione scelta a caso: si fissa il caso sulla prima, «poke», per non dipendere dalla fortuna)
+        await pg.evaluate("Math.__r=Math.random;Math.random=()=>0")
         await pg.locator("[data-mascot]").first.click()
+        await pg.evaluate("Math.random=Math.__r")
         await pg.wait_for_timeout(120)
-        check(await pg.evaluate(M + ".dataset.mascot") != base_state, "tocco: reagisce")
+        check(await pg.evaluate(M + ".dataset.mascot") == "poke", "tocco: reagisce")
         # parti del motore: zeno() dà l'immagine
         check("<img" in await pg.evaluate("zeno('happy',80,'wave')") and "mascot/happiness.webp" in await pg.evaluate("zeno('happy',80,'wave')"), "motore: zeno() mostra l'immagine della mascotte")
         check(not pg.errs, "nessun errore JavaScript " + "; ".join(pg.errs[:2]))

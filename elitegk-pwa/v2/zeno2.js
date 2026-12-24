@@ -30,8 +30,8 @@ function eye(side,m,id){
     '<circle cx="'+x+'" cy="'+EY+'" r="'+ER+'" fill="'+C.w+'"/>'+
     '<g class="z-pup'+side+'"><circle cx="'+px+'" cy="'+py+'" r="10.5" fill="'+C.e+'"/><circle cx="'+(px+3.6)+'" cy="'+(py-4)+'" r="3.6" fill="'+C.w+'"/></g>'+
     '<g clip-path="url(#'+cp+')">'+
-      '<g transform="rotate('+r+' '+x+' '+EY+')"><rect class="z-lid'+side+'" data-k="'+k+'" x="'+(x-30)+'" y="'+(EY-ER-8)+'" width="60" height="'+(2*ER+8)+'" fill="'+C.fl+'" style="transform-box:fill-box;transform-origin:50% 0%;transform:scaleY('+k+')"/></g>'+
-      (low?'<rect x="'+(x-30)+'" y="'+(EY+ER-2*ER*low)+'" width="60" height="'+(2*ER*low+2)+'" rx="'+(ER*low)+'" fill="'+C.fl+'"/>':'')+
+      '<g transform="rotate('+r+' '+x+' '+EY+')"><rect class="z-lid'+side+'" data-k="'+k+'" x="'+(x-30)+'" y="'+(EY-ER-8)+'" width="60" height="'+(2*ER+8)+'" fill="'+C.f+'" style="transform-box:fill-box;transform-origin:50% 0%;transform:scaleY('+k+')"/></g>'+
+      (low?'<rect x="'+(x-30)+'" y="'+(EY+ER-2*ER*low)+'" width="60" height="'+(2*ER*low+2)+'" rx="'+(ER*low)+'" fill="'+C.f+'"/>':'')+
     '</g></g>';
 }
 function mouth(m){
@@ -39,11 +39,11 @@ function mouth(m){
   if(m==="worried"||m==="sad")return '<path d="M89 118q11-8 22 0" stroke="'+C.m+'" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
   if(m==="stern")return '<rect x="91" y="112" width="18" height="5" rx="2.5" fill="'+C.m+'"/>';
   if(m==="think")return '<path d="M93 115q7 4 15-2" stroke="'+C.m+'" stroke-width="4.4" fill="none" stroke-linecap="round"/>';
-  if(m==="ok")return '<path d="M88 109q6 7 12 0q6 7 12 0" stroke="'+C.m+'" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
-  // bocca aperta (happy, proud, wink): mezzo cerchio scuro, dentini, lingua
-  return '<path d="M84 107h32a2.4 2.4 0 0 1 2.3 2.8c-2 11-9.6 18-18.3 18s-16.3-7-18.3-18a2.4 2.4 0 0 1 2.3-2.8z" fill="'+C.m+'"/>'+
-    '<rect x="94" y="107" width="12" height="8" rx="2.6" fill="'+C.w+'"/><rect x="99.4" y="107" width="1.2" height="8" fill="'+C.cs+'"/>'+
-    '<path d="M90 122.6c3-3.4 6.4-4.8 10-4.8s7 1.4 10 4.8c-2.8 2.6-6.2 4-10 4s-7.2-1.4-10-4z" fill="'+C.t+'"/>';
+  if(m==="ok")return '<path d="M91 110q4.5 5 9 0q4.5 5 9 0" stroke="'+C.m+'" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  // bocca aperta (happy, proud, wink): piccola, sotto il naso, con dentini e lingua
+  return '<path d="M90.5 109h19a2 2 0 0 1 2 2.3c-1.5 7.4-5.7 11.7-11.5 11.7s-10-4.3-11.5-11.7a2 2 0 0 1 2-2.3z" fill="'+C.m+'"/>'+
+    '<rect x="95.5" y="109" width="9" height="5.5" rx="2" fill="'+C.w+'"/>'+
+    '<path d="M93.6 119.6c2-2.2 4.2-3.2 6.4-3.2s4.4 1 6.4 3.2c-1.8 1.7-4 2.6-6.4 2.6s-4.6-.9-6.4-2.6z" fill="'+C.t+'"/>';
 }
 // braccio a semicerchio con il perno alla spalla; a = rotazione (0 = giù)
 function arm(cls,sx,a,extra){
@@ -96,7 +96,7 @@ function zeno2(m,size,pose){
   '<g class="z-head">'+
     '<path d="M100 30C134 30 156 50 156 80C156 108 134 126 100 126C66 126 44 108 44 80C44 50 66 30 100 30Z" fill="'+C.f+'"/>'+
 
-    '<circle cx="'+EX.L+'" cy="'+EY+'" r="25" fill="'+C.fl+'"/><circle cx="'+EX.R+'" cy="'+EY+'" r="25" fill="'+C.fl+'"/>'+
+    
     '<g class="z-eyes">'+eye("L",m,id)+eye("R",m,id)+'</g>'+tear+
     '<ellipse cx="58" cy="104" rx="8" ry="5" fill="'+C.pn+'" opacity=".5"/><ellipse cx="142" cy="104" rx="8" ry="5" fill="'+C.pn+'" opacity=".5"/>'+
     '<path d="M94.6 95.6h10.8a2.3 2.3 0 0 1 1.7 3.8l-5.4 6a2.3 2.3 0 0 1-3.4 0l-5.4-6a2.3 2.3 0 0 1 1.7-3.8z" fill="'+C.pn+'"/>'+

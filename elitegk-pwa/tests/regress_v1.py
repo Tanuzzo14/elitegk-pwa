@@ -68,7 +68,9 @@ async def shot(b, base, name, role, w, theme, js, folder):
     await pg.clock.run_for(1500)
     # caratteri caricati e immagini decodificate prima della foto (in CI la rete locale è più lenta)
     await pg.evaluate("document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode&&i.complete?i.decode().catch(()=>0):0)))")
-    await pg.wait_for_timeout(250)
+    # le transizioni CSS (apertura delle finestre) vanno col tempo vero, non con l'orologio finto: si aspetta che finiscano
+    await pg.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a=>{const t=a.effect&&a.effect.getComputedTiming();return t&&isFinite(t.endTime)}).map(a=>a.finished.catch(()=>0))),new Promise(r=>setTimeout(r,3000))])")
+    await pg.wait_for_timeout(600)
     p = os.path.join(folder, name + ".png")
     await pg.screenshot(path=p, full_page=True)
     await ctx.close()

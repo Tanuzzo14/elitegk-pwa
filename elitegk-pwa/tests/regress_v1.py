@@ -73,6 +73,8 @@ async def shot(b, base, name, role, w, theme, js, folder):
     await pg.wait_for_timeout(600)
     p = os.path.join(folder, name + ".png")
     await pg.screenshot(path=p, full_page=True)
+    # testo visibile accanto alla foto: se due foto differiscono, il log mostra anche cosa cambia nel testo
+    open(p[:-4] + ".txt", "w", encoding="utf-8").write(await pg.evaluate("(document.getElementById('sh')&&document.getElementById('sh').classList.contains('on')?document.getElementById('sh'):document.body).innerText"))
     await ctx.close()
     return p
 
@@ -119,6 +121,13 @@ async def main():
                     allowed.append((name, diff, allow[name]))
                 else:
                     bad.append((name, diff))
+                    try:
+                        import difflib
+                        ta, tb = open(pa[:-4] + ".txt", encoding="utf-8").read().splitlines(), open(pb[:-4] + ".txt", encoding="utf-8").read().splitlines()
+                        d = list(difflib.unified_diff(ta, tb, "rif", "attuale", n=1, lineterm=""))[:30]
+                        print("  testo di " + name + (":\n    " + "\n    ".join(d) if d else ": uguale"))
+                    except Exception as e:
+                        print("  testo non confrontato:", e)
                     if ia.size == ib.size:
                         ImageChops.difference(ia, ib).point(lambda v: 255 if v else 0).save(os.path.join(OUT, name + "_diff.png"))
             await b.close()

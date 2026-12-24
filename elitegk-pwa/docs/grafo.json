@@ -6,6 +6,34 @@
    "/js/hq.js"
   ],
   "elitegk-pwa/index.html": [
+   "/v2/assets/index-CBRBM9Q6.js",
+   "/js/core.js",
+   "/js/icons.js",
+   "/js/game.js",
+   "/js/views.js",
+   "/js/sheets.js",
+   "/js/pro.js",
+   "/js/editor.js",
+   "/js/pro-tools.js",
+   "/js/demo.js",
+   "/js/pro-desk.js",
+   "/js/pro-client.js",
+   "/js/ath-defs.js",
+   "/js/pro-clinic.js",
+   "/js/consent.js",
+   "/js/cal.js",
+   "/js/agenda.js",
+   "/js/pilot.js",
+   "/js/studio.js",
+   "/v2/zeno2.js",
+   "/v2/bff.js",
+   "/js/app.js"
+  ],
+  "elitegk-pwa/pro.html": [],
+  "elitegk-pwa/share.html": [
+   "/js/ath-defs.js"
+  ],
+  "elitegk-pwa/v1/index.html": [
    "/js/core.js",
    "/js/icons.js",
    "/js/game.js",
@@ -25,14 +53,10 @@
    "/js/pilot.js",
    "/js/studio.js",
    "/js/app.js"
-  ],
-  "elitegk-pwa/pro.html": [],
-  "elitegk-pwa/share.html": [
-   "/js/ath-defs.js"
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v89",
+  "versione_cache": "zf-v90",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -387,7 +411,8 @@
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/views.js",
-      "elitegk-pwa/pro.html"
+      "elitegk-pwa/pro.html",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -395,6 +420,7 @@
      "riga": 7,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/index.html",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/editor.js",
       "elitegk-pwa/js/game.js",
@@ -1959,6 +1985,7 @@
      "riga": 367,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/index.html",
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/editor.js",
       "elitegk-pwa/js/game.js",
@@ -3502,7 +3529,8 @@
       "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/studio.js",
-      "elitegk-pwa/js/views.js"
+      "elitegk-pwa/js/views.js",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -3657,7 +3685,8 @@
      "riga": 66,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/index.html"
+      "elitegk-pwa/index.html",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -6283,7 +6312,8 @@
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/studio.js",
-      "elitegk-pwa/js/views.js"
+      "elitegk-pwa/js/views.js",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -6965,7 +6995,8 @@
      "usato_da": [
       "elitegk-pwa/hq.html",
       "elitegk-pwa/index.html",
-      "elitegk-pwa/js/app.js"
+      "elitegk-pwa/js/app.js",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -7760,7 +7791,8 @@
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/sheets.js",
-      "elitegk-pwa/js/studio.js"
+      "elitegk-pwa/js/studio.js",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -8595,7 +8627,8 @@
       "elitegk-pwa/pro.html",
       "elitegk-pwa/share.html",
       "elitegk-pwa/tests/api.test.mjs",
-      "elitegk-pwa/tests/helpers.mjs"
+      "elitegk-pwa/tests/helpers.mjs",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -8705,7 +8738,8 @@
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/ath-defs.js",
       "elitegk-pwa/sw.js",
-      "elitegk-pwa/tests/api.test.mjs"
+      "elitegk-pwa/tests/api.test.mjs",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -9765,7 +9799,8 @@
       "elitegk-pwa/lib/api/hq.js",
       "elitegk-pwa/pro.html",
       "elitegk-pwa/sw.js",
-      "elitegk-pwa/tests/api.test.mjs"
+      "elitegk-pwa/tests/api.test.mjs",
+      "elitegk-pwa/v1/index.html"
      ]
     },
     {
@@ -9946,7 +9981,8 @@
       "elitegk-pwa/lib/hq/market.js",
       "elitegk-pwa/pro.html",
       "elitegk-pwa/share.html",
-      "elitegk-pwa/tests/api.test.mjs"
+      "elitegk-pwa/tests/api.test.mjs",
+      "elitegk-pwa/v1/index.html"
      ]
     }
    ]

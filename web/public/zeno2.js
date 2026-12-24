@@ -39,7 +39,7 @@ function mouth(m){
   if(m==="worried"||m==="sad")return '<path d="M89 118q11-8 22 0" stroke="'+C.m+'" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
   if(m==="stern")return '<rect x="91" y="112" width="18" height="5" rx="2.5" fill="'+C.m+'"/>';
   if(m==="think")return '<path d="M93 115q7 4 15-2" stroke="'+C.m+'" stroke-width="4.4" fill="none" stroke-linecap="round"/>';
-  if(m==="ok")return '<path d="M91 110q4.5 5 9 0q4.5 5 9 0" stroke="'+C.m+'" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(m==="ok")return '<path d="M91.5 110.5q8.5 7 17 0" stroke="'+C.m+'" stroke-width="3.8" fill="none" stroke-linecap="round"/>';
   // bocca aperta (happy, proud, wink): piccola, sotto il naso, con dentini e lingua
   return '<path d="M90.5 109h19a2 2 0 0 1 2 2.3c-1.5 7.4-5.7 11.7-11.5 11.7s-10-4.3-11.5-11.7a2 2 0 0 1 2-2.3z" fill="'+C.m+'"/>'+
     '<rect x="95.5" y="109" width="9" height="5.5" rx="2" fill="'+C.w+'"/>'+

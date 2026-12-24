@@ -45,7 +45,7 @@ async def main():
     base = serve(APP)
     async with async_playwright() as pw:
         b = await pw.chromium.launch()
-        v1 = await open_(b, base + "/?demo=both")
+        v1 = await open_(b, base + "/v1/?demo=both")
         v2 = await open_(b, base + "/v2/?demo=both")
         steps, bad = [], []
 

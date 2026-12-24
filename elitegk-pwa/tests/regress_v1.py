@@ -86,7 +86,10 @@ async def main():
     tmp = tempfile.mkdtemp(prefix="zf-ref-")
     subprocess.run(["git", "-C", REPO, "worktree", "add", "--detach", tmp, REF], check=True, capture_output=True)
     try:
-        ref_base, cur_base = serve(os.path.join(tmp, "elitegk-pwa")), serve(APP)
+        # la v1 è su / fino a quando la v2 non diventa l'app principale, poi su /v1/
+        v1p = lambda root: "/v1" if os.path.exists(os.path.join(root, "v1", "index.html")) else ""
+        rr = os.path.join(tmp, "elitegk-pwa")
+        ref_base, cur_base = serve(rr) + v1p(rr), serve(APP) + v1p(APP)
         A, B = os.path.join(OUT, "ref"), os.path.join(OUT, "cur")
         for d in (A, B):
             shutil.rmtree(d, ignore_errors=True); os.makedirs(d)

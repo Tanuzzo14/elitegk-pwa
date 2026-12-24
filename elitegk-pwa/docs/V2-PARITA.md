@@ -33,5 +33,9 @@ Prossimi passi, in ordine: finestre più usate (sonno, peso, «Hai mangiato altr
 
 - `tests/v2_coverage.py`: ogni codice in grassetto di `SPEC.md` ha una riga; per ognuna la v2 fa davvero la cosa (sezione, finestra, testo atteso) o, per le funzioni ospitate, controlla che il motore le abbia caricate. Se la specifica cresce senza la v2, fallisce.
 - `tests/v2_parity.py`: stesse azioni in v1 e v2 (abitudine, sonno, concentrazione, cambio piano, esercizio), stato `st` confrontato campo per campo dopo ogni passaggio.
-- `tests/regress_v1.py`: l'app su `/` confrontata al pixel con `main` su 52 schermate (3 ruoli, telefono e desktop, chiaro e scuro, finestre principali, dashboard ed editor del Pro). Un pixel diverso fa fallire, salvo i cambi dichiarati in `tests/regress_allow.json`.
+- `tests/regress_v1.py`: la v1 (su `/v1/`) confrontata al pixel con `main` su 52 schermate (3 ruoli, telefono e desktop, chiaro e scuro, finestre principali, dashboard ed editor del Pro). Un pixel diverso fa fallire, salvo i cambi dichiarati in `tests/regress_allow.json`.
 - `tests/ui_smoke.py`: tutte le sezioni della v2 senza errori, Zeno vivo, Home con punti, sonno e abitudini.
+
+## App principale
+
+Dal 24/12/2026 la v2 è l'app principale su `/` (copia di `v2/index.html` fatta da `web/scripts/root-index.mjs`); la v1 resta su `/v1/` come riserva. Inviti (`?invite=`), studio (`?studio=`) e demo (`?demo=`) funzionano su `/` perché li gestisce lo stesso motore.

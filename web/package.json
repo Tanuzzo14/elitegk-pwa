@@ -6,7 +6,7 @@
   "description": "Gino Fit v2: React 19 + Astryx. La build finisce in ../elitegk-pwa/v2/ (servita da Cloudflare Pages).",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/legacy-css.mjs && vite build",
+    "build": "node scripts/legacy-css.mjs && vite build && node scripts/root-index.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

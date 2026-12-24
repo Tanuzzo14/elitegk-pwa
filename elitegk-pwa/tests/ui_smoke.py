@@ -38,7 +38,7 @@ async def page(b, w, h):
 async def app_demo(b, base, role, w, h):
     tag = "%s_%d" % (role, w)
     pg = await page(b, w, h)
-    await pg.goto(base + "/?demo=" + role)
+    await pg.goto(base + "/v1/?demo=" + role)
     await pg.wait_for_timeout(2500)
     check(await pg.evaluate("document.getElementById('v').innerHTML.length>500"), tag + ": pannello Pro disegnato")
     if w >= 1000:
@@ -105,15 +105,18 @@ async def extra(pg, tag):
     await ui_extra.run(pg, tag, check, OUT)
 
 
-async def login_screen(b, base):
-    """Schermata di accesso (server simulato che risponde «non autenticato»): niente guida né finestre sopra."""
+async def login_screen(b, base, path="/v1/"):
+    """Schermata di accesso (server simulato che risponde «non autenticato»): niente guida né finestre sopra.
+    Si controlla sulla v1 (/v1/) e sull'app principale (/, la v2)."""
     pg = await page(b, 390, 844)
     async def route(r):
         await r.fulfill(status=401, content_type="application/json", body='{"e":"auth"}')
     await pg.route(re.compile(r"/api/"), route)
-    await pg.goto(base + "/")
+    await pg.goto(base + path)
     await pg.wait_for_timeout(2500)
-    check(await pg.evaluate("document.getElementById('au').classList.contains('on')"), "login: schermata di accesso")
+    check(await pg.evaluate("document.getElementById('au').classList.contains('on')"), "login" + (" v2" if path == "/" else "") + ": schermata di accesso")
+    if path == "/":
+        check(await pg.evaluate("!!window.ZF&&!!document.getElementById('root')"), "/ apre la v2")
     check(await pg.evaluate("!document.getElementById('tuo')&&!TU"), "login: nessuna guida sopra l'accesso")
     # registrazione: età (18+ oppure 14-17 con mese e anno di nascita e conferma)
     await pg.evaluate("authUI('reg')")
@@ -154,7 +157,7 @@ async def preview(b):
     await pg.screenshot(path=os.path.join(OUT, "anteprima.png"))
     await pg.goto("https://dev.elitegk-pwa.pages.dev/?demo=nu")
     await pg.wait_for_timeout(2500)
-    check(await pg.evaluate("!document.getElementById('au').classList.contains('on')&&document.getElementById('v').innerHTML.length>500"), "anteprima: la demo funziona")
+    check(await pg.evaluate("!document.getElementById('au').classList.contains('on')&&((document.getElementById('root')||document.getElementById('v')).innerHTML.length>500)"), "anteprima: la demo funziona")
     check(not [e for e in pg.errs if "500" not in e and "fetching the script" not in e], "anteprima: nessun errore JavaScript " + "; ".join(pg.errs[:3]))
     await pg.close()
 
@@ -292,6 +295,7 @@ async def main():
             await landing(b, base, w, h)
         await hq(b, base)
         await login_screen(b, base)
+        await login_screen(b, base, "/")
         await preview(b)
         await v2(b, base)
         await b.close()

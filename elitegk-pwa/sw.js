@@ -18,7 +18,8 @@ self.addEventListener("activate", (e) => {
   // via le cache delle versioni vecchie (anche "zf-vNN" di prima); i pezzi della v2 si riprendono dalla nuova PRE
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== PC && x !== RI).map((x) => caches.delete(x)))).then(() => self.clients.claim()));
 });
-self.addEventListener("message", (e) => { if (e.data && e.data.t === "skip") self.skipWaiting(); });
+// solo le pagine di questa app possono chiedere l'attivazione della versione nuova
+self.addEventListener("message", (e) => { if (e.origin !== location.origin) return; if (e.data && e.data.t === "skip") self.skipWaiting(); });
 
 const timeout = (p, ms) => new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error("lento")), ms); p.then((r) => { clearTimeout(t); ok(r); }, (x) => { clearTimeout(t); ko(x); }); });
 // quale pagina salvata può sostituire quella chiesta: / (anche /v2/ e i link con ?invite= ?studio= ?demo=) o /v1/

@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Sintassi dei file JavaScript
         run: for f in js/*.js lib/api/*.js lib/hq/*.js functions/*.js functions/api/*.js sw.js; do node --check "$f"; done
-      - name: Test del server (anche sicurezza: tests/security.test.mjs)
+      - name: "Test del server, anche sicurezza (tests/security.test.mjs)"
         run: node --import ./tests/register.mjs --test tests/*.test.mjs
       # chiavi o password finite per sbaglio in un commit, in tutta la cronologia (se ne trova, il test fallisce senza mostrarle)
       - name: Segreti nella cronologia Git (gitleaks)

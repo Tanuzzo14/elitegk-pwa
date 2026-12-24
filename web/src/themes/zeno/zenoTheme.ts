@@ -2,7 +2,7 @@
 // - Accento: l'arancione di Zeno Fit, scurito quanto basta per 4,5:1 col bianco (#c93d00); nel tema scuro più chiaro, con testo scuro sopra.
 // - Scuro «HUD» (stile tuta di Tony Stark): fondo blu notte quasi nero, pannelli di vetro scuro, bordi azzurro acciaio;
 //   l'azzurro luminoso (#3DE8FF) è solo per le parti «tecnologiche» (anello, guida, banda di Zeno), l'arancione resta l'unico accento delle azioni.
-// - Titoli in Barlow Semi Condensed, testo in Barlow (SIL OFL 1.1, file in /fonts/ dell'app).
+// - Carattere: Space Grotesk (SIL OFL 1.1, file in /fonts/ dell'app).
 import {defineTheme} from '@astryxdesign/core/theme';
 import {stoneTheme} from '@astryxdesign/theme-stone/built';
 
@@ -10,8 +10,9 @@ export const zenoTheme = defineTheme({
   name: 'zeno',
   extends: stoneTheme,
   typography: {
-    body: {family: 'Barlow', fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
-    heading: {family: 'Barlow Semi Condensed', fallbacks: 'Barlow, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
+    // Space Grotesk per tutto (scelta dell'utente): geometrico, tecnico, con le cifre larghe giuste per i numeri dell'HUD
+    body: {family: 'Space Grotesk', fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
+    heading: {family: 'Space Grotesk', fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'},
     // numeri e codice: caratteri monospazio di sistema (niente file in più da scaricare)
     code: {family: 'ui-monospace', fallbacks: 'SFMono-Regular, Menlo, Consolas, monospace'},
   },

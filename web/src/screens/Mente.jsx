@@ -27,7 +27,7 @@ function Respiro() {
         <HStack gap={4} vAlign="center">
           <ZenoLive mood={on ? "proud" : "ok"} pose="rest" size={104} breathe={on} label="Zeno respira con te"/>
           <VStack gap={1}>
-            {on ? <><Text type="large" weight="medium">{inh ? "Inspira" : "Espira"} · {n}</Text><Text type="supporting" color="secondary" hasTabularNumbers>{min}:{sec} · 5 secondi dentro, 5 fuori, senza trattenere</Text></>
+            {on ? <><Text type="large" weight="medium" hasTabularNumbers>{inh ? "Inspira" : "Espira"} {n}</Text><Text type="supporting" color="secondary" hasTabularNumbers>{min}:{sec}</Text><Text type="supporting" color="secondary">5 secondi dentro, 5 fuori, senza trattenere</Text></>
               : <Text color="secondary">Dentro dal naso contando fino a 5, fuori dalla bocca contando fino a 5. Da 3 a 5 minuti.</Text>}
           </VStack>
         </HStack>

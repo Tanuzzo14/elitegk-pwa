@@ -801,4 +801,6 @@ body.lock{overflow:hidden}
 /* parti ospitate dentro React: niente sfondo né margini da pagina intera */
 .lg.zh,.lg.zo{padding:0;background:transparent;min-height:0}
 .lg:where(.zx){padding:0;background:none}
+/* v2: anche le parti ospitate in Space Grotesk */
+.lg{font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--fh:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .lg.zh>section:first-child,.lg.zh>.card:first-child{margin-top:0}

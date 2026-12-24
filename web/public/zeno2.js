@@ -44,7 +44,7 @@ function zeno2(m,size,pose){
     L=pose==="clip"?arm(68,154,60,182,paw(60,184)):arm(68,152,46,130,thumb(42,128));
     R=arm(132,154,142,170,"");front=tab(id)+paw(146,172);
   }
-  var zz=m==="sleepy"?'<g class="z-zz" fill="'+C.n+'" font-family="Barlow,system-ui,sans-serif" font-weight="700"><text x="152" y="26" font-size="22">z</text><text x="170" y="6" font-size="15">z</text></g>':"";
+  var zz=m==="sleepy"?'<g class="z-zz" fill="'+C.n+'" font-family="Space Grotesk,system-ui,sans-serif" font-weight="700"><text x="152" y="26" font-size="22">z</text><text x="170" y="6" font-size="15">z</text></g>':"";
   var h=Math.round(size*254/200);
   return '<svg class="zn2" viewBox="0 -34 200 254" width="'+size+'" height="'+h+'" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">'+
   '<defs><filter id="zg'+id+'" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+

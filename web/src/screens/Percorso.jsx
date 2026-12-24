@@ -28,7 +28,7 @@ export default function Percorso({d}) {
         </VStack>
       </HStack>
       <VStack gap={2}>
-        <Text type="supporting" color="secondary" hasTabularNumbers>Livello {d.level} · {d.xp.toLocaleString("it-IT")} XP · questa settimana {d.xpW}</Text>
+        <HStack hAlign="between"><Text type="supporting" weight="medium" hasTabularNumbers>Livello {d.level}</Text><Text type="supporting" color="secondary" hasTabularNumbers>{d.xp.toLocaleString("it-IT")} XP, {d.xpW} questa settimana</Text></HStack>
         <ProgressBar label="Verso il livello successivo" isLabelHidden value={d.xp - d.lvA} max={Math.max(1, d.lvB - d.lvA)}/>
       </VStack>
       <MetadataList columns={3} orientation="vertical"><MetadataListItem label="Serie">{d.streak}</MetadataListItem><MetadataListItem label="Record">{d.best}</MetadataListItem><MetadataListItem label="Giorni pieni">{d.full}</MetadataListItem></MetadataList>

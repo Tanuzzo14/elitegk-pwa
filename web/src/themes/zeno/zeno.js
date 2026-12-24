@@ -92,8 +92,8 @@ export const zenoTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Barlow, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-heading": "\"Barlow Semi Condensed\", Barlow, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-body": "\"Space Grotesk\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-heading": "\"Space Grotesk\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
     "--font-family-code": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#635a70, #b0a5c0)",
     "--color-syntax-string": "light-dark(#40675c, #90ba8a)",
@@ -684,12 +684,12 @@ export const zenoTheme = {
         "ratio": 1.25
       },
       "body": {
-        "family": "Barlow",
+        "family": "Space Grotesk",
         "fallbacks": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
       },
       "heading": {
-        "family": "Barlow Semi Condensed",
-        "fallbacks": "Barlow, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "family": "Space Grotesk",
+        "fallbacks": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
         "weights": {
           "3": "bold",
           "4": "bold"

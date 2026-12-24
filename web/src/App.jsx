@@ -69,7 +69,7 @@ export default function App() {
 }
 function ModeSw({tab}) {
   return (
-    <SegmentedControl label="Vista" layout="fill" value={tab === "x" ? "x" : "t"} onChange={(v) => act("go", v)}>
+    <SegmentedControl size="lg" label="Vista" layout="fill" value={tab === "x" ? "x" : "t"} onChange={(v) => act("go", v)}>
       <SegmentedControlItem value="t" label="Il mio percorso"/>
       <SegmentedControlItem value="x" label="Pannello Pro"/>
     </SegmentedControl>

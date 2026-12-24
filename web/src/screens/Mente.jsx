@@ -7,7 +7,8 @@ import {Heading} from "@astryxdesign/core/Heading";
 import {Text} from "@astryxdesign/core/Text";
 import {Button} from "@astryxdesign/core/Button";
 import {Section} from "@astryxdesign/core/Section";
-import {Link} from "@astryxdesign/core/Link";
+import {Icon} from "@astryxdesign/core/Icon";
+import {ExternalLink} from "lucide-react";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
 import ZenoLive from "../ui/ZenoLive.jsx";
@@ -74,7 +75,7 @@ export default function Mente({d}) {
       <Spot id="comefunzioni">
         <VStack gap={3}>
           <VStack gap={1}><Heading level={2}>Come funzioni</Heading><Text type="supporting" color="secondary">Corpo e mente in due righe, solo da fonti ufficiali. Tocca la fonte per leggere l’originale.</Text></VStack>
-          <SegmentedControl label="Argomento" value={f} onChange={setF}>
+          <SegmentedControl size="lg" label="Argomento" value={f} onChange={setF}>
             <SegmentedControlItem value="tutto" label="Tutto"/><SegmentedControlItem value="corpo" label="Corpo"/><SegmentedControlItem value="mente" label="Mente"/>
           </SegmentedControl>
           {list.map((s) => (
@@ -82,7 +83,7 @@ export default function Mente({d}) {
               <VStack gap={2}>
                 <Heading level={3}>{s.t}</Heading>
                 <Text>{s.x}</Text>
-                <Link href={s.u} isExternalLink target="_blank" rel="noopener noreferrer" size="sm" color="secondary">{s.f}</Link>
+                <HStack><Button variant="ghost" href={s.u} target="_blank" rel="noopener noreferrer" icon={<Icon icon={ExternalLink}/>} label={`Fonte: ${s.f}`}/></HStack>
               </VStack>
             </Section>
           ))}

@@ -26,7 +26,7 @@ const fmt = (n) => Math.round(n || 0).toLocaleString("it-IT");
 const n1 = (n) => (Math.round(n * 10) / 10).toLocaleString("it-IT");
 
 function Extra({ds, x}) {
-  return <Item label={x.n} description={`${fmt(x.k)} kcal${x.r ? " · al posto del pasto" : ""}`} endContent={<IconButton size="sm" variant="ghost" label={`Togli ${x.n}`} icon={<Icon icon={X}/>} onClick={() => act("xDel", ds, x.i)}/>}/>;
+  return <Item label={x.n} description={`${fmt(x.k)} kcal${x.r ? " · al posto del pasto" : ""}`} endContent={<IconButton variant="ghost" label={`Togli ${x.n}`} icon={<Icon icon={X}/>} onClick={() => act("xDel", ds, x.i)}/>}/>;
 }
 
 export default function Dieta({d}) {
@@ -63,8 +63,8 @@ export default function Dieta({d}) {
                   <Text type="supporting" color="secondary" hasTabularNumbers>circa {m.k} kcal{m.mac ? ` · P ${m.mac.p || 0} · C ${m.mac.c || 0} · G ${m.mac.f || 0}` : ""}</Text>
                   {m.extra.map((x) => <Extra key={x.i} ds={d.ds} x={x}/>)}
                   <HStack gap={2} wrap="wrap">
-                    {m.canSwap ? <Button size="sm" label={m.nalt ? "Varianti" : "Sostituisci"} onClick={() => act("mvS", d.ds, m.id)}/> : null}
-                    <Button size="sm" variant="ghost" label="Ho mangiato altro" onClick={() => act("aiS", d.ds, m.id)}/>
+                    {m.canSwap ? <Button label={m.nalt ? "Varianti" : "Sostituisci"} onClick={() => act("mvS", d.ds, m.id)}/> : null}
+                    <Button variant="ghost" label="Ho mangiato altro" onClick={() => act("aiS", d.ds, m.id)}/>
                   </HStack>
                 </VStack>
               }

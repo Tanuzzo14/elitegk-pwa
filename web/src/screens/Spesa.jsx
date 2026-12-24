@@ -27,7 +27,7 @@ export default function Spesa({d}) {
         <ProgressBar label="Spesa" value={d.c} max={d.of || 1} hasValueLabel formatValueLabel={(v, m) => `${v} su ${m}`} variant={d.done ? "success" : "accent"}/>
         {!d.done ? <HStack><Button variant="primary" label="Segna tutta la spesa come fatta" onClick={() => act("spAll")}/></HStack> : null}
       </VStack>
-      <SegmentedControl label="Cosa mostrare" value={d.mode} onChange={(v) => setv("sm", v)}>
+      <SegmentedControl size="lg" label="Cosa mostrare" value={d.mode} onChange={(v) => setv("sm", v)}>
         <SegmentedControlItem value="w" label="Tutta la settimana"/>
         <SegmentedControlItem value="d" label={`Solo ${d.sel}`}/>
       </SegmentedControl>

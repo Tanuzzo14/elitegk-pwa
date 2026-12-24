@@ -21,7 +21,7 @@ export default function Abitudini({habits, hb, title = "Abitudini"}) {
             endContent={<CheckboxInput label={x.n} isLabelHidden value={x.on} onChange={() => { act("th", x.id); if (!x.on) zenoSay("hop"); }}/>}/>
         ))}
       </List>
-      <HStack><Button size="sm" variant="ghost" label="Modifica abitudini" onClick={() => act("setS", "hb")}/></HStack>
+      <HStack><Button variant="ghost" label="Modifica abitudini" onClick={() => act("setS", "hb")}/></HStack>
     </VStack></Spot>
   );
 }

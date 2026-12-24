@@ -33,14 +33,14 @@ export default function Allenamento({d}) {
       {d.prog ? <Section variant="muted" padding={3}><Text type="supporting"><Text weight="medium" as="span">Questa settimana:</Text> {d.prog.t} · {d.prog.n}</Text></Section> : null}
 
       <VStack gap={3}>
-        <HStack gap={2} vAlign="center"><Badge label={d.kind.n || "Seduta"}/>{d.time ? <Button size="sm" variant="ghost" label={`${d.time}${d.timeChanged ? " · cambiato" : ""}`} onClick={() => act("ttoS", d.ds)}/> : null}</HStack>
+        <HStack gap={2} vAlign="center"><Badge label={d.kind.n || "Seduta"}/>{d.time ? <Button variant="ghost" label={`${d.time}${d.timeChanged ? " · cambiato" : ""}`} onClick={() => act("ttoS", d.ds)}/> : null}</HStack>
         <Heading level={2}>{d.day} · {d.name}</Heading>
         {d.desc ? <Text color="secondary">{d.desc}</Text> : null}
         {d.alts ? <HStack gap={2} wrap="wrap">{d.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.on} onPressedChange={() => act("setAlt", d.ds, a.id)}/>)}</HStack> : null}
         {n ? <ProgressBar label="Esercizi fatti" value={d.done} max={n} hasValueLabel formatValueLabel={(v, m) => `${v} su ${m}`}/> : null}
         {n && d.past ? <Button variant="primary" size="lg" label={d.done === n ? "Completato · rivedi" : d.done || d.started ? "Riprendi un esercizio alla volta" : "Inizia · un esercizio alla volta"} onClick={() => act("fstart", d.ds)}/> : null}
         {n && !d.past ? <Text type="supporting" color="secondary">In programma alle {d.time}.</Text> : null}
-        {d.host.extra ? <HStack><Button size="sm" variant="ghost" label={d.host.extra.on ? `Togli la ${d.host.extra.w} extra` : d.host.extra.can ? `Ho una ${d.host.extra.w} in più` : ""} onClick={() => act("evX", d.ds, d.host.extra.on ? 0 : 1)}/></HStack> : null}
+        {d.host.extra ? <HStack><Button variant="ghost" label={d.host.extra.on ? `Togli la ${d.host.extra.w} extra` : d.host.extra.can ? `Ho una ${d.host.extra.w} in più` : ""} onClick={() => act("evX", d.ds, d.host.extra.on ? 0 : 1)}/></HStack> : null}
       </VStack>
 
       <Host html={d.host.sem}/>
@@ -60,11 +60,11 @@ export default function Allenamento({d}) {
               <Item label={(e.ss ? e.ss + " · " : "") + e.n} description={[e.d, e.rec ? "recupero " + e.rec : "", e.no].filter(Boolean).join(" · ")}
                 startContent={<CheckboxInput label={`Fatto: ${e.n}`} isLabelHidden value={e.on} onChange={() => act("te", d.ds, e.id)}/>}
                 endContent={<IconButton label="Come si esegue" variant="ghost" icon={<Icon icon={Info}/>} onClick={() => act("inf", e.id)}/>}/>
-              {e.alts ? <HStack gap={2} wrap="wrap">{e.alts.map((a) => <ToggleButton key={a.id} size="sm" label={a.n} isPressed={a.id === e.id} onPressedChange={() => act("eaS", d.ds, e.base, a.id)}/>)}</HStack> : null}
+              {e.alts ? <HStack gap={2} wrap="wrap">{e.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.id === e.id} onPressedChange={() => act("eaS", d.ds, e.base, a.id)}/>)}</HStack> : null}
               {e.sets.length || e.ld ? (
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  {e.sets.map((on, i) => <ToggleButton key={i} size="sm" label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => act("ss", d.ds, e.id, i, e.sets.length)}/>)}
-                  {e.ld ? <NumberInput label={`Carico ${e.n} in kg`} isLabelHidden size="sm" width={110} step={0.5} placeholder={e.prev != null ? `ultimo ${e.prev}` : "kg"} value={e.cur ?? null} onChange={(v) => act("sLoad", d.ds, e.id, v == null ? "" : String(v))}/> : null}
+                  {e.sets.map((on, i) => <ToggleButton key={i} label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => act("ss", d.ds, e.id, i, e.sets.length)}/>)}
+                  {e.ld ? <NumberInput label={`Carico ${e.n} in kg`} isLabelHidden width={120} step={0.5} placeholder={e.prev != null ? `ultimo ${e.prev}` : "kg"} value={e.cur ?? null} onChange={(v) => act("sLoad", d.ds, e.id, v == null ? "" : String(v))}/> : null}
                 </HStack>
               ) : null}
             </VStack>

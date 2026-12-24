@@ -20,10 +20,10 @@ export default function Sonno({s}) {
   const h = /^\d\d:\d\d/.test(b) && /^\d\d:\d\d/.test(w) ? hrs(b.slice(0, 5), w.slice(0, 5)) : 0;
   if (!edit) return (
     <VStack gap={2}>
-      <HStack hAlign="between" vAlign="center"><Heading level={2}>Sonno</Heading><Button size="sm" variant="ghost" label="Modifica" onClick={() => setEdit(true)}/></HStack>
+      <HStack hAlign="between" vAlign="center"><Heading level={2}>Sonno</Heading><Button variant="ghost" label="Modifica" onClick={() => setEdit(true)}/></HStack>
       <Text type="large" weight="medium" hasTabularNumbers>{n1(s.h)} ore{s.q ? ` · ${Q[s.q - 1]}` : ""}</Text>
       <Text type="supporting" color="secondary">{s.h >= 7 ? "Sopra le 7 ore consigliate per gli adulti." : "Sotto le 7 ore consigliate per gli adulti: stasera prova ad andare a letto un po’ prima."}</Text>
-      {s.sem ? <HStack><Button size="sm" label="Check-in completo del mattino" onClick={() => act("sleepS")}/></HStack> : null}
+      {s.sem ? <HStack><Button label="Check-in completo del mattino" onClick={() => act("sleepS")}/></HStack> : null}
     </VStack>);
   return (
     <VStack gap={3}>
@@ -34,7 +34,7 @@ export default function Sonno({s}) {
       </HStack>
       {h ? <Text type="supporting" color="secondary" hasTabularNumbers>{n1(h)} ore di sonno</Text> : null}
       <VStack gap={1}>
-        <SegmentedControl label="Qualità del sonno, da 1 pessima a 5 ottima" layout="fill" value={q} onChange={setQ}>
+        <SegmentedControl size="lg" label="Qualità del sonno, da 1 pessima a 5 ottima" layout="fill" value={q} onChange={setQ}>
           {QL.map((x, i) => <SegmentedControlItem key={i} value={String(i + 1)} label={x}/>)}
         </SegmentedControl>
         <Text type="supporting" color="secondary">{q ? `Qualità: ${Q[+q - 1]}` : "1 pessima · 5 ottima"}</Text>

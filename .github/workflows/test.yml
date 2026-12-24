@@ -36,6 +36,8 @@ jobs:
         run: python tests/v2_coverage.py
       - name: Stessi dati in v1 e v2
         run: python tests/v2_parity.py
+      - name: v2 su telefoni, tablet e desktop
+        run: python tests/v2_devices.py
       # app su /: confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
       - name: Regressioni al pixel dell'app su /
         run: |

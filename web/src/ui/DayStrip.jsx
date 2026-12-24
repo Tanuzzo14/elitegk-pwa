@@ -4,7 +4,7 @@ import {setv} from "../bff/zf.js";
 export default function DayStrip({days}) {
   const on = days.find((x) => x.on);
   return (
-    <SegmentedControl label="Giorno" layout="fill" value={String(on ? on.wd : "")} onChange={(v) => setv("sel", +v)}>
+    <SegmentedControl size="lg" label="Giorno" layout="fill" value={String(on ? on.wd : "")} onChange={(v) => setv("sel", +v)}>
       {days.map((x) => <SegmentedControlItem key={x.wd} value={String(x.wd)} label={String(x.n)}/>)}
     </SegmentedControl>
   );

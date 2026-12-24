@@ -804,3 +804,9 @@ body.lock{overflow:hidden}
 /* v2: anche le parti ospitate in Space Grotesk */
 .lg{font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--fh:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .lg.zh>section:first-child,.lg.zh>.card:first-child{margin-top:0}
+/* v2: barra della demo a tutta larghezza senza sbordare, pulsanti grandi abbastanza per il dito, pagine ospitate sopra la barra in basso */
+.lg.zh>.dmb{margin:0}
+.lg .dmb button{min-height:36px;min-width:36px}
+.lg.zh>main{padding-bottom:112px}
+/* elenco clienti della scrivania: scorre dentro la sua scheda invece di allargare la pagina (su / il difetto c'è ancora) */
+.lg .dkt2{display:block;max-width:100%;overflow-x:auto}

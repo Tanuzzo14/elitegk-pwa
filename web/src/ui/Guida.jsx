@@ -54,8 +54,8 @@ export default function Guida() {
             <Text>{S.t}</Text>
             <HStack gap={2} vAlign="center">
               <Text type="supporting" color="secondary" hasTabularNumbers>{i + 1} di {STEPS.length}</Text>
-              {i > 0 ? <Button size="sm" variant="ghost" label="Indietro" onClick={() => setI(i - 1)}/> : <Button size="sm" variant="ghost" label="Salta" onClick={end}/>}
-              <Button size="sm" variant="primary" label={i === STEPS.length - 1 ? "Fine" : "Avanti"} onClick={() => (i === STEPS.length - 1 ? end() : setI(i + 1))}/>
+              {i > 0 ? <Button variant="ghost" label="Indietro" onClick={() => setI(i - 1)}/> : <Button variant="ghost" label="Salta" onClick={end}/>}
+              <Button variant="primary" label={i === STEPS.length - 1 ? "Fine" : "Avanti"} onClick={() => (i === STEPS.length - 1 ? end() : setI(i + 1))}/>
             </HStack>
           </VStack>
         </HStack>

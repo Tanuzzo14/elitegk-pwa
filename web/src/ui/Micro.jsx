@@ -26,8 +26,8 @@ export default function Micro({nu}) {
     <VStack gap={3}>
       <VStack gap={1}><Heading level={2}>Micronutrienti</Heading><Text type="supporting" color="secondary">Da quello che hai scritto o cercato e dai pasti del piano che hanno la stima, calcolata dall’IA. Riferimenti EFSA per adulti.</Text></VStack>
       <HStack gap={2} wrap="wrap">
-        <SegmentedControl label="Periodo" value={w} onChange={setW}><SegmentedControlItem value="d" label="Oggi"/><SegmentedControlItem value="w" label="Ultimi 7 giorni"/></SegmentedControl>
-        <SegmentedControl label="Riferimenti" value={nu.sx} onChange={(v) => window.ZF.setSx(v)}><SegmentedControlItem value="m" label="Uomo"/><SegmentedControlItem value="f" label="Donna"/></SegmentedControl>
+        <SegmentedControl size="lg" label="Periodo" value={w} onChange={setW}><SegmentedControlItem value="d" label="Oggi"/><SegmentedControlItem value="w" label="Ultimi 7 giorni"/></SegmentedControl>
+        <SegmentedControl size="lg" label="Riferimenti" value={nu.sx} onChange={(v) => window.ZF.setSx(v)}><SegmentedControlItem value="m" label="Uomo"/><SegmentedControlItem value="f" label="Donna"/></SegmentedControl>
       </HStack>
       {empty ? <Text color="secondary">Ancora nessun dato: usa «Scrivi cosa hai mangiato» e qui compaiono vitamine, minerali e il resto.</Text> : (
         <>

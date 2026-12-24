@@ -63,8 +63,8 @@ export default function Home({d}) {
           <ScoreRing value={d.score} goal={d.goal}/>
           <VStack gap={2}>
             <Text type="large" weight="medium">{d.score >= d.goal ? "Obiettivo raggiunto" : `Mancano ${d.goal - d.score} punti`}</Text>
-            <HStack gap={2} vAlign="center"><Icon icon={Flame} color="secondary" size="sm"/><Text type="supporting" color="secondary" hasTabularNumbers>{d.streak} {d.streak === 1 ? "giorno" : "giorni"} di serie · {d.grade}</Text></HStack>
-            <HStack gap={2}><Button size="sm" variant="ghost" label="Come si fanno i punti" onClick={() => act("go", "j")}/></HStack>
+            <HStack gap={2} vAlign="center"><Icon icon={Flame} color="secondary" size="sm"/><Text type="supporting" color="secondary" hasTabularNumbers>{d.streak} {d.streak === 1 ? "giorno" : "giorni"} di serie, grado {d.grade}</Text></HStack>
+            <HStack gap={2}><Button variant="ghost" label="Come si fanno i punti" onClick={() => act("go", "j")}/></HStack>
           </VStack>
         </HStack>
       </Spot>

@@ -47,9 +47,9 @@ export default function Chat() {
           ) : <EmptyState title="Ancora nessun messaggio" description="Scrivi una domanda, un dolore, una difficoltà o un dubbio sul cibo: arriva al tuo professionista." isCompact/>}
           <VStack gap={3}>
             {d.pros.length > 1 ? (
-              <SegmentedControl label="A chi" value={pro} onChange={setPro}>{d.pros.map((p) => <SegmentedControlItem key={p.pro} value={String(p.pro)} label={p.name}/>)}</SegmentedControl>
+              <SegmentedControl size="lg" label="A chi" value={pro} onChange={setPro}>{d.pros.map((p) => <SegmentedControlItem key={p.pro} value={String(p.pro)} label={p.name}/>)}</SegmentedControl>
             ) : null}
-            <SegmentedControl label="Di cosa si tratta" layout="fill" value={kind} onChange={setKind}>{d.kinds.map((k) => <SegmentedControlItem key={k.k} value={k.k} label={k.l}/>)}</SegmentedControl>
+            <SegmentedControl size="lg" label="Di cosa si tratta" layout="fill" value={kind} onChange={setKind}>{d.kinds.map((k) => <SegmentedControlItem key={k.k} value={k.k} label={k.l}/>)}</SegmentedControl>
             <TextArea label="Messaggio" value={txt} onChange={setTxt} rows={4} maxLength={500} placeholder="es. fastidio al ginocchio sullo squat bulgaro, oppure: posso sostituire lo yogurt?" status={err ? "error" : undefined} message={err || undefined}/>
             <HStack><Button variant="primary" label="Invia" isLoading={busy} isDisabled={!txt.trim()} onClick={send}/></HStack>
           </VStack>

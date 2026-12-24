@@ -12,7 +12,7 @@ import {mascotEvent} from "../mascot";
 import {List} from "@astryxdesign/core/List";
 import {Item} from "@astryxdesign/core/Item";
 import {Icon} from "@astryxdesign/core/Icon";
-import {ShoppingCart, MessageCircle, ChevronRight, Download} from "lucide-react";
+import {ShoppingCart, MessageCircle, ChevronRight, Download, ShieldCheck} from "lucide-react";
 import {useInstall} from "../pwa/pwa.js";
 import Spot from "../ui/Spot.jsx";
 import {act} from "../bff/zf.js";
@@ -53,6 +53,7 @@ export default function Percorso({d}) {
         <List hasDividers density="spacious">
           <Item startContent={<Icon icon={ShoppingCart}/>} label="Spesa della settimana" description="Cosa serve per i pasti del piano, per reparto" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "p")}/>
           <Item startContent={<Icon icon={MessageCircle}/>} label="Messaggi" description="Scrivi al tuo professionista e leggi le risposte" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "c")}/>
+          <Item startContent={<Icon icon={ShieldCheck}/>} label="Privacy e dati" description="Informativa, termini, copia o eliminazione dei tuoi dati" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("privacyS")}/>
           {ins.kind ? <Item startContent={<Icon icon={Download}/>} label="Installa Gino Fit" description="Si apre come un'app, anche senza rete" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => ins.kind === "prompt" ? ins.run() : act("iosInstall")}/> : null}
         </List>
       </Spot>

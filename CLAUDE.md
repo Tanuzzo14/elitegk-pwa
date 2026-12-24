@@ -85,6 +85,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 - **IA**: risparmiare Neurons (10.000/giorno gratis su Workers AI): niente modelli grandi per compiti semplici, niente funzioni di ricalcolo di massa.
 - **Niente metriche inventate** nei testi dell'app o nei materiali.
 - Testi dell'interfaccia in italiano, tono semplice.
+- **Legale** (`elitegk-pwa/docs/LEGALE.md`): `/privacy/`, `/termini/`, `/cookie/` sono **bozze** da far rivedere a un professionista; non togliere il riquadro «Bozza» senza la sua revisione. Solo strumenti tecnici (nessun banner cookie finché è così); niente caselle di consenso già spuntate; Percorso › Privacy e dati per copia ed eliminazione dei dati.
 
 ## Come si lavora
 

@@ -63,6 +63,9 @@ async def shot(b, base, name, role, w, theme, js, folder):
     await pg.evaluate(js)
     await pg.clock.run_for(2500)
     await pg.evaluate("try{tutEnd()}catch(e){};document.querySelectorAll('.fbc,#toast').forEach(x=>x.remove())")
+    # stessa posizione per tutti: niente campo attivo, finestra e pagina in cima, un attimo per i risultati asincroni della demo
+    await pg.evaluate("document.activeElement&&document.activeElement.blur();const c=document.getElementById('shc');if(c)c.scrollTop=0;const s=document.getElementById('sh');if(s)s.scrollTop=0")
+    await pg.clock.run_for(1500)
     # caratteri caricati e immagini decodificate prima della foto (in CI la rete locale è più lenta)
     await pg.evaluate("document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode&&i.complete?i.decode().catch(()=>0):0)))")
     await pg.wait_for_timeout(250)

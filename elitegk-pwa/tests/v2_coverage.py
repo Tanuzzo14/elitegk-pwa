@@ -27,7 +27,7 @@ M = {
  "C-08": ("j", "typeof plEdit=='function'&&ZF.act&&true"),
  "C-10": ("v", "t", "[data-tut=zeno]"),
  "C-11": ("v", "t", "[data-tut=punti]"),
- "C-12": ("v", "t", ".zn2.live"),
+ "C-12": ("v", "t", "[data-mascot] img"),
  "C-13": ("v", "t", "giorni di serie"),
  "C-14": ("j", "'planUpd' in ZF.vm.today()"),
  "C-15": ("j", "ZF.vm.today().hero!==undefined&&ZF.vm.work().list!==undefined"),

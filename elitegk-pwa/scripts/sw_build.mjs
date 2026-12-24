@@ -20,6 +20,8 @@ for (const p of PAGES) {
 // caratteri (li chiedono i CSS) e pezzi caricati dopo dalla v2 (import dinamici)
 for (const f of readdirSync(join(APP, "fonts"))) if (f.endsWith(".woff2")) set.add("/fonts/" + f);
 for (const f of readdirSync(join(APP, "v2", "assets"))) if (/\.(js|css)$/.test(f)) set.add("/v2/assets/" + f);
+// immagini della mascotte (fornite dall'utente): servono anche senza rete
+if (existsSync(join(APP, "v2", "mascot"))) for (const f of readdirSync(join(APP, "v2", "mascot"))) if (/\.(webp|png|svg)$/.test(f)) set.add("/v2/mascot/" + f);
 const PRE = [...set].filter((u) => existsSync(file(u))).sort();
 const missing = [...set].filter((u) => !existsSync(file(u)));
 if (missing.length) { console.error("file citati ma assenti:", missing.join(", ")); process.exit(1); }

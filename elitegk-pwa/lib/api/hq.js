@@ -3,7 +3,7 @@
 import {pilotHq} from "./pilot.js";
 import {studioHq} from "./studio.js";
 import {J} from "./http.js";
-import {mk,pwBad,b64,pb} from "./auth.js";
+import {mk,pwBad,b64,pwHash} from "./auth.js";
 import {aud,tables} from "./db.js";
 import {PRF} from "./sanitize.js";
 import {MARKET} from "../hq/market.js";
@@ -66,7 +66,7 @@ export async function hq(env,p,m,body,me,isAdm){
  if(p=="hq/pro/reset"&&m=="POST"){const cu=await env.DB.prepare("SELECT u.id,u.username FROM users u JOIN pros p ON p.uid=u.id WHERE u.username=?").bind(uname(body.u)).first();if(!cu)return J({e:"Professionista non trovato"},404);if(cu.id==me.id)return J({e:"No"},400);
   let pw=tmpPw();while(pwBad(cu.username,pw))pw=tmpPw();
   const s=crypto.getRandomValues(new Uint8Array(16));
-  await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(s),await pb(pw,s),cu.id).run();
+  await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(s),await pwHash(env,pw,s),cu.id).run();
   await env.DB.prepare("DELETE FROM sessions WHERE uid=?").bind(cu.id).run();
   await aud(env,me.id,"hq/pro/reset",cu.username);return J({ok:1,u:cu.username,pw})}
  return J({e:"nf"},404);

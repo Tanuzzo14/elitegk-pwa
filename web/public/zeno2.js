@@ -105,5 +105,10 @@ function zeno2(m,size,pose){
 }
 window.zeno2=zeno2;
 var POSE={rest:"rest",wave:"wave",cheer:"cheer",think:"clip",coach:"coach",clip:"clip",lift:"lift",drink:"drink",flex:"flex"};
-window.zeno=function(m,sz,p){m=m||"ok";var po=POSE[p]||(m==="proud"?"cheer":m==="sleepy"?"rest":"coach");return zeno2(m,sz||72,po).replace('class="zn2"','class="zn zn2"');};
-})();
+// Parti disegnate dal motore (HTML a stringa): mostrano l'immagine della mascotte fornita dall'utente (/v2/mascot/);
+// se l'immagine non si carica, torna il disegno vettoriale qui sopra. Stessa mappa umore/posa di src/ui/ZenoLive.jsx.
+var MOOD={ok:"idle",happy:"happiness",proud:"joy",sleepy:"idle",worried:"exhausted",wink:"happiness",think:"thinking",sad:"sadness",stern:"anger"};
+var PIMG={cheer:"joy",flex:"flex",wave:"happiness",lift:"flex"};
+window.zeno=function(m,sz,p){m=m||"ok";sz=sz||72;var st=PIMG[p]||MOOD[m]||"idle",po=POSE[p]||(m==="proud"?"cheer":m==="sleepy"?"rest":"coach");
+ var svg=zeno2(m,sz,po).replace('class="zn2"','class="zn zn2"').replace(/"/g,"&quot;");
+ return '<img class="zn zn2 zimg" src="/v2/mascot/'+st+'.webp" width="'+sz+'" height="'+sz+'" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.outerHTML=this.dataset.svg" data-svg="'+svg+'">';};})();

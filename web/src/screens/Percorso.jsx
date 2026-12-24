@@ -7,6 +7,8 @@ import {Text} from "@astryxdesign/core/Text";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {MetadataList, MetadataListItem} from "@astryxdesign/core/MetadataList";
 import ZenoLive from "../ui/ZenoLive.jsx";
+import {useEffect} from "react";
+import {mascotEvent} from "../mascot";
 import {List} from "@astryxdesign/core/List";
 import {Item} from "@astryxdesign/core/Item";
 import {Icon} from "@astryxdesign/core/Icon";
@@ -18,6 +20,18 @@ import Host from "../ui/Host.jsx";
 
 export default function Percorso({d}) {
   const ins = useInstall();
+  // record e livello: la mascotte festeggia la prima volta che li vede (memoria solo su questo telefono)
+  useEffect(() => {
+    const get = (k) => { try { return Number(localStorage.getItem(k) || 0); } catch (e) { return 0; } };
+    const set = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* niente */ } };
+    const t = setTimeout(() => {
+      if (d.level > 1 && get("zfm-lv") && d.level > get("zfm-lv")) mascotEvent("levelUp");
+      else if (d.best > 1 && get("zfm-best") && d.best > get("zfm-best")) mascotEvent("pr");
+      else if (d.streak > 0 && d.streak === d.best) mascotEvent("streak");
+      set("zfm-lv", d.level); set("zfm-best", d.best);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [d.level, d.best, d.streak]);
   return (
     <VStack gap={6}>
       <VStack gap={1}><Text type="supporting" color="secondary">Il tuo percorso</Text><Heading level={1}>Progressi</Heading></VStack>

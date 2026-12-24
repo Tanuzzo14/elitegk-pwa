@@ -270,7 +270,7 @@ async def v2(b, base):
             await pg.screenshot(path=os.path.join(OUT, "v2_%d_%s.png" % (w, t)))
         await pg.evaluate("go('t')")
         await pg.wait_for_timeout(300)
-        check(await pg.evaluate("!!document.querySelector('.zn2.live')"), "v2 %d: c'è Zeno vivo in Home" % w)
+        check(await pg.evaluate("!!document.querySelector('[data-mascot] img')"), "v2 %d: c'è Zeno vivo in Home" % w)
         check(await pg.evaluate("!!document.querySelector('[data-tut=sonno]')&&!!document.querySelector('[data-tut=punti]')"), "v2 %d: Home con punti, sonno e abitudini" % w)
         await pg.evaluate("ZF.act('setS')")
         await pg.wait_for_timeout(400)

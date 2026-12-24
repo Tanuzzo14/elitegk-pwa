@@ -8,6 +8,15 @@
    Regola: il testo dell'utente arriva a React come testo (React lo protegge); l'HTML ospitato è prodotto dal motore,
    che usa già esc() su tutto ciò che viene dall'utente. */
 
+// Mascotte: segnali dal motore (src/mascot/useMascotController.ts, evento "zf-mascot"). Si avvolgono api() e afRun()
+// a pagina caricata, perché js/app.js arriva dopo questo file. Nessun dato dell'utente nell'evento: solo il tipo.
+const mEv=e=>{try{dispatchEvent(new CustomEvent("zf-mascot",{detail:{event:e}}))}catch(x){}};
+addEventListener("load",()=>{
+ if(typeof window.api=="function"&&!window.api.zfm){const a0=window.api;window.api=async function(p,m,b){const r=await a0.apply(this,arguments);try{if(m&&m!="GET"&&r&&r.ok===false&&r.s>=400&&r.s!=401&&r.s!=404)mEv("logError")}catch(x){}return r};window.api.zfm=1}
+ if(typeof window.afRun=="function"&&!window.afRun.zfm){const f0=window.afRun;window.afRun=async function(){mEv("planGenerating");try{const r=await f0.apply(this,arguments);mEv("planReady");return r}catch(x){mEv("logError");mEv("resume");throw x}};window.afRun.zfm=1}
+});
+
+
 // PWA: il browser propone l'installazione solo quando l'app è davvero installabile. Si tiene l'evento per il pulsante
 // «Installa» del Percorso (src/pwa/pwa.js); arriva presto, prima che React parta, per questo si ascolta qui.
 window.ZFPWA={bip:null,done:0};

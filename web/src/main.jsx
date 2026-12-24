@@ -20,4 +20,7 @@ function Root() {
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = mode === "dark" ? "#0b0d14" : "#f5f7fa"; }, [mode]);
   return <Theme theme={theme} mode={mode}><App/></Theme>;
 }
-createRoot(document.getElementById("root")).render(<StrictMode><Root/></StrictMode>);
+// banco di prova della mascotte: solo in sviluppo (npm run dev, poi ?mascot=lab); nella build non entra
+if (import.meta.env.DEV && new URLSearchParams(location.search).get("mascot") === "lab") {
+  import("./mascot/Playground").then(({default: P}) => createRoot(document.getElementById("root")).render(<StrictMode><P/></StrictMode>));
+} else createRoot(document.getElementById("root")).render(<StrictMode><Root/></StrictMode>);

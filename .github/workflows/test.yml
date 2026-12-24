@@ -28,10 +28,10 @@ jobs:
       - name: Segreti nella cronologia Git (gitleaks)
         working-directory: .
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --redact --verbose
-      # dipendenze della build della v2 con vulnerabilità note
-      - name: Dipendenze (npm audit)
+      # dipendenze della build della v2 con vulnerabilità note, e controllo dei tipi della mascotte (TypeScript)
+      - name: Dipendenze (npm audit) e tipi (tsc)
         working-directory: web
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=high && npm ci --no-audit --no-fund && npx tsc -p .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +49,8 @@ jobs:
       # PWA: installabile, senza rete, aggiornamento con avviso, pulsante Installa
       - name: PWA
         run: python tests/pwa_check.py
+      - name: Mascotte (stati, coda, immagini di riserva, riduci movimento)
+        run: python tests/mascot_check.py
       # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
       - name: Regressioni al pixel della v1
         run: |

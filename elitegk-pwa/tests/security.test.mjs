@@ -98,3 +98,20 @@ test("nessun segreto nel codice che va al browser", async () => {
   const KEY = /AIza[0-9A-Za-z_-]{35}|gsk_[A-Za-z0-9]{40,}|\bsk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"d"\s*:\s*"[A-Za-z0-9_-]{40,}"/;
   for (const f of files) assert.ok(!KEY.test(readFileSync(f, "utf8")), f);
 });
+
+test("password col pepe segreto: hash nuovi con p1$, vecchi aggiornati al primo accesso", async () => {
+  const {mk, pb, b64} = await import("../lib/api/auth.js");
+  const env = makeEnv({PW_PEPPER: "pepe-di-prova-solo-test"});
+  // utente creato prima del pepe: hash senza prefisso
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  env.DB.raw.prepare("INSERT INTO users(username,salt,hash,profile,created) VALUES(?,?,?,?,?)").run("vecchio", b64(salt), await pb(PW, salt), "{}", Date.now());
+  const r = await call(env, "login", {method: "POST", body: {u: "vecchio", p: PW}, ip: "4.4.4.1"});
+  assert.equal(r.s, 200, JSON.stringify(r.d));
+  assert.ok(env.DB.raw.prepare("SELECT hash FROM users WHERE username='vecchio'").get().hash.startsWith("p1$"), "rifatto col pepe");
+  assert.equal((await call(env, "login", {method: "POST", body: {u: "vecchio", p: PW}, ip: "4.4.4.2"})).s, 200, "accede ancora");
+  // utente nuovo: hash col pepe; senza il pepe giusto non si entra
+  await call(env, "register", {method: "POST", body: {u: "nuovo", p: PW, adult: true}, ip: "4.4.4.3"});
+  assert.ok(env.DB.raw.prepare("SELECT hash FROM users WHERE username='nuovo'").get().hash.startsWith("p1$"));
+  assert.equal((await call(makeEnv({PW_PEPPER: "altro-pepe"}), "login", {method: "POST", body: {u: "nuovo", p: PW}, ip: "4.4.4.4"})).s, 401);
+  assert.equal((await call(env, "login", {method: "POST", body: {u: "nuovo", p: PW}, ip: "4.4.4.5"})).s, 200);
+});

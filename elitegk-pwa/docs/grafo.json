@@ -32,7 +32,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v87",
+  "versione_cache": "zf-v88",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",

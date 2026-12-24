@@ -16,7 +16,7 @@ import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {Badge} from "@astryxdesign/core/Badge";
 import {Icon} from "@astryxdesign/core/Icon";
 import {Info, Settings} from "lucide-react";
-import ZenoLive from "../ui/ZenoLive.jsx";
+import ZenoLive, {zenoSay} from "../ui/ZenoLive.jsx";
 import Host from "../ui/Host.jsx";
 import DayStrip from "../ui/DayStrip.jsx";
 import {act} from "../bff/zf.js";
@@ -34,8 +34,10 @@ export default function Allenamento({d}) {
 
       <VStack gap={3}>
         <HStack gap={2} vAlign="center"><Badge label={d.kind.n || "Seduta"}/>{d.time ? <Button variant="ghost" label={`${d.time}${d.timeChanged ? " · cambiato" : ""}`} onClick={() => act("ttoS", d.ds)}/> : null}</HStack>
-        <Heading level={2}>{d.day} · {d.name}</Heading>
-        {d.desc ? <Text color="secondary">{d.desc}</Text> : null}
+        <HStack gap={4} vAlign="center">
+          {n ? <ZenoLive mood={d.done === n ? "proud" : "happy"} pose={d.done === n ? "flex" : "lift"} size={84} label="Zeno: toccalo"/> : null}
+          <VStack gap={1}><Heading level={2}>{d.day} · {d.name}</Heading>{d.desc ? <Text color="secondary">{d.desc}</Text> : null}</VStack>
+        </HStack>
         {d.alts ? <HStack gap={2} wrap="wrap">{d.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.on} onPressedChange={() => act("setAlt", d.ds, a.id)}/>)}</HStack> : null}
         {n ? <ProgressBar label="Esercizi fatti" value={d.done} max={n} hasValueLabel formatValueLabel={(v, m) => `${v} su ${m}`}/> : null}
         {n && d.past ? <Button variant="primary" size="lg" label={d.done === n ? "Completato · rivedi" : d.done || d.started ? "Riprendi un esercizio alla volta" : "Inizia · un esercizio alla volta"} onClick={() => act("fstart", d.ds)}/> : null}
@@ -58,12 +60,12 @@ export default function Allenamento({d}) {
             <VStack key={e.id} gap={2}>
               {e.h ? <Text type="supporting" color="secondary" weight="medium">{e.h}</Text> : null}
               <Item label={(e.ss ? e.ss + " · " : "") + e.n} description={[e.d, e.rec ? "recupero " + e.rec : "", e.no].filter(Boolean).join(" · ")}
-                startContent={<CheckboxInput label={`Fatto: ${e.n}`} isLabelHidden value={e.on} onChange={() => act("te", d.ds, e.id)}/>}
+                startContent={<CheckboxInput label={`Fatto: ${e.n}`} isLabelHidden value={e.on} onChange={() => { act("te", d.ds, e.id); if (!e.on) zenoSay(d.done + 1 === n ? "cheer" : "lift"); }}/>}
                 endContent={<IconButton label="Come si esegue" variant="ghost" icon={<Icon icon={Info}/>} onClick={() => act("inf", e.id)}/>}/>
               {e.alts ? <HStack gap={2} wrap="wrap">{e.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.id === e.id} onPressedChange={() => act("eaS", d.ds, e.base, a.id)}/>)}</HStack> : null}
               {e.sets.length || e.ld ? (
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  {e.sets.map((on, i) => <ToggleButton key={i} label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => act("ss", d.ds, e.id, i, e.sets.length)}/>)}
+                  {e.sets.map((on, i) => <ToggleButton key={i} label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => { act("ss", d.ds, e.id, i, e.sets.length); if (!on) zenoSay("lift"); }}/>)}
                   {e.ld ? <NumberInput label={`Carico ${e.n} in kg`} isLabelHidden width={120} step={0.5} placeholder={e.prev != null ? `ultimo ${e.prev}` : "kg"} value={e.cur ?? null} onChange={(v) => act("sLoad", d.ds, e.id, v == null ? "" : String(v))}/> : null}
                 </HStack>
               ) : null}

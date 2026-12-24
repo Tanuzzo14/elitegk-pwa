@@ -109,7 +109,7 @@ function today_(){return new Date(new Date().getFullYear(),new Date().getMonth()
 const tut0=window.tutStart;window.tutStart=function(k){if(k=="c"||k=="d"){try{closeS()}catch(e){}window.dispatchEvent(new CustomEvent("zf-guida",{detail:k}));return}return tut0.apply(this,arguments)};
 function tutDone(k){st.set.tut=st.set.tut||{};st.set.tut[k]=1;if(!DEMO)sv()}
 // tema della v2: scuro «HUD» se l'utente non ha scelto il chiaro (st.set.th), anche per le parti ospitate; React riceve zf-theme
-window.theme=function(){const md=st.set.th=="light"?"light":"dark",h=document.documentElement;h.dataset.theme=md;h.style.colorScheme=md;window.dispatchEvent(new CustomEvent("zf-theme",{detail:md}))};
+window.theme=function(){const q=new URLSearchParams(location.search).get("modo"),md=q=="light"||q=="chiaro"?"light":q=="dark"?"dark":st.set.th=="light"?"light":"dark",h=document.documentElement;h.dataset.theme=md;h.style.colorScheme=md;window.dispatchEvent(new CustomEvent("zf-theme",{detail:md}))};
 // elementi che il motore aggiunge a <body> (guida, feedback, conferme del calendario, cuoricini): stile vecchio anche per loro
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType==1&&n.parentNode==document.body&&/(^|\s)(fbc|tuo|calq|zht)(\s|$)/.test(n.className||""))n.classList.add("lg","zx")})}).observe(document.body,{childList:true});
 // Unslop nelle parti ospitate: niente etichette tutte in maiuscolo (il motore su / le lascia com'erano). Solo testi di small/b/th

@@ -24,14 +24,15 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 | `js/pro*.js`, `consent.js` | Pannello Pro, scrivania desktop, dashboard cliente, cartella clinica, consensi |
 | `js/hq*.js`, `hq.html`, `css/hq.css`, `lib/hq/` | Cabina di regia dell'admin. Il middleware la serve **solo** alla sessione admin |
 | `pro.html`, `share.html` | Landing Pro con lista d'attesa; vista in sola lettura per l'équipe (link condiviso) |
-| `sw.js` | Service worker: `const C="zf-vNN"` va **incrementato a ogni modifica di file statici** |
+| `sw.js` | Service worker: cache separate (installazione, pezzi della v2, immagini), pagine prima dalla rete poi dalla copia salvata o da `offline/`, `/api` mai in cache, aggiornamento solo quando l'utente tocca «Aggiorna» (`web/src/ui/Aggiorna.jsx`). Elenco dei file e versione li scrive `scripts/sw_build.mjs` (anche da `npm run build`): **rilancialo a ogni modifica di file statici**, `tests/sw.test.mjs` lo controlla |
+| `manifest.webmanifest`, icone | Icone normali e adattabili (`maskable-*.png`) rifatte da `scripts/icons.py` con Zeno 4; pulsante «Installa» nel Percorso solo se il browser lo propone, spiegazione su iPhone (`web/src/pwa/pwa.js`) |
 | `functions/_middleware.js` | Nasconde `lib/ scripts/ docs/ cron-worker/ .github/ schema.sql README.md`; HQ solo admin |
 | `functions/api/[[path]].js` | Router API: controlli origine e dimensione, endpoint pubblici (login, register, invite, waitlist, share, cron) poi `who()` → endpoint con login |
 | `lib/api/` | `http` (J, readJson) · `sanitize` (cln, csv) · `auth` (PBKDF2, sessioni, cookie) · `db` (tabelle, `rl` rate limit, `aud`) · `days` (diario per giorno) · `links` (Pro↔cliente) · `clinic` (file, condivisioni, consensi) · `league` · `push` · `hq` · `ai` · `fooddb` · `stats` · `appt` (agenda) · `pilot` (feedback ed errori) · `studio` |
 | `lib/data/` | `crea.json` (CREA, CC-BY 3.0) e `off-it.json` (Open Food Facts Italia, ODbL, rigenerato ogni mese) |
 | `scripts/` | `off_it.py` (elenco OFF), `grafo.py` (questo grafo) |
 | `.github/workflows/` | `test.yml` (test a ogni push e PR), `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
-| `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
+| `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser, `pwa_check.py` (installabile, senza rete, aggiornamento, Installa) sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
 | `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
 
 ## Gino Fit v2 (React + Astryx sopra il motore, app principale su `/`)
@@ -88,5 +89,5 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 ## Come si lavora
 
 - Prima di modificare: `git pull --rebase` (il bot di `off-it.yml` fa commit ogni mese). Si lavora sul ramo `dev` (Cloudflare pubblica un'anteprima); su `main` si arriva con una pull request quando i test sono verdi e l'utente approva.
-- Dopo una modifica: `node --check` sui JS, `node --import ./tests/register.mjs --test tests/*.test.mjs` e `python tests/ui_smoke.py` (dalla cartella `elitegk-pwa`; aggiungi i controlli delle funzioni nuove in `tests/`), incrementa `sw.js`, rilancia `scripts/grafo.py`, controlla CodeQL dopo il push (GitHub → Security → Code scanning).
+- Dopo una modifica: `node --check` sui JS, `node --import ./tests/register.mjs --test tests/*.test.mjs` e `python tests/ui_smoke.py` (dalla cartella `elitegk-pwa`; aggiungi i controlli delle funzioni nuove in `tests/`), rilancia `node scripts/sw_build.mjs` e `scripts/grafo.py`, controlla CodeQL dopo il push (GitHub → Security → Code scanning).
 - Pubblicazione: push su `main` → Cloudflare Pages ripubblica da solo. I secret nuovi valgono dal deploy successivo ("Retry deployment").

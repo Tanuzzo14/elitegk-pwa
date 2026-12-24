@@ -16,7 +16,8 @@ function Root() {
   const first = qm === "light" || qm === "chiaro" ? "light" : qm === "dark" ? "dark" : document.documentElement.dataset.theme === "light" ? "light" : "dark";
   const [mode, setMode] = useState(first);
   useEffect(() => { const f = (e) => { if (!qm) setMode(e.detail); }; window.addEventListener("zf-theme", f); try { window.theme(); } catch (e) { /* motore non pronto */ } return () => window.removeEventListener("zf-theme", f); }, []);
-  useEffect(() => { const h = document.documentElement; h.dataset.theme = mode; h.style.colorScheme = mode; h.style.backgroundColor = mode === "dark" ? "#0b0d14" : ""; }, [mode]);
+  useEffect(() => { const h = document.documentElement; h.dataset.theme = mode; h.style.colorScheme = mode; h.style.backgroundColor = mode === "dark" ? "#0b0d14" : "";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = mode === "dark" ? "#0b0d14" : "#f5f7fa"; }, [mode]);
   return <Theme theme={theme} mode={mode}><App/></Theme>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><Root/></StrictMode>);

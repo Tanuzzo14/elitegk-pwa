@@ -7,6 +7,13 @@
    e ZFH, l'aggancio che js/app.js usa al posto di disegnare le viste (draw/nav).
    Regola: il testo dell'utente arriva a React come testo (React lo protegge); l'HTML ospitato è prodotto dal motore,
    che usa già esc() su tutto ciò che viene dall'utente. */
+
+// PWA: il browser propone l'installazione solo quando l'app è davvero installabile. Si tiene l'evento per il pulsante
+// «Installa» del Percorso (src/pwa/pwa.js); arriva presto, prima che React parta, per questo si ascolta qui.
+window.ZFPWA={bip:null,done:0};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ZFPWA.bip=e;dispatchEvent(new Event("zf-pwa"))});
+addEventListener("appinstalled",()=>{ZFPWA.bip=null;ZFPWA.done=1;dispatchEvent(new Event("zf-pwa"))});
+
 (function(){
 "use strict";
 const subs=new Set();let ver=0,keepScroll=false;
@@ -15,7 +22,10 @@ window.ZFH={draw(keep){try{gSync()}catch(e){}ver++;keepScroll=!!keep;subs.forEac
  sub(f){subs.add(f);return()=>subs.delete(f)},get ver(){return ver}};
 
 // azioni permesse: solo funzioni del motore elencate qui (niente eval, la CSP lo vieta)
-const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit","tutStart"]);
+const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit","tutStart","iosInstall"]);
+// iPhone e iPad: Safari non ha un pulsante per installare, si spiega come fare (testo fisso)
+function iosInstall(){sheet(`<h2>Installa Gino Fit</h2><p>Su iPhone e iPad si aggiunge dalla schermata di condivisione.</p><ol class="sm" style="line-height:1.7"><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>.</li></ol><p class="mu sm">Dalla schermata Home si apre come un'app, anche senza rete, e riceve le notifiche.</p><button class="btn" onclick="closeS()">Ho capito</button>`)}
+window.iosInstall=iosInstall;
 function act(name,...a){if(!ACT.has(name)||typeof window[name]!="function"){console.warn("azione non permessa",name);return}return window[name](...a)}
 // stringhe d'azione del motore, es. "tm('2026-12-23','p')": si leggono senza eseguirle
 function parse(code){const m=/^\s*([A-Za-z_]\w*)\(([^()]*)\)\s*;?\s*$/.exec(String(code||""));if(!m)return null;const args=[],re=/\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|(-?\d+(?:\.\d+)?)|(true|false|null))\s*(?:,|$)/y;let s=m[2].trim(),i=0;

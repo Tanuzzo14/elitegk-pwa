@@ -26,7 +26,7 @@ function eye(side,m,id){
   if(m==="think"){px=x+5;py=EY-5;}
   var closedArc=function(){return '<path d="M'+(x-13)+' '+(EY+4)+'q13-15 26 0" stroke="'+C.e+'" stroke-width="6" fill="none" stroke-linecap="round"/>';};
   if(m==="proud"||(m==="wink"&&side==="R"))return '<g class="z-eye'+side+'">'+closedArc()+'</g>';
-  return '<g class="z-eye'+side+'"><clipPath id="'+cp+'"><circle cx="'+x+'" cy="'+EY+'" r="'+ER+'"/></clipPath>'+
+  return '<g class="z-eye'+side+'"><clipPath id="'+cp+'"><circle cx="'+x+'" cy="'+EY+'" r="'+(ER+1.2)+'"/></clipPath>'+
     '<circle cx="'+x+'" cy="'+EY+'" r="'+ER+'" fill="'+C.w+'"/>'+
     '<g class="z-pup'+side+'"><circle cx="'+px+'" cy="'+py+'" r="10.5" fill="'+C.e+'"/><circle cx="'+(px+3.6)+'" cy="'+(py-4)+'" r="3.6" fill="'+C.w+'"/></g>'+
     '<g clip-path="url(#'+cp+')">'+

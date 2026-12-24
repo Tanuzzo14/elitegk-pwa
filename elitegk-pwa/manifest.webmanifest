@@ -1,1 +1,20 @@
-{"name":"Gino Fit","short_name":"Gino Fit","description":"Il tuo percorso, ora per ora: allenamento, alimentazione e abitudini, con chi ti segue.","start_url":"/","display":"standalone","background_color":"#0B1F3A","theme_color":"#0B1F3A","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "Gino Fit",
+  "short_name": "Gino Fit",
+  "description": "Il tuo percorso, ora per ora: allenamento, alimentazione e abitudini, con chi ti segue.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0d14",
+  "theme_color": "#0b0d14",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

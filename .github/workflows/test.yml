@@ -38,8 +38,11 @@ jobs:
         run: python tests/v2_parity.py
       - name: v2 su telefoni, tablet e desktop
         run: python tests/v2_devices.py
-      # app su /: confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
-      - name: Regressioni al pixel dell'app su /
+      # PWA: installabile, senza rete, aggiornamento con avviso, pulsante Installa
+      - name: PWA
+        run: python tests/pwa_check.py
+      # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
+      - name: Regressioni al pixel della v1
         run: |
           if [ -n "${{ github.base_ref }}" ]; then REF="origin/${{ github.base_ref }}"; elif [ "${{ github.ref_name }}" = "main" ]; then REF="HEAD^"; else REF="origin/main"; fi
           python tests/regress_v1.py "$REF"

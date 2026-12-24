@@ -11,6 +11,7 @@ import Home from "./screens/Home.jsx";
 import Mente from "./screens/Mente.jsx";
 import Chat from "./screens/Chat.jsx";
 import Guida from "./ui/Guida.jsx";
+import Aggiorna from "./ui/Aggiorna.jsx";
 import Allenamento from "./screens/Allenamento.jsx";
 import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
@@ -42,7 +43,7 @@ export default function App() {
   }, [ver]);
   if (!ver || !sh) return <Page><VStack hAlign="center" paddingBlock={10}><Spinner label="Caricamento"/></VStack></Page>;
   // scrivania del Pro su schermo largo: layout del motore a tutta pagina
-  if (sh.desk) return <><Host html={sh.dmBar}/><Host page html={vm.legacy("desk")}/></>;
+  if (sh.desk) return <><Host html={sh.dmBar}/><Host page html={vm.legacy("desk")}/><Aggiorna/></>;
   const legacyPage = sh.tab === "x" || !sh.hasPlan || (sh.tab === "t" && sh.ez);
   return (
     <>
@@ -61,6 +62,7 @@ export default function App() {
         </Page>
       )}
       {sh.hasPlan || sh.tab !== "x" ? <BottomTabs value={sh.tab} onChange={(k) => act("go", k)}/> : null}
+      <Aggiorna/>
       <Guida/>
     </>
   );

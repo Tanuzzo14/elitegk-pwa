@@ -11,10 +11,6 @@
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.33",
-    "@astryxdesign/theme-butter": "^0.7.33",
-    "@astryxdesign/theme-chocolate": "^0.7.33",
-    "@astryxdesign/theme-matcha": "^0.7.33",
-    "@astryxdesign/theme-neutral": "^0.7.33",
     "@astryxdesign/theme-stone": "^0.7.33",
     "@stylexjs/stylex": "^0.19.2",
     "lucide-react": "^1.96.0",
@@ -28,5 +24,8 @@
     "@vitejs/plugin-react": "^6.4.0",
     "postcss": "^8.5.35",
     "vite": "^8.4.5"
+  },
+  "overrides": {
+    "htmlparser2": "^12.0.0"
   }
 }

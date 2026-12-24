@@ -5,7 +5,8 @@ const {onRequest} = await import("../functions/api/[[path]].js");
 const DB = makeDB();
 export function makeEnv(extra = {}) { return {DB, ADMIN_USER: "admin-test", ADMIN_PASSWORD: "Admin-Test-Password-1", TEST_LOG: process.env.TEST_LOG, ...extra}; }
 export async function call(env, path, {method = "GET", body, cookie, ip = "1.2.3.4", headers = {}, host = "app.test"} = {}) {
-  const h = {"cf-connecting-ip": ip, ...headers};
+  // come un browser sulla stessa app: Origin e Sec-Fetch-Site (il server rifiuta le richieste che cambiano dati senza)
+  const h = {"cf-connecting-ip": ip, ...(method !== "GET" ? {origin: "https://" + host, "sec-fetch-site": "same-origin"} : {}), ...headers};
   if (body !== undefined) h["content-type"] = "application/json";
   if (cookie) h.cookie = cookie;
   const req = new Request("https://" + host + "/api/" + path, {method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined});

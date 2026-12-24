@@ -35,7 +35,9 @@ export async function hq(env,p,m,body,me,isAdm){
   const kv={};for(const r of await all("SELECT k,v,updated FROM hq_kv")){try{kv[r.k]={v:JSON.parse(r.v),u:r.updated}}catch(e){}}
   const iv=(await all("SELECT id,created,updated,data FROM hq_iv ORDER BY created DESC")).map(r=>{let d={};try{d=JSON.parse(r.data)}catch(e){}return{id:r.id,created:r.created,updated:r.updated,...d}});
   const pl=await pilotHq(env);
-  return J({pros,users:users[0]||{n:0,n30:0},links:(links[0]||{}).n||0,wl,kv,iv,me:me.username,fb:pl.fb,errs:pl.errs,studios:await studioHq(env)})}
+  // accessi: password sbagliate e blocchi degli ultimi 30 giorni (registro audit, IP con l'ultimo gruppo nascosto)
+  let sec=[];try{sec=await all("SELECT at,act,tgt FROM audit WHERE act IN ('login_fail','login_lock') AND at>"+(Date.now()-30*864e5)+" ORDER BY at DESC LIMIT 200")}catch(e){}
+  return J({sec,pros,users:users[0]||{n:0,n30:0},links:(links[0]||{}).n||0,wl,kv,iv,me:me.username,fb:pl.fb,errs:pl.errs,studios:await studioHq(env)})}
  if(p=="hq/market"&&m=="GET")return J(MARKET);
  if(p=="hq/kv"&&m=="POST"){const k=String(body.k||"");if(!KV[k])return J({e:"Chiave non valida"},400);const v=JSON.stringify(body.v??null);if(v.length>KV[k])return J({e:"Troppi dati"},413);
   await env.DB.prepare("INSERT INTO hq_kv(k,v,updated) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,updated=excluded.updated").bind(k,v,Date.now()).run();return J({ok:1})}

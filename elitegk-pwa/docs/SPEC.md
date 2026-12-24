@@ -1,4 +1,4 @@
-# Zeno Fit — specifica funzionale completa (dalla A alla Z)
+# Gino Fit — specifica funzionale completa (dalla A alla Z)
 
 > Documento di lavoro per chi riscrive o modifica l'app. Descrive **tutto quello che l'app fa oggi** (versione su `/`, file in `js/`), con il nome della funzione che lo fa, i dati che tocca e l'endpoint che chiama.
 > Ogni funzione ha un codice (`C-…` cliente, `P-…` Pro, `S-…` server, `A-…` admin, `X-…` trasversale): la v2 deve coprirli **tutti** prima di prendere il posto dell'app su `/` (stato in `docs/V2-PARITA.md`).

@@ -27,7 +27,7 @@ export default function Chat() {
     <VStack gap={6}>
       <Back title="Messaggi" sub="Il tuo team"/>
       {!d ? <Spinner label="Caricamento"/> : !d.pros.length ? (
-        <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={96} label="Zeno"/><Text color="secondary">Quando un professionista ti segue su Zeno Fit, qui potrai scrivergli e leggere le sue risposte. Il collegamento parte da un suo invito.</Text></HStack>
+        <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={96} label="Zeno"/><Text color="secondary">Quando un professionista ti segue su Gino Fit, qui potrai scrivergli e leggere le sue risposte. Il collegamento parte da un suo invito.</Text></HStack>
       ) : (
         <>
           {d.notes.length ? (

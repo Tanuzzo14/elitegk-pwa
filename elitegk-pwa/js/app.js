@@ -1,4 +1,4 @@
-/* Zeno Fit · Navigazione, disegno delle viste, account e avvio */
+/* Gino Fit · Navigazione, disegno delle viste, account e avvio */
 /* ---------- navigazione e disegno ---------- */
 const TABS=[["t","Oggi","home"],["w","Allenamento","gym"],["m","Dieta","food"],["p","Spesa","cart"],["j","Percorso","path"]];
 function modeSw(){if(!me||!me.pro)return"";const x=tab=="x";return `<div class="msw ${x?"x":""}" role="tablist" aria-label="Vista"><button class="${x?"":"on"}" onclick="go('t')" aria-selected="${!x}">${ik("user",17)} Il mio percorso</button><button class="${x?"on":""}" onclick="go('x')" aria-selected="${x}">${ik("coach",17)} Pannello Pro</button></div>`}
@@ -64,8 +64,8 @@ function ageUI(){const Y=new Date().getFullYear(),M=["gennaio","febbraio","marzo
  return `<div class="agu"><span class="sm b">Quanti anni hai?</span><div class="chips" style="margin-top:6px"><button type="button" class="chip ${AGE=="a"?"on":""}" onclick="AGE='a';ageDraw()">18 anni o più</button><button type="button" class="chip ${AGE=="m"?"on":""}" onclick="AGE='m';ageDraw()">Tra 14 e 17 anni</button></div>
 ${AGE=="m"?`<div class="two" style="margin-top:8px"><label class="fl"><span>Mese di nascita</span><select id="bmm"><option value="">—</option>${M.map((n,i)=>`<option value="${String(i+1).padStart(2,"0")}">${n}</option>`).join("")}</select></label><label class="fl"><span>Anno di nascita</span><select id="bmy"><option value="">—</option>${Array.from({length:6},(_,i)=>Y-13-i).map(y=>`<option>${y}</option>`).join("")}</select></label></div>
 <p class="xs mu" style="margin:2px 0 6px">Ti chiediamo solo mese e anno, per sapere quando diventi maggiorenne. Finché hai meno di 18 anni, quello che scrivi nei pasti viene letto solo dall’IA di Cloudflare, mai da Google Gemini o altri servizi esterni.</p>
-<label class="row sm" style="margin:4px 0"><input type="checkbox" id="agc" style="width:20px;height:20px;flex:0 0 auto"> <span>Ho capito che Zeno Fit raccoglie dati su allenamento e alimentazione e ne ho parlato con un genitore</span></label>`:""}
-<p class="xs mu" style="margin:6px 0 0">Per ora Zeno Fit non è disponibile sotto i 14 anni.</p></div>`}
+<label class="row sm" style="margin:4px 0"><input type="checkbox" id="agc" style="width:20px;height:20px;flex:0 0 auto"> <span>Ho capito che Gino Fit raccoglie dati su allenamento e alimentazione e ne ho parlato con un genitore</span></label>`:""}
+<p class="xs mu" style="margin:6px 0 0">Per ora Gino Fit non è disponibile sotto i 14 anni.</p></div>`}
 function ageDraw(){const e=document.querySelector(".agu");if(e)e.outerHTML=ageUI()}
 function ageErr(){if(AGE=="a")return"";if(AGE!="m")return"Dicci se hai almeno 18 anni";if(!$("bmm").value||!$("bmy").value)return"Indica mese e anno di nascita";if(!$("agc").checked)return"Serve la tua conferma qui sopra";return""}
 function ageBody(){return AGE=="a"?{adult:true}:{adult:false,bym:$("bmy").value+"-"+$("bmm").value,cons:!!$("agc").checked}}

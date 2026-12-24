@@ -1,5 +1,5 @@
 /* generato da scripts/legacy-css.mjs: non modificare */
-/* Zeno Fit · stili dell'app */
+/* Gino Fit · stili dell'app */
 /* Tema 2026 «quaderno dell'allenatore»: token unici per tutto l'aspetto (idea dei temi a token di Astryx; regole di Unslop e Hallmark).
    Un'unica rampa di neutri caldi, tre ruoli di testo (--tx, --mu, --ac), un solo accento arancione (contrasto ≥ 4,5:1 col bianco),
    bordi sottili al posto delle ombre, raggi annidati (--r scheda 16, controlli 12), Barlow (SIL OFL 1.1, file in /fonts). */
@@ -814,3 +814,28 @@ body.lock{overflow:hidden}
 /* v2: stessa rampa «Ink» del tema Astryx anche nelle parti ospitate */
 :root[data-theme="dark"] .lg{--bg:#0b0d14;--card:#11141c;--c2:#1a1e28;--tx:#eef0f5;--mu:#a3a9b8;--bd:rgba(238,240,245,.08);--trk:#1a1e28}
 :root[data-theme="light"] .lg{--bg:#f5f7fa;--card:#fff;--c2:#eceff4;--tx:#111827;--mu:#4b5565;--bd:rgba(17,24,39,.08);--trk:#eceff4}
+
+/* v2 · parti Pro ospitate secondo Unslop: stessa struttura della barra laterale React (248 px, gradini di superficie, linee sottili), pesi 400-500, niente sfumature né ombre né movimenti all'ingresso */
+.zfdesk .lg .dk{grid-template-columns:248px minmax(0,1fr)}
+.lg .dks{background:var(--card);color:var(--mu);border-right:1px solid var(--bd);padding:24px 16px;top:var(--zf-top,0px);height:calc(100vh - var(--zf-top,0px))}
+.lg .dkl{display:none}
+.lg .dkb b{color:var(--tx);font-size:18px;font-weight:500!important}
+.lg .dkb small{color:var(--mu);font-weight:400!important;letter-spacing:0;font-size:13px}
+.lg .dkn a{color:var(--mu);font-weight:400!important;border-radius:10px;font-size:15px}
+.lg .dkn a:hover{background:none;color:var(--tx)}
+.lg .dkn a.on{background:var(--c2);color:var(--tx);font-weight:500!important}
+.lg .dkn em{background:var(--c2);color:var(--mu)}
+.lg .dkn em.hot{background:var(--ac);color:#fff}
+.lg .dkac .btn.g,.lg .dksw{background:none;color:var(--tx);border:1px solid var(--bd)}
+.lg .dksw:hover{background:var(--c2)}
+.lg .dkme{background:var(--c2)}
+.lg .dkme b{color:var(--tx)}
+.lg .dkme small{color:var(--mu)}
+.lg .dkk,.lg .dkg2>.card,.lg .dkc{animation:none}
+.lg .dkki,.lg [style*="linear-gradient(135deg"]{background:var(--c2)!important;color:var(--mu)!important;box-shadow:none}
+.lg .pe .pesv{background:var(--bg);border-top:1px solid var(--bd)}
+.lg :is(h1,h2,h3,h4,h5,b,strong,th,.btn,button,.cxnm,.dkh h1){font-weight:500!important}
+.lg :is(small,label,.st small,.dkk small){font-weight:400!important;letter-spacing:0}
+.lg [style*="font-weight:6"],.lg [style*="font-weight:7"],.lg [style*="font-weight:8"],.lg [style*="font-weight:9"]{font-weight:500!important}
+.lg .cxbl{letter-spacing:0;font-weight:400}
+.lg :not(:focus-visible){box-shadow:none!important;text-shadow:none!important}

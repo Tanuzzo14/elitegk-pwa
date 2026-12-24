@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Zeno Fit v2: React 19 + Astryx. La build finisce in ../elitegk-pwa/v2/ (servita da Cloudflare Pages).",
+  "description": "Gino Fit v2: React 19 + Astryx. La build finisce in ../elitegk-pwa/v2/ (servita da Cloudflare Pages).",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/legacy-css.mjs && vite build",

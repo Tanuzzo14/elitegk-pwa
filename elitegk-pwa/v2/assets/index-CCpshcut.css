@@ -266,6 +266,10 @@
   min-height: 56px;
 }
 
+.x18d9i69:not(#\#):not(#\#):not(#\#) {
+  padding-bottom: 0;
+}
+
 .x129n6ie:not(#\#):not(#\#):not(#\#) {
   padding-bottom: 112px;
 }
@@ -323,6 +327,10 @@
     min-height: 44px;
   }
 
+  .x14kb6tx.x14kb6tx:not(#\#):not(#\#):not(#\#) {
+    padding-bottom: 0;
+  }
+
   .xnzq198.xnzq198:not(#\#):not(#\#):not(#\#) {
     padding-bottom: 48px;
   }
@@ -335,8 +343,8 @@
     padding-top: 32px;
   }
 
-  .x18eaek.x18eaek:not(#\#):not(#\#):not(#\#) {
-    top: 0;
+  .x1nn61z1.x1nn61z1:not(#\#):not(#\#):not(#\#) {
+    top: var(--zf-top, 0px);
   }
 
   .x1wkgbsq.x1wkgbsq:not(#\#):not(#\#):not(#\#) {

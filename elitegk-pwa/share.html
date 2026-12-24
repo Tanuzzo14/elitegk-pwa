@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Cartella condivisa · Zeno Fit</title>
+<title>Cartella condivisa · Gino Fit</title>
 <style>
 :root{--tx:#0E1B2C;--mu:#5E6878;--bd:#E3E0D8;--c2:#F4F2EC;--ac:#E8590C;--bg:#FAF8F3}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg)}
@@ -46,10 +46,10 @@ function athPage(d,t){const W=d.who,A=d.ath,S=d.secs,lab=(L,k)=>(L.find(x=>x[0]=
  if(S.includes("bia")){const B=(A.bia||[]).slice().sort((a,b)=>a.d<b.d?-1:1),F=BIA.filter(([k])=>B.some(b=>b[k]!=null));h+=`<h2>Misure corporee</h2>`+(B.length?`<div class="tw"><table><tr><th>Data</th>${F.map(f=>`<th>${f[1]} (${f[2]})</th>`).join("")}</tr>${B.map(b=>`<tr><td>${dt(b.d)}</td>${F.map(([k])=>`<td>${n(b[k])}</td>`).join("")}</tr>`).join("")}</table></div>`:'<p class="sm mu">Nessuna misura.</p>')}
  if(S.includes("note"))h+=`<h2>Note del preparatore</h2><p class="sm" style="white-space:pre-wrap">${A.note?e(A.note):'<span class="mu">Nessuna nota.</span>'}</p>`;
  if(S.includes("files")){const F=A.files||[];h+=`<h2>Documenti</h2>`+(F.length?F.map(f=>`<p class="sm"><a href="/api/share/file?t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&f=${encodeURIComponent(f.id)}" target="_blank" rel="noopener noreferrer">${f.mime=="application/pdf"?"📄":"🖼️"} ${e(f.name)}</a> <span class="mu">· ${dt(f.d)}</span></p>`).join(""):'<p class="sm mu">Nessun documento.</p>')}
- h+=`<p class="xs mu" style="margin-top:30px">Zeno Fit · scheda atletica in sola lettura</p>`;return h}
+ h+=`<p class="xs mu" style="margin-top:30px">Gino Fit · scheda atletica in sola lettura</p>`;return h}
 // risposta al consulto: la legge solo il professionista che ha mandato il link; la scheda non cambia da sola
 function replyBox(d,L){const W=d.who;return`<section class="rpl"><h2>Rispondi a ${e(W.pro)}</h2>
-<div class="note"><b>Prima di scrivere</b><ul><li>La risposta la legge solo <b>${e(W.pro)}</b>, che ti ha mandato questo link. ${e(W.name)} non la vede.</li><li><b>Zeno Fit non risponde ai messaggi</b>: per domande o chiarimenti contatta direttamente ${e(W.pro)}.</li><li>La scheda <b>non cambia da sola</b>: è ${e(W.pro)} a decidere se e come aggiornarla.</li></ul></div>
+<div class="note"><b>Prima di scrivere</b><ul><li>La risposta la legge solo <b>${e(W.pro)}</b>, che ti ha mandato questo link. ${e(W.name)} non la vede.</li><li><b>Gino Fit non risponde ai messaggi</b>: per domande o chiarimenti contatta direttamente ${e(W.pro)}.</li><li>La scheda <b>non cambia da sola</b>: è ${e(W.pro)} a decidere se e come aggiornarla.</li></ul></div>
 ${(L||[]).map(i=>`<p class="sm rpi">${e(i.text)}<br><span class="xs mu">Inviata il ${new Date(i.created).toLocaleDateString("it-IT")}</span></p>`).join("")}
 <form id="indf" onsubmit="return indSend(event)"><textarea id="indt" rows="5" maxlength="1500" required placeholder="es. Visto il TSH, rivaluterei la terapia prima di ridurre le calorie. Ricontrollo tra 6 settimane."></textarea><button type="submit">Invia la risposta</button><span id="indm" class="sm mu" role="status" style="margin-left:10px"></span></form></section>`}
 async function indSend(ev){ev.preventDefault();const b=ev.target.querySelector("button"),m=document.getElementById("indm"),txt=document.getElementById("indt").value.trim();if(txt.length<3)return false;b.disabled=true;m.textContent="Invio…";
@@ -77,7 +77,7 @@ function show(d){if(d.area=="ath"){M.innerHTML=athPage(d,T)+replyBox(d,d.ath.ind
  if(S.includes("vis")){const V=(C.vis||[]).slice().sort((a,b)=>a.d<b.d?1:-1);h+=`<h2>Visite</h2><p class="sm"><b>Prossimo controllo:</b> ${dt(C.next)}</p>`+(V.length?`<div class="tw"><table><tr><th>Data</th><th>Tipo</th><th>Note</th></tr>${V.map(v=>`<tr><td>${dt(v.d)}</td><td>${e(VT[v.t]||"Visita")}</td><td>${e(v.note)}</td></tr>`).join("")}</table></div>`:"")}
  if(S.includes("goal")){const G=C.goal||{};h+=`<h2>Obiettivi</h2><p class="sm">${[G.w!=null?"Peso "+n(G.w)+" kg":"",G.fm!=null?"Massa grassa "+n(G.fm)+"%":"",G.vita!=null?"Vita "+n(G.vita)+" cm":""].filter(Boolean).join(" · ")||"Nessun obiettivo numerico."}</p>${C.lim&&!S.includes("an")?`<p class="sm"><b>Limitazioni:</b> ${e(C.lim)}</p>`:""}`}
  if(S.includes("files")){const F=C.files||[];h+=`<h2>Referti allegati</h2>`+(F.length?F.map(f=>`<p class="sm"><a href="/api/share/file?t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&f=${encodeURIComponent(f.id)}" target="_blank" rel="noopener noreferrer">${f.mime=="application/pdf"?"📄":"🖼️"} ${e(f.name)}</a> <span class="mu">· ${dt(f.d)}</span></p>`).join(""):'<p class="sm mu">Nessun allegato.</p>')}
- h+=`<p class="xs mu" style="margin-top:30px">Zeno Fit · sola lettura · le informazioni sono inserite dal professionista che segue il paziente.</p>`;M.innerHTML=h+replyBox(d,d.ind)}
+ h+=`<p class="xs mu" style="margin-top:30px">Gino Fit · sola lettura · le informazioni sono inserite dal professionista che segue il paziente.</p>`;M.innerHTML=h+replyBox(d,d.ind)}
 </script>
 </body>
 </html>

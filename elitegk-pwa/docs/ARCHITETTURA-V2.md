@@ -1,4 +1,4 @@
-# Zeno Fit v2 — architettura: backend, BFF, frontend
+# Gino Fit v2 — architettura: backend, BFF, frontend
 
 ## In una riga
 
@@ -25,7 +25,7 @@ Il **backend** resta quello di oggi (Cloudflare Pages Functions + D1). In mezzo 
 
 ## Perché il BFF sta nel browser
 
-Zeno Fit funziona offline: punteggio, calendario della settimana, pasti dell'ora e promemoria si calcolano sul telefono dallo stato `st` e si sincronizzano dopo (`flush`, giorni cambiati). Portare questa logica su un server la renderebbe dipendente dalla rete e duplicherebbe il motore. Quindi:
+Gino Fit funziona offline: punteggio, calendario della settimana, pasti dell'ora e promemoria si calcolano sul telefono dallo stato `st` e si sincronizzano dopo (`flush`, giorni cambiati). Portare questa logica su un server la renderebbe dipendente dalla rete e duplicherebbe il motore. Quindi:
 
 - **Backend** (`functions/`, `lib/api/`): identità, permessi, dati condivisi tra persone (Pro, studio, cartella, consensi), IA, notifiche, cron. Non cambia.
 - **BFF** (`web/public/bff.js`): adatta il motore alle schermate. Funzioni `vm.*` che restituiscono oggetti semplici (testi, numeri, liste) e `act()` con un **elenco chiuso** di azioni del motore (niente `eval`: la CSP lo vieta). Le stringhe d'azione del motore (es. `tm('2026-12-23','p')`) si leggono con `parse()`, non si eseguono.

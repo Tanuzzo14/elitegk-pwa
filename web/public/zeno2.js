@@ -1,4 +1,4 @@
-/* Zeno 3 · la mascotte di Zeno Fit, ridisegnata con le regole delle mascotte moderne (stile Duolingo):
+/* Zeno 3 · la mascotte di Gino Fit, ridisegnata con le regole delle mascotte moderne (stile Duolingo):
    solo forme base arrotondate (cerchio, rettangolo arrotondato, triangolo arrotondato), niente contorni,
    ombre piatte in un tono più scuro, occhi geometrici con la pupilla spostata, niente punte.
    Rispetta Unslop: niente bagliori né movimenti in loop (si muove solo quando reagisce, vedi ui/ZenoLive.jsx);

@@ -1,4 +1,4 @@
-/* Zeno Fit · Editor del piano (allenamento, alimentazione, abitudini) e importazione da testo */
+/* Gino Fit · Editor del piano (allenamento, alimentazione, abitudini) e importazione da testo */
 /* ---------- editor del piano per il professionista ---------- */
 let PE=null;
 const KOPT=[["gym","Palestra"],["home","Casa"],["sport","Sport"],["team","Squadra"],["pre","Attivazione"],["reset","Recupero attivo"]];

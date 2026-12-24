@@ -1,5 +1,5 @@
 // Tema Astryx «Zeno»: estende Stone (neutri caldi, da quaderno dell'allenatore) con il colore del marchio e un carattere sportivo.
-// - Accento: l'arancione di Zeno Fit, scurito quanto basta per 4,5:1 col bianco (#c93d00); nel tema scuro più chiaro, con testo scuro sopra.
+// - Accento: l'arancione di Gino Fit, scurito quanto basta per 4,5:1 col bianco (#c93d00); nel tema scuro più chiaro, con testo scuro sopra.
 // - Rampa neutra «Ink» (Unslop): strumenti dell'allenatore, notte prima della partita. Un solo accento, l'arancione del marchio.
 // - Carattere: Space Grotesk (SIL OFL 1.1, file in /fonts/ dell'app).
 import {defineTheme} from '@astryxdesign/core/theme';

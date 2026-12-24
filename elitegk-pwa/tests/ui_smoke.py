@@ -207,7 +207,7 @@ async def landing(b, base, w, h):
     await pg.click(".pwb button")
     await pg.wait_for_timeout(500)
     check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: con la password si vede la scheda" % w)
-    check(await pg.evaluate("document.body.innerText.includes('Zeno Fit non risponde ai messaggi')&&document.body.innerText.includes('non cambia da sola')"), "share %d: avviso sulla risposta" % w)
+    check(await pg.evaluate("document.body.innerText.includes('Gino Fit non risponde ai messaggi')&&document.body.innerText.includes('non cambia da sola')"), "share %d: avviso sulla risposta" % w)
     check(await pg.evaluate("document.querySelector('a[href*=\"share/file\"]').href.includes('&v=')"), "share %d: i documenti usano il gettone di visione" % w)
     await pg.fill("#indt", "Niente sprint per 2 settimane")
     await pg.click("#indf button")

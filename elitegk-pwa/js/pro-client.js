@@ -1,4 +1,4 @@
-/* Zeno Fit · Dashboard del singolo cliente: benessere, mappa muscolare, alimentazione */
+/* Gino Fit · Dashboard del singolo cliente: benessere, mappa muscolare, alimentazione */
 /* ---------- Pannello Pro: dashboard del singolo cliente (allenamento, recupero, alimentazione) ---------- */
 Object.assign(IK,{heart:'<path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/>',moon:'<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',lungs:'<path d="M12 3.5v8M12 11.5c-1.5 0-2.5-1-2.5-2.5M12 11.5c1.5 0 2.5-1 2.5-2.5"/><path d="M8.6 7.2C6 7.6 3.5 11 3.5 15.6c0 2.6 1 4.4 3 4.4 2.5 0 3.5-2.2 3.5-5.5V8.8"/><path d="M15.4 7.2c2.6.4 5.1 3.8 5.1 8.4 0 2.6-1 4.4-3 4.4-2.5 0-3.5-2.2-3.5-5.5V8.8"/>',scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 9.5a5 5 0 0 1 8 0l-2.6 2.2a1.8 1.8 0 0 0-2.8 0z"/>',body:'<circle cx="12" cy="4.6" r="2.1"/><path d="M5 8.5h14M12 8.5v6.5M12 15l-3 6M12 15l3 6M7.5 8.5 6 13.5M16.5 8.5l1.5 5"/>',shield:'<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.4-7.5 9.6-4.3-1.2-7.5-5-7.5-9.6V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>'});
 

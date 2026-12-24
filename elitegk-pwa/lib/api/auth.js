@@ -12,7 +12,7 @@ export function sidOf(req){const c=req.headers.get("cookie")||"",m=/(?:^|;\s*)__
 export const clearCk=()=>[`${CK}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,`${CK_OLD}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`];
 export async function who(env,req){const t=sidOf(req);if(!t)return null;return await env.DB.prepare("SELECT u.id,u.username,u.profile,u.bym,s.th FROM sessions s JOIN users u ON u.id=s.uid WHERE s.th=? AND s.exp>?").bind(await sha(t),Date.now()).first()}
 // politica password: almeno 8 caratteri, diversa dal nome utente, non tra le più usate
-const COMMON=new Set(["password","password1","password123","12345678","123456789","1234567890","qwertyui","qwerty123","11111111","00000000","iloveyou","abcd1234","asdfghjk","juventus","forzajuve","forzanapoli","forzainter","forzamilan","ciaociao","passw0rd","amoremio","benvenuto","zenofit1","elitegk1"]);
+const COMMON=new Set(["password","password1","password123","12345678","123456789","1234567890","qwertyui","qwerty123","11111111","00000000","iloveyou","abcd1234","asdfghjk","juventus","forzajuve","forzanapoli","forzainter","forzamilan","ciaociao","passw0rd","amoremio","benvenuto","zenofit1","ginofit1","ginofit","elitegk1"]);
 export function pwBad(u,pw){if(typeof pw!="string"||pw.length<8)return"La password deve avere almeno 8 caratteri";if(pw.length>200)return"Password troppo lunga";const l=pw.toLowerCase();
  if(u&&(l==u||l.includes(u)&&u.length>=4))return"La password non può contenere il nome utente";if(COMMON.has(l)||/^(.)\1+$/.test(pw)||/^(0123456789|123456789|12345678)/.test(pw))return"Password troppo facile: usa una frase o mescola parole e numeri";return null}
 // salt fittizio: con un utente inesistente il login impiega lo stesso tempo (niente scoperta degli utenti)

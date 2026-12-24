@@ -1,4 +1,4 @@
-# Zeno Fit - PWA (Cloudflare Pages + D1)
+# Gino Fit - PWA (Cloudflare Pages + D1)
 
 > Mappa completa del progetto: `CLAUDE.md` (panoramica e regole) e `docs/GRAFO.md` (generato da `scripts/grafo.py`).
 Struttura: index.html, sw.js, manifest.webmanifest, icon-192/512.png, schema.sql, functions/api/[[path]].js
@@ -29,7 +29,7 @@ La password admin non e' nel repo: per cambiarla modifica il secret e rifai il d
 
 ## Cabina di regia (/hq)
 
-Pagina riservata all’amministratore per far crescere Zeno Fit Pro (`hq.html`, `js/hq.js`, `js/hq-data.js`, `css/hq.css`; API in `lib/api/hq.js`).
+Pagina riservata all’amministratore per far crescere Gino Fit Pro (`hq.html`, `js/hq.js`, `js/hq-data.js`, `css/hq.css`; API in `lib/api/hq.js`).
 
 - **Plancia**: il prossimo passo della roadmap in evidenza, indicatori, avvisi calcolati dai dati (ognuno con il perché e il concetto del master), promemoria e diario delle decisioni.
 - **Prossimi step**: roadmap in sei fasi (prodotto, ricerca desk, interviste, validazione, pilota, lancio). Alcuni step si aggiornano da soli con i dati; si possono aggiungere step propri.

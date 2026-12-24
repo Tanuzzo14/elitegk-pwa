@@ -1,4 +1,4 @@
-/* Zeno Fit · Motore dell'app: utilità, calendario, pasti, integratori, Zeno, stoicismo, stato, punteggio */
+/* Gino Fit · Motore dell'app: utilità, calendario, pasti, integratori, Zeno, stoicismo, stato, punteggio */
 /* errori dal campo: un errore JavaScript sul telefono di qualcuno arriva anonimo nella cabina di regia (lib/api/pilot.js). Al massimo 5 per sessione, senza ripetizioni. */
 (()=>{const S=new Set();let n=0;const send=(m,src)=>{try{m=String(m||"").slice(0,300);src=String(src||"").replace(location.origin,"").slice(0,160);const k=m+"|"+src;if(!m||S.has(k)||n>=5)return;S.add(k);n++;
  const b=JSON.stringify({m,src,page:(location.search.match(/demo=\w+/)||[""])[0]||(typeof tab!="undefined"?"tab:"+tab:""),ver:(document.querySelector('script[src*="core.js"]')||{}).src?"web":"",ua:navigator.userAgent.replace(/\(.*?\)/g,"").slice(0,60)});
@@ -386,7 +386,7 @@ function zeno(m="ok",sz=72,pose){const Z=ZC,P=pose||({proud:"cheer",worried:"thi
  else arms=arm("zal",34,86,18)+arm("zar",86,86,-18);
  const earL=`<g class="zw zl"><ellipse cx="44" cy="22" rx="10" ry="23" fill="${Z.f}" transform="rotate(-13 44 44)"/><ellipse cx="44" cy="24" rx="5.4" ry="17" fill="${Z.p}" transform="rotate(-13 44 44)"/></g>`;
  const earR=`<g class="zw zr"><ellipse cx="76" cy="22" rx="10" ry="23" fill="${Z.f}" transform="rotate(13 76 44)"/><ellipse cx="76" cy="24" rx="5.4" ry="17" fill="${Z.p}" transform="rotate(13 76 44)"/><path d="M79 2.5q9.5-1 12.5 8.5q-6-2.6-11.4 1.4z" fill="${Z.fd}"/></g>`;
- return `<svg class="zn ${m} p-${P}" width="${sz}" height="${sz}" viewBox="0 0 120 120" role="img" aria-label="Zeno, la lepre di Zeno Fit"><defs><radialGradient id="zgB" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${Z.fl}"/><stop offset=".55" stop-color="${Z.f}"/><stop offset="1" stop-color="${Z.fd}"/></radialGradient></defs>`+
+ return `<svg class="zn ${m} p-${P}" width="${sz}" height="${sz}" viewBox="0 0 120 120" role="img" aria-label="Zeno, la lepre di Gino Fit"><defs><radialGradient id="zgB" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${Z.fl}"/><stop offset=".55" stop-color="${Z.f}"/><stop offset="1" stop-color="${Z.fd}"/></radialGradient></defs>`+
  `<ellipse class="zsh" cx="60" cy="117" rx="30" ry="3" fill="#0B1F3A" opacity=".12"/>`+earL+earR+
  `<g class="zbd"><ellipse cx="60" cy="90" rx="31" ry="25" fill="url(#zgB)"/><circle cx="60" cy="53" r="30" fill="url(#zgB)"/><ellipse cx="60" cy="94" rx="19.5" ry="17" fill="${Z.c}"/>`+
  `<path d="M32.5 37q27.5-14 55 0l-1.4 6.4q-26.1-12-52.2 0z" fill="${Z.n}"/><path d="M34.2 40.4q25.8-11.6 51.6 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/><g class="ztl"><path d="M86 37.6l11.5-4.8-2.3 6.8 5.6 3.8-11-.6z" fill="${Z.n}"/></g>`+
@@ -530,7 +530,7 @@ function mig(s,defPlan){if(!s||typeof s!="object")return fresh(defPlan);
  const n=fresh(defPlan);
  if(s.l)for(const k in s.l){const v=parseFloat(String(s.l[k]).replace(",","."));const id=k.split("|").pop();if(v>0)(n.lg[id]=n.lg[id]||{})["0000-00-00"]=v}
  return n}
-// chiavi di salvataggio: "zf…" (Zeno Fit). Le vecchie "egk…" si spostano una volta sola, senza perdere dati.
+// chiavi di salvataggio: "zf…" (Gino Fit). Le vecchie "egk…" si spostano una volta sola, senza perdere dati.
 (()=>{try{for(const[o,n]of[["egk","zf"],["egkp","zfp"],["egkpush","zfpush"]]){const v=LST.getItem(o);if(v!=null){if(LST.getItem(n)==null)LST.setItem(n,v);LST.removeItem(o)}}}catch(e){}})();
 let st=mig((()=>{try{return JSON.parse(LST.getItem("zf"))}catch(e){return null}})(),"gk");
 let me=null;try{prof=JSON.parse(LST.getItem("zfp"))}catch(e){}

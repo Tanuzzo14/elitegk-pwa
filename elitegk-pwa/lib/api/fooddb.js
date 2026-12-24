@@ -5,7 +5,7 @@
 // Tutti i valori restituiti sono per 100 g di parte edibile.
 import CREA from "../data/crea.json";
 import OFFIT from "../data/off-it.json";
-const UA={"user-agent":"ZenoFit/1.0 (https://elitegk-pwa.pages.dev)",accept:"application/json"};
+const UA={"user-agent":"GinoFit/1.0 (https://elitegk-pwa.pages.dev)",accept:"application/json"};
 const r1=v=>Math.round((+v||0)*10)/10;
 async function T(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS fdbc(k TEXT PRIMARY KEY,data TEXT,t INTEGER)").run()}
 async function cget(env,k,ttl){const r=await env.DB.prepare("SELECT data,t FROM fdbc WHERE k=?").bind(k).first();return r&&Date.now()-r.t<ttl?r.data:null}

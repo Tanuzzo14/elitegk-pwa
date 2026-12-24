@@ -32,7 +32,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v86",
+  "versione_cache": "zf-v87",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -1448,9 +1448,7 @@
      "nome": "FIT",
      "riga": 156,
      "tipo": "val",
-     "usato_da": [
-      "elitegk-pwa/js/pro-desk.js"
-     ]
+     "usato_da": []
     },
     {
      "nome": "RIP",
@@ -8232,7 +8230,7 @@
   },
   "elitegk-pwa/lib/api/auth.js": {
    "righe": 20,
-   "byte": 3121,
+   "byte": 3142,
    "simboli": [
     {
      "nome": "E",

@@ -1,4 +1,4 @@
-// Zeno Fit v2 · FE. Legge lo stato dal BFF (ZF.vm) e si ridisegna quando il motore chiama draw().
+// Gino Fit v2 · FE. Legge lo stato dal BFF (ZF.vm) e si ridisegna quando il motore chiama draw().
 // Schermate del cliente in React (Astryx); Pannello Pro, primo avvio e vista essenziale ospitati dal motore finché non vengono riscritti.
 import {useEffect, useRef} from "react";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
@@ -49,7 +49,7 @@ export default function App() {
       <Host html={sh.dmBar}/>
       {legacyPage ? (
         <Shell>
-          {sh.me && sh.me.pro ? <Page><ModeSw tab={sh.tab}/></Page> : null}
+          {sh.me && sh.me.pro ? <Page bar><ModeSw tab={sh.tab}/></Page> : null}
           <Screen sh={sh}/>
         </Shell>
       ) : (

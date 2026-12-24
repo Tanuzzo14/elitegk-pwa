@@ -1,4 +1,4 @@
-// Zeno Fit API - Cloudflare Pages Functions + D1 (binding: DB)
+// Gino Fit API - Cloudflare Pages Functions + D1 (binding: DB)
 // Il codice di supporto sta in /lib/api (non raggiungibile dal browser, vedi functions/_middleware.js):
 //   http.js      risposte JSON e lettura del corpo
 //   sanitize.js  pulizia e validazione dei dati in ingresso
@@ -73,8 +73,8 @@ export async function onRequest({request:req,env}){
    let invOk=false;if(body.inv){await tables(env);invOk=!!await env.DB.prepare("SELECT 1 FROM invites WHERE code=? AND used_by IS NULL").bind(String(body.inv)).first()}
    if(env.REGISTRATION=="closed"&&!invOk)return J({e:"Registrazioni chiuse"},403);
    // maggiorenni (adult:true) oppure 14-17 anni con mese e anno di nascita; sotto i 14 anni non ancora (serve il consenso verificato di un genitore)
-   let bym=null;if(body.adult!==true){if(env.MINORS=="off")return J({e:"Zeno Fit è riservata a chi ha almeno 18 anni"},400);const a=ageOf(body.bym);
-    if(a==null||a>110)return J({e:"Indica mese e anno di nascita"},400);if(a<14)return J({e:"Per ora Zeno Fit è per chi ha almeno 14 anni: sotto questa età serve il consenso di un genitore"},400);if(body.cons!==true)return J({e:"Serve la conferma di aver letto come usiamo i dati"},400);if(a<18)bym=String(body.bym)}
+   let bym=null;if(body.adult!==true){if(env.MINORS=="off")return J({e:"Gino Fit è riservata a chi ha almeno 18 anni"},400);const a=ageOf(body.bym);
+    if(a==null||a>110)return J({e:"Indica mese e anno di nascita"},400);if(a<14)return J({e:"Per ora Gino Fit è per chi ha almeno 14 anni: sotto questa età serve il consenso di un genitore"},400);if(body.cons!==true)return J({e:"Serve la conferma di aver letto come usiamo i dati"},400);if(a<18)bym=String(body.bym)}
    if(!/^[a-z0-9_.-]{3,32}$/.test(u))return J({e:"Utente 3-32 caratteri (a-z, 0-9, . _ -)"},400);{const bad=pwBad(u,pw);if(bad)return J({e:bad},400)}
    if(adm||await env.DB.prepare("SELECT 1 FROM users WHERE username=?").bind(u).first())return J({e:"Utente non disponibile"},409);
    const id=await mk(env,u,pw,PRF({sport:!!body.sport,sp:"futsal",nt:2,team:[1,4],match:0}),bym);
@@ -189,7 +189,7 @@ export async function onRequest({request:req,env}){
    if(p=="pro/add"&&m=="POST"){if(!isAdm)return J({e:"Solo l’amministratore può collegare utenti senza invito"},403);await aud(env,me.id,"pro/add",body.u);const cu=await env.DB.prepare("SELECT id,username FROM users WHERE username=?").bind(String(body.u||"").toLowerCase().trim()).first();if(!cu)return J({e:"Utente non trovato"},404);
     const cl=await clash(env,cu.id,me.id,SC(body.scope));if(cl.length)return J({e:"Per "+[...new Set(cl.flatMap(c=>c.areas))].map(k=>ARN[k]).join(" e ")+" è già seguito da "+cl.map(c=>c.name).join(", ")+". Mandagli un invito: sceglierà lui."},409);
     await env.DB.prepare("INSERT INTO links(pro,client,scope,status,created) VALUES(?,?,?,'on',?) ON CONFLICT(pro,client) DO UPDATE SET scope=excluded.scope,status='on',pause_by=NULL").bind(me.id,cu.id,SC(body.scope),Date.now()).run();
-    if(cu.id!=me.id)await push(env,cu.id,"🤝 "+pr.name,"Ora ti segue su Zeno Fit: lo trovi in Impostazioni › Il tuo team.","/",url.host);return J({ok:1})}
+    if(cu.id!=me.id)await push(env,cu.id,"🤝 "+pr.name,"Ora ti segue su Gino Fit: lo trovi in Impostazioni › Il tuo team.","/",url.host);return J({ok:1})}
    const cid=Number(body.client||url.searchParams.get("c")),lk=await env.DB.prepare("SELECT * FROM links WHERE pro=? AND client=?").bind(me.id,cid).first();if(!lk)return J({e:"nf"},404);
    if(p=="pro/notes"&&m=="GET"){const r=(await env.DB.prepare("SELECT * FROM notes WHERE pro=? AND client=? ORDER BY created DESC LIMIT 60").bind(me.id,cid).all()).results||[];await env.DB.prepare("UPDATE notes SET seen=1 WHERE pro=? AND client=? AND dir='c2p'").bind(me.id,cid).run();return J({notes:r})}
    if(p=="pro/msg"&&m=="POST"){if(lk.status!="on")return J({e:"Collegamento non attivo"},400);if(!await rl(env,"pm:"+me.id,200,36e5))return J({e:"Troppi messaggi: riprova tra poco"},429);const text=String(body.text||"").trim().slice(0,500);if(!text)return J({e:"Scrivi un messaggio"},400);await env.DB.prepare("INSERT INTO notes(pro,client,dir,kind,text,created) VALUES(?,?,'p2c','msg',?,?)").bind(me.id,cid,text,Date.now()).run();

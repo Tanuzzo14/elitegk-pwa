@@ -37,7 +37,7 @@ const CONC=[
   u:"In Mercato, il primo concorrente è “Excel, PDF e WhatsApp”: per il professionista non costa niente, salvo il tempo."},
  {id:"b2b",t:"Marketing B2B e domanda derivata",m:"mm",k:"Strategia",
   b:"Nel B2B la domanda è derivata: l’azienda compra per servire i propri clienti. Il processo d’acquisto è più complesso e la segmentazione è più critica per la relazione.",
-  u:"Il PT paga Zeno Fit se i suoi clienti restano e ottengono risultati: vendi aderenza, non un’app."},
+  u:"Il PT paga Gino Fit se i suoi clienti restano e ottengono risultati: vendi aderenza, non un’app."},
  {id:"srv",t:"Marketing dei servizi",m:"srv",k:"Strategia",
   b:"I servizi sono intangibili e il valore si misura sulla relazione (valore del cliente nel tempo, base clienti), non solo su quota e prezzo. Persone, processi ed evidenza fisica decidono soddisfazione e fedeltà.",
   u:"La conversione dei piani fatta da voi è un servizio: è la tua evidenza fisica nel pilota."},
@@ -161,7 +161,7 @@ const ROAD=[
   {id:"synth",t:"Sintesi di ogni intervista: Empathy Map e insight con le 4R",w:"Gli insight non li danno i clienti: li costruisci interpretando quello che raccontano.",a:"synth",g:"iv",c:"emp"},
   {id:"hypdec",t:"Decidere lo stato di ogni ipotesi",w:"Un’ipotesi non decisa resta un dogma.",a:"hypdec",g:"hyp",c:"dog"},
   {id:"pers",t:"Scrivere 2-3 personas dalle interviste",w:"Dagli insight alle personas e alla customer journey: è il passo successivo del corso sugli insight.",g:"iv",c:"ins4r"},
-  {id:"vpc",t:"Value Proposition Canvas e Lean Canvas aggiornati",w:"Collega pain e gain delle interviste a cosa fa Zeno Fit, e mostra cosa manca.",c:"lean"}]},
+  {id:"vpc",t:"Value Proposition Canvas e Lean Canvas aggiornati",w:"Collega pain e gain delle interviste a cosa fa Gino Fit, e mostra cosa manca.",c:"lean"}]},
  {id:"f3",t:"Validazione con i numeri",goal:"Misurare la domanda senza illudersi",steps:[
   {id:"split",t:"Separare il questionario di ricerca dalla lista d’attesa",w:"Chi si iscrive a una lista d’attesa è già interessato: il campione è distorto.",g:"leads",c:"trial"},
   {id:"fixp",t:"Domanda sul prezzo a prezzi fissi con la scala di intenzione d’acquisto",w:"Serve per applicare la correzione 80% e 30% delle intenzioni dichiarate.",g:"num",c:"trial"},

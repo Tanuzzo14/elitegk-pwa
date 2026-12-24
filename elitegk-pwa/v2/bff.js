@@ -1,4 +1,4 @@
-/* Zeno Fit v2 · BFF (backend-for-frontend) nel browser.
+/* Gino Fit v2 · BFF (backend-for-frontend) nel browser.
    Gira come script classico dopo il motore dell'app attuale (js/core.js … js/studio.js) e prima di js/app.js:
    vede le stesse variabili globali (st, tab, me, PD…) e le stesse funzioni.
    Espone a React solo due cose:
@@ -112,6 +112,12 @@ function tutDone(k){st.set.tut=st.set.tut||{};st.set.tut[k]=1;if(!DEMO)sv()}
 window.theme=function(){const md=st.set.th=="light"?"light":"dark",h=document.documentElement;h.dataset.theme=md;h.style.colorScheme=md;window.dispatchEvent(new CustomEvent("zf-theme",{detail:md}))};
 // elementi che il motore aggiunge a <body> (guida, feedback, conferme del calendario, cuoricini): stile vecchio anche per loro
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType==1&&n.parentNode==document.body&&/(^|\s)(fbc|tuo|calq|zht)(\s|$)/.test(n.className||""))n.classList.add("lg","zx")})}).observe(document.body,{childList:true});
+// Unslop nelle parti ospitate: niente etichette tutte in maiuscolo (il motore su / le lascia com'erano). Solo testi di small/b/th
+// con una parola di almeno 6 lettere o più parole: le sigle corte (BMI, PRAL, UE) restano.
+function capsFix(r){if(!r||!r.querySelectorAll)return;r.querySelectorAll(".lg small,.lg b,.lg th").forEach(e=>{if(e.children.length)return;const x=e.textContent;
+ if(e.matches(".dkb small")){if(x=="PRO")e.textContent="Pro";return}
+ if(/[a-zà-ÿ]/.test(x)||!/[A-ZÀ-Ý]{6,}|[A-ZÀ-Ý]{2,}\s+[A-ZÀ-Ý]{2,}/.test(x))return;const l=x.toLowerCase(),i=l.search(/\p{L}/u);e.textContent=i<0?l:l.slice(0,i)+l[i].toUpperCase()+l.slice(i+1)})}
+let capsT=0;new MutationObserver(()=>{if(!capsT)capsT=requestAnimationFrame(()=>{capsT=0;capsFix(document.body)})}).observe(document.body,{childList:true,subtree:true});
 window.ZF={vm:{shell,today:todayVM,work,diet,shop,path,legacy,mind,nu:nuVM},act,run,parse,icon,set:setv,after,sleep:sleepSet,setSx,tutDone,chat:{load:chatLoad,send:chatSend},
  zeno:(m,s,p)=>zeno(m,s,p),toast:(t)=>toast(t)};
 })();

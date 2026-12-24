@@ -1,4 +1,4 @@
-/* Zeno Fit · Viste del cliente: Oggi, Allenamento, Dieta, Spesa, Percorso, azioni */
+/* Gino Fit · Viste del cliente: Oggi, Allenamento, Dieta, Spesa, Percorso, azioni */
 /* ---------- componenti ---------- */
 function ring(p,sz,sw,col,inner){const r=(sz-sw)/2,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));
  return `<span class="rw"><svg class="rg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--trk)" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c*(1-v)).toFixed(2)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><span>${inner||""}</span></span>`}

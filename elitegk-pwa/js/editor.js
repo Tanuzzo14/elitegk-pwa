@@ -1,4 +1,4 @@
-/* Zeno Fit · Editor del piano (allenamento, alimentazione, abitudini) e importazione da testo */
+/* Gino Fit · Editor del piano (allenamento, alimentazione, abitudini) e importazione da testo */
 /* ---------- editor del piano per il professionista ---------- */
 let PE=null;
 const KOPT=[["gym","Palestra"],["home","Casa"],["sport","Sport"],["team","Squadra"],["pre","Attivazione"],["reset","Recupero attivo"]];
@@ -175,7 +175,11 @@ function peClean(p){if(Array.isArray(p.ml)){p.ml=p.ml.filter(m=>String(m.n||"").
  if(p.meals){for(const k in p.meals.fix){const v=p.meals.fix[k];if(!v||!String(v[0]||"").trim())delete p.meals.fix[k];else v[1]=+v[1]||0}for(const d in p.meals.day){const D=p.meals.day[d];D.forEach(x=>{if(x)x[1]=+x[1]||0})}}
  if(p.shop){const f=a=>(a||[]).filter(x=>String(x[0]||"").trim()).map(x=>[x[0].trim(),+x[1]||0,x[2]||"Altro",x[3]||"g"]);p.shop.fix=f(p.shop.fix);for(const d in p.shop.day)p.shop.day[d]=f(p.shop.day[d])}
  p.name=(p.name||"").trim()||"Piano personale";return p}
-async function peSave(){const p=peClean(clone(PE.plan)),hb=PE.hbCh?PE.hb.filter(x=>(x.n||"").trim()):undefined;
+// micronutrienti dei pasti del piano: si stimano (ai/meals) solo per i pasti nuovi o cambiati; se la stima non riesce il piano si salva lo stesso
+async function peMicro(p){const ML=Array.isArray(p.ml)?p.ml:[],key=m=>String(m.txt||"").trim()+"|"+(+m.k||0),need=ML.filter(m=>String(m.txt||"").trim()&&m.mit!==key(m));
+ ML.forEach(m=>{if(!String(m.txt||"").trim()){delete m.mi;delete m.mit}});if(!need.length)return;
+ try{const r=await api("ai/meals","POST",{meals:need.map(m=>({id:m.id,t:m.n+": "+m.txt,k:m.k}))});if(!r.ok||!r.d.mi)return;need.forEach(m=>{const mi=r.d.mi[m.id];if(mi){m.mi=mi;m.mit=key(m)}})}catch(e){}}
+async function peSave(){const p=peClean(clone(PE.plan)),hb=PE.hbCh?PE.hb.filter(x=>(x.n||"").trim()):undefined;if(!DEMO)await peMicro(p);
  if(PE.inv){const d={...PE.dat,plan:p,habits:hb||PE.dat.habits,profile:PE.pf};const r=await api("pro/invite/data","POST",{code:PE.inv,data:d});if(!r.ok){toast(r.d.e||"Errore");return}PE=null;toast("Piano pronto ✓ Lo riceve quando accetta");await proLoad();draw(1);closeS();return}
  if(PE.pfCh){const q=await api("pro/profile","POST",{client:PE.c.id,...PE.pf});if(!q.ok){toast(q.d.e||"Errore");return}if(PE.c.username==me.username){prof=PE.pf;lp();build()}}
  const r=await api("pro/plan","POST",{client:PE.c.id,plan:p,habits:hb});if(!r.ok){toast(r.d.e||"Errore");return}

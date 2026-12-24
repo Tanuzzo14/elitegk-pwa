@@ -16,7 +16,7 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../elitegk-pwa (l'app)
 REPO = os.path.dirname(ROOT)
-SKIP_DIRS = {"data", "pro-img", ".git", "node_modules", "docs"}
+SKIP_DIRS = {"v2", "data", "pro-img", ".git", "node_modules", "docs"}
 
 
 def rel(p):

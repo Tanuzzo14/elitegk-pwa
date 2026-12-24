@@ -1,9 +1,10 @@
-/* Zeno Fit · Navigazione, disegno delle viste, account e avvio */
+/* Gino Fit · Navigazione, disegno delle viste, account e avvio */
 /* ---------- navigazione e disegno ---------- */
 const TABS=[["t","Oggi","home"],["w","Allenamento","gym"],["m","Dieta","food"],["p","Spesa","cart"],["j","Percorso","path"]];
 function modeSw(){if(!me||!me.pro)return"";const x=tab=="x";return `<div class="msw ${x?"x":""}" role="tablist" aria-label="Vista"><button class="${x?"":"on"}" onclick="go('t')" aria-selected="${!x}">${ik("user",17)} Il mio percorso</button><button class="${x?"on":""}" onclick="go('x')" aria-selected="${x}">${ik("coach",17)} Pannello Pro</button></div>`}
-function nav(){$("nav").innerHTML=TABS.map(([k,l,i])=>`<button class="${tab==k?"on":""}" data-t="${k}" onclick="go('${k}')" aria-current="${tab==k?"page":"false"}">${IC[i]}${l}</button>`).join("")}
-function draw(keep){try{gSync()}catch(e){}const dk=tab=="x"&&DESK();document.body.classList.toggle("desk",dk);dkW=DESK();$("v").innerHTML=dmBar()+(dk?vProDesk():(tab=="x"||tab=="t"?modeSw():"")+(tab=="x"?vPro():!hasPlan()?vWelcome():tab=="t"?vToday():tab=="w"?vWork():tab=="m"?vDiet():tab=="p"?vShop():vPath()));if(dk)requestAnimationFrame(dkAnim);if(!keep){scrollTo(0,0);const v=$("v");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}else $("v").classList.remove("vin")
+// v2 (React, /v2/): se c'è ZFH le viste le disegna React; qui non cambia nulla per l'app su /
+function nav(){if(window.ZFH)return ZFH.draw(1);$("nav").innerHTML=TABS.map(([k,l,i])=>`<button class="${tab==k?"on":""}" data-t="${k}" onclick="go('${k}')" aria-current="${tab==k?"page":"false"}">${IC[i]}${l}</button>`).join("")}
+function draw(keep){try{gSync()}catch(e){}if(window.ZFH)return ZFH.draw(keep);const dk=tab=="x"&&DESK();document.body.classList.toggle("desk",dk);dkW=DESK();$("v").innerHTML=dmBar()+(dk?vProDesk():(tab=="x"||tab=="t"?modeSw():"")+(tab=="x"?vPro():!hasPlan()?vWelcome():tab=="t"?vToday():tab=="w"?vWork():tab=="m"?vDiet():tab=="p"?vShop():vPath()));if(dk)requestAnimationFrame(dkAnim);if(!keep){scrollTo(0,0);const v=$("v");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}else $("v").classList.remove("vin")
  if(tab=="m"&&!keep&&iso(selDate())==iso(today()))setTimeout(()=>{const n=document.querySelector(".ml.cur");n&&n.scrollIntoView({block:"center",behavior:"smooth"})},120)}
 let lastDay=iso(today());
 setInterval(()=>{if(document.hidden||$("sh").classList.contains("on")||$("fo").classList.contains("on"))return;const d=iso(today());if(d!=lastDay){lastDay=d;sel=new Date().getDay()}if(tab=="t")rd()},60000);
@@ -63,8 +64,8 @@ function ageUI(){const Y=new Date().getFullYear(),M=["gennaio","febbraio","marzo
  return `<div class="agu"><span class="sm b">Quanti anni hai?</span><div class="chips" style="margin-top:6px"><button type="button" class="chip ${AGE=="a"?"on":""}" onclick="AGE='a';ageDraw()">18 anni o più</button><button type="button" class="chip ${AGE=="m"?"on":""}" onclick="AGE='m';ageDraw()">Tra 14 e 17 anni</button></div>
 ${AGE=="m"?`<div class="two" style="margin-top:8px"><label class="fl"><span>Mese di nascita</span><select id="bmm"><option value="">—</option>${M.map((n,i)=>`<option value="${String(i+1).padStart(2,"0")}">${n}</option>`).join("")}</select></label><label class="fl"><span>Anno di nascita</span><select id="bmy"><option value="">—</option>${Array.from({length:6},(_,i)=>Y-13-i).map(y=>`<option>${y}</option>`).join("")}</select></label></div>
 <p class="xs mu" style="margin:2px 0 6px">Ti chiediamo solo mese e anno, per sapere quando diventi maggiorenne. Finché hai meno di 18 anni, quello che scrivi nei pasti viene letto solo dall’IA di Cloudflare, mai da Google Gemini o altri servizi esterni.</p>
-<label class="row sm" style="margin:4px 0"><input type="checkbox" id="agc" style="width:20px;height:20px;flex:0 0 auto"> <span>Ho capito che Zeno Fit raccoglie dati su allenamento e alimentazione e ne ho parlato con un genitore</span></label>`:""}
-<p class="xs mu" style="margin:6px 0 0">Per ora Zeno Fit non è disponibile sotto i 14 anni.</p></div>`}
+<label class="row sm" style="margin:4px 0"><input type="checkbox" id="agc" style="width:20px;height:20px;flex:0 0 auto"> <span>Ho capito che Gino Fit raccoglie dati su allenamento e alimentazione e ne ho parlato con un genitore</span></label>`:""}
+<p class="xs mu" style="margin:6px 0 0">Per ora Gino Fit non è disponibile sotto i 14 anni.</p></div>`}
 function ageDraw(){const e=document.querySelector(".agu");if(e)e.outerHTML=ageUI()}
 function ageErr(){if(AGE=="a")return"";if(AGE!="m")return"Dicci se hai almeno 18 anni";if(!$("bmm").value||!$("bmy").value)return"Indica mese e anno di nascita";if(!$("agc").checked)return"Serve la tua conferma qui sopra";return""}
 function ageBody(){return AGE=="a"?{adult:true}:{adult:false,bym:$("bmy").value+"-"+$("bmm").value,cons:!!$("agc").checked}}

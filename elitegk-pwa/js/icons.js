@@ -10,9 +10,11 @@ const zi=(n,s)=>`<svg class="zi" ${s?`width="${s}" height="${s}"`:""} viewBox="0
 const ZDOT={"🟢":"var(--ok)","🟡":"var(--am)","🟠":"var(--ac)","🔴":"#D64545"};
 const EMR=new RegExp("("+[...Object.keys(ZDOT),...Object.keys(EMO)].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\uFE0F?","gu");
 const ZSKIP=new Set(["TEXTAREA","INPUT","SCRIPT","STYLE","OPTION","SELECT","TITLE","svg"]);
+// [data-noic] esclude un ramo; dentro un ramo escluso, [data-ic] lo riattiva (v2: React esclude il suo albero, riattiva le parti ospitate)
+const zNo=el=>{if(!el.closest)return false;if(el.closest("[contenteditable]"))return true;const a=el.closest("[data-noic],[data-ic]");return!!a&&a.hasAttribute("data-noic")};
 function emoIc(root){if(!root)return;const L=[];
- if(root.nodeType==3)L.push(root);else{if(root.nodeType!=1||ZSKIP.has(root.nodeName)||root.closest&&root.closest("[data-noic],[contenteditable]"))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())L.push(n)}
- for(const t of L){const p=t.parentNode;if(!p||ZSKIP.has(p.nodeName)||p.closest&&p.closest("[data-noic],[contenteditable],svg"))continue;const s=t.nodeValue;EMR.lastIndex=0;if(!EMR.test(s))continue;EMR.lastIndex=0;
+ if(root.nodeType==3)L.push(root);else{if(root.nodeType!=1||ZSKIP.has(root.nodeName)||zNo(root))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())L.push(n)}
+ for(const t of L){const p=t.parentNode;if(!p||ZSKIP.has(p.nodeName)||zNo(p)||p.closest&&p.closest("svg"))continue;const s=t.nodeValue;EMR.lastIndex=0;if(!EMR.test(s))continue;EMR.lastIndex=0;
   const f=document.createDocumentFragment();let last=0,m;while(m=EMR.exec(s)){if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));const k=m[1],sp=document.createElement("span");
    if(ZDOT[k]){sp.className="zdot";sp.style.background=ZDOT[k]}else{sp.className="zic";sp.innerHTML=zi(EMO[k]||EMO[k.replace(/\uFE0F/g,"")])}sp.setAttribute("aria-hidden","true");f.appendChild(sp);last=m.index+m[0].length}
   if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(f,t)}}

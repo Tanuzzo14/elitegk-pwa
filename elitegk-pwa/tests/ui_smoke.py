@@ -207,7 +207,7 @@ async def landing(b, base, w, h):
     await pg.click(".pwb button")
     await pg.wait_for_timeout(500)
     check(await pg.evaluate("document.body.innerText.includes('Coscia posteriore')"), "share %d: con la password si vede la scheda" % w)
-    check(await pg.evaluate("document.body.innerText.includes('Zeno Fit non risponde ai messaggi')&&document.body.innerText.includes('non cambia da sola')"), "share %d: avviso sulla risposta" % w)
+    check(await pg.evaluate("document.body.innerText.includes('Gino Fit non risponde ai messaggi')&&document.body.innerText.includes('non cambia da sola')"), "share %d: avviso sulla risposta" % w)
     check(await pg.evaluate("document.querySelector('a[href*=\"share/file\"]').href.includes('&v=')"), "share %d: i documenti usano il gettone di visione" % w)
     await pg.fill("#indt", "Niente sprint per 2 settimane")
     await pg.click("#indf button")
@@ -250,6 +250,37 @@ async def hq(b, base):
     await pg.close()
 
 
+async def v2(b, base):
+    """App v2 (React 19 + Astryx su motore e BFF, build in v2/): ogni sezione si disegna senza errori, le finestre del motore si aprono."""
+    for w, h in [(390, 844), (1280, 860)]:
+        pg = await page(b, w, h)
+        await pg.goto(base + "/v2/?demo=both")
+        await pg.wait_for_timeout(1500)
+        await pg.evaluate("try{tutEnd()}catch(e){}")
+        sk = pg.get_by_role("button", name="Salta")
+        if await sk.count():
+            await sk.click()
+        for t in ["x", "t", "w", "m", "n", "j", "p", "c"]:
+            await pg.evaluate("go('%s')" % t)
+            await pg.wait_for_timeout(400)
+            check(await pg.evaluate("document.getElementById('root').innerText.length>80"), "v2 %d: sezione %s disegnata" % (w, t))
+            await pg.screenshot(path=os.path.join(OUT, "v2_%d_%s.png" % (w, t)))
+        await pg.evaluate("go('t')")
+        await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!!document.querySelector('.zn2.live')"), "v2 %d: c'è Zeno vivo in Home" % w)
+        check(await pg.evaluate("!!document.querySelector('[data-tut=sonno]')&&!!document.querySelector('[data-tut=punti]')"), "v2 %d: Home con punti, sonno e abitudini" % w)
+        await pg.evaluate("ZF.act('setS')")
+        await pg.wait_for_timeout(400)
+        check(await pg.evaluate("document.getElementById('sh').classList.contains('on')&&getComputedStyle(document.getElementById('sh')).position=='fixed'"), "v2 %d: le impostazioni (finestra del motore) si aprono con il loro stile" % w)
+        await pg.evaluate("closeS()")
+        hb = await pg.evaluate("(()=>{const b=document.querySelector('#root input[type=checkbox]');if(!b)return null;const before=JSON.stringify(st.log);b.click();return before})()")
+        await pg.wait_for_timeout(300)
+        if hb is not None:
+            check(await pg.evaluate("JSON.stringify(st.log)") != hb, "v2 %d: spuntare un'abitudine salva nello stato" % w)
+        check(not pg.errs, "v2 %d: nessun errore JavaScript " % w + "; ".join(pg.errs[:3]))
+        await pg.close()
+
+
 async def main():
     base = serve()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -262,6 +293,7 @@ async def main():
         await hq(b, base)
         await login_screen(b, base)
         await preview(b)
+        await v2(b, base)
         await b.close()
     print("\n%d controlli falliti" % len(FAIL) if FAIL else "\nTutto ok")
     sys.exit(1 if FAIL else 0)

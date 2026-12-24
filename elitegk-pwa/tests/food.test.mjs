@@ -80,3 +80,17 @@ test("ordine dei modelli: Gemini, poi Groq, poi Workers AI", async () => {
     assert.equal(r[0].glu, false);
   } finally { globalThis.fetch = old; }
 });
+
+test("pasti del piano: micronutrienti dell'intero pasto, solo per gli id chiesti, limiti applicati", async () => {
+  const {aiMeals} = await import("../lib/api/ai.js");
+  const meals = [{id: "pr", g: 450, mi: {...MI, vc: 99999, fib: 9}, nova: 1}, {id: "intruso", g: 100, mi: MI}];
+  const env = makeEnv({AI: {run: async () => ({response: JSON.stringify({meals})})}});
+  const r = await aiMeals(env, [{id: "pr", t: "Pranzo: pollo 150 g, riso 80 g, zucchine", k: 600}]);
+  assert.deepEqual(Object.keys(r), ["pr"], "gli id non chiesti si scartano");
+  assert.equal(r.pr.fib, 9);
+  assert.equal(r.pr.vc, 2000, "limite della vitamina C");
+  assert.equal(r.pr.g, 450);
+  assert.equal(r.pr.nv, 1);
+  const none = await aiMeals(makeEnv({AI: {run: async () => ({response: "non json"})}}), [{id: "pr", t: "Pranzo", k: 500}]);
+  assert.equal(none, null, "se l'IA non risponde il piano si salva senza stima");
+});

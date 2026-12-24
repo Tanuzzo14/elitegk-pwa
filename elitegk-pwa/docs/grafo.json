@@ -32,7 +32,7 @@
   ]
  },
  "service_worker": {
-  "versione_cache": "zf-v80",
+  "versione_cache": "zf-v89",
   "file_in_cache": [
    "/",
    "/manifest.webmanifest",
@@ -140,8 +140,8 @@
    ]
   },
   "elitegk-pwa/functions/api/[[path]].js": {
-   "righe": 224,
-   "byte": 34721,
+   "righe": 231,
+   "byte": 35465,
    "simboli": [
     {
      "nome": "PREV",
@@ -362,8 +362,8 @@
    ]
   },
   "elitegk-pwa/js/app.js": {
-   "righe": 71,
-   "byte": 18888,
+   "righe": 72,
+   "byte": 19053,
    "simboli": [
     {
      "nome": "TABS",
@@ -379,7 +379,7 @@
     },
     {
      "nome": "nav",
-     "riga": 5,
+     "riga": 6,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/index.html",
@@ -392,7 +392,7 @@
     },
     {
      "nome": "draw",
-     "riga": 6,
+     "riga": 7,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/core.js",
@@ -409,25 +409,25 @@
     },
     {
      "nome": "lastDay",
-     "riga": 8,
+     "riga": 9,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "ERRT",
-     "riga": 14,
+     "riga": 15,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "errTxt",
-     "riga": 15,
+     "riga": 16,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "api0",
-     "riga": 16,
+     "riga": 17,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/agenda.js",
@@ -440,19 +440,19 @@
     },
     {
      "nome": "DONEW",
-     "riga": 19,
-     "tipo": "val",
-     "usato_da": []
-    },
-    {
-     "nome": "OKI",
      "riga": 20,
      "tipo": "val",
      "usato_da": []
     },
     {
-     "nome": "LB",
+     "nome": "OKI",
      "riga": 21,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "LB",
+     "riga": 22,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/pro.html"
@@ -460,19 +460,19 @@
     },
     {
      "nome": "bWord",
-     "riga": 22,
+     "riga": 23,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "bRest",
-     "riga": 25,
+     "riga": 26,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "api",
-     "riga": 26,
+     "riga": 27,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/cron-worker/worker.js",
@@ -507,7 +507,7 @@
     },
     {
      "nome": "start",
-     "riga": 33,
+     "riga": 34,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -527,7 +527,7 @@
     },
     {
      "nome": "boot",
-     "riga": 34,
+     "riga": 35,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/hq.js"
@@ -535,13 +535,13 @@
     },
     {
      "nome": "afterLogin",
-     "riga": 39,
+     "riga": 40,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "PAL",
-     "riga": 40,
+     "riga": 41,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro.js"
@@ -549,25 +549,25 @@
     },
     {
      "nome": "IVI",
-     "riga": 42,
+     "riga": 43,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "authUI",
-     "riga": 43,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "doAuth",
      "riga": 44,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "out",
+     "nome": "doAuth",
      "riga": 45,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "out",
+     "riga": 46,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -589,7 +589,7 @@
     },
     {
      "nome": "pwS",
-     "riga": 47,
+     "riga": 48,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/sheets.js"
@@ -597,20 +597,12 @@
     },
     {
      "nome": "pwSave",
-     "riga": 48,
+     "riga": 49,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "outAll",
-     "riga": 49,
-     "tipo": "fn",
-     "usato_da": [
-      "elitegk-pwa/js/sheets.js"
-     ]
-    },
-    {
-     "nome": "delS",
      "riga": 50,
      "tipo": "fn",
      "usato_da": [
@@ -618,50 +610,58 @@
      ]
     },
     {
-     "nome": "delDo",
+     "nome": "delS",
      "riga": 51,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/js/sheets.js"
+     ]
+    },
+    {
+     "nome": "delDo",
+     "riga": 52,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "PREVIEW",
-     "riga": 54,
+     "riga": 55,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "prevUI",
-     "riga": 55,
+     "riga": 56,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "AGE",
-     "riga": 61,
+     "riga": 62,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "ageUI",
-     "riga": 62,
+     "riga": 63,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "ageDraw",
-     "riga": 68,
-     "tipo": "fn",
-     "usato_da": []
-    },
-    {
-     "nome": "ageErr",
      "riga": 69,
      "tipo": "fn",
      "usato_da": []
     },
     {
-     "nome": "ageBody",
+     "nome": "ageErr",
      "riga": 70,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
+     "nome": "ageBody",
+     "riga": 71,
      "tipo": "fn",
      "usato_da": []
     }
@@ -1068,6 +1068,7 @@
      "usato_da": [
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/demo.js",
+      "elitegk-pwa/js/editor.js",
       "elitegk-pwa/js/game.js",
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-clinic.js",
@@ -1447,9 +1448,7 @@
      "nome": "FIT",
      "riga": 156,
      "tipo": "val",
-     "usato_da": [
-      "elitegk-pwa/js/pro-desk.js"
-     ]
+     "usato_da": []
     },
     {
      "nome": "RIP",
@@ -2646,8 +2645,8 @@
    ]
   },
   "elitegk-pwa/js/editor.js": {
-   "righe": 184,
-   "byte": 41409,
+   "righe": 188,
+   "byte": 42055,
    "simboli": [
     {
      "nome": "PE",
@@ -3018,8 +3017,14 @@
      "usato_da": []
     },
     {
+     "nome": "peMicro",
+     "riga": 179,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "peSave",
-     "riga": 178,
+     "riga": 182,
      "tipo": "fn",
      "usato_da": []
     }
@@ -4383,8 +4388,8 @@
    ]
   },
   "elitegk-pwa/js/icons.js": {
-   "righe": 22,
-   "byte": 49093,
+   "righe": 24,
+   "byte": 49336,
    "simboli": [
     {
      "nome": "ZI",
@@ -4423,8 +4428,14 @@
      "usato_da": []
     },
     {
+     "nome": "zNo",
+     "riga": 14,
+     "tipo": "fn",
+     "usato_da": []
+    },
+    {
      "nome": "emoIc",
-     "riga": 13,
+     "riga": 15,
      "tipo": "fn",
      "usato_da": []
     }
@@ -4610,7 +4621,7 @@
   },
   "elitegk-pwa/js/pro-client.js": {
    "righe": 248,
-   "byte": 55088,
+   "byte": 55194,
    "simboli": [
     {
      "nome": "MUS",
@@ -6250,8 +6261,8 @@
    ]
   },
   "elitegk-pwa/js/sheets.js": {
-   "righe": 369,
-   "byte": 138392,
+   "righe": 373,
+   "byte": 138881,
    "simboli": [
     {
      "nome": "sheet",
@@ -7163,7 +7174,7 @@
     },
     {
      "nome": "nuWeek",
-     "riga": 337,
+     "riga": 341,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -7171,25 +7182,25 @@
     },
     {
      "nome": "nuIdx",
-     "riga": 340,
+     "riga": 344,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuFmt",
-     "riga": 349,
+     "riga": 353,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuRow",
-     "riga": 351,
+     "riga": 355,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuBody",
-     "riga": 355,
+     "riga": 359,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-client.js"
@@ -7197,13 +7208,13 @@
     },
     {
      "nome": "nuHas",
-     "riga": 357,
+     "riga": 361,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuBtn",
-     "riga": 358,
+     "riga": 362,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/views.js"
@@ -7211,19 +7222,19 @@
     },
     {
      "nome": "NUV",
-     "riga": 359,
+     "riga": 363,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "nuS",
-     "riga": 360,
+     "riga": 364,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "nuSx",
-     "riga": 368,
+     "riga": 372,
      "tipo": "fn",
      "usato_da": []
     }
@@ -7954,8 +7965,8 @@
    "simboli": []
   },
   "elitegk-pwa/lib/api/ai.js": {
-   "righe": 95,
-   "byte": 17375,
+   "righe": 107,
+   "byte": 19577,
    "simboli": [
     {
      "nome": "AIT",
@@ -8084,8 +8095,29 @@
      ]
     },
     {
+     "nome": "AIMEAL",
+     "riga": 94,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "MIX",
+     "riga": 95,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "aiMeals",
+     "riga": 96,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/functions/api/[[path]].js",
+      "elitegk-pwa/tests/food.test.mjs"
+     ]
+    },
+    {
      "nome": "foodSearch",
-     "riga": 92,
+     "riga": 104,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js"
@@ -8198,7 +8230,7 @@
   },
   "elitegk-pwa/lib/api/auth.js": {
    "righe": 20,
-   "byte": 3121,
+   "byte": 3142,
    "simboli": [
     {
      "nome": "E",
@@ -9794,8 +9826,8 @@
    ]
   },
   "elitegk-pwa/tests/food.test.mjs": {
-   "righe": 83,
-   "byte": 5159,
+   "righe": 97,
+   "byte": 6062,
    "simboli": [
     {
      "nome": "fakeAI",
@@ -9996,11 +10028,23 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:134"
+    "elitegk-pwa/functions/api/[[path]].js:141"
    ],
    "login": true,
    "chiamato_da": [
     "elitegk-pwa/js/sheets.js"
+   ]
+  },
+  "ai/meals": {
+   "metodi": [
+    "POST"
+   ],
+   "dove": [
+    "elitegk-pwa/functions/api/[[path]].js:135"
+   ],
+   "login": true,
+   "chiamato_da": [
+    "elitegk-pwa/js/editor.js"
    ]
   },
   "appt/*": {
@@ -10258,7 +10302,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:144"
+    "elitegk-pwa/functions/api/[[path]].js:151"
    ],
    "login": true,
    "chiamato_da": [
@@ -10320,7 +10364,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:161"
+    "elitegk-pwa/functions/api/[[path]].js:168"
    ],
    "login": true,
    "chiamato_da": [
@@ -10345,7 +10389,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:220"
+    "elitegk-pwa/functions/api/[[path]].js:227"
    ],
    "login": true,
    "chiamato_da": [
@@ -10369,7 +10413,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:157"
+    "elitegk-pwa/functions/api/[[path]].js:164"
    ],
    "login": true,
    "chiamato_da": [
@@ -10382,7 +10426,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:156"
+    "elitegk-pwa/functions/api/[[path]].js:163"
    ],
    "login": true,
    "chiamato_da": [
@@ -10395,8 +10439,8 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:166",
-    "elitegk-pwa/functions/api/[[path]].js:167"
+    "elitegk-pwa/functions/api/[[path]].js:173",
+    "elitegk-pwa/functions/api/[[path]].js:174"
    ],
    "login": true,
    "chiamato_da": [
@@ -10406,7 +10450,7 @@
   "pro/*": {
    "metodi": [],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:166"
+    "elitegk-pwa/functions/api/[[path]].js:173"
    ],
    "login": null,
    "chiamato_da": []
@@ -10416,7 +10460,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:163"
+    "elitegk-pwa/functions/api/[[path]].js:170"
    ],
    "login": true,
    "chiamato_da": [
@@ -10428,7 +10472,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:182"
+    "elitegk-pwa/functions/api/[[path]].js:189"
    ],
    "login": true,
    "chiamato_da": [
@@ -10530,7 +10574,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:177"
+    "elitegk-pwa/functions/api/[[path]].js:184"
    ],
    "login": true,
    "chiamato_da": [
@@ -10568,7 +10612,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:203"
+    "elitegk-pwa/functions/api/[[path]].js:210"
    ],
    "login": true,
    "chiamato_da": [
@@ -10580,7 +10624,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:173"
+    "elitegk-pwa/functions/api/[[path]].js:180"
    ],
    "login": true,
    "chiamato_da": [
@@ -10593,7 +10637,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:175"
+    "elitegk-pwa/functions/api/[[path]].js:182"
    ],
    "login": true,
    "chiamato_da": [
@@ -10605,7 +10649,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:176"
+    "elitegk-pwa/functions/api/[[path]].js:183"
    ],
    "login": true,
    "chiamato_da": [
@@ -10617,7 +10661,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:204"
+    "elitegk-pwa/functions/api/[[path]].js:211"
    ],
    "login": true,
    "chiamato_da": [
@@ -10629,7 +10673,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:188"
+    "elitegk-pwa/functions/api/[[path]].js:195"
    ],
    "login": true,
    "chiamato_da": [
@@ -10641,7 +10685,7 @@
     "GET"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:187"
+    "elitegk-pwa/functions/api/[[path]].js:194"
    ],
    "login": true,
    "chiamato_da": [
@@ -10653,7 +10697,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:190"
+    "elitegk-pwa/functions/api/[[path]].js:197"
    ],
    "login": true,
    "chiamato_da": [
@@ -10665,7 +10709,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:200"
+    "elitegk-pwa/functions/api/[[path]].js:207"
    ],
    "login": true,
    "chiamato_da": [
@@ -10677,7 +10721,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:181"
+    "elitegk-pwa/functions/api/[[path]].js:188"
    ],
    "login": true,
    "chiamato_da": [
@@ -10721,7 +10765,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:201"
+    "elitegk-pwa/functions/api/[[path]].js:208"
    ],
    "login": true,
    "chiamato_da": [
@@ -10733,7 +10777,7 @@
     "PUT"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:219"
+    "elitegk-pwa/functions/api/[[path]].js:226"
    ],
    "login": true,
    "chiamato_da": [
@@ -10768,7 +10812,7 @@
     "POST"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:142"
+    "elitegk-pwa/functions/api/[[path]].js:149"
    ],
    "login": true,
    "chiamato_da": [
@@ -10866,7 +10910,7 @@
     "PUT"
    ],
    "dove": [
-    "elitegk-pwa/functions/api/[[path]].js:209",
+    "elitegk-pwa/functions/api/[[path]].js:216",
     "elitegk-pwa/functions/api/[[path]].js:38",
     "elitegk-pwa/functions/api/[[path]].js:41"
    ],

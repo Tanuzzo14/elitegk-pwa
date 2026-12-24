@@ -1,7 +1,7 @@
 "use strict";
-/* Zeno Fit · Gioco: obiettivo giornaliero scelto, fiamma della serie, traguardi, suoni, frasi di Zeno, classifica.
+/* Gino Fit · Gioco: obiettivo giornaliero scelto, fiamma della serie, traguardi, suoni, frasi di Zeno, classifica.
    Meccaniche ispirate alle app di abitudini (serie, salva-serie, traguardi, classifiche settimanali);
-   suoni, frasi e animazioni sono originali di Zeno Fit. */
+   suoni, frasi e animazioni sono originali di Gino Fit. */
 
 /* ---------- obiettivo giornaliero: lo sceglie la persona, vale da quel giorno in poi ---------- */
 const DGO=[[50,"Leggero","Per le settimane piene di impegni"],[70,"Regolare","Il ritmo consigliato"],[85,"Serio","Quasi tutto, quasi ogni giorno"],[95,"Intenso","Ogni cosa, ogni giorno"]];
@@ -71,7 +71,7 @@ const ZN={
  // 20:30, serie in corso e obiettivo non raggiunto: urgenza e "ti ho beccato" a rotazione
  sc:[["🔥 La fiamma trema","{n} di serie e ti mancano {miss} punti. Dieci minuti adesso valgono più di un’ora domani."],
   ["⏰ Zeno ha guardato l’orologio due volte","La serie di {n} scade a mezzanotte. Un’abitudine e un pasto segnato, e sei a posto."],
-  ["👀 Telefono in mano, eh?","Visto che ci sei: apri Zeno Fit e porta a casa gli ultimi {miss} punti. La serie di {n} ringrazia."],
+  ["👀 Telefono in mano, eh?","Visto che ci sei: apri Gino Fit e porta a casa gli ultimi {miss} punti. La serie di {n} ringrazia."],
   ["🐇 Zeno ha drizzato le orecchie","Ha sentito il rumore di una serie che sta per spegnersi. {n}, mancano {miss} punti."],
   ["🔥 {n} non si buttano così","Hai sudato per ognuno di quei giorni. Mancano {miss} punti per tenerli tutti."]],
  // 20:30, nessuna serie in corso

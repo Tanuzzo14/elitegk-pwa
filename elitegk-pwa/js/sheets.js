@@ -1,4 +1,4 @@
-/* Zeno Fit · Fogli e finestre: sonno, diario, misure, cibi extra, impostazioni, sport, modalità focus */
+/* Gino Fit · Fogli e finestre: sonno, diario, misure, cibi extra, impostazioni, sport, modalità focus */
 /* ---------- fogli ---------- */
 function sheet(h){$("shc").classList.remove("pe","nw","xf","af");$("sh").classList.remove("pefull");$("shc").innerHTML=h;$("sh").classList.add("on");document.body.classList.add("lock");const f=$("shc").querySelector("input:not([type=file]):not([type=checkbox]),textarea");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus()}
 function closeS(){$("sh").classList.remove("on");if(!$("fo").classList.contains("on"))document.body.classList.remove("lock")}
@@ -233,7 +233,7 @@ ${p.focus?`<h4>Obiettivo principale</h4><div class="two"><label class="fl"><span
 ${p.meals&&ADM()?`<h4>Calorie</h4><label class="fl"><span>Obiettivo giornaliero (0 = automatico dal piano)</span><input type="number" inputmode="numeric" value="${st.set.kt||0}" onchange="st.set.kt=Math.max(0,parseInt(this.value)||0);sv();draw(1)"></label>`:""}
 ${ntBox()}${teamBox()}
 <h4>Aspetto</h4><div class="chips">${[["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([k,l])=>`<button class="chip ${th==k?"on":""}" onclick="st.set.th='${k}';theme();sv();setS()">${l}</button>`).join("")}</div><label class="sto"><input type="checkbox" ${ezOn()?"checked":""} onchange="st.set.ez=this.checked?1:0;sv();draw(1)"><span><b>Vista essenziale</b><small>Oggi mostra solo nutrizione, allenamento, abitudini e parametri, con testo e pulsanti più grandi. Punti, serie e statistiche restano nelle altre schede.</small></span></label>
-${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Zeno HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}${stSet()}<h4>Aiuto</h4><div class="two"><button class="btn g sm" onclick="tutStart(tab=='x'&&me&&me.pro?'p':'c')">Rivedi la guida di Zeno</button><button class="btn g sm" onclick="fbS()">Qualcosa non è chiaro?</button></div><h4>Dati</h4>${me?`<div class="syb" id="syb">${syTxt()}</div>`:""}${me&&!DEMO?`<label class="sto"><input type="checkbox" ${st.set.nst?"":"checked"} onchange="st.set.nst=this.checked?0:1;sv()"><span><b>Aiuta a migliorare le porzioni</b><small>Quando scrivi o scegli quanto hai mangiato, l’app conta in forma anonima la quantità per quel cibo (es. «pizza margherita: 330 g»), senza sapere chi sei. Servirà a proporre porzioni più giuste a tutti.</small></span></label>`:""}<button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
+${me&&me.admin?`<h4>Amministrazione</h4><a class="btn sm" href="/hq">🧭 Apri la cabina di regia (Gino HQ)</a><a class="btn g sm" href="/api/waitlist?csv=1">⬇︎ Scarica la lista d’attesa Pro (CSV)</a><a class="btn g sm" href="/pro" target="_blank" rel="noopener">Apri la landing Pro</a>`:""}${me&&!DEMO?`<h4>Sicurezza dell’account</h4><button class="btn g sm" onclick="pwS()">🔑 Cambia password</button><button class="btn g sm" onclick="outAll()">Esci da tutti i dispositivi</button>`:""}${stSet()}<h4>Aiuto</h4><div class="two"><button class="btn g sm" onclick="tutStart(tab=='x'&&me&&me.pro?'p':'c')">Rivedi la guida di Zeno</button><button class="btn g sm" onclick="fbS()">Qualcosa non è chiaro?</button></div><h4>Dati</h4>${me?`<div class="syb" id="syb">${syTxt()}</div>`:""}${me&&!DEMO?`<label class="sto"><input type="checkbox" ${st.set.nst?"":"checked"} onchange="st.set.nst=this.checked?0:1;sv()"><span><b>Aiuta a migliorare le porzioni</b><small>Quando scrivi o scegli quanto hai mangiato, l’app conta in forma anonima la quantità per quel cibo (es. «pizza margherita: 330 g»), senza sapere chi sei. Servirà a proporre porzioni più giuste a tutti.</small></span></label>`:""}<button class="btn g sm" onclick="exp()">⬇︎ Scarica i miei dati (JSON)</button>${me?`<button class="btn g sm" onclick="out()">Esci (${esc(me.username)})</button>`:""}${me&&!DEMO&&!me.admin?`<button class="btn g sm" style="color:#D64545" onclick="delS()">Elimina il mio account</button>`:""}
 <button class="btn" onclick="closeS()">Fatto</button>`);
  if(sec){const e=$("s-"+sec);e&&setTimeout(()=>e.scrollIntoView({block:"start"}),50)}}
 const ADM=()=>!!(me&&me.admin);
@@ -244,12 +244,12 @@ function wdT(d){const a=st.set.wd||(st.set.wd=[]),i=a.indexOf(d);if(i>=0)a.splic
 function hbAdd(){const n=$("nhn").value.trim();if(!n)return;st.hb.push({id:"h"+Date.now().toString(36),n:n.slice(0,44),i:$("nhi").value||"✳️"});sv();setS("hb");draw(1)}
 function dl(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 // copia completa dei dati della persona (diritto di accesso e portabilità, artt. 15 e 20 GDPR)
-async function exp(){const out={app:"Zeno Fit",esportato:new Date().toISOString(),account:me?{utente:me.username}:null,profilo:prof||null,piano_e_diario:st};
+async function exp(){const out={app:"Gino Fit",esportato:new Date().toISOString(),account:me?{utente:me.username}:null,profilo:prof||null,piano_e_diario:st};
  if(me&&!DEMO){try{out.team=(PROS||[]).map(p=>({professionista:p.name,area:SCN[p.scope]||p.scope,stato:p.status,abbonamento:p.sub?(()=>{try{return JSON.parse(p.sub)}catch(e){return p.sub}})():null}));
   const c=await api("consent");if(c.ok)out.consensi=(c.d.cons||[]).map(x=>({professionista:x.name,stato:x.k,prossimo_controllo:x.next||null}));
   const n=await api("notes");if(n.ok)out.messaggi=(n.d.notes||[]).map(x=>({data:new Date(x.created).toISOString(),da:x.dir=="c2p"?"tu":x.name,tipo:x.kind,testo:x.text}))}catch(e){}
   out.nota="La cartella nutrizionale e la scheda atletica sono tenute dai tuoi professionisti: puoi chiederne una copia da Impostazioni › Il tuo team."}
- dl("zenofit-miei-dati-"+iso(today())+".json",out);toast("File scaricato ✓")}
+ dl("ginofit-miei-dati-"+iso(today())+".json",out);toast("File scaricato ✓")}
 function plExp(){const p=clone(PL());p.habits=clone(st.hb);dl("piano-"+(p.id||"personale")+".json",p)}
 /* modifica il piano: un modello incluso viene copiato nel piano personale */
 function plEdit(fn){planFreeze();if(typeof st.plan!="object"||!st.plan)st.plan=clone(PL());fn(st.plan);sv();draw(1)}
@@ -333,7 +333,11 @@ function nuItem(x,mm){const g=(x.g||0)*mm,o=nuScale(x.mi100,g),ig=+x.mi100.ig||0
 // totali di un giorno: solo le voci con i nutrienti; n = voci con, m = voci senza (elenco, piano), pl = pasti del piano segnati
 function nuDay(ds){const g=G(ds),t={};let n=0,m=0;for(const x of g.x||[]){const mi=x[2]&&x[2].mi;if(!mi){m++;continue}n++;
   for(const k in mi)if(k!="nv"&&k!="gl")t[k]=(t[k]||0)+(+mi[k]||0);t.pr=(t.pr||0)+(+x[2].p||0);if(mi.nv==4)t.kn4=(t.kn4||0)+(+mi.kc||0);if(mi.gl)t.ngl=(t.ngl||0)+1}
- const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3])),pl=Object.keys(g.m||{}).filter(id=>!RP.has(id)).length;return{t,n,m,pl}}
+ // pasti del piano segnati: contano se il piano ha i loro micronutrienti (stimati quando il Pro salva, m.mi per l'intero pasto) e non è stata scelta una variante
+ const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3])),ML=(PL().ml||[]);let pl=0;
+ for(const id of Object.keys(g.m||{})){if(RP.has(id))continue;const ml=ML.find(x=>x.id==id),mi=ml&&ml.mi;if(!mi||(g.mv&&g.mv[id])){pl++;continue}n++;
+  for(const k in mi)if(k!="nv"&&k!="gl")t[k]=(t[k]||0)+(+mi[k]||0);t.pr=(t.pr||0)+(+(ml.mac&&ml.mac.p)||0);t.kc=(t.kc||0)+(+ml.k||0);if(mi.nv==4)t.kn4=(t.kn4||0)+(+ml.k||0);if(mi.gl)t.ngl=(t.ngl||0)+1}
+ return{t,n,m,pl}}
 function nuWeek(nd=7){const t={},T=today();let d=0,m=0,pl=0;for(let i=0;i<nd;i++){const r=nuDay(iso(addD(T,-i)));if(!r.n)continue;d++;m+=r.m;pl+=r.pl;for(const k in r.t)t[k]=(t[k]||0)+r.t[k]}
  for(const k in t)t[k]/=d||1;return{t,d,m,pl}}
 // indici calcolati dai totali (null se manca un dato)

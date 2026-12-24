@@ -1,0 +1,32 @@
+{
+  "name": "zeno-fit-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Gino Fit v2: React 19 + Astryx. La build finisce in ../elitegk-pwa/v2/ (servita da Cloudflare Pages).",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/legacy-css.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.33",
+    "@astryxdesign/theme-butter": "^0.7.33",
+    "@astryxdesign/theme-chocolate": "^0.7.33",
+    "@astryxdesign/theme-matcha": "^0.7.33",
+    "@astryxdesign/theme-neutral": "^0.7.33",
+    "@astryxdesign/theme-stone": "^0.7.33",
+    "@stylexjs/stylex": "^0.19.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.33",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@stylexjs/unplugin": "^0.19.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "postcss": "^8.5.35",
+    "vite": "^8.4.5"
+  }
+}

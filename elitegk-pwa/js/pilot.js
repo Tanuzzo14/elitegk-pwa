@@ -43,7 +43,7 @@ const TUT={
 // giro guidato della demo per i professionisti: apre davvero le schermate, passo per passo (anche da telefono)
 const dmC=()=>(typeof PD!="undefined"&&PD&&PD.clients||[]).find(c=>c.status=="on"&&c.x&&!c.x.np)||(PD&&PD.clients[0]);
 const TUD=()=>{const nu=DEMO=="nu",pt=DEMO=="pt";return[
- {t:`Ciao, sono Zeno. In due minuti ti mostro come lavoreresti con Zeno Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
+ {t:`Ciao, sono Zeno. In due minuti ti mostro come lavoreresti con Gino Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
  {s:"#dk-pr,#prn",t:`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori o difficoltà segnalati, messaggi, chi si è fermato, abbonamenti da rinnovare. Chi procede bene non ti fa perdere tempo.`},
  {s:"#dk-ag,#agp",t:`La tua <b>agenda</b>, come Teams o Google Calendar. ${matchMedia("(pointer:coarse)").matches?"Tocca":"Trascina su"} uno spazio libero per fissare un appuntamento: ${nu?"il paziente":"il cliente"} riceve la notifica e i promemoria il giorno prima e un’ora prima.`},
  {s:".cxt",t:`Questa è la <b>scheda ${nu?"del paziente":"del cliente"}</b>. In Panoramica vedi l’aderenza, i check-in e cosa ha segnato giorno per giorno.`,go:()=>{const c=dmC();if(c)pcS(c.id,"ov")}},

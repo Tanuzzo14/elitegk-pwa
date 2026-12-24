@@ -88,6 +88,18 @@ export async function aiFood(env,text,{local=false}={}){let items=null,quota=0;c
   const f=x.g/100,chk=plaus(x);out.push({chk,n:x.n,q:x.q||(x.g?Math.round(x.g)+" g":""),g:x.g,k:nm(x.k100*f,0,5000),p:nm(x.p100*f,0,500),c:nm(x.c100*f,0,800),f:nm(x.f100*f,0,500),k100:x.k100,p100:x.p100,c100:x.c100,f100:x.f100,qd:x.qd,mis:x.mis,un:x.un,gp:x.gp,src:x.src,sn:SRC[x.src]||"",d:x.d,url:x.url,mi:x.mi,nova:x.nova,glu:x.glu,by:meta.by||""})}
  return cln(out.filter(x=>x.g>0||x.k>0))}
 
+
+// micronutrienti dei pasti del piano (editor del Pro): una chiamata per tutti i pasti, valori per l'INTERO pasto descritto.
+// Serve perché il nutrizionista veda i micro anche dei pasti del piano segnati come fatti, non solo dei cibi aggiunti.
+const AIMEAL=`Sei un nutrizionista italiano esperto di tabelle CREA. Ricevi i pasti di un piano alimentare (id, descrizione, kcal previste). Per ciascuno stima i micronutrienti dell'INTERO pasto come descritto (quantità scritte rispettate esattamente; se mancano, porzioni italiane tipiche coerenti con le kcal). Rispondi SOLO con JSON: {"meals":[{"id":"id del pasto","g":grammi totali stimati,"mi":{"fib":fibre g,"zuc":zuccheri g,"sat":grassi saturi g,"sal":sale g,"ca":calcio mg,"fe":ferro mg,"mg":magnesio mg,"k":potassio mg,"zn":zinco mg,"va":vitamina A µg RE,"vc":vitamina C mg,"vd":vitamina D µg,"ve":vitamina E mg,"b12":vitamina B12 µg,"fol":folati µg,"o3":EPA+DHA mg,"acq":acqua g,"ph":fosforo mg,"col":colesterolo mg,"tra":grassi trans g,"n3":omega-3 totali g,"o6":omega-6 g,"caf":caffeina mg,"alc":alcol g,"lat":lattosio g,"leu":leucina g,"pur":purine mg},"nova":gruppo NOVA prevalente 1-4,"glu":true se contiene glutine}]}. Niente testo fuori dal JSON.`;
+const MIX={...MIB,fib:300,zuc:300,sat:300,sal:60,acq:3000,lat:200,alc:200,leu:60,n3:200,o6:200,tra:100};
+export async function aiMeals(env,meals,{local=false}={}){const list=meals.slice(0,20).map(m=>({id:String(m.id).slice(0,24),t:String(m.t||"").slice(0,400),k:Math.max(0,Math.min(3000,+m.k||0))})).filter(m=>m.id&&m.t.length>2);
+ if(!list.length)return{};const err=[],meta={},j=await ask(env,AIMEAL,JSON.stringify(list),{max:6000,ms:30000,local,ok:j=>j&&Array.isArray(j.meals)},err,meta);if(!j)return null;
+ const ids=new Set(list.map(m=>m.id)),o={};
+ for(const x of j.meals){if(!x||!ids.has(String(x.id)))continue;const mi={};let n=0;for(const k in MIX){if(k=="ig")continue;const v=+((x.mi||{})[k]);if(Number.isFinite(v)&&v>=0){mi[k]=Math.min(MIX[k],Math.round(v*100)/100);n++}}
+  if(n<8)continue;const g=Math.max(0,Math.min(3000,Math.round(+x.g||0)));if(g)mi.g=g;if([1,2,3,4].includes(+x.nova))mi.nv=+x.nova;if(x.glu===true||x.glu==="true")mi.gl=1;o[String(x.id)]=mi}
+ return o}
+
 // ricerca manuale nell'elenco ufficiale: traduce la ricerca in inglese (le tabelle USDA e Health Canada sono in inglese) e restituisce le voci trovate
 export async function foodSearch(env,q){let en="",fr="";
  const j=await ask(env,'Traduci il nome di questo cibo come lo cercheresti in una tabella nutrizionale. Rispondi solo con JSON: {"en":"in inglese","fr":"in francese"}',q,{max:60,ms:8000,small:true,ok:j=>j&&(j.en||j.fr)});if(j){en=String(j.en||"").slice(0,80);fr=String(j.fr||"").slice(0,80)}

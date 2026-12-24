@@ -37,7 +37,7 @@ async function apAct(id,a){const r=await api("appt/act","POST",{id,a});if(!r.ok)
 function apIcs(id){const a=(AG&&(AG.me.find(x=>x.id==id)||(AG.pro||[]).find(x=>x.id==id)));if(!a)return;
  const z=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),tx=s=>String(s||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\r?\n/g,"\\n");
  const who=a.pn?" con "+a.pn:(agCl(a.client)?" con "+agNm(agCl(a.client)):"");
- const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Zeno Fit//Agenda//IT","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:zf-appt-"+a.id+"@zenofit","DTSTAMP:"+z(Date.now()),"DTSTART:"+z(a.at),"DTEND:"+z(a.at+a.dur*60000),
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gino Fit//Agenda//IT","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:zf-appt-"+a.id+"@zenofit","DTSTAMP:"+z(Date.now()),"DTSTART:"+z(a.at),"DTEND:"+z(a.at+a.dur*60000),
   "SUMMARY:"+tx((AGK[a.kind]||"Appuntamento")+who),...(a.place?["LOCATION:"+tx(a.place)]:[]),...(a.note?["DESCRIPTION:"+tx(a.note)]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx(AGK[a.kind]||"Appuntamento"),"TRIGGER:-PT1H","END:VALARM","END:VEVENT","END:VCALENDAR"];
  const u=URL.createObjectURL(new Blob([L.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="appuntamento.ics";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Apri il file per aggiungerlo al calendario")}
 

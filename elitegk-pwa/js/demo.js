@@ -1,4 +1,4 @@
-/* Zeno Fit · Modalità demo con dati finti, senza server */
+/* Gino Fit · Modalità demo con dati finti, senza server */
 /* ---------- modalità demo: pannello Pro provabile da tutti, dati finti, niente server ---------- */
 let DM=null;
 function dmRole(){return DEMO=="nu"?"nu":DEMO=="both"?"pt,nu":"pt"}

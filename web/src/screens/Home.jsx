@@ -16,6 +16,7 @@ import Host from "../ui/Host.jsx";
 import Sonno from "../ui/Sonno.jsx";
 import Abitudini from "../ui/Abitudini.jsx";
 import Spot from "../ui/Spot.jsx";
+import {HudFrame} from "../ui/Hud.jsx";
 import {act} from "../bff/zf.js";
 
 function poseOf(d) {
@@ -37,10 +38,12 @@ export default function Home({d}) {
       <Spot id="zeno">
         <HStack gap={3} vAlign="center">
           <ZenoLive mood={d.zeno.mood} pose={poseOf(d)} size={122} label="Zeno: toccalo"/>
-          <VStack gap={1}>
-            <Heading level={2}>{d.zeno.t}</Heading>
-            {d.zeno.s ? <Text color="secondary">{d.zeno.s}</Text> : null}
-          </VStack>
+          <HudFrame>
+            <VStack gap={1}>
+              <Heading level={2}>{d.zeno.t}</Heading>
+              {d.zeno.s ? <Text color="secondary">{d.zeno.s}</Text> : null}
+            </VStack>
+          </HudFrame>
         </HStack>
       </Spot>
 

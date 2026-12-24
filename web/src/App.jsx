@@ -11,6 +11,7 @@ import Home from "./screens/Home.jsx";
 import Mente from "./screens/Mente.jsx";
 import Chat from "./screens/Chat.jsx";
 import Guida from "./ui/Guida.jsx";
+import {HudBg} from "./ui/Hud.jsx";
 import Allenamento from "./screens/Allenamento.jsx";
 import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
@@ -46,6 +47,7 @@ export default function App() {
   const legacyPage = sh.tab === "x" || !sh.hasPlan || (sh.tab === "t" && sh.ez);
   return (
     <>
+      <HudBg/>
       <Host html={sh.dmBar}/>
       {legacyPage ? (
         <>

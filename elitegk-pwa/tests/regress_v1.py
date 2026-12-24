@@ -58,6 +58,8 @@ async def shot(b, base, name, role, w, theme, js, folder):
     await pg.clock.install(time=FIXED)
     await pg.add_init_script(INIT)
     await pg.goto(f"{base}/?demo={role}")
+    # il cursore che lampeggia nei campi va col tempo vero: si nasconde, così due foto uguali restano uguali
+    await pg.add_style_tag(content="*{caret-color:transparent!important}")
     await pg.clock.run_for(3000)
     await pg.evaluate("try{tutEnd()}catch(e){};document.querySelectorAll('.fbc').forEach(x=>x.remove())")
     await pg.evaluate(js)
@@ -71,6 +73,8 @@ async def shot(b, base, name, role, w, theme, js, folder):
     # le transizioni CSS (apertura delle finestre) vanno col tempo vero, non con l'orologio finto: si aspetta che finiscano
     await pg.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a=>{const t=a.effect&&a.effect.getComputedTiming();return t&&isFinite(t.endTime)}).map(a=>a.finished.catch(()=>0))),new Promise(r=>setTimeout(r,3000))])")
     await pg.wait_for_timeout(600)
+    await pg.evaluate("document.activeElement&&document.activeElement.blur()")
+    await pg.wait_for_timeout(100)
     p = os.path.join(folder, name + ".png")
     await pg.screenshot(path=p, full_page=True)
     # testo visibile accanto alla foto: se due foto differiscono, il log mostra anche cosa cambia nel testo
@@ -103,7 +107,7 @@ async def main():
                 if only and only not in sc[0]:
                     continue
                 # se due foto differiscono si rifà la coppia: conta solo una differenza che si ripete (niente falsi allarmi da arrotondamenti)
-                for tent in range(3):
+                for tent in range(5):
                     pa = await shot(b, ref_base, *sc, A)
                     pb = await shot(b, cur_base, *sc, B)
                     ia, ib = Image.open(pa).convert("RGB"), Image.open(pb).convert("RGB")

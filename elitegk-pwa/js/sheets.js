@@ -333,7 +333,11 @@ function nuItem(x,mm){const g=(x.g||0)*mm,o=nuScale(x.mi100,g),ig=+x.mi100.ig||0
 // totali di un giorno: solo le voci con i nutrienti; n = voci con, m = voci senza (elenco, piano), pl = pasti del piano segnati
 function nuDay(ds){const g=G(ds),t={};let n=0,m=0;for(const x of g.x||[]){const mi=x[2]&&x[2].mi;if(!mi){m++;continue}n++;
   for(const k in mi)if(k!="nv"&&k!="gl")t[k]=(t[k]||0)+(+mi[k]||0);t.pr=(t.pr||0)+(+x[2].p||0);if(mi.nv==4)t.kn4=(t.kn4||0)+(+mi.kc||0);if(mi.gl)t.ngl=(t.ngl||0)+1}
- const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3])),pl=Object.keys(g.m||{}).filter(id=>!RP.has(id)).length;return{t,n,m,pl}}
+ // pasti del piano segnati: contano se il piano ha i loro micronutrienti (stimati quando il Pro salva, m.mi per l'intero pasto) e non è stata scelta una variante
+ const RP=new Set((g.x||[]).filter(x=>x[4]).map(x=>x[3])),ML=(PL().ml||[]);let pl=0;
+ for(const id of Object.keys(g.m||{})){if(RP.has(id))continue;const ml=ML.find(x=>x.id==id),mi=ml&&ml.mi;if(!mi||(g.mv&&g.mv[id])){pl++;continue}n++;
+  for(const k in mi)if(k!="nv"&&k!="gl")t[k]=(t[k]||0)+(+mi[k]||0);t.pr=(t.pr||0)+(+(ml.mac&&ml.mac.p)||0);t.kc=(t.kc||0)+(+ml.k||0);if(mi.nv==4)t.kn4=(t.kn4||0)+(+ml.k||0);if(mi.gl)t.ngl=(t.ngl||0)+1}
+ return{t,n,m,pl}}
 function nuWeek(nd=7){const t={},T=today();let d=0,m=0,pl=0;for(let i=0;i<nd;i++){const r=nuDay(iso(addD(T,-i)));if(!r.n)continue;d++;m+=r.m;pl+=r.pl;for(const k in r.t)t[k]=(t[k]||0)+r.t[k]}
  for(const k in t)t[k]/=d||1;return{t,d,m,pl}}
 // indici calcolati dai totali (null se manca un dato)

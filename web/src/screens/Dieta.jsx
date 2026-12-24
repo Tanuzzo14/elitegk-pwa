@@ -14,7 +14,10 @@ import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {Badge} from "@astryxdesign/core/Badge";
 import {Icon} from "@astryxdesign/core/Icon";
 import {X, PencilLine, Search, Scale} from "lucide-react";
-import Zeno from "../ui/Zeno.jsx";
+import ZenoLive from "../ui/ZenoLive.jsx";
+import Micro from "../ui/Micro.jsx";
+import Spot from "../ui/Spot.jsx";
+import {vm} from "../bff/zf.js";
 import Host from "../ui/Host.jsx";
 import PlanIcon from "../ui/PlanIcon.jsx";
 import DayStrip from "../ui/DayStrip.jsx";
@@ -37,13 +40,13 @@ export default function Dieta({d}) {
         <HStack hAlign="between" vAlign="center"><Heading level={2}>Calorie del giorno</Heading><Text type="supporting" color="secondary" hasTabularNumbers>{fmt(d.kc)}{d.hasMeals ? ` su ${fmt(d.kt)}` : ""} kcal</Text></HStack>
         {d.hasMeals ? <ProgressBar label="Calorie del giorno" isLabelHidden value={Math.min(d.kc, d.kt || 1)} max={d.kt || 1} variant={over ? "warning" : "accent"}/> : null}
         <HStack gap={2} wrap="wrap">
-          <Button variant="primary" icon={<Icon icon={PencilLine}/>} label="Scrivi cosa hai mangiato" onClick={() => act("aiS", d.ds)}/>
+          <Spot id="scrivi"><Button variant="primary" icon={<Icon icon={PencilLine}/>} label="Scrivi cosa hai mangiato" onClick={() => act("aiS", d.ds)}/></Spot>
           <Button icon={<Icon icon={Search}/>} label="Cerca nell’elenco" onClick={() => act("xS", d.ds)}/>
         </HStack>
       </VStack>
 
       {!d.hasMeals ? (
-        <HStack gap={4} vAlign="center"><Zeno mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">Nel tuo piano non c’è ancora un piano alimentare. Puoi comunque annotare cosa mangi e le calorie.</Text></HStack>
+        <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">Nel tuo piano non c’è ancora un piano alimentare. Puoi comunque annotare cosa mangi e le calorie.</Text></HStack>
       ) : null}
 
       <Host html={d.host.mac}/>
@@ -75,7 +78,7 @@ export default function Dieta({d}) {
       ) : null}
 
       <Host html={d.host.sup}/>
-      <Host html={d.host.nu}/>
+      <Spot id="micro"><Micro nu={vm.nu()}/></Spot>
 
       <VStack gap={2}>
         <HStack hAlign="between" vAlign="center"><Heading level={2}>Peso</Heading><Text type="supporting" color="secondary" hasTabularNumbers>{d.weight ? `${n1(d.weight.kg)} kg${d.weight.avg != null ? ` · media 7 giorni ${n1(d.weight.avg)}` : ""}` : "nessun dato"}</Text></HStack>

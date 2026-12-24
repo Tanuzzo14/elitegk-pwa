@@ -16,7 +16,7 @@ import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {Badge} from "@astryxdesign/core/Badge";
 import {Icon} from "@astryxdesign/core/Icon";
 import {Info, Settings} from "lucide-react";
-import Zeno from "../ui/Zeno.jsx";
+import ZenoLive from "../ui/ZenoLive.jsx";
 import Host from "../ui/Host.jsx";
 import DayStrip from "../ui/DayStrip.jsx";
 import {act} from "../bff/zf.js";
@@ -51,7 +51,7 @@ export default function Allenamento({d}) {
       ))}
 
       {!n ? (
-        <HStack gap={4} vAlign="center"><Zeno mood="sleepy" pose="rest" size={110} label="Zeno riposa"/><Text color="secondary">{d.desc || "Giorno di recupero."}</Text></HStack>
+        <HStack gap={4} vAlign="center"><ZenoLive mood="sleepy" pose="rest" size={110} label="Zeno riposa"/><Text color="secondary">{d.desc || "Giorno di recupero."}</Text></HStack>
       ) : (
         <VStack gap={2}>
           {d.list.map((e) => (

@@ -258,6 +258,14 @@ Intestazione con nome, @utente, ambito, piano, collegato da, «Minorenne», «Mo
 - **Appuntamento** (`agEd`, `agSave`, `agDel` → `appt/save`, `appt/act`): cliente, giorno, ora, durata, luogo o videochiamata, note (mai nelle notifiche), annulla.
 - **Studio** (`stSet`, `stMg`): crea, entra con codice (`stJoinAsk`, link `?studio=`), invita professionista o segreteria, permessi (titolare, segreteria), colore nel calendario, rinomina, togli, esci, chiudi; **agenda dello studio** (`stInline`, `stEd`: fissa per un collega se titolare/segreteria).
 
+## 3bis. Novità della v2 (solo in /v2/)
+
+- **Navigazione:** Home · Allenamento · Dieta · Mente · Percorso. Spesa e Messaggi sono pagine aperte dal Percorso (chiavi `p` e `c`), Mente ha chiave `n`.
+- **Home:** Zeno vivo con la frase del momento (`znMsg`), punti e serie, sonno di stanotte (orari e qualità, stessi campi di `slSave`; check-in completo del motore nei piani col semaforo), abitudini.
+- **Mente:** pratica del giorno (lezione `LS`), abitudini, respiro guidato (5 s dentro, 5 fuori, fonte NHS), concentrazione, pensiero del giorno (`QS`), «Come funzioni»: schede da OMS, EFSA, CDC, NHS con link (`web/src/content/corpoMente.js`).
+- **Micronutrienti dei pasti del piano:** quando il Pro salva, l'editor chiede `ai/meals` per i pasti nuovi o cambiati (`m.mi` per l'intero pasto, `m.mit` impronta del testo); `nuDay` li conta per i pasti segnati senza variante. Vale anche su `/`.
+- **Zeno 2:** `web/public/zeno2.js` (disegno unico, sostituisce `zeno()`), `web/src/ui/ZenoLive.jsx` (respiro, palpebre, orecchie, coda, sguardo che segue il dito, salti, festa con coriandoli, saluto).
+
 ## 4. Trasversale
 
 - **X-01 Accesso** (`authUI`, `doAuth`), **X-02 registrazione** con età (`ageUI`: 18+ oppure 14-17 con mese/anno e consenso), sport sì/no, invito; **X-03** errori tradotti (`ERRT`); **X-04** conferma visiva su ogni pulsante (caricamento, «Salvato ✓», scossa in caso d'errore: `api`, `bWord`, `DONEW`); **X-05** anteprime Cloudflare: niente accesso, solo demo (`prevUI`); **X-06** parametri d'avvio `?go=t|w|m|p|j`, `?pro`, `?msg`, `?ap`, `?consent`, `?inv=`, `?studio=`, `?attiva=pro`, `?demo=`.

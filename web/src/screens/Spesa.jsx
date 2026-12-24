@@ -9,18 +9,19 @@ import {Item} from "@astryxdesign/core/Item";
 import {CheckboxInput} from "@astryxdesign/core/CheckboxInput";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
-import Zeno from "../ui/Zeno.jsx";
+import ZenoLive from "../ui/ZenoLive.jsx";
+import Back from "../ui/Back.jsx";
 import DayStrip from "../ui/DayStrip.jsx";
 import {act, setv} from "../bff/zf.js";
 
 export default function Spesa({d}) {
   if (d.empty) return (
-    <VStack gap={6}><Heading level={1}>Spesa</Heading>
-      <HStack gap={4} vAlign="center"><Zeno mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">La lista della spesa si genera dal piano alimentare. Quando il tuo piano ne avrà uno, comparirà qui con le quantità della settimana.</Text></HStack>
+    <VStack gap={6}><Back title="Spesa"/>
+      <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">La lista della spesa si genera dal piano alimentare. Quando il tuo piano ne avrà uno, comparirà qui con le quantità della settimana.</Text></HStack>
     </VStack>);
   return (
     <VStack gap={6}>
-      <VStack gap={1}><Text type="supporting" color="secondary">Ciclo dal {d.from}</Text><Heading level={1}>Spesa</Heading></VStack>
+      <Back title="Spesa" sub={`Ciclo dal ${d.from}`}/>
       <VStack gap={2}>
         <Text weight="medium">{d.done ? "Spesa della settimana fatta" : `Giorno della spesa: ${d.day}`}</Text>
         <ProgressBar label="Spesa" value={d.c} max={d.of || 1} hasValueLabel formatValueLabel={(v, m) => `${v} su ${m}`} variant={d.done ? "success" : "accent"}/>

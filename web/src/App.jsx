@@ -7,7 +7,10 @@ import {Spinner} from "@astryxdesign/core/Spinner";
 import BottomTabs from "./ui/BottomTabs.jsx";
 import Page from "./ui/Page.jsx";
 import Host from "./ui/Host.jsx";
-import Oggi from "./screens/Oggi.jsx";
+import Home from "./screens/Home.jsx";
+import Mente from "./screens/Mente.jsx";
+import Chat from "./screens/Chat.jsx";
+import Guida from "./ui/Guida.jsx";
 import Allenamento from "./screens/Allenamento.jsx";
 import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
@@ -17,7 +20,9 @@ import {useZF, vm, act} from "./bff/zf.js";
 function Screen({sh}) {
   if (sh.tab === "x") return sh.desk ? null : <Host page html={vm.legacy("pro")}/>;
   if (!sh.hasPlan) return <Host page html={vm.legacy("welcome")}/>;
-  if (sh.tab === "t") return sh.ez ? <Host page html={vm.legacy("easy")}/> : <Oggi d={vm.today()}/>;
+  if (sh.tab === "t") return sh.ez ? <Host page html={vm.legacy("easy")}/> : <Home d={vm.today()}/>;
+  if (sh.tab === "n") return <Mente d={vm.mind()}/>;
+  if (sh.tab === "c") return <Chat/>;
   if (sh.tab === "w") return <Allenamento d={vm.work()}/>;
   if (sh.tab === "m") return <Dieta d={vm.diet()}/>;
   if (sh.tab === "p") return <Spesa d={vm.shop()}/>;
@@ -56,6 +61,7 @@ export default function App() {
         </Page>
       )}
       {sh.hasPlan || sh.tab !== "x" ? <BottomTabs value={sh.tab} onChange={(k) => act("go", k)}/> : null}
+      <Guida/>
     </>
   );
 }

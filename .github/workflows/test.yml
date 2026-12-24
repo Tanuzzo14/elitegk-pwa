@@ -15,6 +15,8 @@ jobs:
         working-directory: elitegk-pwa
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # serve il riferimento per il confronto al pixel
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,9 +28,19 @@ jobs:
         with:
           python-version: "3.12"
       - name: Playwright
-        run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+        run: pip install playwright==1.49.1 pillow && python -m playwright install --with-deps chromium
       - name: Test delle schermate
         run: python tests/ui_smoke.py
+      # v2: ogni codice della specifica (docs/SPEC.md) raggiungibile, e stesse azioni = stessi dati di v1
+      - name: Copertura della v2
+        run: python tests/v2_coverage.py
+      - name: Stessi dati in v1 e v2
+        run: python tests/v2_parity.py
+      # app su /: confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
+      - name: Regressioni al pixel dell'app su /
+        run: |
+          if [ -n "${{ github.base_ref }}" ]; then REF="origin/${{ github.base_ref }}"; elif [ "${{ github.ref_name }}" = "main" ]; then REF="HEAD^"; else REF="origin/main"; fi
+          python tests/regress_v1.py "$REF"
       - name: Schermate
         if: always()
         uses: actions/upload-artifact@v4

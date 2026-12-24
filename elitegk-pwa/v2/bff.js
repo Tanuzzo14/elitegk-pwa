@@ -15,7 +15,7 @@ window.ZFH={draw(keep){try{gSync()}catch(e){}ver++;keepScroll=!!keep;subs.forEac
  sub(f){subs.add(f);return()=>subs.delete(f)},get ver(){return ver}};
 
 // azioni permesse: solo funzioni del motore elencate qui (niente eval, la CSP lo vieta)
-const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit"]);
+const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit","tutStart"]);
 function act(name,...a){if(!ACT.has(name)||typeof window[name]!="function"){console.warn("azione non permessa",name);return}return window[name](...a)}
 // stringhe d'azione del motore, es. "tm('2026-12-23','p')": si leggono senza eseguirle
 function parse(code){const m=/^\s*([A-Za-z_]\w*)\(([^()]*)\)\s*;?\s*$/.exec(String(code||""));if(!m)return null;const args=[],re=/\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|(-?\d+(?:\.\d+)?)|(true|false|null))\s*(?:,|$)/y;let s=m[2].trim(),i=0;
@@ -40,7 +40,7 @@ function todayVM(){if(!hasPlan())return null;const p=PL(),t=new Date(),ds=iso(to
   hero:it(N.hero),also:N.also.map(it),later:N.later.slice(0,5).map(it),
   planUpd:st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?{by:st.planBy||"Il tuo professionista",name:PL().name,at:st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}:null,
   habits:st.hb.map(x=>({id:x.id,n:x.n,ic:icon(x.i),on:!!(g.h&&g.h[x.id])})),work:wi?{n:wi.W.n,done:wi.done,of:wi.n,every:wi.W.every,from:st.set.wf,to:st.set.wt}:null,
-  kc:s.kc,kt:s.kt,hasMeals:!!p.meals,wo:{done:exd,of:ex.length},sleep:s.sl,hb:{done:st.hb.filter(x=>g.h&&g.h[x.id]).length,of:st.hb.length},
+  kc:s.kc,kt:s.kt,hasMeals:!!p.meals,sleep:sleepVM(ds,g,p),wo:{done:exd,of:ex.length},slh:s.sl,hb:{done:st.hb.filter(x=>g.h&&g.h[x.id]).length,of:st.hb.length},
   focus:p.focus?{n:p.focus.n,ic:icon(p.focus.ic),min:g.fo||0,goal:p.focus.goal,len:p.focus.len,running:st.ft?foMin():null}:null,
   reward:p.reward?{n:p.reward.n,min:p.reward.min,taken:!!g.rw}:null,
   quote:{t:Q[0],a:Q[1],w:Q[2]},lesson:{i:li,of:LS.length,t:les.t,x:les.i,p:les.p},jd:!!g.jd,
@@ -77,13 +77,39 @@ function shop(){const p=PL();if(!p.shop&&!hasIng(p))return{empty:true};const k=s
 function path(){const S=streaks(),lv=level(S.full),XL=lvXP(S.xp);let rest="";try{const h=vPath();const i=h.indexOf("</section>");rest=i>=0?h.slice(i+10):h}catch(e){}
  return{streak:S.cur,best:S.best,full:S.full,xp:S.xp,xpW:S.xpW,level:XL.n,lvA:XL.a,lvB:XL.b,grade:lv.l[1],gradeIc:icon(lv.l[2]),gradeN:lv.i+1,grades:LV.length,
   next:lv.nx?{n:lv.nx[1],left:lv.nx[0]-S.full,p:(S.full-lv.l[0])/(lv.nx[0]-lv.l[0])}:null,goal:GOAL,fzOk:S.fzOk,host:rest}}
+
+// sonno: stessi campi di slSave (b a letto, w sveglia, h ore, q qualità 1-5); la notte prima propone gli orari dell'ultima volta
+function sleepVM(ds,g,p){const last=Object.keys(st.log).filter(k=>k<ds&&st.log[k].sl).sort().pop(),pl=last?st.log[last].sl:null,s=g.sl||null;
+ const ok=v=>typeof v=="string"&&/^\d\d:\d\d$/.test(v);
+ return{done:!!(s&&s.h),h:s?s.h:0,q:s?s.q||0:0,b:s&&ok(s.b)?s.b:(pl&&ok(pl.b)?pl.b:"23:30"),w:s&&ok(s.w)?s.w:(pl&&ok(pl.w)?pl.w:"07:30"),sem:!!p.sem,sem2:!!(p.sem&&g.dm==null)}}
+function sleepSet(b,w,q){const ds=iso(today_()),g=L(ds),t=/^\d\d:\d\d$/;if(!t.test(b)||!t.test(w))return;const[a,c]=b.split(":").map(Number),[d,e]=w.split(":").map(Number);let m=(d*60+e)-(a*60+c);if(m<=0)m+=1440;
+ const prev=g.sl||{};g.sl=Object.assign({},prev,{b,w,h:Math.round(m/6)/10,q:+q||prev.q||0});sv();toast("Sonno registrato ✓");rd()}
+// Mente: abitudini, pratica e lezione del giorno, pensiero, concentrazione, esame serale
+function mind(){if(!hasPlan())return null;const p=PL(),t=new Date(),ds=iso(today_()),g=G(ds),qi=(dd(new Date(t.getFullYear(),0,1),t)+t.getFullYear()*3)%QS.length,Q=QS[qi],li=Math.max(0,dd(pd(st.start),today_()))%LS.length,les=LS[li];
+ return{ds,habits:st.hb.map(x=>({id:x.id,n:x.n,ic:icon(x.i),on:!!(g.h&&g.h[x.id])})),hb:{done:st.hb.filter(x=>g.h&&g.h[x.id]).length,of:st.hb.length},
+  lesson:{i:li,of:LS.length,t:les.t,x:les.i,p:les.p||""},quote:{t:Q[0],a:Q[1],w:Q[2]},jd:!!g.jd,
+  focus:p.focus?{n:p.focus.n,min:g.fo||0,goal:p.focus.goal,len:p.focus.len,running:st.ft?foMin():null}:null,sx:st.set.sx=="f"?"f":"m"}}
+// micronutrienti del giorno e della settimana: stessi riferimenti EFSA di nuRow (uomo/donna da st.set.sx)
+function nuVM(){const ds=iso(today_()),fem=st.set.sx=="f",D=nuDay(ds),W=nuWeek(7);
+ const rows=t=>NUS.map(([sec,items])=>({sec,items:items.map(([k,n,u,ty,vm,vf,no])=>{const v=t[k]||0,ref=ty=="v"?null:(fem?vf:vm);return{k,n,u,ty,v:Math.round(v*10)/10,ref,pc:ref?v/ref:null,no:no||""}})}));
+ return{day:{rows:rows(D.t),n:D.n,m:D.m,pl:D.pl},week:{rows:rows(W.t),d:W.d},idx:nuIdx(D.t).map(x=>({n:x[0],v:x[1],no:x[2]})),sx:fem?"f":"m"}}
+function setSx(v){st.set.sx=v=="f"?"f":"m";sv();ZFH.draw(1)}
+// messaggi con il professionista (stessi endpoint di msgS/noteSend)
+async function chatLoad(){const r=await api("notes"),N=r.ok?r.d.notes:[];try{PROS.forEach(p=>p.un=0)}catch(e){}
+ const pros=(typeof PROS!="undefined"?PROS:[]).filter(p=>p.status=="on").map(p=>({pro:p.pro,name:p.name}));
+ return{pros,notes:N.slice().reverse().map((n,i)=>({id:n.id||i,me:n.dir=="c2p",name:n.name||"",kind:n.dir=="c2p"?((KN[n.kind]||KN.domanda)[1]):"",text:n.text,ago:ago(n.created)})),
+  kinds:["domanda","dolore","difficolta","cibo"].map(k=>({k,l:KN[k][1]}))}}
+async function chatSend(pro,kind,text){text=String(text||"").trim().slice(0,500);if(!text)return{ok:false,e:"Scrivi un messaggio"};const r=await api("note","POST",{pro:+pro,kind,text});return r.ok?{ok:true}:{ok:false,e:(r.d&&r.d.e)||"Non è stato inviato: riprova"}}
 // viste non ancora riscritte in React: HTML del motore, ospitato così com'è
 function legacy(t){switch(t){case"welcome":return vWelcome();case"easy":return vEasy();case"pro":return vPro();case"desk":return vProDesk();default:return""}}
 function after(t){try{if(t=="desk")requestAnimationFrame(dkAnim)}catch(e){}}
 function today_(){return new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())}
 
+// guida di Zeno: per il cliente (c) e per il giro della demo (d) la v2 usa la sua (ui/Guida.jsx), le altre restano del motore
+const tut0=window.tutStart;window.tutStart=function(k){if(k=="c"||k=="d"){try{closeS()}catch(e){}window.dispatchEvent(new CustomEvent("zf-guida",{detail:k}));return}return tut0.apply(this,arguments)};
+function tutDone(k){st.set.tut=st.set.tut||{};st.set.tut[k]=1;if(!DEMO)sv()}
 // elementi che il motore aggiunge a <body> (guida, feedback, conferme del calendario, cuoricini): stile vecchio anche per loro
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType==1&&n.parentNode==document.body&&/(^|\s)(fbc|tuo|calq|zht)(\s|$)/.test(n.className||""))n.classList.add("lg","zx")})}).observe(document.body,{childList:true});
-window.ZF={vm:{shell,today:todayVM,work,diet,shop,path,legacy},act,run,parse,icon,set:setv,after,
+window.ZF={vm:{shell,today:todayVM,work,diet,shop,path,legacy,mind,nu:nuVM},act,run,parse,icon,set:setv,after,sleep:sleepSet,setSx,tutDone,chat:{load:chatLoad,send:chatSend},
  zeno:(m,s,p)=>zeno(m,s,p),toast:(t)=>toast(t)};
 })();

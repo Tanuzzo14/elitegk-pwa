@@ -257,14 +257,18 @@ async def v2(b, base):
         await pg.goto(base + "/v2/?demo=both")
         await pg.wait_for_timeout(1500)
         await pg.evaluate("try{tutEnd()}catch(e){}")
-        for t in ["x", "t", "w", "m", "p", "j"]:
+        sk = pg.get_by_role("button", name="Salta")
+        if await sk.count():
+            await sk.click()
+        for t in ["x", "t", "w", "m", "n", "j", "p", "c"]:
             await pg.evaluate("go('%s')" % t)
             await pg.wait_for_timeout(400)
             check(await pg.evaluate("document.getElementById('root').innerText.length>80"), "v2 %d: sezione %s disegnata" % (w, t))
             await pg.screenshot(path=os.path.join(OUT, "v2_%d_%s.png" % (w, t)))
         await pg.evaluate("go('t')")
         await pg.wait_for_timeout(300)
-        check(await pg.evaluate("!!document.querySelector('.zn2')"), "v2 %d: c'è Zeno nuovo" % w)
+        check(await pg.evaluate("!!document.querySelector('.zn2.live')"), "v2 %d: c'è Zeno vivo in Home" % w)
+        check(await pg.evaluate("!!document.querySelector('[data-tut=sonno]')&&!!document.querySelector('[data-tut=punti]')"), "v2 %d: Home con punti, sonno e abitudini" % w)
         await pg.evaluate("ZF.act('setS')")
         await pg.wait_for_timeout(400)
         check(await pg.evaluate("document.getElementById('sh').classList.contains('on')&&getComputedStyle(document.getElementById('sh')).position=='fixed'"), "v2 %d: le impostazioni (finestra del motore) si aprono con il loro stile" % w)

@@ -23,7 +23,7 @@ import {league,wipeLeague} from "../../lib/api/league.js";
 import {clinic,clinicEarly,consMap,crossFor,forClient,healthGate,stripHealth,wipeUser,shareInd,shareOpen,DVER} from "../../lib/api/clinic.js";
 import {hq} from "../../lib/api/hq.js";
 import {dayT,putDays,getDays,migLog,fullState,isoAgo} from "../../lib/api/days.js";
-import {aiFood,foodSearch} from "../../lib/api/ai.js";
+import {aiFood,aiMeals,foodSearch} from "../../lib/api/ai.js";
 import {statsFood,statsClean} from "../../lib/api/stats.js";
 import {appt,apptCron,apptWipe} from "../../lib/api/appt.js";
 import {fbSave,errSave,pilotClean,pilotWipe} from "../../lib/api/pilot.js";
@@ -131,6 +131,13 @@ export async function onRequest({request:req,env}){
   if(p.startsWith("appt/")){const r=await appt(env,p,m,body,me,url.host);if(r)return r}
   if(p=="food/search"&&m=="GET"){const q=String(url.searchParams.get("q")||"").replace(/\s+/g," ").trim().slice(0,60);if(q.length<2)return J({items:[]});if(!await rl(env,"fs:"+me.id,300,864e5))return J({e:"Troppe ricerche per oggi"},429);
    return J({items:await foodSearch(env,q)})}
+  // micronutrienti dei pasti del piano: li chiede l'editor quando il Pro (o chi si fa il piano da sé) salva
+  if(p=="ai/meals"&&m=="POST"){if(!env.AI&&!env.GEMINI_API_KEY)return J({e:"off"},404);
+   if(!await rl(env,"aim:"+me.id,30,864e5))return J({e:"Troppe stime dei pasti per oggi: riprova domani"},429);
+   const ms=Array.isArray(body.meals)?body.meals.slice(0,20).map(x=>({id:cln(String(x&&x.id||"")).slice(0,24),t:cln(String(x&&x.t||"")).slice(0,400),k:+(x&&x.k)||0})):[];
+   if(!ms.length)return J({e:"Nessun pasto"},400);
+   const mn=isMinor(me.bym);if(mn&&!env.AI)return J({e:"off"},404);const r=await aiMeals(env,ms,{local:mn});
+   if(!r)return J({e:"Stima non riuscita: il piano si salva lo stesso"},502);return J({mi:r})}
   if(p=="ai/food"&&m=="POST"){if(!env.AI&&!env.GEMINI_API_KEY)return J({e:"off"},404);
    if(!await rl(env,"ai:"+me.id,60,864e5))return J({e:"Hai usato tutte le analisi di oggi: cerca il cibo nell’elenco"},429);
    const text=String(body.text||"").replace(/\s+/g," ").trim().slice(0,300);if(text.length<2)return J({e:"Scrivi cosa hai mangiato"},400);

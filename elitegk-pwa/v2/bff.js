@@ -131,7 +131,15 @@ async function chatLoad(){const r=await api("notes"),N=r.ok?r.d.notes:[];try{PRO
 async function chatSend(pro,kind,text){text=String(text||"").trim().slice(0,500);if(!text)return{ok:false,e:"Scrivi un messaggio"};const r=await api("note","POST",{pro:+pro,kind,text});return r.ok?{ok:true}:{ok:false,e:(r.d&&r.d.e)||"Non è stato inviato: riprova"}}
 // viste non ancora riscritte in React: HTML del motore, ospitato così com'è
 function legacy(t){switch(t){case"welcome":return vWelcome();case"easy":return vEasy();case"pro":return vPro();case"desk":return vProDesk();default:return""}}
-function after(t){try{if(t=="desk")requestAnimationFrame(dkAnim)}catch(e){}}
+function after(t){try{if(t=="desk")requestAnimationFrame(dkAnim)}catch(e){}try{proRings()}catch(e){}}
+// v2 · direzione B nella scrivania Pro: i riquadri dei numeri con una percentuale o una frazione («64%», «3/5») hanno
+// l'anello al posto dell'icona colorata (stessi colori degli anelli della Home). Solo decorazione: il numero e il testo
+// restano quelli del motore; nella v1 non succede (questo file non c'è).
+const PRC=["light-dark(#c93d00, #ec7b38)","light-dark(#c2642a, #f4b48a)","light-dark(#94694a, #efe3d3)"];
+function proRings(){let i=0;document.querySelectorAll(".lg .dkk").forEach(k=>{if(k.dataset.ring)return;const b=k.querySelector("b"),cu=k.querySelector(".cu"),ic=k.querySelector(".dkki");if(!b||!cu||!ic)return;
+ const v=+cu.dataset.v||0,suf=(b.textContent.replace(cu.textContent,"")||"").trim();let p=null;if(suf=="%")p=v/100;else{const m=suf.match(/^\/\s*(\d+)/);if(m&&+m[1]>0)p=v/(+m[1])}
+ if(p==null)return;p=Math.max(0,Math.min(1,p));const c=PRC[i++%3],r=21,C=2*Math.PI*r;k.dataset.ring="1";ic.classList.add("dkring");
+ ic.insertAdjacentHTML("afterbegin",`<svg class="dkrs" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="5" style="stroke:color-mix(in srgb, ${c} 16%, transparent)"/><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 26 26)" style="stroke:${c}"/></svg>`)})}
 function today_(){return new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())}
 
 // guida di Zeno: per il cliente (c) e per il giro della demo (d) la v2 usa la sua (ui/Guida.jsx), le altre restano del motore

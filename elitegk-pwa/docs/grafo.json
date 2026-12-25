@@ -6,7 +6,7 @@
    "/js/hq.js"
   ],
   "elitegk-pwa/index.html": [
-   "/v2/assets/index-sRAG2T3Y.js",
+   "/v2/assets/index-CSr-PZE8.js",
    "/js/core.js",
    "/js/icons.js",
    "/js/game.js",
@@ -70,20 +70,26 @@
  ],
  "file": {
   "elitegk-pwa/sw.js": {
-   "righe": 71,
-   "byte": 6675,
+   "righe": 81,
+   "byte": 7527,
    "simboli": [
     {
      "nome": "PC",
-     "riga": 13,
+     "riga": 14,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/pro.html"
      ]
     },
     {
+     "nome": "FIXED",
+     "riga": 15,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
      "nome": "NET_ONLY",
-     "riga": 14,
+     "riga": 16,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/tests/sw.test.mjs"
@@ -91,7 +97,7 @@
     },
     {
      "nome": "timeout",
-     "riga": 24,
+     "riga": 26,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/api/ai.js"
@@ -99,7 +105,7 @@
     },
     {
      "nome": "shell",
-     "riga": 26,
+     "riga": 28,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/hq.js"
@@ -107,13 +113,13 @@
     },
     {
      "nome": "PLACE",
-     "riga": 27,
+     "riga": 29,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "trim",
-     "riga": 28,
+     "riga": 30,
      "tipo": "fn",
      "usato_da": []
     }

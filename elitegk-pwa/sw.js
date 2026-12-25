@@ -3,14 +3,16 @@
 //   li scrive scripts/sw_build.mjs (lanciato da `npm run build`): non modificarli a mano.
 // - Cache separate: "zf-pre-V" (installazione), "zf-rt-asset" (pezzi della v2 con l'impronta nel nome, non cambiano mai),
 //   "zf-rt-img" (immagini e caratteri, al massimo 80 voci).
-// - Strategie: pagine → prima la rete (al massimo 4 s), poi la copia salvata, poi la pagina offline; file salvati →
-//   dalla cache; immagini e caratteri → cache subito e aggiornamento in sottofondo (stale-while-revalidate).
+// - Strategie: pagine → prima la rete (al massimo 4 s), poi la copia salvata, poi la pagina offline; file salvati con
+//   l'impronta nel nome, caratteri e immagini → dalla cache; gli altri file salvati (script e stili del motore) → prima
+//   la rete, la copia solo senza rete; immagini e caratteri → cache subito e aggiornamento in sottofondo (stale-while-revalidate).
 // - /api/ non passa mai di qui: i dati (anche sanitari) non finiscono nella cache del browser; l'app ha già la sua coda
 //   per quando manca la rete. HQ e accesso per l'équipe: solo rete.
 // - Aggiornamento: il service worker nuovo aspetta. L'app mostra «Nuova versione disponibile» e, se tocchi «Aggiorna»,
 //   manda {t:"skip"}: solo allora si attiva e la pagina si ricarica una volta (vedi web/src/ui/Aggiorna.jsx).
-/*PRE*/const V="e8e7ac258f8b",PRE=["/","/apple-touch-icon.png","/css/app.css","/favicon.png","/fonts/barlow-latin-400-normal.woff2","/fonts/barlow-latin-500-normal.woff2","/fonts/barlow-latin-600-normal.woff2","/fonts/barlow-semi-condensed-latin-500-normal.woff2","/fonts/barlow-semi-condensed-latin-600-normal.woff2","/fonts/space-grotesk-latin-ext-wght-normal.woff2","/fonts/space-grotesk-latin-wght-normal.woff2","/icon-192.png","/icon-512.png","/js/agenda.js","/js/app.js","/js/ath-defs.js","/js/cal.js","/js/consent.js","/js/core.js","/js/demo.js","/js/editor.js","/js/game.js","/js/icons.js","/js/pilot.js","/js/pro-client.js","/js/pro-clinic.js","/js/pro-desk.js","/js/pro-tools.js","/js/pro.js","/js/sheets.js","/js/studio.js","/js/views.js","/manifest.webmanifest","/offline/","/v1/","/v2/assets/ProgressBarMarkTooltip-BJOcqewu.js","/v2/assets/SwipeActionsLayer-guUdoObV.js","/v2/assets/Tooltip-DTV9XwIF.js","/v2/assets/cutText-D047XjGs.js","/v2/assets/index-CAulJZpC.css","/v2/assets/index-sRAG2T3Y.js","/v2/bff.js","/v2/legacy.css","/v2/mascot/anger.webp","/v2/mascot/despair.webp","/v2/mascot/exhausted.webp","/v2/mascot/flex.webp","/v2/mascot/happiness.webp","/v2/mascot/idle.webp","/v2/mascot/joy.webp","/v2/mascot/portrait.webp","/v2/mascot/sadness.webp","/v2/mascot/thinking.webp","/v2/zeno2.js"];/*/PRE*/
+/*PRE*/const V="ff315b51d56f",PRE=["/","/apple-touch-icon.png","/css/app.css","/favicon.png","/fonts/barlow-latin-400-normal.woff2","/fonts/barlow-latin-500-normal.woff2","/fonts/barlow-latin-600-normal.woff2","/fonts/barlow-semi-condensed-latin-500-normal.woff2","/fonts/barlow-semi-condensed-latin-600-normal.woff2","/fonts/space-grotesk-latin-ext-wght-normal.woff2","/fonts/space-grotesk-latin-wght-normal.woff2","/icon-192.png","/icon-512.png","/js/agenda.js","/js/app.js","/js/ath-defs.js","/js/cal.js","/js/consent.js","/js/core.js","/js/demo.js","/js/editor.js","/js/game.js","/js/icons.js","/js/pilot.js","/js/pro-client.js","/js/pro-clinic.js","/js/pro-desk.js","/js/pro-tools.js","/js/pro.js","/js/sheets.js","/js/studio.js","/js/views.js","/manifest.webmanifest","/offline/","/v1/","/v2/assets/ProgressBarMarkTooltip-BlqYdpNh.js","/v2/assets/SwipeActionsLayer-CEL7wpDV.js","/v2/assets/Tooltip-hOltUjxU.js","/v2/assets/cutText-BnqlZk8U.js","/v2/assets/index-CAulJZpC.css","/v2/assets/index-CSr-PZE8.js","/v2/bff.js","/v2/legacy.css","/v2/mascot/anger.webp","/v2/mascot/despair.webp","/v2/mascot/exhausted.webp","/v2/mascot/flex.webp","/v2/mascot/happiness.webp","/v2/mascot/idle.webp","/v2/mascot/joy.webp","/v2/mascot/portrait.webp","/v2/mascot/sadness.webp","/v2/mascot/thinking.webp","/v2/zeno2.js"];/*/PRE*/
 const PC = "zf-pre-" + V, RA = "zf-rt-asset", RI = "zf-rt-img", OFF = "/offline/";
+const FIXED = /^\/(v2\/assets\/|fonts\/|v2\/mascot\/)|\.(png|webp|svg|woff2)$/;
 const NET_ONLY = /^\/(api\/|hq(\.html)?$|share(\.html)?$|cron-worker\/)/;
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(PC).then((c) => c.addAll(PRE))); });
@@ -40,7 +42,15 @@ self.addEventListener("fetch", (e) => {
     }));
     return;
   }
-  if (PRE.includes(u.pathname)) { e.respondWith(caches.match(u.pathname, {cacheName: PC}).then((r) => r || fetch(req))); return; }
+  // file con l'impronta nel nome (pezzi della v2), caratteri e immagini non cambiano mai: dalla cache.
+  // Gli altri file salvati (motore js/*.js, bff.js, css, manifest) hanno sempre lo stesso nome ma cambiano a ogni
+  // versione: prima la rete, la copia salvata solo se la rete manca. Così una pagina nuova non riceve mai uno script
+  // vecchio (era la causa della pagina nera: React nuovo con il bff.js della versione prima).
+  if (PRE.includes(u.pathname)) {
+    if (FIXED.test(u.pathname)) { e.respondWith(caches.match(u.pathname, {cacheName: PC}).then((r) => r || fetch(req))); return; }
+    e.respondWith(fetch(req, {cache: "no-cache"}).catch(() => caches.match(u.pathname, {cacheName: PC}).then((r) => r || Response.error())));
+    return;
+  }
   if (u.pathname.startsWith("/v2/assets/")) {
     e.respondWith(caches.match(req, {cacheName: RA}).then((r) => r || fetch(req).then((n) => { if (n.ok) { const c = n.clone(); caches.open(RA).then((x) => x.put(req, c)); } return n; })));
     return;

@@ -48,19 +48,22 @@ const s = stylex.create({
 });
 
 function Punti({d}) {
+  // sempre tre anelli, sempre nello stesso ordine e colore: se oggi una parte non c'è (riposo, piano senza pasti)
+  // l'anello resta vuoto e la voce lo dice
+  const z = {done: 0, of: 0}, wo = d.wo || z, ml = d.ml || z, hb = d.hb || z;
   const items = [
-    d.wo.of > 0 ? {k: "allenamento", done: d.wo.done, of: d.wo.of, c: RING[0]} : null,
-    d.ml.of > 0 ? {k: "dieta", done: d.ml.done, of: d.ml.of, c: RING[1]} : null,
-    d.hb.of > 0 ? {k: "abitudini", done: d.hb.done, of: d.hb.of, c: RING[2]} : null,
-  ].filter(Boolean);
-  const label = `Punteggio di oggi ${d.score} su 100, obiettivo ${d.goal}. ` + items.map((x) => `${x.k} ${x.done} su ${x.of}`).join(", ");
+    {k: "allenamento", done: wo.done, of: wo.of, c: RING[0], t: wo.of ? `${wo.done}/${wo.of}` : "oggi riposo"},
+    {k: "dieta", done: ml.done, of: ml.of, c: RING[1], t: ml.of ? `${ml.done}/${ml.of} pasti` : "nessun pasto nel piano"},
+    {k: "abitudini", done: hb.done, of: hb.of, c: RING[2], t: hb.of ? `${hb.done}/${hb.of}` : "nessuna"},
+  ];
+  const label = `Punteggio di oggi ${d.score} su 100, obiettivo ${d.goal}. ` + items.map((x) => x.of ? `${x.k} ${x.done} su ${x.of}` : `${x.k}: ${x.t}`).join(", ");
   return (
     <Spot id="punti">
       <div {...stylex.props(s.row)}>
         <Rings items={items} label={label} colors={items.map((x) => x.c)}/>
         <div {...stylex.props(s.leg)}>
           {items.map((x) => (
-            <span key={x.k} {...stylex.props(s.li)}><span {...stylex.props(s.dot)} style={{backgroundColor: x.c}}/>{x.k} {x.done}/{x.of}</span>
+            <span key={x.k} {...stylex.props(s.li)}><span {...stylex.props(s.dot)} style={{backgroundColor: x.c}}/>{x.k} {x.t}</span>
           ))}
           <span {...stylex.props(s.big)}>{d.score}<span {...stylex.props(s.of)}> / 100 punti</span></span>
           <Text type="supporting" color="secondary">{d.score >= d.goal ? "Obiettivo raggiunto" : `Mancano ${d.goal - d.score} punti`}</Text>
@@ -92,7 +95,8 @@ export default function Home({d}) {
   const prev = useRef(d.score), grid = useRef(null);
   useEffect(() => { if (prev.current < d.goal && d.score >= d.goal) zenoSay("cheer"); prev.current = d.score; }, [d.score, d.goal]);
   useLayoutEffect(() => enterTiles(grid.current), []);
-  const rest = d.kind.k === "rest" || !d.wo.of;
+  const wo = d.wo || {done: 0, of: 0}, ml = d.ml || {done: 0, of: 0};
+  const rest = (d.kind && d.kind.k === "rest") || !wo.of;
   return (
     <VStack gap={5}>
       <HStack hAlign="between" vAlign="center">
@@ -124,15 +128,15 @@ export default function Home({d}) {
 
       <Bento innerRef={grid}>
         <Tile span={2}><Punti d={d}/></Tile>
-        <Tile onClick={() => act("go", "w")} label={rest ? "Allenamento: oggi riposo, apri" : `Allenamento: ${d.session || d.kind.n}, ${d.wo.done} su ${d.wo.of} esercizi, apri`}>
+        <Tile onClick={() => act("go", "w")} label={rest ? "Allenamento: oggi riposo, apri" : `Allenamento: ${d.session || d.kind.n}, ${wo.done} su ${wo.of} esercizi, apri`}>
           <Kicker>allenamento</Kicker>
           <span {...stylex.props(s.mid)}>{rest ? "Oggi riposo" : d.session || d.kind.n}</span>
-          {!rest ? <span {...stylex.props(s.sub)}>{d.wo.done} su {d.wo.of} esercizi</span> : null}
-          <span {...stylex.props(s.go)}>{rest ? "Vedi la settimana" : d.wo.done ? "Continua" : "Inizia"}<Icon icon={ArrowRight} size="sm"/></span>
+          {!rest ? <span {...stylex.props(s.sub)}>{wo.done} su {wo.of} esercizi</span> : null}
+          <span {...stylex.props(s.go)}>{rest ? "Vedi la settimana" : wo.done ? "Continua" : "Inizia"}<Icon icon={ArrowRight} size="sm"/></span>
         </Tile>
-        <Tile onClick={() => act("go", "m")} label={`Dieta: ${d.ml.done} su ${d.ml.of} pasti segnati, apri`}>
+        <Tile onClick={() => act("go", "m")} label={ml.of ? `Dieta: ${ml.done} su ${ml.of} pasti segnati, apri` : "Dieta: apri il diario"}>
           <Kicker>dieta</Kicker>
-          <span {...stylex.props(s.mid)}>{d.ml.of ? `${d.ml.done} su ${d.ml.of} pasti` : "Il tuo diario"}</span>
+          <span {...stylex.props(s.mid)}>{ml.of ? `${ml.done} su ${ml.of} pasti` : "Il tuo diario"}</span>
           {d.kt ? <span {...stylex.props(s.sub)}>{Math.round(d.kc)} di {Math.round(d.kt)} kcal</span> : null}
           <span {...stylex.props(s.go)}>Apri<Icon icon={ArrowRight} size="sm"/></span>
         </Tile>

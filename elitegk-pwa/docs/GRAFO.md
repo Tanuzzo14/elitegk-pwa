@@ -7,7 +7,7 @@
 
 - `elitegk-pwa/cookie/index.html` → (nessuno script esterno)
 - `elitegk-pwa/hq.html` → `/js/hq-data.js`, `/js/hq-study.js`, `/js/hq.js`
-- `elitegk-pwa/index.html` → `/v2/assets/index-sRAG2T3Y.js`, `/js/core.js`, `/js/icons.js`, `/js/game.js`, `/js/views.js`, `/js/sheets.js`, `/js/pro.js`, `/js/editor.js`, `/js/pro-tools.js`, `/js/demo.js`, `/js/pro-desk.js`, `/js/pro-client.js`, `/js/ath-defs.js`, `/js/pro-clinic.js`, `/js/consent.js`, `/js/cal.js`, `/js/agenda.js`, `/js/pilot.js`, `/js/studio.js`, `/v2/zeno2.js`, `/v2/bff.js`, `/js/app.js`
+- `elitegk-pwa/index.html` → `/v2/assets/index-CSr-PZE8.js`, `/js/core.js`, `/js/icons.js`, `/js/game.js`, `/js/views.js`, `/js/sheets.js`, `/js/pro.js`, `/js/editor.js`, `/js/pro-tools.js`, `/js/demo.js`, `/js/pro-desk.js`, `/js/pro-client.js`, `/js/ath-defs.js`, `/js/pro-clinic.js`, `/js/consent.js`, `/js/cal.js`, `/js/agenda.js`, `/js/pilot.js`, `/js/studio.js`, `/v2/zeno2.js`, `/v2/bff.js`, `/js/app.js`
 - `elitegk-pwa/offline/index.html` → (nessuno script esterno)
 - `elitegk-pwa/privacy/index.html` → (nessuno script esterno)
 - `elitegk-pwa/pro.html` → (nessuno script esterno)
@@ -260,8 +260,8 @@ Valori solo nei secret di Cloudflare, mai nel repo.
 
 Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usate solo nel loro file.
 
-### `elitegk-pwa/sw.js` (71 righe, 6 KB)
-`PC:13` ← pro.html; `NET_ONLY:14` ← sw.test.mjs; `timeout:24` ← ai.js; `shell:26` ← hq.js; `PLACE:27`; `trim:28`
+### `elitegk-pwa/sw.js` (81 righe, 7 KB)
+`PC:14` ← pro.html; `FIXED:15`; `NET_ONLY:16` ← sw.test.mjs; `timeout:26` ← ai.js; `shell:28` ← hq.js; `PLACE:29`; `trim:30`
 
 ### `elitegk-pwa/cron-worker/worker.js` (26 righe, 0 KB)
 `run:16` ← core.js, icons.js, pro.html, sw_build.mjs, sw.js, api.test.mjs, d1.mjs, food.test.mjs

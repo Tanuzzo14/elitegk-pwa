@@ -29,6 +29,16 @@ export function enterTiles(root) {
   return () => tl.progress(1).kill();
 }
 
+// Entrata delle parti Pro ospitate (scrivania e pannello): stesse regole, una volta per sessione
+let proIn = false;
+export function enterPro() {
+  if (proIn || !motionOn()) { proIn = true; return; }
+  const els = document.querySelectorAll("#root .lg :is(.dkk, .dkc, .st, .dkkp ~ section.card, main > section.card)");
+  if (!els.length) return;
+  proIn = true;
+  gsap.from(els, {y: 10, opacity: 0, duration: 0.34, ease: "power2.out", stagger: 0.035, clearProps: "transform,opacity"});
+}
+
 // Un valore che cambia (anelli, barra attiva): da dove si trova al valore nuovo.
 export function tweenTo(target, vars) {
   if (!target) return null;

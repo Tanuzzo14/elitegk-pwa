@@ -12,9 +12,13 @@ def check(ok, what):
     if not ok:
         fails.append(what)
 
-def serve(root):
+def serve(root, cf=False):
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
+        def end_headers(self):
+            # come Cloudflare Pages: i file senza impronta si riconvalidano sempre
+            if cf and "/v2/assets/" not in self.path: self.send_header("Cache-Control", "public, max-age=0, must-revalidate")
+            super().end_headers()
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=root))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return "http://127.0.0.1:%d" % s.server_address[1]
@@ -117,6 +121,55 @@ async def main():
         check(await pg.locator("#root [aria-busy=true][aria-label=Caricamento]").count() == 1, "caricamento: scheletro delle tessere già nell'HTML, prima che parta l'app")
         await pg.wait_for_timeout(5000)
         check(await pg.locator("#root [aria-busy=true]").count() == 0 and await pg.locator("[data-tut=nav]").count() == 1, "poi l'app sostituisce lo scheletro")
+        await ctx.close()
+        # pagina nera (caso reale): service worker della versione prima + pagina nuova. Gli script senza impronta nel
+        # nome devono arrivare dalla rete, non dalla copia salvata
+        import shutil, tempfile
+        tmp = tempfile.mkdtemp()
+        shutil.copytree(APP, tmp + "/app", ignore=shutil.ignore_patterns("tests", "node_modules", ".git"))
+        base2 = serve(tmp + "/app", cf=True)
+        ctx = await b.new_context(viewport={"width": 390, "height": 844})
+        pg = await ctx.new_page()
+        await pg.goto(base2 + "/?demo=client"); await pg.wait_for_timeout(1500)
+        await pg.evaluate("navigator.serviceWorker.ready")
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("!!navigator.serviceWorker.controller"), "service worker attivo")
+        src = open(tmp + "/app/v2/bff.js").read()
+        with open(tmp + "/app/v2/bff.js", "w") as f: f.write("window.__nuovo=1;\n" + src)
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("window.__nuovo===1"), "versione nuova: bff.js preso dalla rete anche con il service worker vecchio")
+        await ctx.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+        # una schermata in errore: niente pagina nera, mascotte e «Ricarica l'app»
+        ctx, pg = await open_app(b, base)
+        await pg.evaluate("sessionStorage.setItem('zf-fix','1');ZF.vm.today=()=>{throw new Error('prova')};draw()")
+        await pg.wait_for_timeout(800)
+        check(await pg.get_by_text("Questa schermata non si è aperta").count() == 1 and await pg.get_by_role("button", name="Ricarica l'app").count() == 1, "errore in una schermata: messaggio con «Ricarica l'app» invece della pagina nera")
+        await ctx.close()
+        # tre anelli sempre, anche nei giorni di riposo e senza pasti nel piano
+        ctx, pg = await open_app(b, base, q="?demo=both")
+        await pg.evaluate("go('t')"); await pg.wait_for_timeout(800)
+        txt = await pg.evaluate("document.querySelector('[data-tut=punti]').innerText")
+        check(all(k in txt for k in ["allenamento", "dieta", "abitudini"]), "tre voci degli anelli sempre presenti (%s)" % txt.replace("\n", " | ")[:120])
+        check(await pg.evaluate("document.querySelectorAll('[data-tut=punti] svg circle[stroke-linecap]').length") == 3, "tre anelli disegnati")
+        await ctx.close()
+        # parte Pro con la direzione B: scrivania con gli anelli nei numeri, priorità prima dell'agenda; pannello sul telefono
+        ctx, pg = await open_app(b, base, 1440, 900, q="?demo=both")
+        await pg.evaluate("go('x')"); await pg.wait_for_timeout(1200)
+        rings = await pg.evaluate("document.querySelectorAll('.lg .dkk .dkring svg.dkrs').length")
+        check(rings >= 2, "scrivania: anelli nei riquadri con percentuale o frazione (%d)" % rings)
+        check(await pg.evaluate("(()=>{const a=document.getElementById('dk-pr'),b=document.getElementById('dk-ag');return a&&b&&a.getBoundingClientRect().top<b.getBoundingClientRect().top})()"), "scrivania: priorità di oggi prima dell'agenda")
+        check(await pg.evaluate("getComputedStyle(document.querySelector('.lg .dkk')).borderTopLeftRadius") == "20px", "scrivania: tessere con angoli di 20 px")
+        await pg.locator(".lg .dkn a", has_text="Agenda").first.click(); await pg.wait_for_timeout(600)
+        check(await pg.evaluate("Math.abs(document.getElementById('dk-ag').getBoundingClientRect().top)<200"), "scrivania: la voce Agenda porta ancora all'agenda")
+        check(not pg.errs, "scrivania: nessun errore JavaScript " + "; ".join(pg.errs[:2]))
+        await ctx.close()
+        ctx, pg = await open_app(b, base, q="?demo=both")
+        await pg.evaluate("try{tutEnd()}catch(e){};go('x')"); await pg.wait_for_timeout(1200)
+        check(await pg.evaluate("(()=>{const a=document.getElementById('prn'),b=document.getElementById('agp'),n=document.getElementById('pnew');return a&&b&&n&&a.getBoundingClientRect().top<n.getBoundingClientRect().top&&n.getBoundingClientRect().top<b.getBoundingClientRect().top})()"), "pannello Pro (telefono): chi ha bisogno di te, poi Nuovo cliente, poi l'agenda")
+        await pg.locator("#pnew").click(); await pg.wait_for_timeout(600)
+        check(await pg.evaluate("document.getElementById('sh').classList.contains('on')||!!document.querySelector('.nwo')"), "pannello Pro: Nuovo cliente apre la sua finestra")
+        check(not pg.errs, "pannello Pro: nessun errore JavaScript " + "; ".join(pg.errs[:2]))
         await ctx.close()
         # schermo largo: 4 colonne, barra laterale senza pillola
         ctx, pg = await open_app(b, base, 1280, 900)

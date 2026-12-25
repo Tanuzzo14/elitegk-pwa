@@ -17,6 +17,7 @@ import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
 import Percorso from "./screens/Percorso.jsx";
 import {useZF, vm, act} from "./bff/zf.js";
+import {enterPro} from "./ui/motion.js";
 
 function Screen({sh}) {
   if (sh.tab === "x") return sh.desk ? null : <Host page html={vm.legacy("pro")}/>;
@@ -40,6 +41,7 @@ export default function App() {
     if (last.current !== sh.tab && !sh.keep) window.scrollTo(0, 0);
     last.current = sh.tab;
     window.ZF.after(sh.desk ? "desk" : sh.tab);
+    if (sh.desk || sh.tab === "x") requestAnimationFrame(enterPro);
   }, [ver]);
   if (!ver || !sh) return <Page><Scheletro/></Page>;
   // scrivania del Pro su schermo largo: layout del motore a tutta pagina

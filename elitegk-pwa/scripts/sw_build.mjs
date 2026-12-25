@@ -18,7 +18,7 @@ for (const p of PAGES) {
   for (const m of h.matchAll(/(?:src|href)="(\/[^"#?]*)"/g)) if (!m[1].startsWith("//")) set.add(m[1]);
 }
 // caratteri (li chiedono i CSS) e pezzi caricati dopo dalla v2 (import dinamici)
-for (const f of readdirSync(join(APP, "fonts"))) if (f.endsWith(".woff2")) set.add("/fonts/" + f);
+for (const f of readdirSync(join(APP, "fonts"))) if (f.endsWith(".woff2") && !f.startsWith("Inter")) set.add("/fonts/" + f); // Inter serve solo alla pagina Pro: non va nella cache dell'app
 for (const f of readdirSync(join(APP, "v2", "assets"))) if (/\.(js|css)$/.test(f)) set.add("/v2/assets/" + f);
 // immagini della mascotte (fornite dall'utente): servono anche senza rete
 if (existsSync(join(APP, "v2", "mascot"))) for (const f of readdirSync(join(APP, "v2", "mascot"))) if (/\.(webp|png|svg)$/.test(f)) set.add("/v2/mascot/" + f);

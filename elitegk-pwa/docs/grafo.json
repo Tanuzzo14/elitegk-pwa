@@ -6,7 +6,7 @@
    "/js/hq.js"
   ],
   "elitegk-pwa/index.html": [
-   "/v2/assets/index-B-wayUgU.js",
+   "/v2/assets/index-kAr8aM7M.js",
    "/js/core.js",
    "/js/icons.js",
    "/js/game.js",
@@ -141,8 +141,8 @@
    ]
   },
   "elitegk-pwa/functions/_middleware.js": {
-   "righe": 22,
-   "byte": 1563,
+   "righe": 29,
+   "byte": 2160,
    "simboli": [
     {
      "nome": "HIDE",
@@ -166,20 +166,33 @@
      ]
     },
     {
+     "nome": "HOST",
+     "riga": 10,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "NOIDX",
+     "riga": 11,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
      "nome": "NF",
-     "riga": 8,
+     "riga": 12,
      "tipo": "fn",
      "usato_da": []
     },
     {
      "nome": "onRequest",
-     "riga": 9,
+     "riga": 13,
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/tests/helpers.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
-      "elitegk-pwa/tests/security.test.mjs"
+      "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs"
      ]
     }
    ]
@@ -204,7 +217,8 @@
       "elitegk-pwa/functions/_middleware.js",
       "elitegk-pwa/tests/helpers.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
-      "elitegk-pwa/tests/security.test.mjs"
+      "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs"
      ]
     }
    ]
@@ -555,6 +569,7 @@
       "elitegk-pwa/tests/helpers.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/tests/sw.test.mjs"
      ]
     },
@@ -3541,6 +3556,7 @@
       "elitegk-pwa/tests/helpers.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/tests/sw.test.mjs"
      ]
     },
@@ -7045,6 +7061,7 @@
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/offline/index.html",
       "elitegk-pwa/privacy/index.html",
+      "elitegk-pwa/pro.html",
       "elitegk-pwa/termini/index.html",
       "elitegk-pwa/v1/index.html"
      ]
@@ -7226,6 +7243,7 @@
       "elitegk-pwa/tests/legal.test.mjs",
       "elitegk-pwa/tests/loader.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/tests/sw.test.mjs"
      ]
     },
@@ -8723,6 +8741,7 @@
       "elitegk-pwa/tests/helpers.mjs",
       "elitegk-pwa/tests/legal.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/v1/index.html"
      ]
     },
@@ -9278,6 +9297,7 @@
       "elitegk-pwa/tests/api.test.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/tests/sw.test.mjs"
      ]
     }
@@ -9888,7 +9908,6 @@
      "riga": 45,
      "tipo": "fn",
      "usato_da": [
-      "elitegk-pwa/cookie/index.html",
       "elitegk-pwa/functions/api/[[path]].js",
       "elitegk-pwa/index.html",
       "elitegk-pwa/js/agenda.js",
@@ -9951,7 +9970,7 @@
   },
   "elitegk-pwa/scripts/sw_build.mjs": {
    "righe": 41,
-   "byte": 2759,
+   "byte": 2850,
    "simboli": [
     {
      "nome": "APP",
@@ -10086,7 +10105,8 @@
       "elitegk-pwa/lib/api/sanitize.js",
       "elitegk-pwa/tests/loader.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
-      "elitegk-pwa/tests/security.test.mjs"
+      "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs"
      ]
     }
    ]
@@ -10244,14 +10264,15 @@
       "elitegk-pwa/tests/api.test.mjs",
       "elitegk-pwa/tests/legal.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/v1/index.html"
      ]
     }
    ]
   },
   "elitegk-pwa/tests/legal.test.mjs": {
-   "righe": 36,
-   "byte": 1967,
+   "righe": 39,
+   "byte": 2172,
    "simboli": []
   },
   "elitegk-pwa/tests/loader.mjs": {
@@ -10303,6 +10324,47 @@
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/lib/api/pilot.js",
       "elitegk-pwa/tests/middleware.test.mjs"
+     ]
+    }
+   ]
+  },
+  "elitegk-pwa/tests/seo.test.mjs": {
+   "righe": 61,
+   "byte": 4220,
+   "simboli": [
+    {
+     "nome": "SITE",
+     "riga": 7,
+     "tipo": "val",
+     "usato_da": []
+    },
+    {
+     "nome": "mw",
+     "riga": 8,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/tests/security.test.mjs"
+     ]
+    },
+    {
+     "nome": "head",
+     "riga": 19,
+     "tipo": "fn",
+     "usato_da": [
+      "elitegk-pwa/cookie/index.html",
+      "elitegk-pwa/hq.html",
+      "elitegk-pwa/index.html",
+      "elitegk-pwa/js/cal.js",
+      "elitegk-pwa/js/hq.js",
+      "elitegk-pwa/js/icons.js",
+      "elitegk-pwa/js/pro-client.js",
+      "elitegk-pwa/js/pro-clinic.js",
+      "elitegk-pwa/offline/index.html",
+      "elitegk-pwa/privacy/index.html",
+      "elitegk-pwa/pro.html",
+      "elitegk-pwa/share.html",
+      "elitegk-pwa/termini/index.html",
+      "elitegk-pwa/v1/index.html"
      ]
     }
    ]
@@ -11838,6 +11900,9 @@
   "REGISTRATION": [
    "elitegk-pwa/functions/api/[[path]].js"
   ],
+  "SITE_HOST": [
+   "elitegk-pwa/functions/_middleware.js"
+  ],
   "TEST_LOG": [
    "elitegk-pwa/functions/api/[[path]].js",
    "elitegk-pwa/tests/helpers.mjs"
@@ -11882,7 +11947,10 @@
   ],
   "elitegk-pwa.pages.dev": [
    "elitegk-pwa/cron-worker/worker.js",
-   "elitegk-pwa/lib/api/fooddb.js"
+   "elitegk-pwa/index.html",
+   "elitegk-pwa/lib/api/fooddb.js",
+   "elitegk-pwa/pro.html",
+   "elitegk-pwa/tests/seo.test.mjs"
   ],
   "eur-lex.europa.eu": [
    "elitegk-pwa/lib/hq/market.js"
@@ -11898,14 +11966,14 @@
    "elitegk-pwa/js/sheets.js",
    "elitegk-pwa/lib/api/fooddb.js"
   ],
-  "fonts.googleapis.com": [
-   "elitegk-pwa/pro.html"
-  ],
   "food-nutrition.canada.ca": [
    "elitegk-pwa/js/sheets.js"
   ],
   "generativelanguage.googleapis.com": [
    "elitegk-pwa/lib/api/ai.js"
+  ],
+  "ginofit.example": [
+   "elitegk-pwa/tests/seo.test.mjs"
   ],
   "github.com": [
    "elitegk-pwa/lib/pushforge.js"
@@ -11925,8 +11993,16 @@
   "pmc.ncbi.nlm.nih.gov": [
    "elitegk-pwa/js/core.js"
   ],
+  "prova-v2.elitegk-pwa.pages.dev": [
+   "elitegk-pwa/tests/seo.test.mjs"
+  ],
   "pubmed.ncbi.nlm.nih.gov": [
    "elitegk-pwa/js/core.js"
+  ],
+  "schema.org": [
+   "elitegk-pwa/index.html",
+   "elitegk-pwa/pro.html",
+   "elitegk-pwa/tests/seo.test.mjs"
   ],
   "truecoach.co": [
    "elitegk-pwa/lib/hq/market.js"

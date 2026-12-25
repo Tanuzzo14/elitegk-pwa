@@ -10,7 +10,10 @@ test("informativa, termini e cookie: presenti, in italiano, marcati come bozza d
     assert.match(h, /Bozza, non ancora valida/, d);
     assert.match(h, /professionista/, d);
     assert.match(h, /noindex/, d);
+    assert.match(h, /Progetto in sviluppo/, d);
   }
+  const term = readFileSync("termini/index.html", "utf8");
+  assert.match(term, /non si può comprare nulla/, "termini: in fase di analisi nessuno compra");
 });
 
 test("link ai documenti: accesso e registrazione, pagina Pro, sezione Privacy e dati della v2", () => {

@@ -4,13 +4,13 @@
 // - schiaccia e allunga: in salita si allunga, all'atterraggio si schiaccia;
 // - oltre il punto d'arrivo: arriva un po' più in là e torna (overshoot);
 // - code che seguono: le oscillazioni si smorzano invece di fermarsi di colpo (follow-through);
-// - micro-transizioni: ogni cambio d'immagine passa da un piccolo schiacciamento.
+// - passaggi tra le pose: li calcola tween.ts.
 // L'origine delle trasformazioni è in basso al centro: la mascotte sta «in piedi» sul bordo inferiore.
 import type {MascotIntensity, MascotState} from "./types";
 
 export type Track = {frames: Keyframe[]; opts: KeyframeAnimationOptions};
-const K = {subtle: 0.55, duolingo: 1, chaos: 1.6} as const;
-const T = {subtle: 1.15, duolingo: 1, chaos: 0.85} as const;
+export const K = {subtle: 0.55, duolingo: 1, chaos: 1.6} as const;
+export const T = {subtle: 1.15, duolingo: 1, chaos: 0.85} as const;
 const SPRING = "cubic-bezier(.34,1.56,.64,1)"; // con un piccolo superamento
 const OUT = "cubic-bezier(.2,.8,.3,1)";
 
@@ -84,7 +84,5 @@ export function hold(s: MascotState, i: MascotIntensity, breathe = false): Track
   }
 }
 
-/** Micro-transizione al cambio d'immagine: un attimo di schiacciamento, così il cambio non è uno scatto. */
-export const swap: Track = {frames: [{transform: tf(0, 1.05, 0.94)}, {transform: tf()}], opts: {duration: 160, easing: OUT}};
 
 export const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

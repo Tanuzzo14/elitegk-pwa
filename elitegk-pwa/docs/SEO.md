@@ -1,0 +1,40 @@
+# SEO e GEO (Step 4)
+
+Stato al 25 dicembre 2026. Pagine da indicizzare: `/` (l'app) e `/pro` (pagina per i professionisti). Privacy, termini e cookie restano `noindex` finché sono bozze.
+
+## Fatto in questo step
+
+| Cosa | File |
+|---|---|
+| `robots.txt` (API, HQ e link condivisi esclusi) e `sitemap.xml` (solo `/` e `/pro`) | `robots.txt`, `sitemap.xml` |
+| Si indicizza solo il dominio principale: le anteprime dei rami, `/v1/`, `/v2/` e `/offline/` rispondono con `X-Robots-Tag: noindex`. Con un dominio proprio basta la variabile `SITE_HOST` su Cloudflare | `functions/_middleware.js` |
+| Canonical, Open Graph e Twitter Card, immagini di anteprima 1200×630 dalle pose della mascotte | `web/index.html`, `pro.html`, `og.png`, `og-pro.png`, `scripts/og.py` |
+| Dati strutturati: `WebApplication` per l'app, `WebPage` + `FAQPage` per la pagina Pro (le domande sono le stesse visibili nella pagina). Niente valutazioni o prezzi inventati | `web/index.html`, `pro.html` |
+| Pagina Pro: title e description con le ricerche reali «app per personal trainer» e «nutrizionisti», 3 domande nuove (costo, installazione, dispositivo medico), tolta l'affermazione non verificata «server in UE» | `pro.html` |
+| Carattere Inter servito dal sito invece che da Google Fonts (privacy e una connessione in meno); CSP più stretta | `fonts/Inter-latin.woff2`, `_headers` |
+| Test | `tests/seo.test.mjs` |
+
+## Dati usati
+
+- **Ricerche** (OpenSEO, Italia, ricerche al mese): «nutrizionista online» 1.600, «app per palestre» 390, «software per nutrizionisti» 260, «app per personal trainer» 110, «app nutrizionista» 90, «app per nutrizionisti» 40, «software per personal trainer» 40. Difficoltà quasi zero su quelle per professionisti.
+- **Chi c'è in prima pagina**: per i nutrizionisti software dedicati (Nutriverso, Sifa Dieta, Nutribook, WinFood) e confronti tipo «i 7 migliori»; per i PT app di coaching (Revoo, Evolutionfit, Trainero) e confronti; tutte con riquadro di risposte dell'IA e «Le persone hanno chiesto anche».
+- **Search Console**: non ancora collegata, quindi niente dati sulle ricerche «a un passo dal ranking». Si collega dal progetto OpenSEO.
+- **Lighthouse (mobile simulato, file compressi come su Cloudflare)**: `/` prestazioni 46 (primo contenuto 5,2 s, peso 712 KiB); `/pro` prestazioni 99, accessibilità 97, SEO 100.
+
+## Piano
+
+### P0: prima di aprire al pubblico
+1. **Collegare Search Console** al dominio (proprietà `elitegk-pwa.pages.dev` o il dominio definitivo) e inviare `sitemap.xml`. Senza non si sa per cosa si viene trovati.
+2. **Dominio proprio** (es. `ginofit.it`): `*.pages.dev` è un sottodominio di Cloudflare e alcuni strumenti SEO non lo accettano. Poi cambiare `SITE_HOST`, canonical, `og:url`, `robots.txt` e `sitemap.xml` (cercare `elitegk-pwa.pages.dev`).
+3. **Prima schermata dell'app più leggera**: oggi `/` carica 22 script uno dopo l'altro e un pacchetto React da 1,15 MB prima di mostrare qualcosa. Interventi, in ordine di rischio: caricare le schermate React solo quando servono (`React.lazy` per Allenamento, Dieta, Mente, Percorso, Pro), `defer` sugli script del motore spostando lo script della v2 dopo `app.js` (l'ordine di esecuzione resta uguale), una prima schermata statica nell'HTML mentre carica. Da fare con `ui_smoke`, `v2_parity` e `regress_v1` a ogni passo.
+
+### P1: entro il primo mese
+4. **Pagina Pro per due pubblici**: le ricerche si dividono tra «app per personal trainer» e «software per nutrizionisti». Nella pagina esiste già lo scambio clienti/pazienti (`data-w`): usare due indirizzi (`/pro/personal-trainer`, `/pro/nutrizionisti`) con title, H1 secondario e domande proprie, stesso contenuto vero, canonical ciascuno sul suo.
+5. **Rispondere alle domande che Google mostra** («Che app usano i nutrizionisti?», «Qual è la migliore piattaforma per personal trainer?», «Come fare il personal trainer online?») con risposte brevi e verificabili nelle FAQ, solo su ciò che l'app fa davvero.
+6. **Contrasto dei colori sulla pagina Pro** (Lighthouse): testo chiaro su arancione (#c2410c, 4,17:1), etichette bianche su verde e giallo, sottotitolo #d5dfec su bianco. Si sistema con lo Step 5.
+7. **Accessibilità della Home v2**: un elenco Astryx con `role="list"` contiene elementi che non sono voci (`aria-required-children`).
+
+### P2: quando c'è traffico
+8. **Visibilità nelle risposte delle IA** (ChatGPT, AI Overviews): con OpenSEO o Rampify, controllare ogni mese se Gino Fit compare per «app per personal trainer» e «software per nutrizionisti»; prima serve il dominio proprio e qualche citazione esterna (profili su Capterra e simili, che compaiono in prima pagina).
+9. **Pagine informative già pronte nell'app**: i contenuti «Come funzioni» (`web/src/content/corpoMente.js`, solo fonti ufficiali con link) potrebbero diventare pagine pubbliche citabili. Solo se si vuole un pubblico di utenti finali, non di professionisti.
+10. **`llms.txt`**: proposta non ancora uno standard; utile solo dopo il dominio proprio.

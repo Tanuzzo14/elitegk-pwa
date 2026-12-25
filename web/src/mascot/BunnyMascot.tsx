@@ -2,12 +2,15 @@
 // - assets: mappa stato → immagine; se un'immagine manca o non si carica si passa alla più vicina (states.ts), poi
 //   all'immagine di riposo, poi al disegno vettoriale di riserva (window.zeno2 di public/zeno2.js).
 // - state: stato di base; queue: azioni in coda, eseguite una alla volta (macchina a stati: base → azione → base).
+// - Passaggio da una posa all'altra fatto in codice (tween.ts): le due pose si sovrappongono e cambiano forma insieme,
+//   con anticipo, allungamento e assestamento; le immagini sono solo le pose chiave.
 // - Animazioni con Web Animations API, solo transform e opacity; tutto si ferma e si pulisce quando il componente sparisce.
 // - «Riduci movimento»: nessuna animazione, cambia solo l'immagine (un'azione resta visibile per poco meno di un secondo).
 import {useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties} from "react";
 import type {BunnyMascotProps, MascotState} from "./types";
 import {CHAIN, FX} from "./states";
-import {action, hold, swap, reduced} from "./motion";
+import {action, hold, reduced, K, T} from "./motion";
+import {measure, shapeNow, tween} from "./tween";
 import {DEFAULT_ASSETS, MASCOT_BG} from "./assets";
 
 declare global { interface Window { zeno2?: (m: string, size: number, pose: string) => string } }
@@ -21,13 +24,35 @@ export default function BunnyMascot({assets, state = "idle", queue, crop = "full
   const [running, setRunning] = useState(false);
   const [bad, setBad] = useState<Set<string>>(() => new Set());
   const body = useRef<HTMLDivElement>(null), fx = useRef<HTMLDivElement>(null);
+  const layIn = useRef<HTMLDivElement>(null), layOut = useRef<HTMLDivElement>(null);
+  const [prev, setPrev] = useState<string | null>(null); // posa che sta uscendo durante il passaggio
+  const lastSrc = useRef<string | null>(null), amp = useRef(1), tw = useRef<Animation[]>([]);
   const pending = useRef<MascotState[]>([]), alive = useRef(true), anims = useRef<Animation[]>([]), timers = useRef<number[]>([]);
   const baseRef = useRef(state), doneRef = useRef(onActionComplete);
   baseRef.current = state; doneRef.current = onActionComplete;
 
   // immagine da mostrare: la prima della catena che esiste e non ha dato errore
   const src = useMemo(() => { for (const s of CHAIN[cur] || ["idle"]) { const u = map[s]; if (u && !bad.has(u)) return u; } const u = map.idle; return u && !bad.has(u) ? u : null; }, [cur, map, bad]);
-  useEffect(() => { for (const u of Object.values(map)) if (u && !preloaded.has(u)) { preloaded.add(u); const i = new Image(); i.decoding = "async"; i.src = u; } }, [map]);
+  useEffect(() => { for (const u of Object.values(map)) if (u && !preloaded.has(u)) { preloaded.add(u); const i = new Image(); i.decoding = "async"; i.src = u; measure(u); } }, [map]);
+
+  // passaggio A → B: quando cambia l'immagine, la vecchia resta sopra e le due cambiano forma insieme (tween.ts)
+  const tweenMs = Math.round(300 * T[intensity]);
+  useLayoutEffect(() => {
+    const was = lastSrc.current; lastSrc.current = src;
+    if (!was || !src || was === src || reduced()) return;
+    tw.current.forEach((a) => a.cancel()); tw.current = [];
+    setPrev(was);
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!prev || !src) return;
+    const t = tween(shapeNow(prev), shapeNow(src), {size, k: K[intensity], ms: tweenMs, body: amp.current});
+    amp.current = 1;
+    const o = layOut.current?.animate?.(t.out, t.opts), i = layIn.current?.animate?.(t.in, t.opts);
+    tw.current = [o, i].filter(Boolean) as Animation[];
+    let gone = false;
+    if (i) i.finished.then(() => { if (!gone && alive.current) { setPrev(null); tw.current.forEach((a) => a.cancel()); tw.current = []; } }).catch(() => 0); else setPrev(null);
+    return () => { gone = true; };
+  }, [prev, src]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const later = (ms: number) => new Promise<void>((ok) => { timers.current.push(window.setTimeout(ok, ms)); });
   const stopAll = () => { anims.current.forEach((a) => { try { a.cancel(); } catch (e) { /* già finita */ } }); anims.current = []; };
@@ -57,12 +82,13 @@ export default function BunnyMascot({assets, state = "idle", queue, crop = "full
     setRunning(true);
     while (alive.current && pending.current.length) {
       const s = pending.current.shift() as MascotState;
-      stopAll(); setCur(s);
+      stopAll(); amp.current = 0.5; setCur(s); // il salto dell'azione c'è già: passaggio con meno movimento del corpo
       await later(16); // l'immagine nuova è nel DOM
       if (!alive.current) return;
       if (reduced()) await later(900);
       else {
-        play(body.current, swap);
+        await later(Math.round(tweenMs * 0.4)); // l'azione parte quando la forma è già a metà strada
+        if (!alive.current) return;
         burst(FX[s]);
         const a = play(body.current, action(s, intensity));
         if (a) await a.finished.catch(() => 0); else await later(700);
@@ -82,17 +108,22 @@ export default function BunnyMascot({assets, state = "idle", queue, crop = "full
     return () => { if (a) a.cancel(); };
   }, [cur, running, intensity, breathe]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => { alive.current = false; stopAll(); timers.current.forEach(clearTimeout); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { alive.current = false; stopAll(); tw.current.forEach((a) => a.cancel()); timers.current.forEach(clearTimeout); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const box: CSSProperties = {position: "relative", width: size, height: size, flexShrink: 0, display: "inline-block", lineHeight: 0,
     ...(crop === "full" ? {} : {background: MASCOT_BG, borderRadius: crop === "circle" ? "50%" : "28%", overflow: "hidden"})};
   const inner: CSSProperties = {position: "absolute", inset: crop === "full" ? 0 : "6% 6% 0 6%", transformOrigin: "50% 100%", willChange: "transform"};
+  const layer: CSSProperties = {position: "absolute", inset: 0, transformOrigin: "50% 100%", willChange: "transform, opacity"};
+  const imgS: CSSProperties = {width: "100%", height: "100%", objectFit: "contain", userSelect: "none", pointerEvents: "none"};
   const fallbackSvg = !src && typeof window !== "undefined" && window.zeno2 ? window.zeno2("ok", Math.round(size * 0.8), "clip") : "";
   const content = (
     <>
       <div ref={body} style={inner} data-state={cur}>
-        {src ? <img src={src} alt="" width={size} height={size} draggable={false} decoding="async" onError={() => setBad((b) => new Set(b).add(src))} style={{width: "100%", height: "100%", objectFit: "contain", userSelect: "none", pointerEvents: "none"}}/>
-          : <span aria-hidden="true" style={{display: "flex", width: "100%", height: "100%", alignItems: "flex-end", justifyContent: "center"}} dangerouslySetInnerHTML={{__html: fallbackSvg}}/>}
+        <div ref={layIn} style={layer}>
+          {src ? <img src={src} alt="" width={size} height={size} draggable={false} decoding="async" onError={() => setBad((b) => new Set(b).add(src))} style={imgS}/>
+            : <span aria-hidden="true" style={{display: "flex", width: "100%", height: "100%", alignItems: "flex-end", justifyContent: "center"}} dangerouslySetInnerHTML={{__html: fallbackSvg}}/>}
+        </div>
+        {prev && prev !== src ? <div ref={layOut} style={layer} data-out=""><img src={prev} alt="" width={size} height={size} draggable={false} style={imgS}/></div> : null}
       </div>
       <div ref={fx} aria-hidden="true" style={{position: "absolute", inset: 0, pointerEvents: "none", overflow: "visible"}}>
         {cur === "sleep" && !reduced() ? <Zz size={size}/> : null}

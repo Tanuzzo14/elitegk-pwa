@@ -50,8 +50,11 @@ async def main():
         check(await pg.evaluate(M + ".dataset.mascot") == "facepalm", "azione: stato facepalm")
         check("despair.webp" in await pg.evaluate(M + ".querySelector('img').src"), "azione senza immagine sua: usa quella più vicina (despair)")
         check(await pg.evaluate("document.getAnimations().length>0"), "azione: animazione in corso")
+        check(await pg.evaluate(M + ".querySelector('[data-out] img')!=null"), "passaggio A → B: la posa vecchia resta sopra e cambia forma (tween)")
         await pg.wait_for_timeout(2200)
         check(await pg.evaluate(M + ".dataset.mascot") == base_state, "dopo l'azione torna allo stato di base")
+        await pg.wait_for_timeout(800)
+        check(await pg.evaluate(M + ".querySelector('[data-out]')==null"), "passaggio finito: resta una sola posa")
         # coda: tre azioni una dopo l'altra
         seen = await pg.evaluate("""new Promise(ok=>{const s=new Set();const el=document.querySelector('[data-mascot]');const o=new MutationObserver(()=>s.add(el.dataset.mascot));o.observe(el,{attributes:true});
           dispatchEvent(new CustomEvent('zf-mascot',{detail:{event:'pr'}}));setTimeout(()=>{o.disconnect();ok([...s])},3500)})""")

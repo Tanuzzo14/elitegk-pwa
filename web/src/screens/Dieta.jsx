@@ -45,7 +45,7 @@ export default function Dieta({d}) {
       </VStack>
 
       {!d.hasMeals ? (
-        <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">Nel tuo piano non c’è ancora un piano alimentare. Puoi comunque annotare cosa mangi e le calorie.</Text></HStack>
+        <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Gino"/><Text color="secondary">Nel tuo piano non c’è ancora un piano alimentare. Puoi comunque annotare cosa mangi e le calorie.</Text></HStack>
       ) : null}
 
       <Host html={d.host.mac}/>

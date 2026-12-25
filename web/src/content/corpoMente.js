@@ -17,7 +17,7 @@ export const SCHEDE = [
     x: "L’attività fisica può ridurre i sintomi di ansia e depressione e migliorare pensiero, apprendimento e benessere generale.",
     f: "OMS · Linee guida 2020 in breve", u: "https://www.who.int/europe/publications/i/item/9789240014886"},
   {id: "respiro", a: "mente", t: "Respira contando fino a 5",
-    x: "Un esercizio di respirazione calmante per stress e ansia richiede pochi minuti e si può fare ovunque. Rende di più se lo fai con regolarità, come parte della giornata. Provalo qui sotto con Zeno.",
+    x: "Un esercizio di respirazione calmante per stress e ansia richiede pochi minuti e si può fare ovunque. Rende di più se lo fai con regolarità, come parte della giornata. Provalo qui sotto con Gino.",
     f: "NHS · Breathing exercises for stress", u: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"},
   {id: "acqua", a: "corpo", t: "Acqua: 2 litri lei, 2,5 lui",
     x: "Per l’EFSA un’assunzione adeguata di acqua è di 2,0 litri al giorno per le donne e 2,5 per gli uomini. Conta l’acqua totale: quella che bevi e quella dei cibi.",

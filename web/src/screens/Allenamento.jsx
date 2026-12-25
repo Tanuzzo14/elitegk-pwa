@@ -36,7 +36,7 @@ export default function Allenamento({d}) {
       <VStack gap={3}>
         <HStack gap={2} vAlign="center"><Badge label={d.kind.n || "Seduta"}/>{d.time ? <Button variant="ghost" label={`${d.time}${d.timeChanged ? " · cambiato" : ""}`} onClick={() => act("ttoS", d.ds)}/> : null}</HStack>
         <HStack gap={4} vAlign="center">
-          {n ? <ZenoLive mood={d.done === n ? "proud" : "happy"} pose={d.done === n ? "flex" : "lift"} size={84} label="Zeno: toccalo"/> : null}
+          {n ? <ZenoLive mood={d.done === n ? "proud" : "happy"} pose={d.done === n ? "flex" : "lift"} size={84} label="Gino: toccalo"/> : null}
           <VStack gap={1}><Heading level={2}>{d.day} · {d.name}</Heading>{d.desc ? <Text color="secondary">{d.desc}</Text> : null}</VStack>
         </HStack>
         {d.alts ? <HStack gap={2} wrap="wrap">{d.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.on} onPressedChange={() => act("setAlt", d.ds, a.id)}/>)}</HStack> : null}
@@ -54,7 +54,7 @@ export default function Allenamento({d}) {
       ))}
 
       {!n ? (
-        <HStack gap={4} vAlign="center"><ZenoLive mood="sleepy" pose="rest" size={110} label="Zeno riposa"/><Text color="secondary">{d.desc || "Giorno di recupero."}</Text></HStack>
+        <HStack gap={4} vAlign="center"><ZenoLive mood="sleepy" pose="rest" size={110} label="Gino riposa"/><Text color="secondary">{d.desc || "Giorno di recupero."}</Text></HStack>
       ) : (
         <VStack gap={2}>
           {d.list.map((e) => (

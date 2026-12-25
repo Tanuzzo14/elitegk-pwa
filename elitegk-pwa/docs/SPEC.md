@@ -56,7 +56,7 @@
 | `tto` | orario dell'allenamento cambiato per una data |
 | `ft` | sessione di concentrazione in corso (timestamp) |
 | `msk` | traguardi della serie già festeggiati |
-| `xr`, `xa`, `xw` | stato delle reazioni di Zeno, avvisi, settimana |
+| `xr`, `xa`, `xw` | stato delle reazioni di Gino, avvisi, settimana |
 | `wkok` | settimane confermate |
 | `go` | obiettivo principale |
 | `rm` | promemoria calcolati (`remCalc`) che il cron trasforma in notifiche |
@@ -131,7 +131,7 @@ Calendario della settimana: `build()` mette prima sport e partite (profilo `prof
 ## 2bis. Cliente
 
 ### C-01…C-08 Primo avvio e piano
-- **C-01 Benvenuto** (`vWelcome`): Zeno si presenta, «Cosa fai?» con i 6 profili `TYS`, oppure «Carica il tuo piano» (.json).
+- **C-01 Benvenuto** (`vWelcome`): Gino si presenta, «Cosa fai?» con i 6 profili `TYS`, oppure «Carica il tuo piano» (.json).
 - **C-02 Scelta del profilo** (`tyList`, `obSet`): imposta modello e profilo, `api profile`.
 - **C-03 Sport e calendario** (`spBox`, `spList`, `spDay`, `spU`): sport, numero di allenamenti, giorni di squadra e partite, orari; «Nessuna» partita.
 - **C-04 Evento obiettivo** (`glBox`, `glSet`): nome e data di gara/evento; «Rimuovi l'evento».
@@ -143,7 +143,7 @@ Calendario della settimana: `build()` mette prima sport e partite (profilo `prof
 ### C-10…C-39 Oggi
 - **C-10 Intestazione**: «Oggi» + data, striscia dei 7 giorni (`strip`, `selDate`) per guardare altri giorni.
 - **C-11 Anello del punteggio** (`ring`, `dstat`): punti del giorno, obiettivo del giorno (`dgSheet`), XP.
-- **C-12 Card di Zeno** (`znCard`, `znMsg`, `zReact`, `zKind`): messaggio contestuale, espressione secondo il momento; si può accarezzare (`zPet`) o nascondere (`zHide`); `cheer` quando si raggiunge l'obiettivo.
+- **C-12 Card di Gino** (`znCard`, `znMsg`, `zReact`, `zKind`): messaggio contestuale, espressione secondo il momento; si può accarezzare (`zPet`) o nascondere (`zHide`); `cheer` quando si raggiunge l'obiettivo.
 - **C-13 Serie e livello**: «🔥 N giorni di serie», «Liv. N» (`streaks`, `lvXP`, `level`).
 - **C-14 Banner piano aggiornato**: «… ha aggiornato il tuo piano» con «Guarda» / «Ok».
 - **C-15 «Adesso»** (`nowItems`): lista ordinata per priorità di cosa fare ora, con pulsante d'azione: dormire, sonno/check-in, pesata a digiuno, allenamento (in corso, in ritardo, tra poco, completato), pasti dell'ora («È ora di pranzo» → «Fatto ✓»), pasto passato non segnato, post-allenamento, integratori («Preso ✓»), routine («Avvia»), micro-reset al lavoro, sessione di concentrazione («Avvia N min» / «Termina la sessione»), spesa del giorno, esame serale, test, premio. Più avanti nella giornata: elenco «Più tardi» (`LTR`).
@@ -202,10 +202,10 @@ Calendario della settimana: `build()` mette prima sport e partite (profilo `prof
 - **C-114 Traguardi** 3…1000 giorni (`MSD`, `msCheck`, `msParty`, coriandoli, `countUp`).
 - **C-115 Suoni** (`snd`, `sndK`) e vibrazione (`buzz`).
 - **C-116 Classifica** (`lgLoad`, `lgNew`, `lgJoin`, `lgLeave` → `league*`): gruppi con codice, punti della settimana.
-- **C-117 Frasi di Zeno** (`ZMS`, `zrot`) e citazioni stoiche (`QS`).
+- **C-117 Frasi di Gino** (`ZMS`, `zrot`) e citazioni stoiche (`QS`).
 
 ### C-130…C-159 Impostazioni e account (`setS`)
-- Il mio piano (esporta, cambia, modifica), Orari (allenamento, lavoro, giorni), Obiettivo principale, Premio, Obiettivo e suoni, Abitudini (＋, ×), Promemoria (`rmBox`), Notifiche (`ntBox`: attiva, prova, disattiva; aiuto iPhone `iosHelp`), Tema (`theme`), Vista essenziale, Uomo/donna, Contatori anonimi, Team (`teamBox`: interrompi, apri pannello Pro, «Sei un professionista?» → `proAct`), Studio (`stSet`), Consensi (`consBox`, «Chiedi una copia»), «🔑 Cambia password» (`pwS`), «Esci da tutti i dispositivi» (`outAll`), «Rivedi la guida di Zeno», «Qualcosa non è chiaro?» (`fbS`), «⬇︎ Scarica i miei dati (JSON)» (`exp`, include consensi e note), «Elimina il mio account» (`delS`, `delDo`), Esci (`out`, avvisa se ci sono modifiche non salvate).
+- Il mio piano (esporta, cambia, modifica), Orari (allenamento, lavoro, giorni), Obiettivo principale, Premio, Obiettivo e suoni, Abitudini (＋, ×), Promemoria (`rmBox`), Notifiche (`ntBox`: attiva, prova, disattiva; aiuto iPhone `iosHelp`), Tema (`theme`), Vista essenziale, Uomo/donna, Contatori anonimi, Team (`teamBox`: interrompi, apri pannello Pro, «Sei un professionista?» → `proAct`), Studio (`stSet`), Consensi (`consBox`, «Chiedi una copia»), «🔑 Cambia password» (`pwS`), «Esci da tutti i dispositivi» (`outAll`), «Rivedi la guida di Gino», «Qualcosa non è chiaro?» (`fbS`), «⬇︎ Scarica i miei dati (JSON)» (`exp`, include consensi e note), «Elimina il mio account» (`delS`, `delDo`), Esci (`out`, avvisa se ci sono modifiche non salvate).
 
 ### C-160…C-179 Rapporto con il professionista
 - **C-160 Invito** (`invCheck`, `invAcc`): «Invito di …» → «Accetta e collegati»; se c'è già un Pro: «Passa al nuovo professionista» / «Resto con chi ho».
@@ -223,7 +223,7 @@ Ruoli: `pt` personal trainer, `nu` nutrizionista (anche entrambi). Ambito del co
 
 ### P-01…P-29 Pannello
 - **P-01 Commutatore** «Il mio percorso» / «Pannello Pro» (`modeSw`).
-- **P-02 Mobile** (`vPro`): titolo «N clienti da seguire oggi», Zeno allenatore (`zCoach`), «Chi ha bisogno di te oggi» (`needs`: messaggi, dolore, inattività ≥3 giorni, aderenza <45, senza piano, recupero basso, abbonamento scaduto o in scadenza, consulto senza risposta da 7 giorni, nuovo cliente), «I tuoi clienti», «Inviti in attesa» (Piano, Link, Elimina).
+- **P-02 Mobile** (`vPro`): titolo «N clienti da seguire oggi», Gino allenatore (`zCoach`), «Chi ha bisogno di te oggi» (`needs`: messaggi, dolore, inattività ≥3 giorni, aderenza <45, senza piano, recupero basso, abbonamento scaduto o in scadenza, consulto senza risposta da 7 giorni, nuovo cliente), «I tuoi clienti», «Inviti in attesa» (Piano, Link, Elimina).
 - **P-03 Scrivania** (`vProDesk` su schermo largo): aderenza del team 14 giorni (`dkChart`), priorità di oggi, roster con filtri (`dkFil`), messaggi, azioni rapide.
 - **P-04 Azioni**: «Nuovo cliente» (`nwOpen`), «Invito rapido (senza piano)» (`invS`), «Segui anche te stesso» (`proSelf`), «Collega un utente già registrato» (`proAddS`), «Abilita un professionista» (`proGrS`), «Passa al mio percorso».
 - **P-05 Come sta il team** (`teamPulse`), **cartelle da guardare** (`clPulse`), **agenda** (`agBox`), **studio** (`stBox`), feedback settimanale (`fbWeek`).
@@ -261,16 +261,16 @@ Intestazione con nome, @utente, ambito, piano, collegato da, «Minorenne», «Mo
 ## 3bis. Novità della v2 (solo in /v2/)
 
 - **Navigazione:** Home · Allenamento · Dieta · Mente · Percorso. Spesa e Messaggi sono pagine aperte dal Percorso (chiavi `p` e `c`), Mente ha chiave `n`.
-- **Home:** Zeno vivo con la frase del momento (`znMsg`), punti e serie, sonno di stanotte (orari e qualità, stessi campi di `slSave`; check-in completo del motore nei piani col semaforo), abitudini.
+- **Home:** Gino vivo con la frase del momento (`znMsg`), punti e serie, sonno di stanotte (orari e qualità, stessi campi di `slSave`; check-in completo del motore nei piani col semaforo), abitudini.
 - **Mente:** pratica del giorno (lezione `LS`), abitudini, respiro guidato (5 s dentro, 5 fuori, fonte NHS), concentrazione, pensiero del giorno (`QS`), «Come funzioni»: schede da OMS, EFSA, CDC, NHS con link (`web/src/content/corpoMente.js`).
 - **Micronutrienti dei pasti del piano:** quando il Pro salva, l'editor chiede `ai/meals` per i pasti nuovi o cambiati (`m.mi` per l'intero pasto, `m.mit` impronta del testo); `nuDay` li conta per i pasti segnati senza variante. Vale anche su `/`.
-- **Zeno 2:** `web/public/zeno2.js` (disegno unico, sostituisce `zeno()`), `web/src/ui/ZenoLive.jsx` (respiro, palpebre, orecchie, coda, sguardo che segue il dito, salti, festa con coriandoli, saluto).
+- **Gino 2:** `web/public/zeno2.js` (disegno unico, sostituisce `zeno()`), `web/src/ui/ZenoLive.jsx` (respiro, palpebre, orecchie, coda, sguardo che segue il dito, salti, festa con coriandoli, saluto).
 
 ## 4. Trasversale
 
 - **X-01 Accesso** (`authUI`, `doAuth`), **X-02 registrazione** con età (`ageUI`: 18+ oppure 14-17 con mese/anno e consenso), sport sì/no, invito; **X-03** errori tradotti (`ERRT`); **X-04** conferma visiva su ogni pulsante (caricamento, «Salvato ✓», scossa in caso d'errore: `api`, `bWord`, `DONEW`); **X-05** anteprime Cloudflare: niente accesso, solo demo (`prevUI`); **X-06** parametri d'avvio `?go=t|w|m|p|j`, `?pro`, `?msg`, `?ap`, `?consent`, `?inv=`, `?studio=`, `?attiva=pro`, `?demo=`.
 - **X-20 Demo** (`dmInit`, `dapi`, `dmBar`, `dmExit`, `agDapi`, `stDapi`, `atDemo`): cliente, Pro o entrambi con dati finti credibili, nessuna chiamata al server.
-- **X-21 Guida di Zeno** (`tutStart`, `tutMaybe`, `tutDraw`): percorsi c (cliente), p (Pro), s (studio), d (giro guidato della demo che apre le schermate).
+- **X-21 Guida di Gino** (`tutStart`, `tutMaybe`, `tutDraw`): percorsi c (cliente), p (Pro), s (studio), d (giro guidato della demo che apre le schermate).
 - **X-22 Feedback** (`fbAsk` dopo il primo uso, `fbS`, `fbWeek`) ed **errori** (`zw` → `/api/err`).
 - **X-40 Landing Pro** (`pro.html`): presentazione, demo senza account, lista d'attesa (`waitlist`).
 - **X-41 Accesso équipe** (`share.html`): password, 2 ore di visione, infortuni, test, misure, note, documenti, «Rispondi a …» (`share/ind`).

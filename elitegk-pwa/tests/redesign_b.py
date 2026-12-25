@@ -48,7 +48,7 @@ async def main():
         check(n >= 6, "Home: tessere del bento (%d)" % n)
         lab = await pg.evaluate("(document.querySelector('[data-tut=punti] [role=img]')||{}).ariaLabel||''")
         check("Punteggio di oggi" in lab and "allenamento" in lab, "anelli: etichetta per i lettori di schermo (%s)" % lab[:60])
-        for sel, what in [("[data-tut=zeno]", "Zeno"), ("[data-tut=punti]", "punti"), ("[data-tut=sonno]", "sonno"), ("[data-tut=abitudini] input[type=checkbox]", "abitudini con spunta")]:
+        for sel, what in [("[data-tut=zeno]", "Gino"), ("[data-tut=punti]", "punti"), ("[data-tut=sonno]", "sonno"), ("[data-tut=abitudini] input[type=checkbox]", "abitudini con spunta")]:
             check(await pg.locator(sel).count() > 0, "Home: %s presente" % what)
         # spunta di un'abitudine: stesso stato del motore e l'anello si aggiorna
         before = await pg.evaluate("ZF.vm.today().hb.done")

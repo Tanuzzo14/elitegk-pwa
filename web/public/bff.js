@@ -142,7 +142,7 @@ function proRings(){let i=0;document.querySelectorAll(".lg .dkk").forEach(k=>{if
  ic.insertAdjacentHTML("afterbegin",`<svg class="dkrs" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="5" style="stroke:color-mix(in srgb, ${c} 16%, transparent)"/><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 26 26)" style="stroke:${c}"/></svg>`)})}
 function today_(){return new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())}
 
-// guida di Zeno: per il cliente (c) e per il giro della demo (d) la v2 usa la sua (ui/Guida.jsx), le altre restano del motore
+// guida di Gino: per il cliente (c) e per il giro della demo (d) la v2 usa la sua (ui/Guida.jsx), le altre restano del motore
 const tut0=window.tutStart;window.tutStart=function(k){if(k=="c"||k=="d"){try{closeS()}catch(e){}window.dispatchEvent(new CustomEvent("zf-guida",{detail:k}));return}return tut0.apply(this,arguments)};
 function tutDone(k){st.set.tut=st.set.tut||{};st.set.tut[k]=1;if(!DEMO)sv()}
 // tema della v2: scuro «HUD» se l'utente non ha scelto il chiaro (st.set.th), anche per le parti ospitate; React riceve zf-theme

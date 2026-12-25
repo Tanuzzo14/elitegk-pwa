@@ -6,7 +6,7 @@
    "/js/hq.js"
   ],
   "elitegk-pwa/index.html": [
-   "/v2/assets/index-DXi15gRC.js",
+   "/v2/assets/index-D5gxq9lJ.js",
    "/js/core.js",
    "/js/icons.js",
    "/js/game.js",
@@ -1139,7 +1139,7 @@
   },
   "elitegk-pwa/js/core.js": {
    "righe": 688,
-   "byte": 109647,
+   "byte": 109663,
    "simboli": [
     {
      "nome": "DEMO",
@@ -3113,7 +3113,7 @@
   },
   "elitegk-pwa/js/game.js": {
    "righe": 112,
-   "byte": 14947,
+   "byte": 14943,
    "simboli": [
     {
      "nome": "DGO",

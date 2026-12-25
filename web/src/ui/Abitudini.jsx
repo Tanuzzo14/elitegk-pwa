@@ -1,4 +1,4 @@
-// Abitudini del giorno con spunta: Zeno saltella a ogni spunta.
+// Abitudini del giorno con spunta: Gino saltella a ogni spunta.
 import {VStack} from "@astryxdesign/core/VStack";
 import {HStack} from "@astryxdesign/core/HStack";
 import {Heading} from "@astryxdesign/core/Heading";

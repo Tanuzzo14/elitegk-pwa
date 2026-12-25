@@ -28,7 +28,7 @@ function needs(c,x){const r=[];if(c.status=="off")return r;
  if(Date.now()-c.since<3*864e5&&!c.un)r.push({p:5,t:"Nuovo cliente: dagli il benvenuto",b:"Scrivi"});
  return r.sort((a,b)=>a.p-b.p)}
 async function proLoad(){const r=await api("pro");if(!r.ok){PD=null;return}PD=cln(r.d)||{clients:[],invites:[],pro:{name:"",roles:"pt"}};PD.clients.forEach(c=>{c.x=cStats(c);c.nd=needs(c,c.x)})}
-function zCoach(nd,C,big){const t=!C.length?"Sono Zeno, il tuo assistente. Crea il primo cliente: al resto penso io.":nd.length?`Oggi ${nd.length==1?"una persona ha":nd.length+" persone hanno"} bisogno di te. Parti da ${esc(nd[0].username)}: ${esc(nd[0].nd[0].t.toLowerCase())}.`:"Tutto il team è in linea. Ricordo io a ognuno cosa fare oggi.";
+function zCoach(nd,C,big){const t=!C.length?"Sono Gino, il tuo assistente. Crea il primo cliente: al resto penso io.":nd.length?`Oggi ${nd.length==1?"una persona ha":nd.length+" persone hanno"} bisogno di te. Parti da ${esc(nd[0].username)}: ${esc(nd[0].nd[0].t.toLowerCase())}.`:"Tutto il team è in linea. Ricordo io a ognuno cosa fare oggi.";
  return `<div class="zco zint ${big?"big":""}">${zeno(nd.length?"ok":"happy",big?110:84,"coach")}<div class="zcob">${t}</div></div>`}
 function vPro(){if(!PD)return `<header class="hd"><div><div class="ey">Pannello Pro</div><h1>Caricamento…</h1></div></header><div class="empty">Un momento…</div>`;
  const C=PD.clients,on=C.filter(c=>c.status=="on"),nd=on.filter(c=>c.nd.length).sort((a,b)=>a.nd[0].p-b.nd[0].p),un=C.reduce((a,c)=>a+(c.un||0),0);

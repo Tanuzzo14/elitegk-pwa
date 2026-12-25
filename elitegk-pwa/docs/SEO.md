@@ -1,6 +1,6 @@
 # SEO e GEO (Step 4)
 
-Stato al 25 dicembre 2026. Pagine da indicizzare: `/` (l'app) e `/pro` (pagina per i professionisti). Privacy, termini e cookie restano `noindex` finché sono bozze.
+Stato al 25 dicembre 2026 (aggiornato con l'allineamento di landing e HQ). Pagine da indicizzare: `/` (l'app) e `/pro` (pagina per i professionisti). Privacy, termini e cookie restano `noindex` finché sono bozze.
 
 ## Fatto in questo step
 
@@ -11,7 +11,9 @@ Stato al 25 dicembre 2026. Pagine da indicizzare: `/` (l'app) e `/pro` (pagina p
 | Canonical, Open Graph e Twitter Card, immagini di anteprima 1200×630 dalle pose della mascotte | `web/index.html`, `pro.html`, `og.png`, `og-pro.png`, `scripts/og.py` |
 | Dati strutturati: `WebApplication` per l'app, `WebPage` + `FAQPage` per la pagina Pro (le domande sono le stesse visibili nella pagina). Niente valutazioni o prezzi inventati | `web/index.html`, `pro.html` |
 | Pagina Pro: title e description con le ricerche reali «app per personal trainer» e «nutrizionisti», 3 domande nuove (costo, installazione, dispositivo medico), tolta l'affermazione non verificata «server in UE» | `pro.html` |
-| Carattere Inter servito dal sito invece che da Google Fonts (privacy e una connessione in meno); CSP più stretta | `fonts/Inter-latin.woff2`, `_headers` |
+| Caratteri serviti dal sito invece che da Google Fonts (privacy e una connessione in meno); CSP più stretta. La pagina Pro ora usa Space Grotesk come l'app (Inter rimosso) | `fonts/`, `_headers` |
+| `/`: nell'HTML c'è già un `h1` e due frasi su cos'è Gino Fit con il link a `/pro` (prima l'HTML non aveva testo: tutto arrivava con JavaScript) | `web/index.html` |
+| `/pro`: title con «software» (ricerca «software per nutrizionisti», 260 al mese, difficoltà 0), domanda nuova nelle FAQ e nel JSON-LD «Gino Fit Pro è un’app o un software per nutrizionisti?», schermate della demo rifatte dalla app vera | `pro.html`, `pro-img/` |
 | Test | `tests/seo.test.mjs` |
 
 ## Dati usati
@@ -19,7 +21,8 @@ Stato al 25 dicembre 2026. Pagine da indicizzare: `/` (l'app) e `/pro` (pagina p
 - **Ricerche** (OpenSEO, Italia, ricerche al mese): «nutrizionista online» 1.600, «app per palestre» 390, «software per nutrizionisti» 260, «app per personal trainer» 110, «app nutrizionista» 90, «app per nutrizionisti» 40, «software per personal trainer» 40. Difficoltà quasi zero su quelle per professionisti.
 - **Chi c'è in prima pagina**: per i nutrizionisti software dedicati (Nutriverso, Sifa Dieta, Nutribook, WinFood) e confronti tipo «i 7 migliori»; per i PT app di coaching (Revoo, Evolutionfit, Trainero) e confronti; tutte con riquadro di risposte dell'IA e «Le persone hanno chiesto anche».
 - **Search Console**: non ancora collegata, quindi niente dati sulle ricerche «a un passo dal ranking». Si collega dal progetto OpenSEO.
-- **Lighthouse (mobile simulato, file compressi come su Cloudflare)**: `/` prestazioni 46 (primo contenuto 5,2 s, peso 712 KiB); `/pro` prestazioni 99, accessibilità 97, SEO 100.
+- **Ricerche controllate di nuovo (OpenSEO, Italia, dicembre 2026)**: «app scheda palestra» 590, «app per palestre» 390, «app dieta» 320, «software per nutrizionisti» 260, «app allenamento» 260, «app per personal trainer» 110, «app nutrizionista» 90. Le ricerche sulle app per l'utente finale hanno più volume ma sono dominate da app grandi: la pagina Pro resta il bersaglio principale.
+- **Lighthouse (mobile simulato, file compressi come su Cloudflare)**: prima `/` prestazioni 46 (primo contenuto 5,2 s) e `/pro` 99/97/–/100; ora `/` 67 sul telefono (primo contenuto 3,6 s) e 99 sul computer, accessibilità e SEO 100; `/pro` 100 in tutte e quattro le voci, su telefono e computer.
 
 ## Piano
 
@@ -31,8 +34,8 @@ Stato al 25 dicembre 2026. Pagine da indicizzare: `/` (l'app) e `/pro` (pagina p
 ### P1: entro il primo mese
 4. **Pagina Pro per due pubblici**: le ricerche si dividono tra «app per personal trainer» e «software per nutrizionisti». Nella pagina esiste già lo scambio clienti/pazienti (`data-w`): usare due indirizzi (`/pro/personal-trainer`, `/pro/nutrizionisti`) con title, H1 secondario e domande proprie, stesso contenuto vero, canonical ciascuno sul suo.
 5. **Rispondere alle domande che Google mostra** («Che app usano i nutrizionisti?», «Qual è la migliore piattaforma per personal trainer?», «Come fare il personal trainer online?») con risposte brevi e verificabili nelle FAQ, solo su ciò che l'app fa davvero.
-6. **Contrasto dei colori sulla pagina Pro** (Lighthouse): testo chiaro su arancione (#c2410c, 4,17:1), etichette bianche su verde e giallo, sottotitolo #d5dfec su bianco. Si sistema con lo Step 5.
-7. **Accessibilità della Home v2**: un elenco Astryx con `role="list"` contiene elementi che non sono voci (`aria-required-children`).
+6. ~~Contrasto dei colori sulla pagina Pro~~ e ~~accessibilità della Home v2~~: fatti (axe senza errori, Lighthouse accessibilità 100).
+7. **Search Console**: collegarla a OpenSEO per trovare le ricerche «a un passo dal ranking» (posizioni 8-20) e lavorare su quelle pagina per pagina.
 
 ### P2: quando c'è traffico
 8. **Visibilità nelle risposte delle IA** (ChatGPT, AI Overviews): con OpenSEO o Rampify, controllare ogni mese se Gino Fit compare per «app per personal trainer» e «software per nutrizionisti»; prima serve il dominio proprio e qualche citazione esterna (profili su Capterra e simili, che compaiono in prima pagina).

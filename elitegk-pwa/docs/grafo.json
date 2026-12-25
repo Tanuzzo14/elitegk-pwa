@@ -136,7 +136,6 @@
      "usato_da": [
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/icons.js",
-      "elitegk-pwa/pro.html",
       "elitegk-pwa/scripts/sw_build.mjs",
       "elitegk-pwa/sw.js",
       "elitegk-pwa/tests/api.test.mjs",
@@ -2034,9 +2033,7 @@
      "nome": "ZC",
      "riga": 366,
      "tipo": "val",
-     "usato_da": [
-      "elitegk-pwa/pro.html"
-     ]
+     "usato_da": []
     },
     {
      "nome": "zeno",
@@ -2054,8 +2051,7 @@
       "elitegk-pwa/js/pro.js",
       "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/studio.js",
-      "elitegk-pwa/js/views.js",
-      "elitegk-pwa/pro.html"
+      "elitegk-pwa/js/views.js"
      ]
     },
     {
@@ -2142,8 +2138,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/js/pro-tools.js",
-      "elitegk-pwa/js/sheets.js",
-      "elitegk-pwa/pro.html"
+      "elitegk-pwa/js/sheets.js"
      ]
     },
     {
@@ -3333,7 +3328,7 @@
   },
   "elitegk-pwa/js/hq-data.js": {
    "righe": 183,
-   "byte": 24103,
+   "byte": 24034,
    "simboli": [
     {
      "nome": "MAT",
@@ -3441,7 +3436,7 @@
   },
   "elitegk-pwa/js/hq.js": {
    "righe": 493,
-   "byte": 98230,
+   "byte": 99190,
    "simboli": [
     {
      "nome": "$",
@@ -3799,7 +3794,6 @@
       "elitegk-pwa/js/pro-tools.js",
       "elitegk-pwa/js/sheets.js",
       "elitegk-pwa/js/views.js",
-      "elitegk-pwa/pro.html",
       "elitegk-pwa/share.html",
       "elitegk-pwa/tests/api.test.mjs"
      ]
@@ -7596,7 +7590,8 @@
       "elitegk-pwa/js/pilot.js",
       "elitegk-pwa/js/pro-client.js",
       "elitegk-pwa/js/sheets.js",
-      "elitegk-pwa/js/studio.js"
+      "elitegk-pwa/js/studio.js",
+      "elitegk-pwa/pro.html"
      ]
     },
     {
@@ -8137,6 +8132,7 @@
      "tipo": "fn",
      "usato_da": [
       "elitegk-pwa/lib/pushforge.js",
+      "elitegk-pwa/pro.html",
       "elitegk-pwa/sw.js",
       "elitegk-pwa/tests/api.test.mjs"
      ]
@@ -8748,6 +8744,7 @@
       "elitegk-pwa/offline/index.html",
       "elitegk-pwa/privacy/index.html",
       "elitegk-pwa/pro.html",
+      "elitegk-pwa/scripts/sw_build.mjs",
       "elitegk-pwa/share.html",
       "elitegk-pwa/sw.js",
       "elitegk-pwa/termini/index.html",
@@ -9122,7 +9119,9 @@
      "nome": "STOP",
      "riga": 28,
      "tipo": "val",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/pro.html"
+     ]
     },
     {
      "nome": "stem",
@@ -9983,14 +9982,16 @@
    ]
   },
   "elitegk-pwa/scripts/sw_build.mjs": {
-   "righe": 41,
-   "byte": 2850,
+   "righe": 42,
+   "byte": 2885,
    "simboli": [
     {
      "nome": "APP",
      "riga": 11,
      "tipo": "val",
-     "usato_da": []
+     "usato_da": [
+      "elitegk-pwa/pro.html"
+     ]
     },
     {
      "nome": "file",
@@ -10052,7 +10053,7 @@
     },
     {
      "nome": "PRE",
-     "riga": 25,
+     "riga": 26,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/sw.js"
@@ -10060,7 +10061,7 @@
     },
     {
      "nome": "missing",
-     "riga": 26,
+     "riga": 27,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/lib/pushforge.js"
@@ -10068,7 +10069,7 @@
     },
     {
      "nome": "hash",
-     "riga": 28,
+     "riga": 29,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/functions/api/[[path]].js",
@@ -10082,15 +10083,16 @@
     },
     {
      "nome": "V",
-     "riga": 30,
+     "riga": 31,
      "tipo": "val",
      "usato_da": []
     },
     {
      "nome": "line",
-     "riga": 31,
+     "riga": 32,
      "tipo": "val",
      "usato_da": [
+      "elitegk-pwa/index.html",
       "elitegk-pwa/js/core.js",
       "elitegk-pwa/js/hq.js",
       "elitegk-pwa/js/icons.js",
@@ -10102,7 +10104,7 @@
     },
     {
      "nome": "swp",
-     "riga": 32,
+     "riga": 33,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/functions/_middleware.js"
@@ -10110,7 +10112,7 @@
     },
     {
      "nome": "next",
-     "riga": 33,
+     "riga": 34,
      "tipo": "val",
      "usato_da": [
       "elitegk-pwa/functions/_middleware.js",
@@ -10343,6 +10345,7 @@
       "elitegk-pwa/offline/index.html",
       "elitegk-pwa/privacy/index.html",
       "elitegk-pwa/pro.html",
+      "elitegk-pwa/scripts/sw_build.mjs",
       "elitegk-pwa/share.html",
       "elitegk-pwa/sw.js",
       "elitegk-pwa/termini/index.html",
@@ -10414,8 +10417,8 @@
    ]
   },
   "elitegk-pwa/tests/seo.test.mjs": {
-   "righe": 63,
-   "byte": 4498,
+   "righe": 64,
+   "byte": 4665,
    "simboli": [
     {
      "nome": "SITE",

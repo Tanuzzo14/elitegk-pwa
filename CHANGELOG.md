@@ -2,7 +2,29 @@
 
 Formato: le novità per chi usa l'app prima, poi quelle tecniche. Date in ora italiana.
 
-## 2.0.0 · in preparazione (PR #27, ramo `prova-v2` → `main`)
+## 2.1.0 · in preparazione (ramo `allinea-hq-landing`)
+
+### Per chi usa l'app
+- **Pagina per i professionisti (`/pro`) nello stile dell'app.**
+  - Stessi colori scuri (o chiari, se il telefono è in tema chiaro), stesso carattere Space Grotesk, un solo arancione.
+  - Riquadri fermi al posto delle schede che fluttuavano; niente più movimenti in loop.
+  - La mascotte nuova al posto della vecchia lepre disegnata.
+  - Schermate della demo rifatte dalla app vera (prima mostravano la versione vecchia con il nome Elite GK); tolta la schermata «Porta i tuoi clienti», che nell'app non esiste.
+  - Le schermate scorrono da sole solo quando la sezione è in vista, con il pulsante «Ferma lo scorrimento» e le frecce della tastiera.
+  - Nuova domanda nelle FAQ: «Gino Fit Pro è un'app o un software per nutrizionisti?».
+- **Pagina principale (`/`)**: mentre l'app carica si vede subito cos'è Gino Fit, con il link alla pagina Pro. Lo leggono anche Google e le anteprime dei link.
+- **Cabina di regia (HQ)** nello stile dell'app: barra laterale su un gradino di superficie, niente sfumature né etichette in maiuscolo, icone a linee al posto delle emoji, menù a tendina con il nome per i lettori di schermo.
+
+### Tecnico
+- `pro.html`: CSS riscritto con i token «Ink» dell'app, carattere Inter rimosso (`fonts/Inter-latin.woff2`), immagini della demo scaricate solo quando servono, schede ARIA complete (frecce, Inizio/Fine, `aria-controls`, pannelli), pausa conforme a WCAG 2.2.2.
+- `scripts/pro_shots.py`: rifà `pro-img/*.webp` dalla demo v2 (lunedì sera fisso, tema scuro, cliente della demo).
+- `css/hq.css`, `hq.html`, `js/hq*.js`: direzione B; contrasto e nomi accessibili sistemati.
+- `web/index.html`: testo introduttivo con `h1` nello scheletro di caricamento.
+- `scripts/sw_build.mjs`: i link `<a>` ad altre pagine non entrano più nella cache dell'app.
+- Test nuovo `tests/hq_landing.py` (aspetto, tastiera, pausa, axe, niente emoji, schermata di accesso dell'HQ), in CI.
+- Lighthouse (server compresso come Cloudflare): `/pro` 100/100/100/100 su telefono e computer; `/` sul telefono prestazioni da 47 a 67 (primo contenuto da 5,3 a 3,6 s), accessibilità 100, SEO 100.
+
+## 2.0.0 · 25 dicembre 2026 (PR #27)
 
 ### Per chi usa l'app
 - **Nuovo design come app principale.** `/` apre la v2 (React + Astryx); la versione di prima resta su `/v1/` come riserva.

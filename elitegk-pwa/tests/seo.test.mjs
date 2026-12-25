@@ -38,7 +38,9 @@ test("FAQ della pagina Pro: ogni domanda del JSON-LD è anche visibile nella pag
   const j = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(t)[1]);
   const faq = j["@graph"].find((x) => x["@type"] === "FAQPage");
   assert.ok(faq.mainEntity.length >= 3);
-  const body = t.split("</head>")[1].replace(/<[^>]+>/g, "");
+  // testo visibile: si tolgono i tag finché non ne resta nessuno
+  let body = t.split("</head>")[1];
+  for (let prev = ""; prev !== body;) { prev = body; body = body.replace(/<[^>]*>/g, ""); }
   for (const q of faq.mainEntity) { assert.ok(body.includes(q.name), q.name); assert.ok(body.includes(q.acceptedAnswer.text.slice(0, 30)), q.name); }
   assert.doesNotMatch(t, /server in UE/, "affermazione non verificata tolta");
 });
@@ -55,6 +57,6 @@ test("noindex: anteprime dei rami, v1 e /v2/; il dominio principale si indicizza
 });
 
 test("nessun carattere da Google Fonts (privacy e velocità): Inter servito dal sito", () => {
-  for (const f of ["pro.html", "index.html", "_headers"]) assert.doesNotMatch(readFileSync(f, "utf8"), /fonts\.(googleapis|gstatic)\.com/, f);
+  for (const f of ["pro.html", "index.html", "_headers"]) { const x = readFileSync(f, "utf8"); assert.ok(!x.includes("fonts.googleapis.com") && !x.includes("fonts.gstatic.com"), f); }
   assert.ok(existsSync("fonts/Inter-latin.woff2") && existsSync("fonts/OFL-Inter.txt"));
 });

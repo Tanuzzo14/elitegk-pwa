@@ -3,7 +3,7 @@
 // Uso: node --import ./tests/register.mjs tests/e2e_server.mjs [porta]   (dalla cartella elitegk-pwa)
 // Niente segreti veri: utente admin e pepe di prova solo per questo processo.
 import http from "node:http";
-import {readFile, stat} from "node:fs/promises";
+import {readFile} from "node:fs/promises";
 import {extname, join, normalize} from "node:path";
 import {makeDB} from "./d1.mjs";
 const {onRequest: api} = await import("../functions/api/[[path]].js");
@@ -13,13 +13,15 @@ const env = {DB: makeDB(), ADMIN_USER: "admin-e2e", ADMIN_PASSWORD: "Admin-E2E-P
 const TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".xml": "application/xml"};
 async function asset(path) {
-  let p = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, "");
-  let f = join(ROOT, p);
-  try { if ((await stat(f)).isDirectory()) f = join(f, "index.html"); } catch (e) {
-    try { await stat(f + ".html"); f = f + ".html"; } catch (x) { return new Response("non trovato", {status: 404}); }
+  // percorso dentro la cartella dell'app, poi lettura diretta (cartella → index.html, senza estensione → .html)
+  const rel = normalize(decodeURIComponent(path)).replace(/^([/\\]|\.\.[/\\])+/, "");
+  const base = join(ROOT, rel);
+  if (!base.startsWith(ROOT)) return new Response("non trovato", {status: 404});
+  for (const f of [base, join(base, "index.html"), base + ".html"]) {
+    try { const b = await readFile(f); return new Response(b, {headers: {"content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate"}}); }
+    catch (e) { /* il prossimo */ }
   }
-  try { const b = await readFile(f); return new Response(b, {headers: {"content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate"}}); }
-  catch (e) { return new Response("non trovato", {status: 404}); }
+  return new Response("non trovato", {status: 404});
 }
 const port = +process.argv[2] || 8790;
 http.createServer(async (req, res) => {
@@ -32,8 +34,8 @@ http.createServer(async (req, res) => {
   const u = new URL(url);
   const next = async () => u.pathname.startsWith("/api/") ? api({request, env, params: {}}) : asset(u.pathname);
   let r;
-  try { r = await mw({request, env, next, params: {}}); } catch (e) { console.error("errore", req.method, req.url, e && e.stack); r = new Response("errore", {status: 500}); }
-  if (u.pathname.startsWith("/api/") && r.status >= 400) console.log("api", req.method, u.pathname, r.status);
+  try { r = await mw({request, env, next, params: {}}); } catch (e) { console.error("errore", String(req.method).replace(/\W/g, ""), u.pathname.replace(/[^\w/.-]/g, "_"), e && e.message); r = new Response("errore", {status: 500}); }
+  if (u.pathname.startsWith("/api/") && r.status >= 400) console.log("api", String(req.method).replace(/\W/g, ""), u.pathname.replace(/[^\w/.-]/g, "_"), r.status);
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
   const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
   // in locale si va su http: il cookie __Host-sid (che richiede Secure) diventa «e2e-sid» senza Secure, e torna

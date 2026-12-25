@@ -12,7 +12,7 @@
 //   manda {t:"skip"}: solo allora si attiva e la pagina si ricarica una volta (vedi web/src/ui/Aggiorna.jsx).
 /*PRE*/const V="c3f73db088d5",PRE=["/","/apple-touch-icon.png","/css/app.css","/favicon.png","/fonts/barlow-latin-400-normal.woff2","/fonts/barlow-latin-500-normal.woff2","/fonts/barlow-latin-600-normal.woff2","/fonts/barlow-semi-condensed-latin-500-normal.woff2","/fonts/barlow-semi-condensed-latin-600-normal.woff2","/fonts/space-grotesk-latin-ext-wght-normal.woff2","/fonts/space-grotesk-latin-wght-normal.woff2","/icon-192.png","/icon-512.png","/js/agenda.js","/js/app.js","/js/ath-defs.js","/js/cal.js","/js/consent.js","/js/core.js","/js/demo.js","/js/editor.js","/js/game.js","/js/icons.js","/js/pilot.js","/js/pro-client.js","/js/pro-clinic.js","/js/pro-desk.js","/js/pro-tools.js","/js/pro.js","/js/sheets.js","/js/studio.js","/js/views.js","/manifest.webmanifest","/offline/","/v1/","/v2/assets/ProgressBarMarkTooltip-NwW1MTSt.js","/v2/assets/SwipeActionsLayer-CvI42kht.js","/v2/assets/Tooltip-CJg0P-X1.js","/v2/assets/cutText-Be-wcYVz.js","/v2/assets/index-B_jLaJEH.js","/v2/assets/index-CAulJZpC.css","/v2/bff.js","/v2/legacy.css","/v2/mascot/anger.webp","/v2/mascot/despair.webp","/v2/mascot/exhausted.webp","/v2/mascot/flex.webp","/v2/mascot/happiness.webp","/v2/mascot/idle.webp","/v2/mascot/joy.webp","/v2/mascot/portrait.webp","/v2/mascot/sadness.webp","/v2/mascot/thinking.webp","/v2/zeno2.js"];/*/PRE*/
 const PC = "zf-pre-" + V, RA = "zf-rt-asset", RI = "zf-rt-img", OFF = "/offline/";
-const FIXED = /^\/(v2\/assets\/|fonts\/|v2\/mascot\/)|\.(png|webp|svg|woff2)$/;
+const FIXED_DIR = /^\/(?:v2\/assets|fonts|v2\/mascot)\//, FIXED_EXT = /\.(?:png|webp|svg|woff2)$/;
 const NET_ONLY = /^\/(api\/|hq(\.html)?$|share(\.html)?$|cron-worker\/)/;
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(PC).then((c) => c.addAll(PRE))); });
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (e) => {
   // versione: prima la rete, la copia salvata solo se la rete manca. Così una pagina nuova non riceve mai uno script
   // vecchio (era la causa della pagina nera: React nuovo con il bff.js della versione prima).
   if (PRE.includes(u.pathname)) {
-    if (FIXED.test(u.pathname)) { e.respondWith(caches.match(u.pathname, {cacheName: PC}).then((r) => r || fetch(req))); return; }
+    if (FIXED_DIR.test(u.pathname) || FIXED_EXT.test(u.pathname)) { e.respondWith(caches.match(u.pathname, {cacheName: PC}).then((r) => r || fetch(req))); return; }
     e.respondWith(fetch(req, {cache: "no-cache"}).catch(() => caches.match(u.pathname, {cacheName: PC}).then((r) => r || Response.error())));
     return;
   }

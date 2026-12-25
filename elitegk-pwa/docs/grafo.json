@@ -71,7 +71,7 @@
  "file": {
   "elitegk-pwa/sw.js": {
    "righe": 81,
-   "byte": 7527,
+   "byte": 7580,
    "simboli": [
     {
      "nome": "PC",
@@ -82,7 +82,7 @@
      ]
     },
     {
-     "nome": "FIXED",
+     "nome": "FIXED_DIR",
      "riga": 15,
      "tipo": "val",
      "usato_da": []
@@ -10149,8 +10149,8 @@
    ]
   },
   "elitegk-pwa/tests/e2e_server.mjs": {
-   "righe": 40,
-   "byte": 3005,
+   "righe": 46,
+   "byte": 3805,
    "simboli": [
     {
      "nome": "ROOT",
@@ -10206,7 +10206,7 @@
     },
     {
      "nome": "port",
-     "riga": 24,
+     "riga": 26,
      "tipo": "val",
      "usato_da": []
     }
@@ -10414,8 +10414,8 @@
    ]
   },
   "elitegk-pwa/tests/seo.test.mjs": {
-   "righe": 61,
-   "byte": 4220,
+   "righe": 63,
+   "byte": 4394,
    "simboli": [
     {
      "nome": "SITE",

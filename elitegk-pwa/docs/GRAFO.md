@@ -261,7 +261,7 @@ Valori solo nei secret di Cloudflare, mai nel repo.
 Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usate solo nel loro file.
 
 ### `elitegk-pwa/sw.js` (81 righe, 7 KB)
-`PC:14` ← pro.html; `FIXED:15`; `NET_ONLY:16` ← sw.test.mjs; `timeout:26` ← ai.js; `shell:28` ← hq.js; `PLACE:29`; `trim:30`
+`PC:14` ← pro.html; `FIXED_DIR:15`; `NET_ONLY:16` ← sw.test.mjs; `timeout:26` ← ai.js; `shell:28` ← hq.js; `PLACE:29`; `trim:30`
 
 ### `elitegk-pwa/cron-worker/worker.js` (26 righe, 0 KB)
 `run:16` ← core.js, icons.js, pro.html, sw_build.mjs, sw.js, api.test.mjs, d1.mjs, food.test.mjs
@@ -401,8 +401,8 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/tests/d1.mjs` (19 righe, 0 KB)
 `makeDB:4` ← e2e_server.mjs, helpers.mjs
 
-### `elitegk-pwa/tests/e2e_server.mjs` (40 righe, 2 KB)
-`ROOT:11`; `env:12` ← worker.js, _middleware.js, [[path]].js, ai.js, appt.js, auth.js, clinic.js, days.js, db.js, fooddb.js, hq.js, league.js, links.js, pilot.js, push.js, stats.js, studio.js, api.test.mjs, food.test.mjs, helpers.mjs, legal.test.mjs, middleware.test.mjs, security.test.mjs, seo.test.mjs; `TYPES:13`; `asset:15` ← hq-study.js, sw.js; `port:24`
+### `elitegk-pwa/tests/e2e_server.mjs` (46 righe, 3 KB)
+`ROOT:11`; `env:12` ← worker.js, _middleware.js, [[path]].js, ai.js, appt.js, auth.js, clinic.js, days.js, db.js, fooddb.js, hq.js, league.js, links.js, pilot.js, push.js, stats.js, studio.js, api.test.mjs, food.test.mjs, helpers.mjs, legal.test.mjs, middleware.test.mjs, security.test.mjs, seo.test.mjs; `TYPES:13`; `asset:15` ← hq-study.js, sw.js; `port:26`
 
 ### `elitegk-pwa/tests/food.test.mjs` (97 righe, 5 KB)
 `fakeAI:8`; `gem:10`; `MI:11` ← core.js, pro.html
@@ -425,7 +425,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/tests/security.test.mjs` (118 righe, 9 KB)
 `page:8` ← app.js, core.js, pilot.js, pilot.js, middleware.test.mjs
 
-### `elitegk-pwa/tests/seo.test.mjs` (61 righe, 4 KB)
+### `elitegk-pwa/tests/seo.test.mjs` (63 righe, 4 KB)
 `SITE:7`; `mw:8` ← e2e_server.mjs, security.test.mjs; `head:19` ← index.html, hq.html, index.html, cal.js, hq.js, icons.js, pro-client.js, pro-clinic.js, index.html, index.html, pro.html, share.html, index.html, index.html
 
 ### `elitegk-pwa/tests/sw.test.mjs` (19 righe, 0 KB)

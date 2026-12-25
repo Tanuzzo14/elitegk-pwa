@@ -13,6 +13,7 @@
     "@astryxdesign/core": "^0.7.33",
     "@astryxdesign/theme-stone": "^0.7.33",
     "@stylexjs/stylex": "^0.19.2",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

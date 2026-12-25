@@ -85,4 +85,6 @@ export function hold(s: MascotState, i: MascotIntensity, breathe = false): Track
 }
 
 
-export const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// «riduci movimento» del sistema oppure Animazioni spente nell'app (localStorage «zf-anim» = "off", vedi src/ui/motion.js)
+const animOff = () => { try { return localStorage.getItem("zf-anim") === "off"; } catch (e) { return false; } };
+export const reduced = () => animOff() || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);

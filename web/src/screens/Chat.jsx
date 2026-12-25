@@ -8,7 +8,7 @@ import {Button} from "@astryxdesign/core/Button";
 import {Section} from "@astryxdesign/core/Section";
 import {TextArea} from "@astryxdesign/core/TextArea";
 import {Spinner} from "@astryxdesign/core/Spinner";
-import {EmptyState} from "@astryxdesign/core/EmptyState";
+import Stato from "../ui/Stato.jsx";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
 import Back from "../ui/Back.jsx";
 import ZenoLive from "../ui/ZenoLive.jsx";
@@ -44,7 +44,7 @@ export default function Chat() {
                 </HStack>
               ))}
             </VStack>
-          ) : <EmptyState title="Ancora nessun messaggio" description="Scrivi una domanda, un dolore, una difficoltà o un dubbio sul cibo: arriva al tuo professionista." isCompact/>}
+          ) : <Stato tipo="vuoto" title="Ancora nessun messaggio" text="Scrivi una domanda, un dolore, una difficoltà o un dubbio sul cibo: arriva al tuo professionista."/>}
           <VStack gap={3}>
             {d.pros.length > 1 ? (
               <SegmentedControl size="lg" label="A chi" value={pro} onChange={setPro}>{d.pros.map((p) => <SegmentedControlItem key={p.pro} value={String(p.pro)} label={p.name}/>)}</SegmentedControl>

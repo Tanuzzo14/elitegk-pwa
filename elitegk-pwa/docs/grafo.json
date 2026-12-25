@@ -6,7 +6,7 @@
    "/js/hq.js"
   ],
   "elitegk-pwa/index.html": [
-   "/v2/assets/index-kAr8aM7M.js",
+   "/v2/assets/index-sRAG2T3Y.js",
    "/js/core.js",
    "/js/icons.js",
    "/js/game.js",
@@ -3591,6 +3591,7 @@
      "riga": 13,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/index.html",
       "elitegk-pwa/js/app.js",
       "elitegk-pwa/js/icons.js"
      ]
@@ -3996,6 +3997,7 @@
      "riga": 198,
      "tipo": "fn",
      "usato_da": [
+      "elitegk-pwa/index.html",
       "elitegk-pwa/pro.html"
      ]
     },

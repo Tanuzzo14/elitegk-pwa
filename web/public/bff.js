@@ -31,10 +31,17 @@ window.ZFH={draw(keep){try{gSync()}catch(e){}ver++;keepScroll=!!keep;subs.forEac
  sub(f){subs.add(f);return()=>subs.delete(f)},get ver(){return ver}};
 
 // azioni permesse: solo funzioni del motore elencate qui (niente eval, la CSP lo vieta)
-const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit","tutStart","iosInstall","privacyS"]);
+const ACT=new Set(["tm","th","te","ss","sLoad","setAlt","mrDone","rwTake","foStart","foStop","foAdd","tsp","spAll","spReset","xDel","go","sleepS","jourS","wtS","msS","tsS","xS","aiS","setS","fstart","tsu","rtS","evX","ttoS","bcT","eaS","wkCyc","wkReset","mvS","lesS","dgSheet","zPet","inf","rpeSet","apAct","apIcs","apAll","consSheet","shareSheet","ezSet","nuS","fbS","pcS","peOpen","nwOpen","invS","proAddS","proGrS","proSelf","agEd","stMg","stAg","msgS","noteS","plImp","tutStart","dmExit","pRen","cheer","closeS","rd","jump","exp","plEdit","tutStart","iosInstall","privacyS","aiPre"]);
 // Privacy e dati (Step 3): documenti, copia dei dati, eliminazione dell'account. Testi fissi; exp() e delS() sono del motore
 function privacyS(){sheet(`<h2>Privacy e dati</h2><p class="sm">Cosa raccogliamo, perché, per quanto tempo e quali sono i tuoi diritti.</p><div style="display:grid;gap:8px"><a class="btn g" href="/privacy/" target="_blank" rel="noopener">Informativa sulla privacy</a><a class="btn g" href="/termini/" target="_blank" rel="noopener">Termini d’uso</a><a class="btn g" href="/cookie/" target="_blank" rel="noopener">Cookie e memoria del telefono</a></div><h3 style="margin-top:18px">I tuoi dati</h3><p class="sm">Scarica una copia di tutto quello che hai nell’app, in un file che puoi aprire o portare altrove.</p><button class="btn" onclick="exp()">Scarica i miei dati</button>${typeof me!="undefined"&&me?`<p class="sm" style="margin-top:14px">Puoi eliminare l’account quando vuoi: si cancellano piano, diario, misure e messaggi.</p><button class="btn g" onclick="delS()">Elimina il mio account</button>`:""}<h3 style="margin-top:18px">Domande sulla privacy</h3><p class="sm">Gino Fit è in sviluppo: per una richiesta sui tuoi dati scrivici da qui.</p><button class="btn g" onclick="fbS()">Scrivici</button><p class="xs mu" style="margin-top:14px">Consensi per il tuo professionista: Impostazioni › Il tuo team.</p>`)}
 window.privacyS=privacyS;
+// Home v2 (direzione B): la tessera «Hai mangiato altro?» apre la stessa finestra di sempre (aiS) con il testo già scritto;
+// il calcolo parte solo quando l'utente lo conferma nella finestra, come prima.
+function aiPre(ds,txt){aiS(ds);if(txt&&typeof AF!="undefined"&&AF){AF.txt=String(txt).slice(0,300);afDraw()}}
+window.aiPre=aiPre;
+// senza rete con giorni non ancora inviati: la Home lo dice (stato «errore» della direzione B); si ridisegna quando cambia la rete
+function syncVM(){try{if(typeof DEMO!="undefined"&&DEMO||typeof me=="undefined"||!me||typeof SYN=="undefined"||!SYN||navigator.onLine!==false)return null;let n=0;for(const k in st.log)if(SYN.d[k]!==JSON.stringify(st.log[k]))n++;return n?{n}:null}catch(e){return null}}
+addEventListener("online",()=>{try{draw()}catch(e){}});addEventListener("offline",()=>{try{draw()}catch(e){}});
 // iPhone e iPad: Safari non ha un pulsante per installare, si spiega come fare (testo fisso)
 function iosInstall(){sheet(`<h2>Installa Gino Fit</h2><p>Su iPhone e iPad si aggiunge dalla schermata di condivisione.</p><ol class="sm" style="line-height:1.7"><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>.</li></ol><p class="mu sm">Dalla schermata Home si apre come un'app, anche senza rete, e riceve le notifiche.</p><button class="btn" onclick="closeS()">Ho capito</button>`)}
 window.iosInstall=iosInstall;
@@ -62,7 +69,7 @@ function todayVM(){if(!hasPlan())return null;const p=PL(),t=new Date(),ds=iso(to
   hero:it(N.hero),also:N.also.map(it),later:N.later.slice(0,5).map(it),
   planUpd:st.planRev&&st.planSeen!=st.planRev&&!(me&&me.pro&&st.planBy==me.pro.name)?{by:st.planBy||"Il tuo professionista",name:PL().name,at:st.planAt?new Date(st.planAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):""}:null,
   habits:st.hb.map(x=>({id:x.id,n:x.n,ic:icon(x.i),on:!!(g.h&&g.h[x.id])})),work:wi?{n:wi.W.n,done:wi.done,of:wi.n,every:wi.W.every,from:st.set.wf,to:st.set.wt}:null,
-  kc:s.kc,kt:s.kt,hasMeals:!!p.meals,sleep:sleepVM(ds,g,p),wo:{done:exd,of:ex.length},slh:s.sl,hb:{done:st.hb.filter(x=>g.h&&g.h[x.id]).length,of:st.hb.length},
+  kc:s.kc,kt:s.kt,hasMeals:!!p.meals,ml:(()=>{const sl=slots(today0(),ds);return{done:sl.filter(x=>g.m&&g.m[x.id]).length,of:sl.length}})(),sync:syncVM(),sleep:sleepVM(ds,g,p),wo:{done:exd,of:ex.length},slh:s.sl,hb:{done:st.hb.filter(x=>g.h&&g.h[x.id]).length,of:st.hb.length},
   focus:p.focus?{n:p.focus.n,ic:icon(p.focus.ic),min:g.fo||0,goal:p.focus.goal,len:p.focus.len,running:st.ft?foMin():null}:null,
   reward:p.reward?{n:p.reward.n,min:p.reward.min,taken:!!g.rw}:null,
   quote:{t:Q[0],a:Q[1],w:Q[2]},lesson:{i:li,of:LS.length,t:les.t,x:les.i,p:les.p},jd:!!g.jd,

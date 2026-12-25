@@ -51,6 +51,8 @@ jobs:
         run: python tests/pwa_check.py
       - name: Mascotte (stati, coda, immagini di riserva, riduci movimento)
         run: python tests/mascot_check.py
+      - name: "Redesign B: tessere, anelli, barra, stati, Animazioni"
+        run: python tests/redesign_b.py
       # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
       - name: Regressioni al pixel della v1
         run: |

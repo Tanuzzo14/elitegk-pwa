@@ -3,7 +3,7 @@
 import {useEffect, useRef} from "react";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
 import {VStack} from "@astryxdesign/core/VStack";
-import {Spinner} from "@astryxdesign/core/Spinner";
+import {Scheletro} from "./ui/Stato.jsx";
 import BottomTabs from "./ui/BottomTabs.jsx";
 import Page, {Shell} from "./ui/Page.jsx";
 import Host from "./ui/Host.jsx";
@@ -41,7 +41,7 @@ export default function App() {
     last.current = sh.tab;
     window.ZF.after(sh.desk ? "desk" : sh.tab);
   }, [ver]);
-  if (!ver || !sh) return <Page><VStack hAlign="center" paddingBlock={10}><Spinner label="Caricamento"/></VStack></Page>;
+  if (!ver || !sh) return <Page><Scheletro/></Page>;
   // scrivania del Pro su schermo largo: layout del motore a tutta pagina
   if (sh.desk) return <><Host html={sh.dmBar}/><Host page html={vm.legacy("desk")}/><Aggiorna/></>;
   const legacyPage = sh.tab === "x" || !sh.hasPlan || (sh.tab === "t" && sh.ez);

@@ -52,7 +52,7 @@ export async function onRequest({request:req,env}){
     for(const x of(Array.isArray(o.rm)?o.rm:[])){if(!x||!(x.at<=now&&x.at>now-20*60000))continue;const g=(o.log||{})[x.ds]||{};
      if(x.k=="wo"&&(g.ws||(g.e&&Object.values(g.e).some(Boolean))))continue;if(x.k=="jd"&&g.jd)continue;if(x.k=="m"&&g.m&&g.m[x.s])continue;if(x.k=="su"&&g.su&&g.su[x.s])continue;if(x.k=="rt"&&g.rt&&g.rt[x.s])continue;
      const ins=await env.DB.prepare("INSERT OR IGNORE INTO rem_sent(uid,id,at) VALUES(?,?,?)").bind(r.uid,String(x.id),now).run();if(!ins.meta||!ins.meta.changes)continue;
-     due++;n+=await push(env,r.uid,String(x.t||"Zeno 🐇").slice(0,90),String(x.b||"").slice(0,220),String(x.p||"/").startsWith("/")?x.p:"/",env.APP_HOST||url.host)}}
+     due++;n+=await push(env,r.uid,String(x.t||"Gino 🐇").slice(0,90),String(x.b||"").slice(0,220),String(x.p||"/").startsWith("/")?x.p:"/",env.APP_HOST||url.host)}}
    n+=await apptCron(env,env.APP_HOST||url.host);await pilotClean(env);await statsClean(env);await env.DB.prepare("DELETE FROM rem_sent WHERE at<?").bind(now-3*864e5).run();await env.DB.prepare("DELETE FROM sessions WHERE exp<?").bind(now).run();try{await env.DB.prepare("DELETE FROM rl WHERE t<?").bind(now-864e5).run();await env.DB.prepare("DELETE FROM audit WHERE at<?").bind(now-365*864e5).run()}catch(e){}return J({ok:1,users:rows.length,due,sent:n})}
   const u=String(body.u||"").toLowerCase().trim(),pw=String(body.p||"");
   const adm=env.ADMIN_USER&&env.ADMIN_PASSWORD&&u===env.ADMIN_USER.toLowerCase();
@@ -155,7 +155,7 @@ export async function onRequest({request:req,env}){
    // se nessun modello ha risposto, il motivo tecnico (d) torna al client per capire cosa succede
    if(it&&it.fail){if(env.TEST_LOG)console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",...(isAdm?{d:it.err}:{})},it.quota?503:502)}
    return J({ok:1,items:it})}
-  if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
+  if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Gino 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta
   if(p=="invite/accept"&&m=="POST"){await aud(env,me.id,"invite/accept",body.code);const i=await env.DB.prepare("SELECT * FROM invites WHERE code=?").bind(String(body.code||"")).first();if(!i||i.used_by)return J({e:"Invito non valido o già usato"},404);if(i.pro==me.id)return J({e:"Non puoi accettare un tuo invito"},400);
    const cl=await clash(env,me.id,i.pro,i.scope);if(cl.length&&!body.replace)return J({e:"conflict",conflict:cl.map(c=>({name:c.name,areas:c.areas}))},409);if(cl.length)await cede(env,me.id,cl,i.scope,me.username,url.host);

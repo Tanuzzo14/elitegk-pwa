@@ -1,9 +1,9 @@
-/* ---------- Pilota: feedback e guida di Zeno al primo utilizzo ----------
+/* ---------- Pilota: feedback e guida di Gino al primo utilizzo ----------
    Feedback (server: lib/api/pilot.js, endpoint fb; si leggono nell'HQ):
    - fbAsk(k): dopo il primo uso di una funzione, una domanda sola «Com'è andata?» (una volta per funzione, st.set.fbd)
    - fbS(): «Qualcosa non è chiaro?» da Impostazioni e dal pannello Pro
    - fbWeek(): una volta a settimana ai professionisti, «Cosa ti ha fatto perdere tempo?»
-   Guida (tutStart): passi con Zeno sopra gli elementi veri della schermata; c = cliente, p = professionista, s = studio.
+   Guida (tutStart): passi con Gino sopra gli elementi veri della schermata; c = cliente, p = professionista, s = studio.
    Si vede una volta per tipo (st.set.tut), si può saltare e rivedere da Impostazioni. Nella demo la guida del Pro parte da sola. */
 const FBK={af:"«Hai mangiato altro?»",ap:"l’agenda",pl:"l’invio del piano",ez:"la vista essenziale",st:"lo studio"};
 function fbSeen(k){st.set.fbd=st.set.fbd||{};return !!st.set.fbd[k]}
@@ -26,14 +26,14 @@ function fbWeek(){if(DEMO||!me||!me.pro)return "";const w=st.set.fbw||0;if(Date.
 <textarea id="fbwt" rows="2" maxlength="600" placeholder="es. Copiare lo stesso pasto su più giorni"></textarea><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" onclick="fbWSend()">Invia</button><button class="lk" onclick="st.set.fbw=Date.now();sv();rd()">Non ora</button></div></section>`}
 async function fbWSend(){const t=($("fbwt").value||"").trim();if(!t){toast("Scrivi una riga, oppure tocca Non ora");return}FBM=null;if(await fbSend("settimana",t)){st.set.fbw=Date.now();sv();rd()}}
 
-/* ---- guida con Zeno ---- */
+/* ---- guida con Gino ---- */
 const TUT={
- c:[["",`Ciao, sono Zeno. Ti faccio vedere l’app in quattro passi. Se vuoi, puoi saltare.`],
+ c:[["",`Ciao, sono Gino. Ti faccio vedere l’app in quattro passi. Se vuoi, puoi saltare.`],
   [".now,.card.ez",`Qui trovi cosa fare <b>adesso</b>: il pasto, l’allenamento o l’abitudine del momento.`],
   ["#hab,.ezhb",`Quando fai qualcosa, toccalo: si segna come <b>fatto</b> e chi ti segue lo vede.`],
   ["#nav [data-t=m],#nav button:nth-child(3)",`Nella scheda <b>Dieta</b> ci sono tutti i pasti. Se mangi qualcosa di diverso, scrivilo come lo diresti a un amico: le calorie le calcolo io.`],
   ["",`Ultima cosa: attiva le <b>notifiche</b>, così ti ricordo pasti, allenamenti e appuntamenti.`,"notif"]],
- p:[["",`Ciao, sono Zeno. Questo è il tuo pannello. Ti mostro le quattro cose che userai di più.`],
+ p:[["",`Ciao, sono Gino. Questo è il tuo pannello. Ti mostro le quattro cose che userai di più.`],
   ["#dk-pr,#prn",`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori, messaggi, chi si è fermato. Il resto procede da solo.`],
   ["#dk-cl,#pcl",`Tocca un cliente per aprire la sua <b>scheda</b>: aderenza, piano, cartella, messaggi.`],
   ["#dk-ag,#agp",`L’<b>agenda</b>: fissi un appuntamento e al cliente arriva la notifica, più un promemoria il giorno prima e un’ora prima.`],
@@ -43,7 +43,7 @@ const TUT={
 // giro guidato della demo per i professionisti: apre davvero le schermate, passo per passo (anche da telefono)
 const dmC=()=>(typeof PD!="undefined"&&PD&&PD.clients||[]).find(c=>c.status=="on"&&c.x&&!c.x.np)||(PD&&PD.clients[0]);
 const TUD=()=>{const nu=DEMO=="nu",pt=DEMO=="pt";return[
- {t:`Ciao, sono Zeno. In due minuti ti mostro come lavoreresti con Gino Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
+ {t:`Ciao, sono Gino. In due minuti ti mostro come lavoreresti con Gino Fit ${nu?"con i tuoi pazienti":"con i tuoi clienti"}. I dati sono inventati e non salviamo niente. Puoi uscire quando vuoi con «Salta».`,go:()=>{closeS();if(tab!="x")go("x")}},
  {s:"#dk-pr,#prn",t:`Ogni mattina qui trovi <b>chi ha bisogno di te</b>: dolori o difficoltà segnalati, messaggi, chi si è fermato, abbonamenti da rinnovare. Chi procede bene non ti fa perdere tempo.`},
  {s:"#dk-ag,#agp",t:`La tua <b>agenda</b>, come Teams o Google Calendar. ${matchMedia("(pointer:coarse)").matches?"Tocca":"Trascina su"} uno spazio libero per fissare un appuntamento: ${nu?"il paziente":"il cliente"} riceve la notifica e i promemoria il giorno prima e un’ora prima.`},
  {s:".cxt",t:`Questa è la <b>scheda ${nu?"del paziente":"del cliente"}</b>. In Panoramica vedi l’aderenza, i check-in e cosa ha segnato giorno per giorno.`,go:()=>{const c=dmC();if(c)pcS(c.id,"ov")}},

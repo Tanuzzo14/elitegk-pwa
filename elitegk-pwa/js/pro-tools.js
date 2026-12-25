@@ -1,5 +1,5 @@
 /* Gino Fit · Promemoria, abbonamenti e procedura guidata per il nuovo cliente */
-/* ---------- promemoria (inviati dal server con la voce di Zeno) ---------- */
+/* ---------- promemoria (inviati dal server con la voce di Gino) ---------- */
 const RMD={wo:1,sc:1,jd:1,m:0,su:1,rt:1,bk:1,pq:1};const rmS=()=>Object.assign({},RMD,st.set.rm||{});
 function remCalc(){if(!me||!hasPlan())return[];const R=rmS(),out=[],now=Date.now(),t=today(),S=streaks(),cut=s=>s.length>90?s.slice(0,88)+"…":s;
  const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round((h%1)*60),0,0);return x.getTime()};
@@ -20,7 +20,7 @@ function remCalc(){if(!me||!hasPlan())return[];const R=rmS(),out=[],now=Date.now
  if(R.bk)[2,3,5,7,30].forEach(n=>{const d=addD(t,n),ds=iso(d),z=zrot("bk"+n,iso(t),{});out.push({id:iso(t)+":bk"+n,k:"bk",ds,at:at(d,19),t:z.t,b:z.b,p:"/?go=t"})});
  const L=out.filter(x=>x.at>now-6e4).sort((a,b)=>a.at-b.at);return[...L.filter(x=>x.k!="bk").slice(0,12),...L.filter(x=>x.k=="bk")]}
 function rmBox(){if(!me||!PUSH)return"";const R=rmS(),it=(k,ic,n,s)=>`<label class="rmi"><span class="hi">${ic}</span><span class="f1"><b>${n}</b><br><small class="mu">${s}</small></span><input type="checkbox" ${R[k]?"checked":""} onchange="st.set.rm=Object.assign(rmS(),{${k}:this.checked?1:0});sv()"></label>`;
- return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Zeno 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("pq","🏛️","Pensiero del giorno","alle 7:30, la citazione stoica di oggi")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+it("bk","🐇","Se ti perdo di vista","dopo 2, 3, 5 e 7 giorni senza aprire l’app, un saluto dopo un mese, poi basta")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
+ return `<div class="sm" style="font-weight:800;margin:14px 0 4px">Promemoria di Gino 🐇</div><div class="xs mu" style="margin-bottom:6px">Arrivano solo se non hai ancora fatto la cosa.</div>`+it("wo","🏋️","Allenamento",`15 minuti prima (alle ${st.set.tt||"18:30"} parte la seduta)`)+it("sc","🔥","Serie a rischio","alle 20:30, se sei sotto i "+GOAL+" punti")+it("pq","🏛️","Pensiero del giorno","alle 7:30, la citazione stoica di oggi")+it("jd","🏛️","Esame serale","alle 21:30, se non l’hai ancora fatto")+it("bk","🐇","Se ti perdo di vista","dopo 2, 3, 5 e 7 giorni senza aprire l’app, un saluto dopo un mese, poi basta")+(hasML(PL())?it("m","🍽️","Pasti","all’orario di ogni pasto del piano"):"")+((PL().sup||[]).length?it("su","💊","Integratori","all’orario indicato nel piano"):"")+((PL().rt||[]).length?it("rt","⏱️","Routine","all’orario della routine"):"")}
 
 /* icone lineari minimal del pannello Pro (disegnate a mano, tratto 1.8) */
 const IK={

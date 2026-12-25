@@ -1,4 +1,4 @@
-// Home (direzione B «Bento vivo»): Zeno con la frase del momento, poi le tessere: anelli del giorno con i punti,
+// Home (direzione B «Bento vivo»): Gino con la frase del momento, poi le tessere: anelli del giorno con i punti,
 // allenamento, dieta, «Hai mangiato altro?», sonno e abitudini. Gli avvisi che chiedono una risposta (piano aggiornato,
 // appuntamenti, consensi) e la mancanza di rete compaiono solo quando ci sono. Stesse azioni del motore di prima.
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
@@ -106,7 +106,7 @@ export default function Home({d}) {
 
       <Spot id="zeno">
         <HStack gap={3} vAlign="center">
-          <ZenoLive mood={d.zeno.mood} pose={poseOf(d)} size={110} label="Zeno: toccalo"/>
+          <ZenoLive mood={d.zeno.mood} pose={poseOf(d)} size={110} label="Gino: toccalo"/>
           <VStack gap={1}>
             <Heading level={2}>{d.zeno.t.replace(/[.!]+$/, "")}</Heading>
             {d.zeno.s ? <Text color="secondary">{d.zeno.s}</Text> : null}

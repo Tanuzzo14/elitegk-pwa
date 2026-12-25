@@ -7,7 +7,7 @@
 
 - `elitegk-pwa/cookie/index.html` → (nessuno script esterno)
 - `elitegk-pwa/hq.html` → `/js/hq-data.js`, `/js/hq-study.js`, `/js/hq.js`
-- `elitegk-pwa/index.html` → `/v2/assets/index-DXi15gRC.js`, `/js/core.js`, `/js/icons.js`, `/js/game.js`, `/js/views.js`, `/js/sheets.js`, `/js/pro.js`, `/js/editor.js`, `/js/pro-tools.js`, `/js/demo.js`, `/js/pro-desk.js`, `/js/pro-client.js`, `/js/ath-defs.js`, `/js/pro-clinic.js`, `/js/consent.js`, `/js/cal.js`, `/js/agenda.js`, `/js/pilot.js`, `/js/studio.js`, `/v2/zeno2.js`, `/v2/bff.js`, `/js/app.js`
+- `elitegk-pwa/index.html` → `/v2/assets/index-D5gxq9lJ.js`, `/js/core.js`, `/js/icons.js`, `/js/game.js`, `/js/views.js`, `/js/sheets.js`, `/js/pro.js`, `/js/editor.js`, `/js/pro-tools.js`, `/js/demo.js`, `/js/pro-desk.js`, `/js/pro-client.js`, `/js/ath-defs.js`, `/js/pro-clinic.js`, `/js/consent.js`, `/js/cal.js`, `/js/agenda.js`, `/js/pilot.js`, `/js/studio.js`, `/v2/zeno2.js`, `/v2/bff.js`, `/js/app.js`
 - `elitegk-pwa/offline/index.html` → (nessuno script esterno)
 - `elitegk-pwa/privacy/index.html` → (nessuno script esterno)
 - `elitegk-pwa/pro.html` → (nessuno script esterno)

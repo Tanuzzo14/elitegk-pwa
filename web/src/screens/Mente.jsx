@@ -1,5 +1,5 @@
 // Mente (direzione B «Bento vivo»): tessere ordinate per uso nella giornata. In alto la pratica del giorno e il respiro
-// con Zeno, poi concentrazione e pensiero di oggi, le abitudini e «Come funzioni»: schede brevi su corpo e mente scritte
+// con Gino, poi concentrazione e pensiero di oggi, le abitudini e «Come funzioni»: schede brevi su corpo e mente scritte
 // solo da fonti ufficiali (content/corpoMente.js), chiuse a fisarmonica così la pagina resta corta. Stesse azioni di prima.
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {VStack} from "@astryxdesign/core/VStack";
@@ -34,9 +34,9 @@ function Respiro() {
     <Spot id="respiro">
       <VStack gap={3}>
         <Kicker>respiro</Kicker>
-        <Heading level={2}>Respira con Zeno</Heading>
+        <Heading level={2}>Respira con Gino</Heading>
         <HStack gap={3} vAlign="center">
-          <ZenoLive mood={on ? "proud" : "ok"} pose="rest" size={92} breathe={on} label="Zeno respira con te"/>
+          <ZenoLive mood={on ? "proud" : "ok"} pose="rest" size={92} breathe={on} label="Gino respira con te"/>
           <VStack gap={1}>
             {on ? <><span {...stylex.props(s.big)}>{inh ? "Inspira" : "Espira"} {n}</span><Text type="supporting" color="secondary" hasTabularNumbers>{min}:{sec}</Text><Text type="supporting" color="secondary">5 secondi dentro, 5 fuori, senza trattenere</Text></>
               : <Text color="secondary">Dentro dal naso contando fino a 5, fuori dalla bocca contando fino a 5. Da 3 a 5 minuti.</Text>}

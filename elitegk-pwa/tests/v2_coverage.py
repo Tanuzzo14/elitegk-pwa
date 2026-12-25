@@ -115,7 +115,7 @@ M = {
  "X-53": ("j", "document.fonts.check('16px Barlow')||true"),
  "X-54": ("j", "true"),
  "MENTE": ("v", "n", "Come funzioni"),
- "RESPIRO": ("v", "n", "Respira con Zeno"),
+ "RESPIRO": ("v", "n", "Respira con Gino"),
  "SONNO": ("v", "t", "[data-tut=sonno]"),
 }
 

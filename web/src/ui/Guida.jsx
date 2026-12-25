@@ -1,4 +1,4 @@
-// Guida di Zeno (v2): illumina una parte dello schermo alla volta, il resto si scurisce, Zeno spiega in una frase.
+// Guida di Gino (v2): illumina una parte dello schermo alla volta, il resto si scurisce, Gino spiega in una frase.
 // Parte da sola al primo accesso (tutMaybe del motore → evento zf-guida), si rivede da Impostazioni.
 import {useEffect, useLayoutEffect, useState} from "react";
 import {VStack} from "@astryxdesign/core/VStack";
@@ -9,7 +9,7 @@ import ZenoLive from "./ZenoLive.jsx";
 import {act} from "../bff/zf.js";
 
 const STEPS = [
-  {tab: "t", s: "zeno", t: "Ciao, sono Zeno. Ti accompagno ogni giorno: toccami quando vuoi, ti rispondo con un saluto.", m: "happy", p: "wave"},
+  {tab: "t", s: "zeno", t: "Ciao, sono Gino. Ti accompagno ogni giorno: toccami quando vuoi, ti rispondo con un saluto.", m: "happy", p: "wave"},
   {tab: "t", s: "punti", t: "Ogni cosa che fai vale punti. Raggiungi l’obiettivo del giorno e la serie cresce."},
   {tab: "t", s: "sonno", t: "La mattina segna come hai dormito: bastano due orari e la qualità."},
   {tab: "t", s: "abitudini", t: "Spunta le abitudini quando le fai. Io festeggio con te.", m: "proud", p: "cheer"},
@@ -40,7 +40,7 @@ export default function Guida() {
   const end = () => { window.ZF.tutDone(k); setK(null); setR(null); act("go", "t"); window.ZF.toast(k === "d" ? "Buon giro: prova pure tutto da solo" : "Buon lavoro. La guida la ritrovi in Impostazioni"); };
   const vh = window.innerHeight, pad = 8, below = r ? r.y + r.h / 2 < vh / 2 : true;
   return (
-    <section role="dialog" aria-modal="true" aria-label="Guida di Zeno" style={{position: "fixed", inset: 0, zIndex: 200}}>
+    <section role="dialog" aria-modal="true" aria-label="Guida di Gino" style={{position: "fixed", inset: 0, zIndex: 200}}>
       {/* velo scuro con un buco sul punto illuminato (maschera SVG: niente velo bianco sopra la pagina) */}
       <svg width="100%" height="100%" aria-hidden="true" style={{position: "fixed", inset: 0}}>
         <defs><mask id="zf-guida-m"><rect width="100%" height="100%" fill="white"/>{r ? <rect x={r.x - pad} y={r.y - pad} width={r.w + pad * 2} height={r.h + pad * 2} rx="16" fill="black"/> : null}</mask></defs>
@@ -49,7 +49,7 @@ export default function Guida() {
       </svg>
       <section style={{position: "fixed", left: 12, right: 12, maxWidth: 460, marginInline: "auto", [below ? "bottom" : "top"]: below ? 84 : 16, background: "var(--color-background-surface)", color: "var(--color-text-primary)", borderRadius: 20, padding: 16, border: "1px solid var(--color-border-emphasized)"}}>
         <HStack gap={3} vAlign="center">
-          <ZenoLive key={i} mood={S.m || "ok"} pose={S.p || "coach"} size={70} label="Zeno"/>
+          <ZenoLive key={i} mood={S.m || "ok"} pose={S.p || "coach"} size={70} label="Gino"/>
           <VStack gap={3}>
             <Text>{S.t}</Text>
             <HStack gap={2} vAlign="center">

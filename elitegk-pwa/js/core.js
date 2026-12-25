@@ -1,4 +1,4 @@
-/* Gino Fit · Motore dell'app: utilità, calendario, pasti, integratori, Zeno, stoicismo, stato, punteggio */
+/* Gino Fit · Motore dell'app: utilità, calendario, pasti, integratori, Gino, stoicismo, stato, punteggio */
 /* errori dal campo: un errore JavaScript sul telefono di qualcuno arriva anonimo nella cabina di regia (lib/api/pilot.js). Al massimo 5 per sessione, senza ripetizioni. */
 (()=>{const S=new Set();let n=0;const send=(m,src)=>{try{m=String(m||"").slice(0,300);src=String(src||"").replace(location.origin,"").slice(0,160);const k=m+"|"+src;if(!m||S.has(k)||n>=5)return;S.add(k);n++;
  const b=JSON.stringify({m,src,page:(location.search.match(/demo=\w+/)||[""])[0]||(typeof tab!="undefined"?"tab:"+tab:""),ver:(document.querySelector('script[src*="core.js"]')||{}).src?"web":"",ua:navigator.userAgent.replace(/\(.*?\)/g,"").slice(0,60)});
@@ -360,8 +360,8 @@ function pkOf(x){if(x[4]&&x[4].pk)return[null,x[4].pk,...(x[4].pn||["confezione"
 function pkTxt(x){const k=pkOf(x);if(!k||!(x[1]>0))return"";const n=Math.ceil(x[1]/k[1]-.05);const u=(x[3]||"g")=="pz"?"":(x[3]=="ml"?" ml":" g");return `≈ ${n} ${n==1?k[2]:k[3]}${u?` da ${k[1]>=1000&&u==" ml"?n1(k[1]/1000)+" L":k[1]+u}`:""}`}
 const fqty=(g,u)=>u=="g"?(g>=1000?n1(g/1000)+" kg":g+" g"):u=="ml"?(g>=1000?n1(g/1000)+" L":g+" ml"):g+" "+u;
 
-/* ---------- mascotte: Zeno, la lepre stoica (fascia arancione, sempre in movimento) ---------- */
-/* ---------- Zeno, la lepre: l'anima dell'app ----------
+/* ---------- mascotte: Gino (prima Gino), la lepre stoica (fascia arancione, sempre in movimento) ---------- */
+/* ---------- Gino, la lepre: l'anima dell'app ----------
    zeno(umore,dimensione,posa) · umori: ok happy proud worried sleepy wink · pose: rest wave cheer think coach run */
 const ZC={f:"#F07B2A",fd:"#D35E14",fl:"#FFA25E",c:"#FFF3E2",cs:"#F1D9BC",p:"#FFC2A8",n:"#13294B",e:"#13294B"};
 function zeno(m="ok",sz=72,pose){const Z=ZC,P=pose||({proud:"cheer",worried:"think"}[m])||"rest";let eyes,mouth,extra="",front="",brow="";
@@ -386,7 +386,7 @@ function zeno(m="ok",sz=72,pose){const Z=ZC,P=pose||({proud:"cheer",worried:"thi
  else arms=arm("zal",34,86,18)+arm("zar",86,86,-18);
  const earL=`<g class="zw zl"><ellipse cx="44" cy="22" rx="10" ry="23" fill="${Z.f}" transform="rotate(-13 44 44)"/><ellipse cx="44" cy="24" rx="5.4" ry="17" fill="${Z.p}" transform="rotate(-13 44 44)"/></g>`;
  const earR=`<g class="zw zr"><ellipse cx="76" cy="22" rx="10" ry="23" fill="${Z.f}" transform="rotate(13 76 44)"/><ellipse cx="76" cy="24" rx="5.4" ry="17" fill="${Z.p}" transform="rotate(13 76 44)"/><path d="M79 2.5q9.5-1 12.5 8.5q-6-2.6-11.4 1.4z" fill="${Z.fd}"/></g>`;
- return `<svg class="zn ${m} p-${P}" width="${sz}" height="${sz}" viewBox="0 0 120 120" role="img" aria-label="Zeno, la lepre di Gino Fit"><defs><radialGradient id="zgB" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${Z.fl}"/><stop offset=".55" stop-color="${Z.f}"/><stop offset="1" stop-color="${Z.fd}"/></radialGradient></defs>`+
+ return `<svg class="zn ${m} p-${P}" width="${sz}" height="${sz}" viewBox="0 0 120 120" role="img" aria-label="Gino, la mascotte di Gino Fit"><defs><radialGradient id="zgB" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${Z.fl}"/><stop offset=".55" stop-color="${Z.f}"/><stop offset="1" stop-color="${Z.fd}"/></radialGradient></defs>`+
  `<ellipse class="zsh" cx="60" cy="117" rx="30" ry="3" fill="#0B1F3A" opacity=".12"/>`+earL+earR+
  `<g class="zbd"><ellipse cx="60" cy="90" rx="31" ry="25" fill="url(#zgB)"/><circle cx="60" cy="53" r="30" fill="url(#zgB)"/><ellipse cx="60" cy="94" rx="19.5" ry="17" fill="${Z.c}"/>`+
  `<path d="M32.5 37q27.5-14 55 0l-1.4 6.4q-26.1-12-52.2 0z" fill="${Z.n}"/><path d="M34.2 40.4q25.8-11.6 51.6 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/><g class="ztl"><path d="M86 37.6l11.5-4.8-2.3 6.8 5.6 3.8-11-.6z" fill="${Z.n}"/></g>`+
@@ -405,9 +405,9 @@ function znMsg(){const ds=iso(today()),sc=dstat(ds).sc||0,S=streaks(),hr=new Dat
  if(hr<11)return{m:"ok",t:"Buongiorno. Obiettivo di oggi: 70 punti",s:S.cur?`${ser} Non spezzarla proprio oggi.`:"Inizia dalla prima cosa della schermata Adesso."};
  return{m:"ok",t:`Oggi sei a ${sc} punti su ${GOAL}`,s:ser||"Un passo alla volta: la prossima cosa è qui sopra."}}
 function znCard(){const z=znMsg(),sc=dstat(iso(today())).sc||0,S=streaks(),L2=lvXP(S.xp);
- return `<section class="card zc"><div class="row" style="gap:12px;align-items:center">${zeno(z.m,76,(()=>{try{if(!sessionStorage.getItem("zw")){sessionStorage.setItem("zw","1");return"wave"}}catch(e){}return undefined})()).replace('class="zn','class="zn'+(!sc&&new Date().getHours()>=12?" zA-sway":""))}<div class="f1"><div class="ey">Zeno · livello ${L2.n} · ${S.xp.toLocaleString("it-IT")} XP</div><h3>${esc(z.t)}</h3><p class="sm mu" style="margin:2px 0 0">${esc(z.s)}</p></div></div><div class="gb"><i style="width:${Math.min(100,100*sc/GOAL)}%"></i></div><div class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><button class="lk xs" style="padding:0" onclick="dgSheet()">Obiettivo del giorno: ${Math.min(sc,GOAL)}/${GOAL} ✎</button><span>${S.fzOk?"🧊 Salva-serie disponibile":"🧊 Salva-serie usato questa settimana"}</span></div></section>`}
+ return `<section class="card zc"><div class="row" style="gap:12px;align-items:center">${zeno(z.m,76,(()=>{try{if(!sessionStorage.getItem("zw")){sessionStorage.setItem("zw","1");return"wave"}}catch(e){}return undefined})()).replace('class="zn','class="zn'+(!sc&&new Date().getHours()>=12?" zA-sway":""))}<div class="f1"><div class="ey">Gino · livello ${L2.n} · ${S.xp.toLocaleString("it-IT")} XP</div><h3>${esc(z.t)}</h3><p class="sm mu" style="margin:2px 0 0">${esc(z.s)}</p></div></div><div class="gb"><i style="width:${Math.min(100,100*sc/GOAL)}%"></i></div><div class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><button class="lk xs" style="padding:0" onclick="dgSheet()">Obiettivo del giorno: ${Math.min(sc,GOAL)}/${GOAL} ✎</button><span>${S.fzOk?"🧊 Salva-serie disponibile":"🧊 Salva-serie usato questa settimana"}</span></div></section>`}
 let pSc=null;
-/* reazioni di Zeno: cambiano in base a cosa hai fatto e a quanti punti hai */
+/* reazioni di Gino: cambiano in base a cosa hai fatto e a quanti punti hai */
 let pG=null,zT=null;const zpick=a=>a[Math.floor(Math.random()*a.length)];
 // frasi sull'allenamento che cambiano con il profilo «cosa fai?»
 const zkOf=k=>{if(k!="e")return ZK[k]||ZK._;const t=typeof tyCur=="function"?tyCur():"";return[...ZK.e,...(ZKT[t]||ZKT.gk)]};

@@ -16,7 +16,7 @@ async def run(pg, tag, check, out):
         r = await pg.evaluate("""(()=>{const L=afFromAI([{n:"Pasta al pesto",q:"1 piatto",g:80,k:210,p:6,c:30,f:7,k100:262,qd:false,mis:"piatto",chk:1,src:"ai"}],"pasta al pesto");const x=L[0];afPer(x);return {n:x.n,ask:x.ask,fi:x.fi,opts:afOpts(x).map(o=>Math.round((x.k100||0)*o[1]/100))}})()""")
         check(r["ask"] == 1 and r["fi"] >= 0, "piatto da controllare: domanda della porzione con l'elenco (%s)" % r)
         check(any(450 <= k <= 800 for k in r["opts"]), "piatto da controllare: c'è una porzione plausibile %s" % r["opts"])
-    # guida di Zeno: tutti i passi fino alla fine, senza errori
+    # guida di Gino: tutti i passi fino alla fine, senza errori
     for k in ["p", "c"]:
         n = await pg.evaluate("(k=>{tutEnd();tutStart(k);let i=0;while(TU&&i<10){tutGo(1);i++}return i})('%s')" % k)
         check(n >= 1 and await pg.evaluate("!TU&&!document.getElementById('tuo')"), tag + ": guida " + k + " completa (%d passi)" % n)

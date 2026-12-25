@@ -2,7 +2,15 @@
 
 Formato: le novità per chi usa l'app prima, poi quelle tecniche. Date in ora italiana.
 
-## 2.1.0 · in preparazione (ramo `allinea-hq-landing`)
+## 2.1.1 · in preparazione (ramo `mascotte-gino`)
+
+### Per chi usa l'app
+- **La mascotte si chiama Gino** (prima Zeno) in tutte le schermate, nella guida, nelle frasi, nelle notifiche e nella pagina Pro. Le citazioni di Zenone di Cizio restano: è il filosofo, non la mascotte.
+
+### Tecnico
+- Cambiati solo i testi visibili; i nomi nel codice (`zeno()`, `zenoSay`, `ZenoLive`, `zeno2.js`, tema `zeno`) restano per non toccare la logica.
+
+## 2.1.0 · 25 dicembre 2026 (PR #28)
 
 ### Per chi usa l'app
 - **Pagina per i professionisti (`/pro`) nello stile dell'app.**

@@ -16,7 +16,7 @@ import {act, setv} from "../bff/zf.js";
 export default function Spesa({d}) {
   if (d.empty) return (
     <VStack gap={6}><Back title="Spesa"/>
-      <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Zeno"/><Text color="secondary">La lista della spesa si genera dal piano alimentare. Quando il tuo piano ne avrà uno, comparirà qui con le quantità della settimana.</Text></HStack>
+      <HStack gap={4} vAlign="center"><ZenoLive mood="ok" pose="clip" size={100} label="Gino"/><Text color="secondary">La lista della spesa si genera dal piano alimentare. Quando il tuo piano ne avrà uno, comparirà qui con le quantità della settimana.</Text></HStack>
     </VStack>);
   return (
     <VStack gap={6}>

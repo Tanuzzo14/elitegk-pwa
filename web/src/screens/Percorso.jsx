@@ -1,4 +1,4 @@
-// Percorso: grado e livello con Zeno, poi serie, record e giorni pieni. Calendari e grafici (giorno, settimana,
+// Percorso: grado e livello con Gino, poi serie, record e giorni pieni. Calendari e grafici (giorno, settimana,
 // mese, anno), traguardi, classifica e obiettivi restano disegnati dal motore per ora.
 import {VStack} from "@astryxdesign/core/VStack";
 import {HStack} from "@astryxdesign/core/HStack";
@@ -37,7 +37,7 @@ export default function Percorso({d}) {
     <VStack gap={6}>
       <VStack gap={1}><Text type="supporting" color="secondary">Il tuo percorso</Text><Heading level={1}>Progressi</Heading></VStack>
       <HStack gap={4} vAlign="center">
-        <ZenoLive mood={d.streak > 0 ? "happy" : "ok"} pose={d.streak >= 7 ? "cheer" : "coach"} size={104} label="Zeno"/>
+        <ZenoLive mood={d.streak > 0 ? "happy" : "ok"} pose={d.streak >= 7 ? "cheer" : "coach"} size={104} label="Gino"/>
         <VStack gap={2}>
           <Text type="supporting" color="secondary">Grado {d.gradeN} di {d.grades}</Text>
           <Heading level={2}>{d.grade}</Heading>

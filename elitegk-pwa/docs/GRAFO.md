@@ -393,7 +393,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 `S:7`; `MARKET:53` ← hq.js
 
 ### `elitegk-pwa/scripts/sw_build.mjs` (42 righe, 2 KB)
-`APP:11` ← pro.html; `file:12` ← index.html, _middleware.js, [[path]].js, agenda.js, consent.js, demo.js, game.js, hq-data.js, icons.js, pilot.js, pro-clinic.js, sheets.js, views.js, clinic.js, market.js, index.html, pro.html, share.html, sw.js, e2e_server.mjs, middleware.test.mjs, security.test.mjs, sw.test.mjs; `PAGES:14`; `set:15` ← [[path]].js, agenda.js, cal.js, core.js, hq.js, icons.js, pro-clinic.js, studio.js, appt.js, hq.js, studio.js, pro.html, api.test.mjs, e2e_server.mjs, helpers.mjs; `PRE:26` ← sw.js; `missing:27` ← pushforge.js; `hash:29` ← [[path]].js, auth.js, clinic.js, hq.js, stats.js, pushforge.js, security.test.mjs; `V:31`; `line:32` ← index.html, core.js, hq.js, icons.js, pro-desk.js, pro.js, views.js, pro.html; `swp:33` ← _middleware.js; `next:34` ← _middleware.js, demo.js, hq-study.js, hq.js, pro-clinic.js, sanitize.js, e2e_server.mjs, loader.mjs, middleware.test.mjs, security.test.mjs, seo.test.mjs
+`APP:11` ← pro.html; `file:12` ← index.html, _middleware.js, [[path]].js, agenda.js, consent.js, demo.js, game.js, hq-data.js, icons.js, pilot.js, pro-clinic.js, sheets.js, views.js, clinic.js, market.js, index.html, pro.html, share.html, sw.js, e2e_server.mjs, middleware.test.mjs, security.test.mjs, seo.test.mjs, sw.test.mjs; `PAGES:14`; `set:15` ← [[path]].js, agenda.js, cal.js, core.js, hq.js, icons.js, pro-clinic.js, studio.js, appt.js, hq.js, studio.js, pro.html, api.test.mjs, e2e_server.mjs, helpers.mjs; `PRE:26` ← sw.js; `missing:27` ← pushforge.js; `hash:29` ← [[path]].js, auth.js, clinic.js, hq.js, stats.js, pushforge.js, security.test.mjs; `V:31`; `line:32` ← index.html, core.js, hq.js, icons.js, pro-desk.js, pro.js, views.js, pro.html; `swp:33` ← _middleware.js; `next:34` ← _middleware.js, demo.js, hq-study.js, hq.js, pro-clinic.js, sanitize.js, e2e_server.mjs, loader.mjs, middleware.test.mjs, security.test.mjs, seo.test.mjs
 
 ### `elitegk-pwa/tests/api.test.mjs` (249 righe, 18 KB)
 (nessun simbolo globale)
@@ -425,7 +425,7 @@ Formato: `nome:riga` (← file che lo usano). Le funzioni senza freccia sono usa
 ### `elitegk-pwa/tests/security.test.mjs` (118 righe, 9 KB)
 `page:8` ← app.js, core.js, pilot.js, pilot.js, middleware.test.mjs
 
-### `elitegk-pwa/tests/seo.test.mjs` (64 righe, 4 KB)
+### `elitegk-pwa/tests/seo.test.mjs` (70 righe, 4 KB)
 `SITE:7`; `mw:8` ← e2e_server.mjs, security.test.mjs; `head:19` ← index.html, hq.html, index.html, cal.js, hq.js, icons.js, pro-client.js, pro-clinic.js, index.html, index.html, pro.html, share.html, index.html, index.html
 
 ### `elitegk-pwa/tests/sw.test.mjs` (19 righe, 0 KB)

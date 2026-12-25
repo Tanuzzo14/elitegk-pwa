@@ -2,7 +2,7 @@
 // noindex per anteprime dei rami e copie (v1, /v2/), nessun carattere caricato da Google.
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync, existsSync} from "node:fs";
+import {readFileSync, existsSync, readdirSync} from "node:fs";
 const {onRequest} = await import("../functions/_middleware.js");
 const SITE = "https://elitegk-pwa.pages.dev";
 const mw = (url, env = {}) => onRequest({request: new Request(url), env, next: async () => new Response("ok")});
@@ -60,4 +60,10 @@ test("nessun carattere da Google Fonts (privacy e velocità): Space Grotesk serv
   for (const f of ["pro.html", "index.html", "_headers"]) { const hosts = new Set([...readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase())); for (const g of ["fonts.googleapis.com", "fonts.gstatic.com"]) assert.ok(!hosts.has(g), f + ": " + g); }
   assert.ok(existsSync("fonts/space-grotesk-latin-wght-normal.woff2") && existsSync("fonts/OFL-SpaceGrotesk.txt"));
   assert.match(readFileSync("pro.html", "utf8"), /url\(\/fonts\/space-grotesk-latin-wght-normal\.woff2\)/);
+});
+
+test("IndexNow: file della chiave alla radice, con dentro solo la chiave (Bing e gli altri motori ripassano prima)", () => {
+  const f = readdirSync(".").filter((n) => /^[0-9a-f]{32}\.txt$/.test(n));
+  assert.equal(f.length, 1);
+  assert.equal(readFileSync(f[0], "utf8"), f[0].replace(".txt", ""));
 });

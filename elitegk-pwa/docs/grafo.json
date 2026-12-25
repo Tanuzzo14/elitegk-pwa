@@ -10020,6 +10020,7 @@
       "elitegk-pwa/tests/e2e_server.mjs",
       "elitegk-pwa/tests/middleware.test.mjs",
       "elitegk-pwa/tests/security.test.mjs",
+      "elitegk-pwa/tests/seo.test.mjs",
       "elitegk-pwa/tests/sw.test.mjs"
      ]
     },
@@ -10417,8 +10418,8 @@
    ]
   },
   "elitegk-pwa/tests/seo.test.mjs": {
-   "righe": 64,
-   "byte": 4665,
+   "righe": 70,
+   "byte": 4982,
    "simboli": [
     {
      "nome": "SITE",

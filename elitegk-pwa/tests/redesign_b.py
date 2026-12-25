@@ -61,11 +61,11 @@ async def main():
         await pg.locator("[data-tut=abitudini] input[type=checkbox]").first.click()
         await pg.wait_for_timeout(500)
         # tessere che portano alle sezioni
-        await pg.locator("main button[aria-label^='Allenamento:']").click()
+        await pg.locator("main button[data-tile]", has_text="allenamento").click()
         await pg.wait_for_timeout(600)
         check(await pg.evaluate("ZF.vm.shell().tab") == "w", "tessera allenamento → sezione Allenamento")
         await pg.evaluate("go('t')"); await pg.wait_for_timeout(500)
-        await pg.locator("main button[aria-label^='Dieta:']").click()
+        await pg.locator("main button[data-tile]", has_text="dieta").click()
         await pg.wait_for_timeout(600)
         check(await pg.evaluate("ZF.vm.shell().tab") == "m", "tessera dieta → sezione Dieta")
         await pg.evaluate("go('t')"); await pg.wait_for_timeout(600)

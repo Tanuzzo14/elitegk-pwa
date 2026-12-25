@@ -1,0 +1,39 @@
+// Server locale «come Cloudflare» per le prove da capo a fondo nel browser: file statici + middleware vero
+// (functions/_middleware.js) + router API vero (functions/api/[[path]].js) con D1 simulato (tests/d1.mjs).
+// Uso: node --import ./tests/register.mjs tests/e2e_server.mjs [porta]   (dalla cartella elitegk-pwa)
+// Niente segreti veri: utente admin e pepe di prova solo per questo processo.
+import http from "node:http";
+import {readFile, stat} from "node:fs/promises";
+import {extname, join, normalize} from "node:path";
+import {makeDB} from "./d1.mjs";
+const {onRequest: api} = await import("../functions/api/[[path]].js");
+const {onRequest: mw} = await import("../functions/_middleware.js");
+const ROOT = new URL("..", import.meta.url).pathname;
+const env = {DB: makeDB(), ADMIN_USER: "admin-e2e", ADMIN_PASSWORD: "Admin-E2E-Password-1", PW_PEPPER: "pepe-di-prova-e2e"};
+const TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".json": "application/json",
+  ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".xml": "application/xml"};
+async function asset(path) {
+  let p = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, "");
+  let f = join(ROOT, p);
+  try { if ((await stat(f)).isDirectory()) f = join(f, "index.html"); } catch (e) {
+    try { await stat(f + ".html"); f = f + ".html"; } catch (x) { return new Response("non trovato", {status: 404}); }
+  }
+  try { const b = await readFile(f); return new Response(b, {headers: {"content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate"}}); }
+  catch (e) { return new Response("non trovato", {status: 404}); }
+}
+const port = +process.argv[2] || 8790;
+http.createServer(async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const url = "http://localhost:" + port + req.url;
+  const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(",") : v);
+  headers.set("cf-connecting-ip", "127.0.0.1");
+  const request = new Request(url, {method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks)});
+  const u = new URL(url);
+  const next = async () => u.pathname.startsWith("/api/") ? api({request, env, params: {}}) : asset(u.pathname);
+  let r;
+  try { r = await mw({request, env, next, params: {}}); } catch (e) { r = new Response("errore", {status: 500}); }
+  const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
+  const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
+  if (sc.length) h["set-cookie"] = sc; // Chrome accetta i cookie Secure anche su http://localhost
+  res.writeHead(r.status, h); res.end(Buffer.from(await r.arrayBuffer()));
+}).listen(port, () => console.log("pronto http://localhost:" + port));

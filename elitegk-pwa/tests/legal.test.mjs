@@ -36,3 +36,12 @@ test("nessun cookie o servizio di tracciamento di terze parti nelle pagine", () 
   const T = /google-analytics|googletagmanager|gtag\(|facebook\.net|fbq\(|hotjar|clarity\.ms|matomo|plausible|segment\.com|mixpanel/i;
   for (const f of files) assert.doesNotMatch(readFileSync(f, "utf8"), T, f);
 });
+
+test("lista d'attesa: il server accetta solo con il consenso esplicito", async () => {
+  const {makeEnv, call} = await import("./helpers.mjs");
+  const env = makeEnv();
+  assert.equal((await call(env, "waitlist", {method: "POST", body: {name: "Prova", contact: "a@example.com"}, ip: "9.9.9.1"})).s, 400);
+  assert.equal((await call(env, "waitlist", {method: "POST", body: {name: "Prova", contact: "a@example.com", consent: "si"}, ip: "9.9.9.1"})).s, 400);
+  assert.equal((await call(env, "waitlist", {method: "POST", body: {name: "Prova", contact: "a@example.com", consent: true}, ip: "9.9.9.1"})).s, 200);
+  assert.match(readFileSync("pro.html", "utf8"), /consent:!!fd\.get\("consent"\)/);
+});

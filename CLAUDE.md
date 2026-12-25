@@ -32,7 +32,7 @@ L'app vive nella cartella `elitegk-pwa/`. Repo **pubblico**: niente segreti, nom
 | `lib/data/` | `crea.json` (CREA, CC-BY 3.0) e `off-it.json` (Open Food Facts Italia, ODbL, rigenerato ogni mese) |
 | `scripts/` | `off_it.py` (elenco OFF), `grafo.py` (questo grafo) |
 | `.github/workflows/` | `test.yml` (test a ogni push e PR), `off-it.yml` (mensile, commit del bot), `codeql.yml` (sicurezza a ogni push) |
-| `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser, `pwa_check.py` (installabile, senza rete, aggiornamento, Installa) sulla demo e banco di prova dei cibi (`food_bench.json`); nascosta dal middleware |
+| `tests/` | `*.test.mjs` server col router vero e D1 simulato (`node --import ./tests/register.mjs --test tests/*.test.mjs`); `ui_smoke.py` + `ui_extra.py` schermate nel browser, `pwa_check.py` (installabile, senza rete, aggiornamento, Installa) sulla demo e banco di prova dei cibi (`food_bench.json`); `e2e_flow.py` con `e2e_server.mjs` (server locale con middleware, router e D1 simulato: registrazione, accesso, cookie, lista d'attesa, accessibilità con axe-core in `tests/node_modules`); `mobile_check.py` (Android, iPhone emulato, 320 px, 3G lento, modalità aereo); nascosta dal middleware. Rilascio e rollback: `docs/RELEASE.md`, novità in `CHANGELOG.md` |
 | `cron-worker/` | Worker separato che chiama `/api/cron` con `x-cron: CRON_KEY` |
 
 ## Gino Fit v2 (React + Astryx sopra il motore, app principale su `/`)

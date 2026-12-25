@@ -75,7 +75,7 @@ function todayVM(){if(!hasPlan())return null;const p=PL(),t=new Date(),ds=iso(to
   quote:{t:Q[0],a:Q[1],w:Q[2]},lesson:{i:li,of:LS.length,t:les.t,x:les.i,p:les.p},jd:!!g.jd,
   zeno:{mood:z.m,t:z.t,s:z.s},
   // blocchi ancora disegnati dal motore (HTML già protetto con esc): compaiono solo se hanno contenuto
-  host:{sem:semBox(ds),cons:consCard(),ap:apCard(),st:me&&!me.pro?stBox():"",wk:wkAsk(),team:teamCard(),lg:lgCard(),fb:typeof fbCard=="function"?fbCard():""}}}
+  host:{sem:semBox(ds),cons:consCard(),ap:apCard(),st:me&&!me.pro?stBox():"",wk:wkAsk(),team:teamCard(),lg:lgCard()}}}
 const today0=()=>today_();
 function work(){const p=PL(),d=selDate(),ds=iso(d),S=ses(d,ds),ex=exOf(d,ds),g=G(ds),pw=pweek(),past=ds<=iso(today_()),pr=pw&&p.prog?p.prog[pw.c-1]:null;
  const days=ORD.map((wd,i)=>{const dd0=addD(mon(today_()),i),s=ses(dd0);return{wd,l:GD[wd],n:dd0.getDate(),on:wd==sel,td:iso(dd0)==iso(today_()),col:s.k=="rest"?"":kc(s.k)[1]}});
@@ -131,7 +131,7 @@ async function chatLoad(){const r=await api("notes"),N=r.ok?r.d.notes:[];try{PRO
 async function chatSend(pro,kind,text){text=String(text||"").trim().slice(0,500);if(!text)return{ok:false,e:"Scrivi un messaggio"};const r=await api("note","POST",{pro:+pro,kind,text});return r.ok?{ok:true}:{ok:false,e:(r.d&&r.d.e)||"Non è stato inviato: riprova"}}
 // viste non ancora riscritte in React: HTML del motore, ospitato così com'è
 function legacy(t){switch(t){case"welcome":return vWelcome();case"easy":return vEasy();case"pro":return vPro();case"desk":return vProDesk();default:return""}}
-function after(t){try{if(t=="desk")requestAnimationFrame(dkAnim)}catch(e){}try{proRings()}catch(e){}}
+function after(t){try{if(t=="desk")requestAnimationFrame(dkAnim)}catch(e){}try{proRings()}catch(e){}try{document.querySelectorAll(".lg .dkt2:not([tabindex])").forEach(x=>{x.tabIndex=0;x.setAttribute("aria-label","Elenco dei clienti: scorri di lato per vedere tutte le colonne")})}catch(e){}}
 // v2 · direzione B nella scrivania Pro: i riquadri dei numeri con una percentuale o una frazione («64%», «3/5») hanno
 // l'anello al posto dell'icona colorata (stessi colori degli anelli della Home). Solo decorazione: il numero e il testo
 // restano quelli del motore; nella v1 non succede (questo file non c'è).

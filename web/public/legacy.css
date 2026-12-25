@@ -858,6 +858,9 @@ body.lock{overflow:hidden}
 .lg :is(.av,.avt){border-radius:14px}
 .lg .dkfl,.lg .msw{border-radius:14px}
 .lg .calcard{overflow:hidden}
+/* B · contrasto al buio: testo scuro sull’arancione chiaro (come i pulsanti React), rossi più chiari sul fondo scuro */
+:root[data-theme="dark"] .lg :is(.btn:not(.g),.dmx,.dkme .av,.tdy>b,.dkn em.hot,.bdg,.nb){color:#1b0d04}
+:root[data-theme="dark"] .lg :is(.r,.bad){color:#f08585}
 /* B · scrivania: griglia a tessere; prima le priorità e l'aderenza, poi l'agenda; «Come sta il team» e «Cartelle» affiancate. Gli id delle sezioni restano (la barra laterale ci scorre sopra) */
 .zfdesk .lg #dk-ov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
 .zfdesk .lg #dk-ov>*{grid-column:1/-1;margin:0;order:3}

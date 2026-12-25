@@ -11,8 +11,7 @@ import {useEffect, useState} from "react";
 import {Switch} from "@astryxdesign/core/Switch";
 import {animOff, setAnim} from "../ui/motion.js";
 import {mascotEvent} from "../mascot";
-import {List} from "@astryxdesign/core/List";
-import {Item} from "@astryxdesign/core/Item";
+import {List, ListItem} from "@astryxdesign/core/List";
 import {Icon} from "@astryxdesign/core/Icon";
 import {ShoppingCart, MessageCircle, ChevronRight, Download, ShieldCheck, Sparkles} from "lucide-react";
 import {useInstall} from "../pwa/pwa.js";
@@ -53,11 +52,11 @@ export default function Percorso({d}) {
       <Text type="supporting" color="secondary">Un salva-serie a settimana: se un giorno non arrivi a {d.goal} punti, la serie non si spezza. {d.fzOk ? "Questa settimana è ancora disponibile." : "Usato questa settimana."}</Text>
       <Spot id="percorso-link">
         <List hasDividers density="spacious">
-          <Item startContent={<Icon icon={ShoppingCart}/>} label="Spesa della settimana" description="Cosa serve per i pasti del piano, per reparto" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "p")}/>
-          <Item startContent={<Icon icon={MessageCircle}/>} label="Messaggi" description="Scrivi al tuo professionista e leggi le risposte" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "c")}/>
-          <Item startContent={<Icon icon={ShieldCheck}/>} label="Privacy e dati" description="Informativa, termini, copia o eliminazione dei tuoi dati" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("privacyS")}/>
-          <Item startContent={<Icon icon={Sparkles}/>} label="Animazioni" description="Movimenti dell'interfaccia e della mascotte" endContent={<AnimSw/>}/>
-          {ins.kind ? <Item startContent={<Icon icon={Download}/>} label="Installa Gino Fit" description="Si apre come un'app, anche senza rete" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => ins.kind === "prompt" ? ins.run() : act("iosInstall")}/> : null}
+          <ListItem startContent={<Icon icon={ShoppingCart}/>} label="Spesa della settimana" description="Cosa serve per i pasti del piano, per reparto" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "p")}/>
+          <ListItem startContent={<Icon icon={MessageCircle}/>} label="Messaggi" description="Scrivi al tuo professionista e leggi le risposte" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("go", "c")}/>
+          <ListItem startContent={<Icon icon={ShieldCheck}/>} label="Privacy e dati" description="Informativa, termini, copia o eliminazione dei tuoi dati" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => act("privacyS")}/>
+          <ListItem startContent={<Icon icon={Sparkles}/>} label="Animazioni" description="Movimenti dell'interfaccia e della mascotte" endContent={<AnimSw/>}/>
+          {ins.kind ? <ListItem startContent={<Icon icon={Download}/>} label="Installa Gino Fit" description="Si apre come un'app, anche senza rete" endContent={<Icon icon={ChevronRight} color="secondary"/>} onClick={() => ins.kind === "prompt" ? ins.run() : act("iosInstall")}/> : null}
         </List>
       </Spot>
       <Host html={d.host}/>

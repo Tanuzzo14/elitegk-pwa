@@ -53,6 +53,10 @@ jobs:
         run: python tests/mascot_check.py
       - name: "Redesign B: tessere, anelli, barra, stati, Animazioni"
         run: python tests/redesign_b.py
+      - name: "Da capo a fondo: registrazione, accesso, cookie, lista d'attesa, accessibilità (axe)"
+        run: npm --prefix tests i --no-save --no-audit --no-fund axe-core@4 && python tests/e2e_flow.py
+      - name: "Telefono emulato: Android, iPhone, 320 px, 3G lento, modalità aereo"
+        run: python tests/mobile_check.py
       # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
       - name: Regressioni al pixel della v1
         run: |

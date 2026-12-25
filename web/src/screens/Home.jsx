@@ -128,13 +128,13 @@ export default function Home({d}) {
 
       <Bento innerRef={grid}>
         <Tile span={2}><Punti d={d}/></Tile>
-        <Tile onClick={() => act("go", "w")} label={rest ? "Allenamento: oggi riposo, apri" : `Allenamento: ${d.session || d.kind.n}, ${wo.done} su ${wo.of} esercizi, apri`}>
+        <Tile onClick={() => act("go", "w")}>
           <Kicker>allenamento</Kicker>
           <span {...stylex.props(s.mid)}>{rest ? "Oggi riposo" : d.session || d.kind.n}</span>
           {!rest ? <span {...stylex.props(s.sub)}>{wo.done} su {wo.of} esercizi</span> : null}
           <span {...stylex.props(s.go)}>{rest ? "Vedi la settimana" : wo.done ? "Continua" : "Inizia"}<Icon icon={ArrowRight} size="sm"/></span>
         </Tile>
-        <Tile onClick={() => act("go", "m")} label={ml.of ? `Dieta: ${ml.done} su ${ml.of} pasti segnati, apri` : "Dieta: apri il diario"}>
+        <Tile onClick={() => act("go", "m")}>
           <Kicker>dieta</Kicker>
           <span {...stylex.props(s.mid)}>{ml.of ? `${ml.done} su ${ml.of} pasti` : "Il tuo diario"}</span>
           {d.kt ? <span {...stylex.props(s.sub)}>{Math.round(d.kc)} di {Math.round(d.kt)} kcal</span> : null}

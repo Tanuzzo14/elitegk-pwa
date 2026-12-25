@@ -160,7 +160,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 .price{display:flex;align-items:center;gap:10px}.price input{width:140px;padding:13px 14px;border:1px solid var(--bd);border-radius:12px;background:#F8F6F1;font:inherit;font-size:20px;font-weight:800;color:var(--tx)}.price span{font-weight:700;color:var(--mu)}
 .ns{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--mu)}.ns input{width:18px;height:18px}
 .opt.dis span{opacity:.45}
-.tm{font-weight:600;opacity:.85}
+.tm{font-weight:600}
 .fw{margin:16px 0 0;font-size:14px;color:#C9D6E6}.fw a{color:#FDBA74;font-weight:700}
 .stick{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--nv);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(11,31,58,.35);font-weight:700;font-size:14px}
 .stick span{min-width:0;flex:1;line-height:1.25}.stick .btn{flex:0 0 auto;min-height:44px;padding:10px 16px;font-size:15px;white-space:nowrap}
@@ -317,9 +317,9 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
       <div class="clg">
         <div class="clc"><span class="cli2" style="background:#0B1F3A">AN</span><b>Anamnesi e terapie</b><span>Condizioni note, anamnesi familiare e patologica, farmaci e integratori con dose e orario.</span></div>
         <div class="clc"><span class="cli2" style="background:#C2410C">ES</span><b>Esami dal referto</b><span>Glicemia, colesterolo, ferro, tiroide e altro, con l’intervallo del laboratorio. I valori fuori range sono in evidenza.</span></div>
-        <div class="clc"><span class="cli2" style="background:#1F9D55">MI</span><b>Misure e bioimpedenza</b><span>BMI, circonferenze, massa grassa e magra, angolo di fase. L’andamento si vede da una visita all’altra.</span></div>
+        <div class="clc"><span class="cli2" style="background:#1F9D55;color:#0b1410">MI</span><b>Misure e bioimpedenza</b><span>BMI, circonferenze, massa grassa e magra, angolo di fase. L’andamento si vede da una visita all’altra.</span></div>
         <div class="clc"><span class="cli2" style="background:#17406D">EQ</span><b>Équipe di cura</b><span>Medico, endocrinologo, fisioterapista, psicologo: accesso in sola lettura con un link che chiudi quando vuoi. Relazione da stampare.</span></div>
-        <div class="clc"><span class="cli2" style="background:#E3A008">AG</span><b>Visite e promemoria</b><span>Fissi il controllo nell’agenda: al <span data-w="c1">cliente</span> arriva l’avviso il giorno prima e un’ora prima, e può aggiungerlo al suo calendario.</span></div>
+        <div class="clc"><span class="cli2" style="background:#E3A008;color:#1a1204">AG</span><b>Visite e promemoria</b><span>Fissi il controllo nell’agenda: al <span data-w="c1">cliente</span> arriva l’avviso il giorno prima e un’ora prima, e può aggiungerlo al suo calendario.</span></div>
         <div class="clc"><span class="cli2" style="background:#5E6878">OK</span><b>Consenso e riservatezza</b><span>Il <span data-w="c1">cliente</span> dà il consenso dall’app e può revocarlo. Le note cliniche non le vede lui, e i referti si caricano solo dentro la piattaforma.</span></div>
       </div>
       <div class="clshot"><img src="pro-img/p_clinica.webp" alt="Schermata della cartella clinica nella demo, con dati inventati" loading="lazy" width="1280" height="900"><span>Demo con dati inventati · <a href="/?demo=nu">aprila tu →</a></span></div>
@@ -427,7 +427,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:14px}
           </div>
           <div class="msg" id="msg" role="status" aria-live="polite"></div>
           <div class="wzn"><button type="button" class="btn g" id="wzBack" hidden>Indietro</button><button type="button" class="btn p" id="wzNext">Avanti</button><button class="btn p" type="submit" id="wzSend" hidden>Invia le risposte</button></div>
-          <p class="sub" style="font-size:13px;margin-top:10px">Usiamo nome, contatto e risposte solo per ricontattarti sul pilota. Dettagli nell’<a href="/privacy/">informativa sulla privacy</a>.</p>
+          <p style="font-size:13px;margin-top:10px;color:#4b5565">Usiamo nome, contatto e risposte solo per ricontattarti sul pilota. Dettagli nell’<a href="/privacy/">informativa sulla privacy</a>.</p>
         </div>
       </form>
     </div>
@@ -536,7 +536,7 @@ if(!isLive)$("#pv").hidden=false;
 $("#wl").addEventListener("submit",async e=>{e.preventDefault();if(wi<WS.length-1){wGo(1);return}const f=e.target,fd=new FormData(f),m=$("#msg");
  const pr=pNs.checked?"Non saprei":(pIn.value.trim()?Math.round(+pIn.value)+" €":"");
  const data={role:fd.get("role")||"",name:(fd.get("name")||"").trim(),city:(fd.get("city")||"").trim(),contact:(fd.get("contact")||"").trim(),clients:fd.get("clients")||"",price:pr,model:fd.get("model")||"",tools:fd.getAll("tools").join(", "),
-  follow:fd.get("follow")||"",pain:fd.getAll("pain").join(" | "),hours:fd.get("hours")||"",pilot:fd.get("pilot")||"",interview:fd.get("interview")||"",src:SRC,note:(fd.get("note")||"").trim(),website:fd.get("website")||""};
+  follow:fd.get("follow")||"",pain:fd.getAll("pain").join(" | "),hours:fd.get("hours")||"",pilot:fd.get("pilot")||"",interview:fd.get("interview")||"",src:SRC,note:(fd.get("note")||"").trim(),website:fd.get("website")||"",consent:!!fd.get("consent")};
  if(!data.name||!data.contact){wErr("Inserisci nome e un contatto.");return}
  if(!fd.get("consent")){wErr("Serve il consenso per ricontattarti.");return}
  m.style.color="var(--mu)";m.textContent="Invio…";

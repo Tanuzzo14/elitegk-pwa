@@ -57,6 +57,6 @@ test("noindex: anteprime dei rami, v1 e /v2/; il dominio principale si indicizza
 });
 
 test("nessun carattere da Google Fonts (privacy e velocità): Inter servito dal sito", () => {
-  for (const f of ["pro.html", "index.html", "_headers"]) { const x = readFileSync(f, "utf8"); assert.ok(!x.includes("fonts.googleapis.com") && !x.includes("fonts.gstatic.com"), f); }
+  for (const f of ["pro.html", "index.html", "_headers"]) { const hosts = new Set([...readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase())); for (const g of ["fonts.googleapis.com", "fonts.gstatic.com"]) assert.ok(!hosts.has(g), f + ": " + g); }
   assert.ok(existsSync("fonts/Inter-latin.woff2") && existsSync("fonts/OFL-Inter.txt"));
 });

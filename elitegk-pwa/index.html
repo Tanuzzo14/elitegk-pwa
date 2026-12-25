@@ -26,14 +26,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/v2/legacy.css">
-<style>:root:not([data-theme]) body{background:#0b0d14;margin:0}.zsk{background:#11141c;border-radius:20px}@media (width>=1024px){#root>[aria-busy]{max-width:1120px;padding:32px 40px 0 288px}}</style>
+<style>:root:not([data-theme]) body{background:#0b0d14;margin:0}.zsk{background:#11141c;border-radius:20px}:root[data-theme=light] .zsk{background:#e8ebf1}.zboot{color:#eef0f5;flex-direction:column;gap:10px;max-width:600px;margin:0 auto;padding:16px;font-family:Space Grotesk,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;display:flex}.zsks{flex-direction:column;gap:10px;display:flex}#seo{padding:20px 4px 14px}#seo .zb1{color:inherit;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;display:flex}#seo .zb1 img{border-radius:8px}#seo h1{letter-spacing:-.01em;margin:0 0 10px;font-size:28px;font-weight:500;line-height:1.15}#seo p{color:#a3a9b8;margin:0 0 8px;font-size:15px;line-height:1.5}#seo a{color:#f08a4e}:root[data-theme=light] .zboot{color:#111827}:root[data-theme=light] #seo p{color:#4b5565}:root[data-theme=light] #seo a{color:#b23600}@media (width>=1024px){#root>.zboot{max-width:1120px;padding:32px 40px 0 288px}#seo h1{font-size:34px}}</style>
 <style>html[data-anim-off] *,html[data-anim-off] :before,html[data-anim-off] :after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}</style>
   <script type="module" crossorigin src="/v2/assets/index-DXi15gRC.js"></script>
   <link rel="stylesheet" crossorigin href="/v2/assets/index-C4yoFuNv.css">
 </head>
 <body>
-<!-- FE: React (Astryx). data-noic: le icone a linee del motore non toccano l'albero di React -->
-<div id="root" data-noic><div aria-busy="true" aria-label="Caricamento" role="status" style="max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="height:44px"></div><div class="zsk" style="height:110px;background:transparent"></div><div class="zsk" style="height:172px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="zsk" style="height:150px"></div><div class="zsk" style="height:150px"></div></div><div class="zsk" style="height:88px"></div></div></div>
+<!-- FE: React (Astryx). data-noic: le icone a linee del motore non toccano l'albero di React.
+     Finché parte l'app: cos'è Gino Fit (motori di ricerca, IA, anteprime dei link, chi ha la rete lenta) e lo scheletro delle tessere -->
+<div id="root" data-noic><div class="zboot"><div id="seo"><p class="zb1"><img src="/icon-192.png" width="28" height="28" alt="">Gino Fit</p><h1>Allenamento e alimentazione con il tuo professionista</h1><p>Il piano del tuo personal trainer o nutrizionista, ora per ora: la scheda della palestra, i pasti, il sonno e le abitudini. Segni quello che fai anche senza rete, e il tuo professionista vede come va.</p><p>Sei un personal trainer o un nutrizionista? <a href="/pro">Scopri Gino Fit Pro</a></p></div><div aria-busy="true" aria-label="Caricamento" role="status" class="zsks"><div class="zsk" style="height:172px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="zsk" style="height:150px"></div><div class="zsk" style="height:150px"></div></div><div class="zsk" style="height:88px"></div></div></div></div>
 <!-- Motore dell'app attuale: finestre, accesso e avvisi restano suoi finché non vengono riscritti (stile limitato a .lg) -->
 <div class="lg zo" id="zfl">
 <main id="v" hidden></main><nav id="nav" hidden></nav>

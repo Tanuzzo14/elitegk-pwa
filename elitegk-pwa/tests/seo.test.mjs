@@ -56,7 +56,8 @@ test("noindex: anteprime dei rami, v1 e /v2/; il dominio principale si indicizza
   assert.match(readFileSync("v1/index.html", "utf8"), /<meta name="robots" content="noindex">/);
 });
 
-test("nessun carattere da Google Fonts (privacy e velocità): Inter servito dal sito", () => {
+test("nessun carattere da Google Fonts (privacy e velocità): Space Grotesk servito dal sito, anche sulla pagina Pro", () => {
   for (const f of ["pro.html", "index.html", "_headers"]) { const hosts = new Set([...readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase())); for (const g of ["fonts.googleapis.com", "fonts.gstatic.com"]) assert.ok(!hosts.has(g), f + ": " + g); }
-  assert.ok(existsSync("fonts/Inter-latin.woff2") && existsSync("fonts/OFL-Inter.txt"));
+  assert.ok(existsSync("fonts/space-grotesk-latin-wght-normal.woff2") && existsSync("fonts/OFL-SpaceGrotesk.txt"));
+  assert.match(readFileSync("pro.html", "utf8"), /url\(\/fonts\/space-grotesk-latin-wght-normal\.woff2\)/);
 });

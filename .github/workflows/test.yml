@@ -57,6 +57,8 @@ jobs:
         run: npm --prefix tests i --no-save --no-audit --no-fund axe-core@4 && python tests/e2e_flow.py
       - name: "Telefono emulato: Android, iPhone, 320 px, 3G lento, modalità aereo"
         run: python tests/mobile_check.py
+      - name: "Landing e cabina di regia nella direzione B: aspetto, tastiera, accessibilità"
+        run: python tests/hq_landing.py
       # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
       - name: Regressioni al pixel della v1
         run: |

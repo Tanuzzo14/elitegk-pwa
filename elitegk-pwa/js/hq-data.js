@@ -83,7 +83,7 @@ const HYP0=[
 const STAGES=[["new","Nuovo","#8FA0B6"],["todo","Da contattare","#E3A008"],["cont","Contattato","#2F6FDB"],["fix","Intervista fissata","#7C4DDB"],["done","Intervistato","#1F9D55"],["pilot","Nel pilota","#E8590C"],["paid","Pagante","#0B7A43"],["lost","Perso","#B42318"]];
 
 // --- etichette rapide durante l'intervista
-const TAGS=[["pain","😣 Dolore"],["gain","✨ Desiderio"],["quote","💬 Citazione"],["money","💶 Soldi"],["tool","🧰 Strumento"],["time","⏱ Tempo"],["strong","🚩 Impegno"],["dig","❓ Da approfondire"]];
+const TAGS=[["pain","Dolore"],["gain","Desiderio"],["quote","Citazione"],["money","Soldi"],["tool","Strumento"],["time","Tempo"],["strong","Impegno"],["dig","Da approfondire"]];
 
 // --- tracce di intervista. Regole: chiedi del passato e di fatti concreti, non di intenzioni future;
 // la demo arriva solo alla fine. q = domanda, w = perché la fai, f = rilanci, e = quadrante Empathy Map, h = ipotesi collegate
@@ -134,7 +134,7 @@ const GUIDE={
    {id:"n14",q:"Chi altro mi consigli di sentire? Come scegli gli strumenti di lavoro?",w:"Canale di acquisizione e campione più ampio.",f:[],e:"sente",h:["h8"]}]}
  ]}
 };
-const EMP=[["vede","👀 Vede"],["sente","👂 Sente"],["pensa","💭 Pensa e prova"],["dice","🗣️ Dice e fa"],["pain","😣 Pain"],["gain","✨ Gain"]];
+const EMP=[["vede","Vede"],["sente","Sente"],["pensa","Pensa e prova"],["dice","Dice e fa"],["pain","Pain"],["gain","Gain"]];
 const IVRULES=["Chiedi del passato, non del futuro: “l’ultima volta che…” vale più di “useresti…?”","Ascolta l’80% del tempo e non difendere la tua idea","Se senti un complimento, chiedi un fatto o un impegno","Dopo una risposta, conta fino a tre in silenzio: spesso arriva la parte vera","La demo solo alla fine, mai all’inizio"];
 
 // --- roadmap: i prossimi step dall'analisi di mercato e dal metodo del corso.

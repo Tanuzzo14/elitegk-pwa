@@ -3,7 +3,7 @@
 import {pilotHq} from "./pilot.js";
 import {studioHq} from "./studio.js";
 import {J} from "./http.js";
-import {mk,pwBad,b64,pb} from "./auth.js";
+import {mk,pwBad,b64,pwHash} from "./auth.js";
 import {aud,tables} from "./db.js";
 import {PRF} from "./sanitize.js";
 import {MARKET} from "../hq/market.js";
@@ -35,7 +35,9 @@ export async function hq(env,p,m,body,me,isAdm){
   const kv={};for(const r of await all("SELECT k,v,updated FROM hq_kv")){try{kv[r.k]={v:JSON.parse(r.v),u:r.updated}}catch(e){}}
   const iv=(await all("SELECT id,created,updated,data FROM hq_iv ORDER BY created DESC")).map(r=>{let d={};try{d=JSON.parse(r.data)}catch(e){}return{id:r.id,created:r.created,updated:r.updated,...d}});
   const pl=await pilotHq(env);
-  return J({pros,users:users[0]||{n:0,n30:0},links:(links[0]||{}).n||0,wl,kv,iv,me:me.username,fb:pl.fb,errs:pl.errs,studios:await studioHq(env)})}
+  // accessi: password sbagliate e blocchi degli ultimi 30 giorni (registro audit, IP con l'ultimo gruppo nascosto)
+  let sec=[];try{sec=await all("SELECT at,act,tgt FROM audit WHERE act IN ('login_fail','login_lock') AND at>"+(Date.now()-30*864e5)+" ORDER BY at DESC LIMIT 200")}catch(e){}
+  return J({sec,pros,users:users[0]||{n:0,n30:0},links:(links[0]||{}).n||0,wl,kv,iv,me:me.username,fb:pl.fb,errs:pl.errs,studios:await studioHq(env)})}
  if(p=="hq/market"&&m=="GET")return J(MARKET);
  if(p=="hq/kv"&&m=="POST"){const k=String(body.k||"");if(!KV[k])return J({e:"Chiave non valida"},400);const v=JSON.stringify(body.v??null);if(v.length>KV[k])return J({e:"Troppi dati"},413);
   await env.DB.prepare("INSERT INTO hq_kv(k,v,updated) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,updated=excluded.updated").bind(k,v,Date.now()).run();return J({ok:1})}
@@ -64,7 +66,7 @@ export async function hq(env,p,m,body,me,isAdm){
  if(p=="hq/pro/reset"&&m=="POST"){const cu=await env.DB.prepare("SELECT u.id,u.username FROM users u JOIN pros p ON p.uid=u.id WHERE u.username=?").bind(uname(body.u)).first();if(!cu)return J({e:"Professionista non trovato"},404);if(cu.id==me.id)return J({e:"No"},400);
   let pw=tmpPw();while(pwBad(cu.username,pw))pw=tmpPw();
   const s=crypto.getRandomValues(new Uint8Array(16));
-  await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(s),await pb(pw,s),cu.id).run();
+  await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(s),await pwHash(env,pw,s),cu.id).run();
   await env.DB.prepare("DELETE FROM sessions WHERE uid=?").bind(cu.id).run();
   await aud(env,me.id,"hq/pro/reset",cu.username);return J({ok:1,u:cu.username,pw})}
  return J({e:"nf"},404);

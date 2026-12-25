@@ -58,6 +58,8 @@ async def shot(b, base, name, role, w, theme, js, folder):
     await pg.clock.install(time=FIXED)
     await pg.add_init_script(INIT)
     await pg.goto(f"{base}/?demo={role}")
+    # il cursore che lampeggia nei campi va col tempo vero: si nasconde, così due foto uguali restano uguali
+    await pg.add_style_tag(content="*{caret-color:transparent!important}")
     await pg.clock.run_for(3000)
     await pg.evaluate("try{tutEnd()}catch(e){};document.querySelectorAll('.fbc').forEach(x=>x.remove())")
     await pg.evaluate(js)
@@ -71,8 +73,12 @@ async def shot(b, base, name, role, w, theme, js, folder):
     # le transizioni CSS (apertura delle finestre) vanno col tempo vero, non con l'orologio finto: si aspetta che finiscano
     await pg.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a=>{const t=a.effect&&a.effect.getComputedTiming();return t&&isFinite(t.endTime)}).map(a=>a.finished.catch(()=>0))),new Promise(r=>setTimeout(r,3000))])")
     await pg.wait_for_timeout(600)
+    await pg.evaluate("document.activeElement&&document.activeElement.blur()")
+    await pg.wait_for_timeout(100)
     p = os.path.join(folder, name + ".png")
     await pg.screenshot(path=p, full_page=True)
+    # testo visibile accanto alla foto: se due foto differiscono, il log mostra anche cosa cambia nel testo
+    open(p[:-4] + ".txt", "w", encoding="utf-8").write(await pg.evaluate("(document.getElementById('sh')&&document.getElementById('sh').classList.contains('on')?document.getElementById('sh'):document.body).innerText"))
     await ctx.close()
     return p
 
@@ -86,7 +92,10 @@ async def main():
     tmp = tempfile.mkdtemp(prefix="zf-ref-")
     subprocess.run(["git", "-C", REPO, "worktree", "add", "--detach", tmp, REF], check=True, capture_output=True)
     try:
-        ref_base, cur_base = serve(os.path.join(tmp, "elitegk-pwa")), serve(APP)
+        # la v1 è su / fino a quando la v2 non diventa l'app principale, poi su /v1/
+        v1p = lambda root: "/v1" if os.path.exists(os.path.join(root, "v1", "index.html")) else ""
+        rr = os.path.join(tmp, "elitegk-pwa")
+        ref_base, cur_base = serve(rr) + v1p(rr), serve(APP) + v1p(APP)
         A, B = os.path.join(OUT, "ref"), os.path.join(OUT, "cur")
         for d in (A, B):
             shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
@@ -98,7 +107,7 @@ async def main():
                 if only and only not in sc[0]:
                     continue
                 # se due foto differiscono si rifà la coppia: conta solo una differenza che si ripete (niente falsi allarmi da arrotondamenti)
-                for tent in range(3):
+                for tent in range(5):
                     pa = await shot(b, ref_base, *sc, A)
                     pb = await shot(b, cur_base, *sc, B)
                     ia, ib = Image.open(pa).convert("RGB"), Image.open(pb).convert("RGB")
@@ -116,6 +125,13 @@ async def main():
                     allowed.append((name, diff, allow[name]))
                 else:
                     bad.append((name, diff))
+                    try:
+                        import difflib
+                        ta, tb = open(pa[:-4] + ".txt", encoding="utf-8").read().splitlines(), open(pb[:-4] + ".txt", encoding="utf-8").read().splitlines()
+                        d = list(difflib.unified_diff(ta, tb, "rif", "attuale", n=1, lineterm=""))[:30]
+                        print("  testo di " + name + (":\n    " + "\n    ".join(d) if d else ": uguale"))
+                    except Exception as e:
+                        print("  testo non confrontato:", e)
                     if ia.size == ib.size:
                         ImageChops.difference(ia, ib).point(lambda v: 255 if v else 0).save(os.path.join(OUT, name + "_diff.png"))
             await b.close()

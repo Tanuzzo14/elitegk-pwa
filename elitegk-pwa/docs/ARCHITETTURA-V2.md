@@ -35,7 +35,7 @@ Gino Fit funziona offline: punteggio, calendario della settimana, pasti dell'ora
 
 Ogni schermata o finestra passa da «ospitata» (HTML del motore dentro `<Host>`, stile vecchio limitato a `.lg` da `scripts/legacy-css.mjs`) a «nativa» (componenti Astryx + view-model). Così la v2 ha **da subito tutte le funzioni** dell'app attuale e si riscrive un pezzo per volta senza perderne nessuna. Stato per codice funzione in `docs/V2-PARITA.md`.
 
-Agganci aggiunti al motore (nessun effetto su `/`):
+Agganci aggiunti al motore (nessun effetto sulla v1):
 - `js/app.js`: `draw()` e `nav()` passano a `ZFH` se esiste.
 - `js/icons.js`: `[data-ic]` riattiva le icone a linee dentro un ramo `[data-noic]` (React esclude il suo albero, riattiva le parti ospitate).
 - In v2 `zeno()` è sostituita dal disegno nuovo (`web/public/zeno2.js`, script classico caricato prima di `js/app.js`), quindi Zeno è lo stesso ovunque fin dal primo disegno, anche nelle parti ospitate; React lo anima con `ui/ZenoLive.jsx`.

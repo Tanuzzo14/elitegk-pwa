@@ -6,17 +6,14 @@
   "description": "Gino Fit v2: React 19 + Astryx. La build finisce in ../elitegk-pwa/v2/ (servita da Cloudflare Pages).",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/legacy-css.mjs && vite build",
+    "build": "node scripts/legacy-css.mjs && vite build && node scripts/root-index.mjs && node ../elitegk-pwa/scripts/sw_build.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.33",
-    "@astryxdesign/theme-butter": "^0.7.33",
-    "@astryxdesign/theme-chocolate": "^0.7.33",
-    "@astryxdesign/theme-matcha": "^0.7.33",
-    "@astryxdesign/theme-neutral": "^0.7.33",
     "@astryxdesign/theme-stone": "^0.7.33",
     "@stylexjs/stylex": "^0.19.2",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -25,8 +22,14 @@
     "@astryxdesign/cli": "^0.7.33",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@stylexjs/unplugin": "^0.19.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "postcss": "^8.5.35",
+    "typescript": "^7.1.2",
     "vite": "^8.4.5"
+  },
+  "overrides": {
+    "htmlparser2": "^12.0.0"
   }
 }

@@ -1,3 +1,5 @@
+> **Dal 24/12/2026 la mascotte dell'app è il coniglietto arancione con le immagini fornite dall'utente** (`web/src/mascot/`, vedi CLAUDE.md). Il disegno vettoriale descritto qui resta solo come riserva se un'immagine non si carica.
+
 # Zeno 4 · come è fatto e come si muove
 
 Zeno è la lepre di Gino Fit. Segue la grammatica delle mascotte di Duolingo (scelta dell'utente), ma con proporzioni da atleta e con quello che fa legato al fitness invece che alla lingua. È un personaggio nostro: niente forme, colori o pose copiate da Duo.

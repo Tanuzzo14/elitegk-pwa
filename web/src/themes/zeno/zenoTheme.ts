@@ -31,6 +31,12 @@ export const zenoTheme = defineTheme({
     '--color-background-popover': ['#ffffff', '#1a1e28'],
     '--color-border': ['#11182714', '#eef0f514'],
     '--color-border-emphasized': ['#11182729', '#eef0f529'],
+    // Unslop: niente azzurri. Gli avvisi «info» (es. Nuova versione disponibile) usano un gradino di superficie e il testo principale
+    '--color-info': ['#4b5565', '#a3a9b8'],
+    '--color-info-muted': ['#eceff4', '#1a1e28'],
+    '--color-on-info-muted': ['#111827', '#eef0f5'],
+    '--color-background-blue': ['#eceff4', '#1a1e28'],
+    '--color-text-blue': ['#111827', '#eef0f5'],
     '--color-text-primary': ['#111827', '#eef0f5'],
     '--color-text-secondary': ['#4b5565', '#a3a9b8'],
     '--color-text-muted': ['#6b7487', '#7a8296'],

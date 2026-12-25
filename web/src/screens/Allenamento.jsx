@@ -16,7 +16,8 @@ import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {Badge} from "@astryxdesign/core/Badge";
 import {Icon} from "@astryxdesign/core/Icon";
 import {Info, Settings} from "lucide-react";
-import ZenoLive, {zenoSay} from "../ui/ZenoLive.jsx";
+import ZenoLive from "../ui/ZenoLive.jsx";
+import {mascotEvent} from "../mascot";
 import Host from "../ui/Host.jsx";
 import DayStrip from "../ui/DayStrip.jsx";
 import {act} from "../bff/zf.js";
@@ -60,12 +61,12 @@ export default function Allenamento({d}) {
             <VStack key={e.id} gap={2}>
               {e.h ? <Text type="supporting" color="secondary" weight="medium">{e.h}</Text> : null}
               <Item label={(e.ss ? e.ss + " · " : "") + e.n} description={[e.d, e.rec ? "recupero " + e.rec : "", e.no].filter(Boolean).join(" · ")}
-                startContent={<CheckboxInput label={`Fatto: ${e.n}`} isLabelHidden value={e.on} onChange={() => { act("te", d.ds, e.id); if (!e.on) zenoSay(d.done + 1 === n ? "cheer" : "lift"); }}/>}
+                startContent={<CheckboxInput label={`Fatto: ${e.n}`} isLabelHidden value={e.on} onChange={() => { act("te", d.ds, e.id); if (!e.on) mascotEvent(d.done + 1 === n ? "workoutDone" : "exerciseDone"); }}/>}
                 endContent={<IconButton label="Come si esegue" variant="ghost" icon={<Icon icon={Info}/>} onClick={() => act("inf", e.id)}/>}/>
               {e.alts ? <HStack gap={2} wrap="wrap">{e.alts.map((a) => <ToggleButton key={a.id} label={a.n} isPressed={a.id === e.id} onPressedChange={() => act("eaS", d.ds, e.base, a.id)}/>)}</HStack> : null}
               {e.sets.length || e.ld ? (
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  {e.sets.map((on, i) => <ToggleButton key={i} label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => { act("ss", d.ds, e.id, i, e.sets.length); if (!on) zenoSay("lift"); }}/>)}
+                  {e.sets.map((on, i) => <ToggleButton key={i} label={`Serie ${i + 1}`} isPressed={on} onPressedChange={() => { act("ss", d.ds, e.id, i, e.sets.length); if (!on) mascotEvent("setDone"); }}/>)}
                   {e.ld ? <NumberInput label={`Carico ${e.n} in kg`} isLabelHidden width={120} step={0.5} placeholder={e.prev != null ? `ultimo ${e.prev}` : "kg"} value={e.cur ?? null} onChange={(v) => act("sLoad", d.ds, e.id, v == null ? "" : String(v))}/> : null}
                 </HStack>
               ) : null}

@@ -1,15 +1,48 @@
-<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gino Fit</title><meta name="application-name" content="Gino Fit"><meta name="apple-mobile-web-app-title" content="Gino Fit"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0B1F3A"><link rel="icon" href="/favicon.png" sizes="32x32"><link rel="icon" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/app.css"></head><body>
-<main id="v"></main>
-<nav id="nav" aria-label="Sezioni"></nav>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<meta name="description" content="Allenamento, alimentazione, sonno e abitudini seguiti ogni giorno con il tuo personal trainer o nutrizionista.">
+<title>Gino Fit · allenamento e alimentazione con il tuo professionista</title>
+<link rel="canonical" href="https://elitegk-pwa.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gino Fit">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://elitegk-pwa.pages.dev/">
+<meta property="og:title" content="Gino Fit · il tuo piano, ogni giorno">
+<meta property="og:description" content="Allenamento, alimentazione, sonno e abitudini seguiti ogni giorno con il tuo personal trainer o nutrizionista.">
+<meta property="og:image" content="https://elitegk-pwa.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La mascotte di Gino Fit, un coniglietto arancione, con il nome dell'app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gino Fit · il tuo piano, ogni giorno">
+<meta name="twitter:description" content="Allenamento, alimentazione, sonno e abitudini seguiti ogni giorno con il tuo personal trainer o nutrizionista.">
+<meta name="twitter:image" content="https://elitegk-pwa.pages.dev/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Gino Fit", "url": "https://elitegk-pwa.pages.dev/", "description": "Allenamento, alimentazione, sonno e abitudini seguiti ogni giorno con il tuo personal trainer o nutrizionista.", "inLanguage": "it", "applicationCategory": "HealthApplication", "operatingSystem": "Web, Android, iOS", "browserRequirements": "Richiede un browser recente con JavaScript", "isAccessibleForFree": true}</script>
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/v2/legacy.css">
+<style>:root:not([data-theme]) body{background:#0b0d14;margin:0}.zsk{background:#11141c;border-radius:20px}@media (width>=1024px){#root>[aria-busy]{max-width:1120px;padding:32px 40px 0 288px}}</style>
+<style>html[data-anim-off] *,html[data-anim-off] :before,html[data-anim-off] :after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}</style>
+  <script type="module" crossorigin src="/v2/assets/index-DXi15gRC.js"></script>
+  <link rel="stylesheet" crossorigin href="/v2/assets/index-C4yoFuNv.css">
+</head>
+<body>
+<!-- FE: React (Astryx). data-noic: le icone a linee del motore non toccano l'albero di React -->
+<div id="root" data-noic><div aria-busy="true" aria-label="Caricamento" role="status" style="max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="height:44px"></div><div class="zsk" style="height:110px;background:transparent"></div><div class="zsk" style="height:172px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="zsk" style="height:150px"></div><div class="zsk" style="height:150px"></div></div><div class="zsk" style="height:88px"></div></div></div>
+<!-- Motore dell'app attuale: finestre, accesso e avvisi restano suoi finché non vengono riscritti (stile limitato a .lg) -->
+<div class="lg zo" id="zfl">
+<main id="v" hidden></main><nav id="nav" hidden></nav>
 <div class="fo" id="fo" role="dialog" aria-modal="true"></div><div class="fo" id="au"></div>
 <div class="sheet" id="sh"><div id="shc" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="zr" aria-live="polite"></div>
 <div id="cel" role="dialog" aria-label="Obiettivo raggiunto" onclick="if(event.target==this)this.classList.remove('on')"></div>
+</div>
 <script src="/js/core.js"></script>
 <script src="/js/icons.js"></script>
 <script src="/js/game.js"></script>
@@ -21,6 +54,17 @@
 <script src="/js/demo.js"></script>
 <script src="/js/pro-desk.js"></script>
 <script src="/js/pro-client.js"></script>
-<script src="/js/ath-defs.js"></script><script src="/js/pro-clinic.js"></script>
-<script src="/js/consent.js"></script><script src="/js/cal.js"></script><script src="/js/agenda.js"></script><script src="/js/pilot.js"></script><script src="/js/studio.js"></script>
-<script src="/js/app.js"></script></body></html>
+<script src="/js/ath-defs.js"></script>
+<script src="/js/pro-clinic.js"></script>
+<script src="/js/consent.js"></script>
+<script src="/js/cal.js"></script>
+<script src="/js/agenda.js"></script>
+<script src="/js/pilot.js"></script>
+<script src="/js/studio.js"></script>
+<!-- Zeno 2: disegno unico, sostituisce zeno() del motore prima che disegni qualcosa -->
+<script src="/v2/zeno2.js"></script>
+<!-- BFF: view-model e azioni per React, aggancio ZFH per draw/nav -->
+<script src="/v2/bff.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

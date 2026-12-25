@@ -1,0 +1,9 @@
+# Gino Fit: si indicizzano la pagina principale e la pagina per i professionisti.
+# Le anteprime dei rami, la v1 di riserva e le pagine riservate hanno anche l'intestazione X-Robots-Tag: noindex.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /hq
+Disallow: /share
+
+Sitemap: https://elitegk-pwa.pages.dev/sitemap.xml

@@ -7,8 +7,7 @@ import {Text} from "@astryxdesign/core/Text";
 import {Button} from "@astryxdesign/core/Button";
 import {IconButton} from "@astryxdesign/core/IconButton";
 import {Section} from "@astryxdesign/core/Section";
-import {List} from "@astryxdesign/core/List";
-import {Item} from "@astryxdesign/core/Item";
+import {List, ListItem} from "@astryxdesign/core/List";
 import {CheckboxInput} from "@astryxdesign/core/CheckboxInput";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {Badge} from "@astryxdesign/core/Badge";
@@ -26,7 +25,7 @@ const fmt = (n) => Math.round(n || 0).toLocaleString("it-IT");
 const n1 = (n) => (Math.round(n * 10) / 10).toLocaleString("it-IT");
 
 function Extra({ds, x}) {
-  return <Item label={x.n} description={`${fmt(x.k)} kcal${x.r ? " · al posto del pasto" : ""}`} endContent={<IconButton variant="ghost" label={`Togli ${x.n}`} icon={<Icon icon={X}/>} onClick={() => act("xDel", ds, x.i)}/>}/>;
+  return <ListItem label={x.n} description={`${fmt(x.k)} kcal${x.r ? " · al posto del pasto" : ""}`} endContent={<IconButton variant="ghost" label={`Togli ${x.n}`} icon={<Icon icon={X}/>} onClick={() => act("xDel", ds, x.i)}/>}/>;
 }
 
 export default function Dieta({d}) {
@@ -54,7 +53,7 @@ export default function Dieta({d}) {
       {d.meals.length ? (
         <List hasDividers density="spacious">
           {d.meals.map((m) => (
-            <Item key={m.id} isSelected={m.now} startContent={<PlanIcon svg={m.ic}/>}
+            <ListItem key={m.id} isSelected={m.now} startContent={<PlanIcon svg={m.ic}/>}
               label={<HStack gap={2} vAlign="center" wrap="wrap"><Text weight="medium">{m.n}</Text><Text type="supporting" color="secondary" hasTabularNumbers>{m.at}{m.rel === "pre" ? " · prima dell’allenamento" : m.rel === "post" ? " · dopo l’allenamento" : ""}</Text>{m.now ? <Badge variant="orange" label="Adesso"/> : null}</HStack>}
               description={
                 <VStack gap={2}>

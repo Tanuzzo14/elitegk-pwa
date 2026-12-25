@@ -15,7 +15,7 @@
 //   Mappa completa: docs/GRAFO.md (generato da scripts/grafo.py) e CLAUDE.md alla radice del repo
 import {J,readJson} from "../../lib/api/http.js";
 import {cln,csv,SC,SUB,INF,INFM,expd,HB,PRF} from "../../lib/api/sanitize.js";
-import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT} from "../../lib/api/auth.js";
+import {b64,ub,eq,pb,sha,mk,sess,who,sidOf,clearCk,pwBad,DUMMY_SALT,pwHash,pwCheck} from "../../lib/api/auth.js";
 import {rl,aud,tables,code,proOf,ageOf,isMinor} from "../../lib/api/db.js";
 import {PUSHH,push} from "../../lib/api/push.js";
 import {forPro,mergePlan,ARN,clash,cede} from "../../lib/api/links.js";
@@ -31,8 +31,11 @@ import {studio,studioWipe} from "../../lib/api/studio.js";
 export const PREV=h=>/\.pages\.dev$/i.test(h)&&String(h).split(".").length>3;
 export async function onRequest({request:req,env}){
  const url=new URL(req.url),p=url.pathname.replace(/^\/api\//,""),m=req.method;
- if(m!="GET"&&req.headers.get("origin")&&new URL(req.headers.get("origin")).host!==url.host)return J({e:"origin"},403);
- if(m!="GET"&&req.headers.get("sec-fetch-site")=="cross-site")return J({e:"origin"},403);
+ // CSRF: ogni richiesta che cambia qualcosa deve arrivare da questa stessa app. Oltre al cookie SameSite=Strict, il browser deve
+ // dirlo con Origin (stesso host) o con Sec-Fetch-Site: same-origin; senza nessuno dei due si rifiuta (vale anche per i browser vecchi).
+ // Eccezione: /api/cron, chiamato da server a server col segreto x-cron.
+ if(m!="GET"&&m!="HEAD"&&p!="cron"){const o=req.headers.get("origin"),sf=req.headers.get("sec-fetch-site");let oh=null;try{oh=o?new URL(o).host:null}catch(e){oh="?"}
+  if(sf=="cross-site"||sf=="same-site"||(o&&oh!==url.host)||(!o&&sf!="same-origin"))return J({e:"origin"},403)}
  // upload degli allegati e link in sola lettura per l’équipe: gestiti prima della lettura JSON
  if(p=="pro/file/up"||p=="share"||p=="share/file"){try{const r=await clinicEarly(env,req,url,p,m,req.headers.get("cf-connecting-ip")||"x");if(r)return r}catch(e){return J({e:"Errore del server"},500)}}
  if(+(req.headers.get("content-length")||0)>(p=="state"?1500000:400000))return J({e:"big"},413);
@@ -59,12 +62,17 @@ export async function onRequest({request:req,env}){
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_fail(k TEXT PRIMARY KEY,n INTEGER NOT NULL,until INTEGER NOT NULL)").run();
    const ip=req.headers.get("cf-connecting-ip")||"?",keys=["u:"+u,"ip:"+ip],now=Date.now();
    for(const k of keys){const f=await env.DB.prepare("SELECT n,until FROM login_fail WHERE k=?").bind(k).first();if(f&&f.until>now)return J({e:"Troppi tentativi. Riprova tra "+Math.ceil((f.until-now)/60000)+" minuti."},429)}
-   const fail=async()=>{for(const k of keys){const lim=k[0]=="u"?5:20;const f=await env.DB.prepare("SELECT n FROM login_fail WHERE k=?").bind(k).first();const n=(f?f.n:0)+1;await env.DB.prepare("INSERT INTO login_fail(k,n,until) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET n=excluded.n,until=excluded.until").bind(k,n>=lim?0:n,n>=lim?now+15*60000:0).run()}};
+   // accessi sbagliati: registro (utente e IP con l'ultimo gruppo nascosto) e, al blocco dopo 5 errori, avviso all'amministratore
+   const ipm=String(ip).replace(/(\d+)$|([0-9a-f]*)$/i,"x");
+   const fail=async(uid)=>{await aud(env,uid||0,"login_fail",u.slice(0,40)+" "+ipm);for(const k of keys){const lim=k[0]=="u"?5:20;const f=await env.DB.prepare("SELECT n FROM login_fail WHERE k=?").bind(k).first();const n=(f?f.n:0)+1;await env.DB.prepare("INSERT INTO login_fail(k,n,until) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET n=excluded.n,until=excluded.until").bind(k,n>=lim?0:n,n>=lim?now+15*60000:0).run();
+    if(n>=lim){await aud(env,uid||0,"login_lock",(k[0]=="u"?"utente ":"ip ")+(k[0]=="u"?u.slice(0,40):ipm));try{if(env.ADMIN_USER&&await rl(env,"alert:"+k,1,36e5)){const a=await env.DB.prepare("SELECT id FROM users WHERE username=?").bind(env.ADMIN_USER.toLowerCase()).first();if(a)await push(env,a.id,"Accessi bloccati",(k[0]=="u"?"Un account":"Un indirizzo")+" ha sbagliato la password "+lim+" volte: bloccato per 15 minuti. Dettagli nell’HQ, sezione Accessi.","/hq",env.APP_HOST||url.host)}}catch(e){}}}};
    let row=await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(u).first(),ok=false;
    if(adm){ok=eq(pw,env.ADMIN_PASSWORD);if(ok&&!row){await mk(env,u,crypto.randomUUID(),{sport:true,team:[1,4],match:0});row=await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(u).first()}}
-   else if(row)ok=eq(await pb(pw,ub(row.salt)),row.hash);
-   else await pb(pw,DUMMY_SALT);
-   if(!ok){await fail();return J({e:"Credenziali errate"},401)}
+   else if(row){const c=await pwCheck(env,pw,row);ok=c.ok;
+    // hash vecchio senza pepe: si rifà col pepe adesso che la password è giusta
+    if(c.up){const sl=crypto.getRandomValues(new Uint8Array(16));await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(sl),await pwHash(env,pw,sl),row.id).run()}}
+   else await pwHash(env,pw,DUMMY_SALT);
+   if(!ok){await fail(row&&row.id);return J({e:"Credenziali errate"},401)}
    await env.DB.prepare("DELETE FROM login_fail WHERE k=?").bind("u:"+u).run();
    await aud(env,row.id,"login",ip);return J({ok:1},200,{"set-cookie":await sess(env,row.id)});
   }
@@ -85,6 +93,7 @@ export async function onRequest({request:req,env}){
    const t=(k,n)=>String(body[k]||"").trim().slice(0,n);
    const w={name:t("name",80),contact:t("contact",120),role:t("role",10),city:t("city",60),clients:t("clients",20),price:t("price",20),model:t("model",30),tools:t("tools",120),note:t("note",400),follow:t("follow",60),pain:t("pain",240),hours:t("hours",20),pilot:t("pilot",40),interview:t("interview",20),src:t("src",40)};
    if(!w.name||!w.contact)return J({e:"Inserisci nome e un contatto."},400);
+   if(body.consent!==true)return J({e:"Serve il consenso per ricontattarti."},400);
    await env.DB.prepare("CREATE TABLE IF NOT EXISTS waitlist(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER NOT NULL,name TEXT,contact TEXT NOT NULL UNIQUE,role TEXT,city TEXT,clients TEXT,price TEXT,model TEXT,tools TEXT,note TEXT)").run();
    for(const c of ["follow","pain","hours","pilot","interview","src"]){try{await env.DB.prepare(`ALTER TABLE waitlist ADD COLUMN ${c} TEXT`).run()}catch(e){}}
    await env.DB.prepare("INSERT INTO waitlist(created,name,contact,role,city,clients,price,model,tools,note,follow,pain,hours,pilot,interview,src) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(contact) DO UPDATE SET name=excluded.name,role=excluded.role,city=excluded.city,clients=excluded.clients,price=excluded.price,model=excluded.model,tools=excluded.tools,note=excluded.note,follow=excluded.follow,pain=excluded.pain,hours=excluded.hours,pilot=excluded.pilot,interview=excluded.interview,src=COALESCE(NULLIF(waitlist.src,''),excluded.src) WHERE excluded.created-waitlist.created<3600000").bind(Date.now(),w.name,w.contact,w.role,w.city,w.clients,w.price,w.model,w.tools,w.note,w.follow,w.pain,w.hours,w.pilot,w.interview,w.src).run();
@@ -109,13 +118,13 @@ export async function onRequest({request:req,env}){
   // ---- sicurezza dell'account: cambio password, esci da tutti i dispositivi, elimina l'account
   if(p=="account/password"&&m=="POST"){if(!await rl(env,"pw:"+me.id,10,36e5))return J({e:"Troppi tentativi: riprova tra un'ora"},429);
    if(isAdm)return J({e:"La password dell’amministratore si cambia dalle impostazioni di Cloudflare (ADMIN_PASSWORD)"},403);
-   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash)){await aud(env,me.id,"pw/fail","");return J({e:"La password attuale non è corretta"},401)}
+   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!(await pwCheck(env,pw,row)).ok){await aud(env,me.id,"pw/fail","");return J({e:"La password attuale non è corretta"},401)}
    const np=String(body.n||""),bad=pwBad(me.username,np);if(bad)return J({e:bad},400);if(np===pw)return J({e:"La nuova password è uguale a quella attuale"},400);
-   const sl=crypto.getRandomValues(new Uint8Array(16));await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(sl),await pb(np,sl),me.id).run();
+   const sl=crypto.getRandomValues(new Uint8Array(16));await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").bind(b64(sl),await pwHash(env,np,sl),me.id).run();
    await env.DB.prepare("DELETE FROM sessions WHERE uid=? AND th<>?").bind(me.id,me.th).run();await aud(env,me.id,"pw/change","");return J({ok:1})}
   if(p=="account/logout-all"&&m=="POST"){await env.DB.prepare("DELETE FROM sessions WHERE uid=?").bind(me.id).run();await aud(env,me.id,"logout-all","");const r=J({ok:1});clearCk().forEach(c=>r.headers.append("set-cookie",c));return r}
   if(p=="account/delete"&&m=="POST"){if(!await rl(env,"del:"+me.id,5,36e5))return J({e:"Troppi tentativi"},429);if(isAdm)return J({e:"L’account amministratore non si può eliminare dall’app"},403);
-   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!eq(await pb(pw,ub(row.salt)),row.hash))return J({e:"Password non corretta"},401);
+   const row=await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();if(!row||!(await pwCheck(env,pw,row)).ok)return J({e:"Password non corretta"},401);
    if(String(body.confirm||"").trim().toUpperCase()!="ELIMINA")return J({e:"Scrivi ELIMINA per confermare"},400);
    await tables(env);const id=me.id;await wipeUser(env,id);await wipeLeague(env,id);await apptWipe(env,id);await pilotWipe(env,id);await studioWipe(env,id);
    for(const q of["DELETE FROM notes WHERE client=? OR pro=?","DELETE FROM links WHERE client=? OR pro=?"])await env.DB.prepare(q).bind(id,id).run();
@@ -144,7 +153,7 @@ export async function onRequest({request:req,env}){
    // minorenni: solo Workers AI (i termini di Gemini non ammettono minori di 18 anni)
    const mn=isMinor(me.bym);if(mn&&!env.AI)return J({e:"off"},404);const it=await aiFood(env,text,{local:mn});
    // se nessun modello ha risposto, il motivo tecnico (d) torna al client per capire cosa succede
-   if(it&&it.fail){console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",...(isAdm?{d:it.err}:{})},it.quota?503:502)}
+   if(it&&it.fail){if(env.TEST_LOG)console.log("ai/food",it.err);return J({e:it.quota?"quota":"Non sono riuscito a capire: prova a scriverlo in modo più semplice",...(isAdm?{d:it.err}:{})},it.quota?503:502)}
    return J({ok:1,items:it})}
   if(p=="push/test"&&m=="POST"){const n=await push(env,me.id,"Zeno 🐇","Le notifiche funzionano. Ci sentiamo quando c’è qualcosa da fare.","/",url.host);return J({ok:1,n})}
   // ---- inviti: il cliente accetta

@@ -3,7 +3,7 @@
 import {useEffect, useRef} from "react";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
 import {VStack} from "@astryxdesign/core/VStack";
-import {Spinner} from "@astryxdesign/core/Spinner";
+import {Scheletro} from "./ui/Stato.jsx";
 import BottomTabs from "./ui/BottomTabs.jsx";
 import Page, {Shell} from "./ui/Page.jsx";
 import Host from "./ui/Host.jsx";
@@ -11,11 +11,13 @@ import Home from "./screens/Home.jsx";
 import Mente from "./screens/Mente.jsx";
 import Chat from "./screens/Chat.jsx";
 import Guida from "./ui/Guida.jsx";
+import Aggiorna from "./ui/Aggiorna.jsx";
 import Allenamento from "./screens/Allenamento.jsx";
 import Dieta from "./screens/Dieta.jsx";
 import Spesa from "./screens/Spesa.jsx";
 import Percorso from "./screens/Percorso.jsx";
 import {useZF, vm, act} from "./bff/zf.js";
+import {enterPro} from "./ui/motion.js";
 
 function Screen({sh}) {
   if (sh.tab === "x") return sh.desk ? null : <Host page html={vm.legacy("pro")}/>;
@@ -39,10 +41,11 @@ export default function App() {
     if (last.current !== sh.tab && !sh.keep) window.scrollTo(0, 0);
     last.current = sh.tab;
     window.ZF.after(sh.desk ? "desk" : sh.tab);
+    if (sh.desk || sh.tab === "x") requestAnimationFrame(enterPro);
   }, [ver]);
-  if (!ver || !sh) return <Page><VStack hAlign="center" paddingBlock={10}><Spinner label="Caricamento"/></VStack></Page>;
+  if (!ver || !sh) return <Page><Scheletro/></Page>;
   // scrivania del Pro su schermo largo: layout del motore a tutta pagina
-  if (sh.desk) return <><Host html={sh.dmBar}/><Host page html={vm.legacy("desk")}/></>;
+  if (sh.desk) return <><Host html={sh.dmBar}/><Host page html={vm.legacy("desk")}/><Aggiorna/></>;
   const legacyPage = sh.tab === "x" || !sh.hasPlan || (sh.tab === "t" && sh.ez);
   return (
     <>
@@ -53,7 +56,7 @@ export default function App() {
           <Screen sh={sh}/>
         </Shell>
       ) : (
-        <Page wide={sh.tab === "t"}>
+        <Page wide={sh.tab === "t" || sh.tab === "n"}>
           <VStack gap={5}>
             {sh.me && sh.me.pro && sh.tab === "t" ? <ModeSw tab={sh.tab}/> : null}
             <Screen sh={sh}/>
@@ -61,6 +64,7 @@ export default function App() {
         </Page>
       )}
       {sh.hasPlan || sh.tab !== "x" ? <BottomTabs value={sh.tab} onChange={(k) => act("go", k)}/> : null}
+      <Aggiorna/>
       <Guida/>
     </>
   );

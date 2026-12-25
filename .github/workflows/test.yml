@@ -22,8 +22,16 @@ jobs:
           node-version: 22
       - name: Sintassi dei file JavaScript
         run: for f in js/*.js lib/api/*.js lib/hq/*.js functions/*.js functions/api/*.js sw.js; do node --check "$f"; done
-      - name: Test del server
+      - name: "Test del server, anche sicurezza (tests/security.test.mjs)"
         run: node --import ./tests/register.mjs --test tests/*.test.mjs
+      # chiavi o password finite per sbaglio in un commit, in tutta la cronologia (se ne trova, il test fallisce senza mostrarle)
+      - name: Segreti nella cronologia Git (gitleaks)
+        working-directory: .
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --redact --verbose
+      # dipendenze della build della v2 con vulnerabilità note, e controllo dei tipi della mascotte (TypeScript)
+      - name: Dipendenze (npm audit) e tipi (tsc)
+        working-directory: web
+        run: npm audit --audit-level=high && npm ci --no-audit --no-fund && npx tsc -p .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,8 +46,19 @@ jobs:
         run: python tests/v2_parity.py
       - name: v2 su telefoni, tablet e desktop
         run: python tests/v2_devices.py
-      # app su /: confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
-      - name: Regressioni al pixel dell'app su /
+      # PWA: installabile, senza rete, aggiornamento con avviso, pulsante Installa
+      - name: PWA
+        run: python tests/pwa_check.py
+      - name: Mascotte (stati, coda, immagini di riserva, riduci movimento)
+        run: python tests/mascot_check.py
+      - name: "Redesign B: tessere, anelli, barra, stati, Animazioni"
+        run: python tests/redesign_b.py
+      - name: "Da capo a fondo: registrazione, accesso, cookie, lista d'attesa, accessibilità (axe)"
+        run: npm --prefix tests i --no-save --no-audit --no-fund axe-core@4 && python tests/e2e_flow.py
+      - name: "Telefono emulato: Android, iPhone, 320 px, 3G lento, modalità aereo"
+        run: python tests/mobile_check.py
+      # v1 (su /v1/): confronto pixel per pixel con main (nelle PR con il ramo di destinazione, su main con il commit prima)
+      - name: Regressioni al pixel della v1
         run: |
           if [ -n "${{ github.base_ref }}" ]; then REF="origin/${{ github.base_ref }}"; elif [ "${{ github.ref_name }}" = "main" ]; then REF="HEAD^"; else REF="origin/main"; fi
           python tests/regress_v1.py "$REF"

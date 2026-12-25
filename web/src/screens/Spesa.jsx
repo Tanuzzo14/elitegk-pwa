@@ -4,8 +4,7 @@ import {HStack} from "@astryxdesign/core/HStack";
 import {Heading} from "@astryxdesign/core/Heading";
 import {Text} from "@astryxdesign/core/Text";
 import {Button} from "@astryxdesign/core/Button";
-import {List} from "@astryxdesign/core/List";
-import {Item} from "@astryxdesign/core/Item";
+import {List, ListItem} from "@astryxdesign/core/List";
 import {CheckboxInput} from "@astryxdesign/core/CheckboxInput";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
@@ -37,7 +36,7 @@ export default function Spesa({d}) {
           <Heading level={3}>{c.cat}</Heading>
           <List hasDividers density="compact">
             {c.items.map((x) => (
-              <Item key={x.n} label={x.n} description={x.pk || undefined}
+              <ListItem key={x.n} label={x.n} description={x.pk || undefined}
                 startContent={<CheckboxInput label={x.n} isLabelHidden value={x.on} onChange={() => act("tsp", x.n)}/>}
                 endContent={<Text type="supporting" color="secondary" hasTabularNumbers>{x.q}</Text>}/>
             ))}

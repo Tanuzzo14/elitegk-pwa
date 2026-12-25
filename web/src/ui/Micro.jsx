@@ -6,16 +6,15 @@ import {HStack} from "@astryxdesign/core/HStack";
 import {Heading} from "@astryxdesign/core/Heading";
 import {Text} from "@astryxdesign/core/Text";
 import {ProgressBar} from "@astryxdesign/core/ProgressBar";
-import {List} from "@astryxdesign/core/List";
-import {Item} from "@astryxdesign/core/Item";
+import {List, ListItem} from "@astryxdesign/core/List";
 import {Collapsible} from "@astryxdesign/core/Collapsible";
 import {SegmentedControl, SegmentedControlItem} from "@astryxdesign/core/SegmentedControl";
 const f1 = (n) => (Math.round(n * 10) / 10).toLocaleString("it-IT");
 function Row({x, part}) {
-  if (x.ty === "v") return <Item label={x.n} description={x.no || undefined} endContent={<Text hasTabularNumbers>{f1(x.v)} {x.u}</Text>}/>;
+  if (x.ty === "v") return <ListItem label={x.n} description={x.no || undefined} endContent={<Text hasTabularNumbers>{f1(x.v)} {x.u}</Text>}/>;
   const pc = x.pc || 0, over = x.ty === "max" && pc > 1;
   return (
-    <Item label={x.n} description={<VStack gap={1}><ProgressBar label={x.n} isLabelHidden value={Math.min(100, pc * 100)} variant={over ? "warning" : part ? "neutral" : pc >= 1 ? "success" : "accent"}/><Text type="supporting" color="secondary">{x.ty === "max" ? "limite" : "obiettivo"} {f1(x.ref)} {x.u}{x.no ? ` · ${x.no}` : ""}</Text></VStack>}
+    <ListItem label={x.n} description={<VStack gap={1}><ProgressBar label={x.n} isLabelHidden value={Math.min(100, pc * 100)} variant={over ? "warning" : part ? "neutral" : pc >= 1 ? "success" : "accent"}/><Text type="supporting" color="secondary">{x.ty === "max" ? "limite" : "obiettivo"} {f1(x.ref)} {x.u}{x.no ? ` · ${x.no}` : ""}</Text></VStack>}
       endContent={<Text hasTabularNumbers weight="medium">{f1(x.v)} {x.u}</Text>}/>
   );
 }
@@ -39,7 +38,7 @@ export default function Micro({nu}) {
           ))}
           {w === "d" && nu.idx.length ? (
             <Collapsible trigger={<Text weight="medium">Indici del giorno</Text>}>
-              <List hasDividers density="compact">{nu.idx.map((x) => <Item key={x.n} label={x.n} description={x.no} endContent={<Text hasTabularNumbers>{x.v}</Text>}/>)}</List>
+              <List hasDividers density="compact">{nu.idx.map((x) => <ListItem key={x.n} label={x.n} description={x.no} endContent={<Text hasTabularNumbers>{x.v}</Text>}/>)}</List>
             </Collapsible>
           ) : null}
         </>

@@ -26,7 +26,7 @@ function eye(side,m,id){
   if(m==="think"){px=x+5;py=EY-5;}
   var closedArc=function(){return '<path d="M'+(x-13)+' '+(EY+4)+'q13-15 26 0" stroke="'+C.e+'" stroke-width="6" fill="none" stroke-linecap="round"/>';};
   if(m==="proud"||(m==="wink"&&side==="R"))return '<g class="z-eye'+side+'">'+closedArc()+'</g>';
-  return '<g class="z-eye'+side+'"><clipPath id="'+cp+'"><circle cx="'+x+'" cy="'+EY+'" r="'+ER+'"/></clipPath>'+
+  return '<g class="z-eye'+side+'"><clipPath id="'+cp+'"><circle cx="'+x+'" cy="'+EY+'" r="'+(ER+1.2)+'"/></clipPath>'+
     '<circle cx="'+x+'" cy="'+EY+'" r="'+ER+'" fill="'+C.w+'"/>'+
     '<g class="z-pup'+side+'"><circle cx="'+px+'" cy="'+py+'" r="10.5" fill="'+C.e+'"/><circle cx="'+(px+3.6)+'" cy="'+(py-4)+'" r="3.6" fill="'+C.w+'"/></g>'+
     '<g clip-path="url(#'+cp+')">'+
@@ -39,7 +39,7 @@ function mouth(m){
   if(m==="worried"||m==="sad")return '<path d="M89 118q11-8 22 0" stroke="'+C.m+'" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
   if(m==="stern")return '<rect x="91" y="112" width="18" height="5" rx="2.5" fill="'+C.m+'"/>';
   if(m==="think")return '<path d="M93 115q7 4 15-2" stroke="'+C.m+'" stroke-width="4.4" fill="none" stroke-linecap="round"/>';
-  if(m==="ok")return '<path d="M91 110q4.5 5 9 0q4.5 5 9 0" stroke="'+C.m+'" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(m==="ok")return '<path d="M91.5 110.5q8.5 7 17 0" stroke="'+C.m+'" stroke-width="3.8" fill="none" stroke-linecap="round"/>';
   // bocca aperta (happy, proud, wink): piccola, sotto il naso, con dentini e lingua
   return '<path d="M90.5 109h19a2 2 0 0 1 2 2.3c-1.5 7.4-5.7 11.7-11.5 11.7s-10-4.3-11.5-11.7a2 2 0 0 1 2-2.3z" fill="'+C.m+'"/>'+
     '<rect x="95.5" y="109" width="9" height="5.5" rx="2" fill="'+C.w+'"/>'+
@@ -105,5 +105,10 @@ function zeno2(m,size,pose){
 }
 window.zeno2=zeno2;
 var POSE={rest:"rest",wave:"wave",cheer:"cheer",think:"clip",coach:"coach",clip:"clip",lift:"lift",drink:"drink",flex:"flex"};
-window.zeno=function(m,sz,p){m=m||"ok";var po=POSE[p]||(m==="proud"?"cheer":m==="sleepy"?"rest":"coach");return zeno2(m,sz||72,po).replace('class="zn2"','class="zn zn2"');};
-})();
+// Parti disegnate dal motore (HTML a stringa): mostrano l'immagine della mascotte fornita dall'utente (/v2/mascot/);
+// se l'immagine non si carica, torna il disegno vettoriale qui sopra. Stessa mappa umore/posa di src/ui/ZenoLive.jsx.
+var MOOD={ok:"idle",happy:"happiness",proud:"joy",sleepy:"idle",worried:"exhausted",wink:"happiness",think:"thinking",sad:"sadness",stern:"anger"};
+var PIMG={cheer:"joy",flex:"flex",wave:"happiness",lift:"flex"};
+window.zeno=function(m,sz,p){m=m||"ok";sz=sz||72;var st=PIMG[p]||MOOD[m]||"idle",po=POSE[p]||(m==="proud"?"cheer":m==="sleepy"?"rest":"coach");
+ var svg=zeno2(m,sz,po).replace('class="zn2"','class="zn zn2"').replace(/"/g,"&quot;");
+ return '<img class="zn zn2 zimg" src="/v2/mascot/'+st+'.webp" width="'+sz+'" height="'+sz+'" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.outerHTML=this.dataset.svg" data-svg="'+svg+'">';};})();

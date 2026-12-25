@@ -2,7 +2,16 @@
 
 Formato: le novità per chi usa l'app prima, poi quelle tecniche. Date in ora italiana.
 
-## 2.1.1 · in preparazione (ramo `mascotte-gino`)
+## 2.1.2 · in preparazione (ramo `seo-prima-pagina`)
+
+### Per chi usa l'app
+- **Pagina Pro più chiara per chi cerca un gestionale**: il titolo principale dice subito che è un'app e un software per personal trainer, nutrizionisti e palestre; nuova sezione «Software per nutrizionisti e app per personal trainer, nello stesso posto» con le tre cose che la distinguono.
+
+### Tecnico
+- `pro.html`: `h1` con le parole cercate (lo slogan resta in grande), sezione `#perche`, `SoftwareApplication` nel JSON-LD (senza prezzo: non si può comprare).
+- File della chiave IndexNow alla radice (`<chiave>.txt`) per avvisare Bing e gli altri motori a ogni pubblicazione; test in `seo.test.mjs`.
+
+## 2.1.1 · 25 dicembre 2026 (PR #29)
 
 ### Per chi usa l'app
 - **La mascotte si chiama Gino** (prima Zeno) in tutte le schermate, nella guida, nelle frasi, nelle notifiche e nella pagina Pro. Le citazioni di Zenone di Cizio restano: è il filosofo, non la mascotte.

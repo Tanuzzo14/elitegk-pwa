@@ -104,6 +104,8 @@ async def main():
             if await sk.count(): await sk.first.click()
             await pg3.add_style_tag(content=".fbc{display:none!important}"); await pg3.wait_for_timeout(600)
             await axe(pg3, "Home (demo)")
+            await pg3.evaluate("go('n')"); await pg3.wait_for_timeout(800)
+            await axe(pg3, "Mente (demo)")
             await pg3.set_viewport_size({"width": 1440, "height": 900})
             await pg3.goto(base + "/?demo=both"); await pg3.wait_for_timeout(2500)
             await pg3.evaluate("try{tutEnd()}catch(e){};go('x')"); await pg3.wait_for_timeout(800)

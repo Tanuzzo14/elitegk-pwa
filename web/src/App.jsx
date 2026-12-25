@@ -56,7 +56,7 @@ export default function App() {
           <Screen sh={sh}/>
         </Shell>
       ) : (
-        <Page wide={sh.tab === "t"}>
+        <Page wide={sh.tab === "t" || sh.tab === "n"}>
           <VStack gap={5}>
             {sh.me && sh.me.pro && sh.tab === "t" ? <ModeSw tab={sh.tab}/> : null}
             <Screen sh={sh}/>

@@ -171,6 +171,17 @@ async def main():
         check(await pg.evaluate("document.getElementById('sh').classList.contains('on')||!!document.querySelector('.nwo')"), "pannello Pro: Nuovo cliente apre la sua finestra")
         check(not pg.errs, "pannello Pro: nessun errore JavaScript " + "; ".join(pg.errs[:2]))
         await ctx.close()
+        # Mente in B: tessere, schede «Come funzioni» chiuse a fisarmonica (pagina corta), si aprono al tocco
+        ctx, pg = await open_app(b, base)
+        await pg.evaluate("go('n')"); await pg.wait_for_timeout(900)
+        check(await pg.evaluate("document.querySelectorAll('main [data-tile]').length") >= 5, "Mente: pagina a tessere")
+        h = await pg.evaluate("document.documentElement.scrollHeight")
+        check(h < 2600, "Mente: pagina corta sul telefono (%d px)" % h)
+        first = pg.locator("[data-tut=comefunzioni] button[aria-expanded]").first
+        await first.click(); await pg.wait_for_timeout(500)
+        check(await first.get_attribute("aria-expanded") == "true" and await pg.locator("[data-tut=comefunzioni] a", has_text="Fonte").count() >= 1, "Mente: una scheda si apre e mostra la fonte")
+        check(not pg.errs, "Mente: nessun errore JavaScript " + "; ".join(pg.errs[:2]))
+        await ctx.close()
         # schermo largo: 4 colonne, barra laterale senza pillola
         ctx, pg = await open_app(b, base, 1280, 900)
         cols = await pg.evaluate("getComputedStyle(document.querySelector('main [data-tile]').parentElement).gridTemplateColumns.split(' ').length")

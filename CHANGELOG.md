@@ -11,6 +11,7 @@ Formato: le novità per chi usa l'app prima, poi quelle tecniche. Date in ora it
   - Riquadri che portano ad Allenamento e Dieta.
   - Riquadro «Hai mangiato altro?», che apre la finestra di sempre con il testo già scritto.
   - Sonno e abitudini come prima.
+- **Mente riordinata a riquadri:** pratica del giorno e respiro in alto, poi concentrazione, pensiero di oggi e abitudini; le schede «Come funzioni» sono chiuse e si aprono al tocco (pagina lunga meno della metà sul telefono).
 - **Barra in basso a pillola** sul telefono, con la voce attiva piena nell'arancione del marchio.
 - **Mascotte nuova** (coniglietto arancione, immagini fornite dal titolare): reagisce alle azioni (serie, esercizio, allenamento, errori, livello) e passa da una posa all'altra in modo fluido.
 - **Parte Pro con lo stesso stile.**

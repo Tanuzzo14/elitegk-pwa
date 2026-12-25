@@ -1,0 +1,1 @@
+import{Tooltip as e}from"./Tooltip-Zpf21Pps.js";import{D as t}from"./index-DXi15gRC.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};

@@ -57,8 +57,13 @@ async def main():
             await pg.locator("#u").fill("prova-e2e"); await pg.locator("#p").fill("Verde-Mare-Tramonto-48")
             await pg.get_by_text("18 anni o più").click()
             check(await pg.locator("#au input[type=checkbox]:checked").count() == 0, "registrazione: nessuna casella già spuntata")
-            await pg.get_by_role("button", name="Registrati").click(); await pg.wait_for_timeout(2500)
-            check(await pg.locator("#au.on").count() == 0, "registrazione: entra nell'app")
+            await pg.wait_for_timeout(300)
+            await pg.get_by_role("button", name="Registrati").click()
+            try: await pg.wait_for_selector("#au.on", state="detached", timeout=15000)
+            except Exception: pass
+            await pg.wait_for_timeout(1000)
+            ok_reg = await pg.locator("#au.on").count() == 0
+            check(ok_reg, "registrazione: entra nell'app" + ("" if ok_reg else " (messaggio: %s)" % (await pg.locator("#er").inner_text() if await pg.locator("#er").count() else "?")))
             ck = {c["name"]: c for c in await ctx.cookies()}
             sid = ck.get("__Host-sid")
             check(bool(sid) and sid["httpOnly"] and sid["secure"] and sid["sameSite"] in ("Lax", "Strict"), "cookie di sessione __Host-sid: HttpOnly, Secure, SameSite (%s)" % ({k: sid[k] for k in ("httpOnly", "secure", "sameSite")} if sid else None))
@@ -74,7 +79,9 @@ async def main():
             er = await pg.locator("#er").inner_text()
             check(bool(er) and "Error" not in er and "SQL" not in er, "password sbagliata: messaggio chiaro, nessun errore tecnico (%s)" % er[:60])
             await pg.locator("#p").fill("Verde-Mare-Tramonto-48")
-            await pg.get_by_role("button", name="Entra").click(); await pg.wait_for_timeout(2500)
+            await pg.get_by_role("button", name="Entra").click()
+            try: await pg.wait_for_selector("#au.on", state="detached", timeout=15000)
+            except Exception: pass
             check(await pg.locator("#au.on").count() == 0, "accesso con la password giusta")
             check(not errs, "app: nessun errore JavaScript " + "; ".join(errs[:2]))
             # lista d'attesa (pagina Pro): il modulo arriva in fondo, l'API risponde dallo stesso sito
@@ -103,6 +110,9 @@ async def main():
             await b.close()
     finally:
         srv.terminate()
+        if fails:
+            try: print("server:", srv.stdout.read().decode()[-1500:])
+            except Exception: pass
     for n in notes: print("nota " + n)
     print("Tutto ok" if not fails else "%d controlli falliti" % len(fails))
     sys.exit(1 if fails else 0)

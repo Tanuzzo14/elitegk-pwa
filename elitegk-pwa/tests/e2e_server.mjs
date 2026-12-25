@@ -31,7 +31,8 @@ http.createServer(async (req, res) => {
   const u = new URL(url);
   const next = async () => u.pathname.startsWith("/api/") ? api({request, env, params: {}}) : asset(u.pathname);
   let r;
-  try { r = await mw({request, env, next, params: {}}); } catch (e) { r = new Response("errore", {status: 500}); }
+  try { r = await mw({request, env, next, params: {}}); } catch (e) { console.error("errore", req.method, req.url, e && e.stack); r = new Response("errore", {status: 500}); }
+  if (u.pathname.startsWith("/api/") && r.status >= 400) console.log("api", req.method, u.pathname, r.status);
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
   const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
   if (sc.length) h["set-cookie"] = sc; // Chrome accetta i cookie Secure anche su http://localhost

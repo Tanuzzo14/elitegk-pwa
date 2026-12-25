@@ -27,6 +27,7 @@ http.createServer(async (req, res) => {
   const url = "http://localhost:" + port + req.url;
   const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(",") : v);
   headers.set("cf-connecting-ip", "127.0.0.1");
+  const ck = headers.get("cookie"); if (ck) headers.set("cookie", ck.replace(/(^|;\s*)e2e-sid=/, "$1__Host-sid="));
   const request = new Request(url, {method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks)});
   const u = new URL(url);
   const next = async () => u.pathname.startsWith("/api/") ? api({request, env, params: {}}) : asset(u.pathname);
@@ -35,6 +36,8 @@ http.createServer(async (req, res) => {
   if (u.pathname.startsWith("/api/") && r.status >= 400) console.log("api", req.method, u.pathname, r.status);
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
   const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
-  if (sc.length) h["set-cookie"] = sc; // Chrome accetta i cookie Secure anche su http://localhost
+  // in locale si va su http: il cookie __Host-sid (che richiede Secure) diventa «e2e-sid» senza Secure, e torna
+  // __Host-sid quando il browser lo rimanda. L'originale resta leggibile in x-e2e-set-cookie per controllarne gli attributi
+  if (sc.length) { h["x-e2e-set-cookie"] = sc.join(" ,, "); h["set-cookie"] = sc.map((c) => c.replace(/^__Host-sid=/, "e2e-sid=").replace(/;\s*Secure/i, "")); }
   res.writeHead(r.status, h); res.end(Buffer.from(await r.arrayBuffer()));
 }).listen(port, () => console.log("pronto http://localhost:" + port));

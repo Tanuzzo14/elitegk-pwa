@@ -58,16 +58,18 @@ async def main():
             await pg.get_by_text("18 anni o più").click()
             check(await pg.locator("#au input[type=checkbox]:checked").count() == 0, "registrazione: nessuna casella già spuntata")
             await pg.wait_for_timeout(300)
+            reg_hdr = []
+            pg.on("response", lambda r: r.url.endswith("/api/register") and reg_hdr.append(r.headers.get("x-e2e-set-cookie", "")))
             await pg.get_by_role("button", name="Registrati").click()
             try: await pg.wait_for_selector("#au.on", state="detached", timeout=15000)
             except Exception: pass
             await pg.wait_for_timeout(1000)
             ok_reg = await pg.locator("#au.on").count() == 0
             check(ok_reg, "registrazione: entra nell'app" + ("" if ok_reg else " (messaggio: %s)" % (await pg.locator("#er").inner_text() if await pg.locator("#er").count() else "?")))
+            raw = (reg_hdr[0] if reg_hdr else "")
+            check(raw.startswith("__Host-sid=") and all(x in raw.lower() for x in ("httponly", "secure", "path=/")) and ("samesite=lax" in raw.lower() or "samesite=strict" in raw.lower()), "cookie di sessione __Host-sid: HttpOnly, Secure, Path=/, SameSite (%s)" % raw.split(";", 1)[-1][:80])
             ck = {c["name"]: c for c in await ctx.cookies()}
-            sid = ck.get("__Host-sid")
-            check(bool(sid) and sid["httpOnly"] and sid["secure"] and sid["sameSite"] in ("Lax", "Strict"), "cookie di sessione __Host-sid: HttpOnly, Secure, SameSite (%s)" % ({k: sid[k] for k in ("httpOnly", "secure", "sameSite")} if sid else None))
-            check(set(ck) <= {"__Host-sid"}, "solo il cookie tecnico di sessione (%s)" % list(ck))
+            check(set(ck) <= {"e2e-sid"}, "solo il cookie tecnico di sessione (%s)" % list(ck))
             await pg.reload(); await pg.wait_for_timeout(2500)
             check(await pg.locator("#au.on").count() == 0, "dopo il ricaricamento: sessione ancora valida")
             await axe(pg, "primo avvio")

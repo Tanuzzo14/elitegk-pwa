@@ -116,8 +116,27 @@ async def landing(b, base):
     if not SHOTS:
         import urllib.request
         html = urllib.request.urlopen(base + "/").read().decode()
-        body = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>", "", html.split("<body", 1)[1])
-        txt = re.sub(r"<[^>]+>", " ", body)
+        body = html.split("<body", 1)[1]
+        from html.parser import HTMLParser
+
+        class Txt(HTMLParser):
+            """Testo visibile dell'HTML (senza script e stili), come lo legge un motore di ricerca prima del JavaScript."""
+            def __init__(self):
+                super().__init__()
+                self.skip, self.out = 0, []
+
+            def handle_starttag(self, tag, a):
+                self.skip += tag in ("script", "style")
+
+            def handle_endtag(self, tag):
+                self.skip -= tag in ("script", "style") and self.skip > 0
+
+            def handle_data(self, d):
+                if not self.skip:
+                    self.out.append(d)
+        tp = Txt()
+        tp.feed(body)
+        txt = " ".join(tp.out)
         check("<h1" in body, "/: titolo h1 nell'HTML")
         check(len(re.sub(r"\s+", " ", txt).strip()) > 250, "/: testo che spiega cos'è Gino Fit nell'HTML")
         check('href="/pro"' in body, "/: link alla pagina per i professionisti nell'HTML")
